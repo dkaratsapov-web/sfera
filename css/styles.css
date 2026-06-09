@@ -231,7 +231,7 @@ ul { list-style: none; }
 .hero__form-head span { display: block; font-size: 14px; color: var(--muted); margin-top: 5px; }
 .hero__form-bar {
   display: grid; grid-template-columns: 1fr 1fr auto; gap: 16px; align-items: end;
-  background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; box-shadow: var(--shadow);
+  background: var(--mist-2); border: 1px solid var(--line); border-radius: 20px; padding: 20px 22px; box-shadow: var(--shadow);
 }
 .hero__form-bar .field { gap: 6px; }
 .hero__form-bar .btn { height: 52px; white-space: nowrap; }
