@@ -567,7 +567,10 @@ body.modal-open { overflow: hidden; }
 
 @media (max-width: 640px) {
   .container { padding: 0 18px; }
-  .types, .services, .projects, .stages, .stats, .stats--row { grid-template-columns: 1fr; }
+  .types, .services, .projects, .stages { grid-template-columns: 1fr; }
+  .stats, .stats--row { grid-template-columns: 1fr 1fr; }
+  .stats--row .stat { padding: 16px 12px; }
+  .stats--row .stat b { font-size: clamp(22px, 6.5vw, 30px); }
   .hero__form-bar { grid-template-columns: 1fr; }
   .hero__mockup { max-width: 380px; }
   /* типы объектов — горизонтальный скролл на мобайле */
@@ -585,7 +588,6 @@ body.modal-open { overflow: hidden; }
   .case-form__row { grid-template-columns: 1fr; }
   .header__cta { display: none; }
   .header__inner { gap: 14px; }
-  .stat b { font-size: 38px; }
   .footer__inner { grid-template-columns: 1fr 1fr; }
 }
 
