@@ -312,7 +312,7 @@ ul { list-style: none; }
 .service p { color: var(--muted); font-size: 14.5px; }
 .services__cta { display: flex; justify-content: center; margin-top: 40px; }
 .services-cta-form { margin-top: 30px; }
-#types { padding-bottom: clamp(40px, 5vw, 60px); }
+#types { padding-top: clamp(40px, 5vw, 60px); padding-bottom: clamp(40px, 5vw, 60px); }
 #services { padding-top: clamp(40px, 5vw, 60px); padding-bottom: clamp(40px, 5vw, 64px); }
 
 /* ============ PROJECTS ============ */
