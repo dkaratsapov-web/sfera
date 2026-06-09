@@ -61,30 +61,68 @@
         </svg>
       </div>
 
-      <div class="container hero__inner">
-        <div class="hero__content">
-          <span class="eyebrow"><i></i> Проектирование под ключ с 2009 года</span>
-          <h1 class="hero__title">
-            Проектирование <span class="accent">коммерческой</span> недвижимости под ключ
-          </h1>
-          <p class="hero__subhead"><span class="accent">РНС</span></p>
-          <p class="hero__lead">
-            Промышленные, складские и торговые объекты: от эскиза и согласований
-            до рабочей документации и сопровождения строительства.
-          </p>
+      <div class="container">
+        <div class="hero__inner">
+          <div class="hero__content">
+            <span class="eyebrow"><i></i> Проектирование под ключ с 2009 года</span>
+            <h1 class="hero__title">
+              Проектирование <span class="accent">коммерческой</span> недвижимости под ключ
+            </h1>
+            <p class="hero__subhead"><span class="accent">РНС</span></p>
+            <p class="hero__lead">
+              Промышленные, складские и торговые объекты: от эскиза и согласований
+              до рабочей документации и сопровождения строительства.
+            </p>
 
-          <ul class="hero__utp-dots">
-            <li>Рабочая документация — <b>в подарок</b></li>
-            <li>От <b>15 дней</b></li>
-            <li>От проекта до получения <b>РНС</b> под ключ</li>
-          </ul>
+            <ul class="hero__utp-dots">
+              <li>Рабочая документация — <b>в подарок</b></li>
+              <li>От <b>15 дней</b></li>
+              <li>От проекта до получения <b>РНС</b> под ключ</li>
+            </ul>
+          </div>
+
+          <!-- Animated blueprint mockup -->
+          <div class="hero__mockup" aria-hidden="true">
+            <div class="mockup__grid"></div>
+            <svg class="mockup__svg" viewBox="0 0 480 470" fill="none">
+              <!-- ground -->
+              <path class="bp" pathLength="1" style="--d:0s"    d="M40 412 H440"/>
+              <!-- building body -->
+              <path class="bp" pathLength="1" style="--d:.15s" d="M120 412 V152 H360 V412"/>
+              <!-- roof / parapet -->
+              <path class="bp" pathLength="1" style="--d:.35s" d="M120 152 V126 H360 V152"/>
+              <path class="bp" pathLength="1" style="--d:.45s" d="M104 152 H376"/>
+              <!-- floor slabs -->
+              <path class="bp" pathLength="1" style="--d:.6s"  d="M120 218 H360"/>
+              <path class="bp" pathLength="1" style="--d:.72s" d="M120 284 H360"/>
+              <path class="bp" pathLength="1" style="--d:.84s" d="M120 350 H360"/>
+              <!-- mullions -->
+              <path class="bp" pathLength="1" style="--d:.98s" d="M180 152 V412"/>
+              <path class="bp" pathLength="1" style="--d:1.08s" d="M240 152 V412"/>
+              <path class="bp" pathLength="1" style="--d:1.18s" d="M300 152 V412"/>
+              <!-- entrance -->
+              <path class="bp bp--accent" pathLength="1" style="--d:1.34s" d="M206 412 V360 H274 V412"/>
+              <!-- dimension lines -->
+              <path class="bp" pathLength="1" style="--d:1.5s"  d="M84 126 V412 M78 132 L84 126 L90 132 M78 406 L84 412 L90 406"/>
+              <path class="bp" pathLength="1" style="--d:1.6s"  d="M120 440 H360 M126 434 L120 440 L126 446 M354 434 L360 440 L354 446"/>
+              <!-- corner / node dots -->
+              <circle class="mockup__dot" style="--d:1.7s" cx="120" cy="152" r="5"/>
+              <circle class="mockup__dot" style="--d:1.8s" cx="360" cy="152" r="5"/>
+              <circle class="mockup__dot" style="--d:1.9s" cx="240" cy="126" r="5"/>
+            </svg>
+            <span class="mockup__scan"></span>
+            <span class="mockup__chip mockup__chip--1"><i>✓</i> РНС под ключ</span>
+            <span class="mockup__chip mockup__chip--2"><i>⏱</i> от 15 дней</span>
+          </div>
         </div>
 
-        <!-- Lead form -->
-        <aside class="lead-card">
-          <h2 class="lead-card__title">Заполните форму</h2>
-          <p class="lead-card__sub">Перезвоним за 15 минут и бесплатно проконсультируем</p>
-          <form class="form" data-form="hero">
+        <!-- Horizontal lead form -->
+        <form class="hero__cta-form form" data-form="hero">
+          <div class="hero__form-bar">
+            <div class="hero__form-text">
+              <b>Бесплатная консультация</b>
+              <span>Перезвоним за 15 минут</span>
+            </div>
             <label class="field">
               <span>Номер телефона</span>
               <input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required />
@@ -93,13 +131,13 @@
               <span>Ваше имя</span>
               <input type="text" name="name" placeholder="Андрей" required />
             </label>
-            <button type="submit" class="btn btn--orange btn--block">Получить консультацию</button>
-            <label class="consent">
-              <input type="checkbox" required checked />
-              <span>Я даю согласие на <a href="#" data-todo>обработку персональных данных</a></span>
-            </label>
-          </form>
-        </aside>
+            <button type="submit" class="btn btn--orange">Получить консультацию</button>
+          </div>
+          <label class="consent">
+            <input type="checkbox" required checked />
+            <span>Я даю согласие на <a href="#" data-todo>обработку персональных данных</a></span>
+          </label>
+        </form>
       </div>
     </section>
 
@@ -112,13 +150,11 @@
           <span class="todo-tag">Нужны точные цифры от клиента</span>
         </div>
 
-        <div class="stats">
+        <div class="stats stats--row">
           <div class="stat"><b data-count="1500" data-suffix="+">1 500+</b><span>проектов создано</span></div>
-          <div class="stat"><b data-count="900" data-suffix="+">900+</b><span>из них реализовано</span></div>
-          <div class="stat"><b data-count="40" data-suffix="">40</b><span>рабочих дней на разработку проекта</span></div>
           <div class="stat"><b data-count="1" data-suffix=" млн м²">1 млн м²</b><span>площадь объектов за последний год</span></div>
           <div class="stat"><b data-count="90" data-suffix="+">90+</b><span>квалифицированных сотрудников</span></div>
-          <div class="stat"><b data-count="3" data-suffix="">3</b><span>офиса: Москва, Екатеринбург, Новосибирск</span></div>
+          <div class="stat"><b data-count="40" data-suffix="">40</b><span>рабочих дней на разработку проекта</span></div>
         </div>
       </div>
     </section>
