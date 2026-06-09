@@ -271,7 +271,7 @@ ul { list-style: none; }
 /* ============ STATS ============ */
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .stats--row { grid-template-columns: repeat(4, 1fr); }
-.stats--row .stat { padding: 22px 24px; }
+.stats--row .stat { padding: 22px 24px; text-align: center; }
 .stats--row .stat b { font-size: clamp(26px, 2.6vw, 40px); }
 .stat { background: #fff; padding: 26px 28px; transition: background .25s; }
 .stat:hover { background: var(--mist); }
