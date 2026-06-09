@@ -136,7 +136,7 @@ ul { list-style: none; }
 .section__desc { font-size: clamp(16px, 1.5vw, 19px); color: var(--muted); margin-top: 16px; }
 
 /* ============ HERO ============ */
-.hero { position: relative; padding: clamp(20px, 3vw, 44px) 0 clamp(48px, 6vw, 84px); overflow: hidden; background: #fff; }
+.hero { position: relative; padding: clamp(20px, 3vw, 44px) 0 clamp(28px, 3vw, 48px); overflow: hidden; background: #fff; }
 .hero__grid-bg {
   position: absolute; inset: 0; pointer-events: none;
   background-image: linear-gradient(rgba(43,54,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(43,54,255,.06) 1px, transparent 1px);
@@ -366,6 +366,20 @@ ul { list-style: none; }
 .case-gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 20px; }
 .case-gallery img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
 
+/* ============ TELEGRAM / MAX ============ */
+.tg { display: grid; grid-template-columns: 1.5fr .55fr; gap: 56px; align-items: center; }
+.tg__features { display: grid; gap: 30px; }
+.tg__item { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+.tg__ico { width: 50px; height: 50px; border-radius: 13px; border: 1px solid var(--line); display: grid; place-items: center; color: var(--indigo); flex-shrink: 0; }
+.tg__item h3 { font-family: var(--display); font-size: 20px; font-weight: 700; margin-bottom: 8px; line-height: 1.2; }
+.tg__item p { color: var(--muted); font-size: 15px; max-width: 580px; }
+.tg__qr { display: grid; gap: 18px; }
+.tg__card { display: grid; gap: 10px; justify-items: center; transition: transform .2s var(--ease); }
+.tg__card:hover { transform: translateY(-3px); }
+.tg__qrbox { width: 100%; max-width: 210px; aspect-ratio: 1; background: #0a0b12; border-radius: 18px; display: grid; place-items: center; overflow: hidden; box-shadow: var(--shadow-sm); }
+.tg__qrbox img { width: 100%; height: 100%; object-fit: contain; padding: 14px; }
+.tg__label { font-weight: 700; font-size: 13.5px; color: var(--text); }
+
 /* открытая форма в поп-апе кейса */
 .case-form { border-top: 1px solid var(--line); padding-top: 22px; }
 .case-form h4 { font-family: var(--display); font-size: 19px; font-weight: 700; margin-bottom: 14px; }
@@ -572,7 +586,8 @@ body.modal-open { overflow: hidden; }
 }
 
 @media (max-width: 860px) {
-  .audit, .about, .team, .final { grid-template-columns: 1fr; gap: 36px; }
+  .audit, .about, .team, .final, .tg { grid-template-columns: 1fr; gap: 36px; }
+  .tg__qr { grid-template-columns: 1fr 1fr; }
   .about__visual { order: -1; }
   .quiz__contacts, .quiz__options--grid { grid-template-columns: 1fr; }
   .hero__form-bar { grid-template-columns: 1fr 1fr; align-items: stretch; }
