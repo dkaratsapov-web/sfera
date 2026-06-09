@@ -17,6 +17,30 @@
     });
   }
 
+  /* ---------- Quiz modal ---------- */
+  var quizModal = document.getElementById('quizModal');
+  function openQuiz() {
+    if (!quizModal) return;
+    quizModal.hidden = false;
+    document.body.classList.add('modal-open');
+    if (nav) nav.classList.remove('is-open');
+    if (burger) burger.classList.remove('is-open');
+  }
+  function closeQuiz() {
+    if (!quizModal) return;
+    quizModal.hidden = true;
+    document.body.classList.remove('modal-open');
+  }
+  document.querySelectorAll('[data-quiz-open]').forEach(function (b) {
+    b.addEventListener('click', function (e) { e.preventDefault(); openQuiz(); });
+  });
+  document.querySelectorAll('[data-quiz-close]').forEach(function (b) {
+    b.addEventListener('click', closeQuiz);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && quizModal && !quizModal.hidden) closeQuiz();
+  });
+
   /* ---------- Toast ---------- */
   var toastEl = document.getElementById('toast');
   var toastTimer;
@@ -63,7 +87,8 @@
     function step(ts) {
       if (!start) start = ts;
       var p = Math.min((ts - start) / dur, 1);
-      var eased = 1 - Math.pow(1 - p, 3);
+      // ease-out expo — сильное замедление ближе к концу
+      var eased = p >= 1 ? 1 : 1 - Math.pow(2, -10 * p);
       var val = target * eased;
       var shown = isFloat ? val.toFixed(1) : Math.round(val).toLocaleString('ru-RU');
       el.textContent = shown + suffix;
