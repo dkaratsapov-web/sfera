@@ -318,8 +318,8 @@ ul { list-style: none; }
 .services__cta { display: flex; justify-content: center; margin-top: 40px; }
 .services-cta-form { margin-top: 30px; }
 #types { padding-top: clamp(40px, 5vw, 60px); padding-bottom: clamp(40px, 5vw, 60px); }
-#services { padding-top: clamp(40px, 5vw, 60px); padding-bottom: clamp(40px, 5vw, 60px); }
-#projects { padding-top: clamp(40px, 5vw, 60px); padding-bottom: clamp(40px, 5vw, 60px); }
+#services { padding-top: clamp(40px, 5vw, 60px); padding-bottom: clamp(20px, 2.5vw, 36px); }
+#projects { padding-top: clamp(20px, 2.5vw, 36px); padding-bottom: clamp(40px, 5vw, 60px); }
 #audit { padding-top: clamp(40px, 5vw, 60px); }
 
 /* ============ PROJECTS ============ */
