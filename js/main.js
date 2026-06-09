@@ -1,0 +1,206 @@
+/* ============================================================
+   СФЕРА — интерактив лендинга
+   ============================================================ */
+(function () {
+  'use strict';
+
+  /* ---------- Mobile nav ---------- */
+  var burger = document.getElementById('burger');
+  var nav = document.getElementById('nav');
+  if (burger && nav) {
+    burger.addEventListener('click', function () {
+      var open = nav.classList.toggle('is-open');
+      burger.classList.toggle('is-open', open);
+    });
+    nav.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A') { nav.classList.remove('is-open'); burger.classList.remove('is-open'); }
+    });
+  }
+
+  /* ---------- Toast ---------- */
+  var toastEl = document.getElementById('toast');
+  var toastTimer;
+  function toast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('is-show'); }, 3500);
+  }
+
+  /* ---------- Phone mask (light) ---------- */
+  function maskPhone(input) {
+    input.addEventListener('input', function () {
+      var d = input.value.replace(/\D/g, '');
+      if (d.startsWith('8')) d = '7' + d.slice(1);
+      if (!d.startsWith('7')) d = '7' + d;
+      d = d.slice(0, 11);
+      var out = '+7';
+      if (d.length > 1) out += ' (' + d.slice(1, 4);
+      if (d.length >= 4) out += ') ' + d.slice(4, 7);
+      if (d.length >= 7) out += '-' + d.slice(7, 9);
+      if (d.length >= 9) out += '-' + d.slice(9, 11);
+      input.value = out;
+    });
+  }
+  document.querySelectorAll('input[type="tel"]').forEach(maskPhone);
+
+  /* ---------- Forms (demo submit) ---------- */
+  document.querySelectorAll('form[data-form]').forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      toast('Спасибо! Заявка отправлена — мы скоро свяжемся с вами.');
+      form.reset();
+    });
+  });
+
+  /* ---------- Animated counters ---------- */
+  function animateCount(el) {
+    var target = parseFloat(el.getAttribute('data-count'));
+    var suffix = el.getAttribute('data-suffix') || '';
+    var dur = 1400, start = null;
+    var isFloat = target % 1 !== 0;
+    function step(ts) {
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      var val = target * eased;
+      var shown = isFloat ? val.toFixed(1) : Math.round(val).toLocaleString('ru-RU');
+      el.textContent = shown + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- Reveal + counters via IntersectionObserver ---------- */
+  var counted = new WeakSet();
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        en.target.classList.add('is-in');
+        en.target.querySelectorAll('[data-count]').forEach(function (c) {
+          if (!counted.has(c)) { counted.add(c); animateCount(c); }
+        });
+        io.unobserve(en.target);
+      });
+    }, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.section, .hero__mini-stats').forEach(function (s) {
+      s.classList.add('reveal');
+      io.observe(s);
+    });
+  } else {
+    document.querySelectorAll('[data-count]').forEach(animateCount);
+  }
+
+  /* ---------- FAQ: close siblings ---------- */
+  var faqItems = document.querySelectorAll('.faq__item');
+  faqItems.forEach(function (item) {
+    item.addEventListener('toggle', function () {
+      if (item.open) {
+        faqItems.forEach(function (o) { if (o !== item) o.open = false; });
+      }
+    });
+  });
+
+  /* ============================================================
+     QUIZ — многошаговый
+     ============================================================ */
+  var quiz = document.getElementById('quizApp');
+  if (quiz) {
+    var steps = Array.prototype.slice.call(quiz.querySelectorAll('.quiz__step[data-step]'));
+    var realSteps = steps.filter(function (s) { return s.getAttribute('data-step') !== 'done'; });
+    var doneStep = quiz.querySelector('[data-step="done"]');
+    var total = realSteps.length;
+    var bar = document.getElementById('quizBar');
+    var stepLabel = document.getElementById('quizStepLabel');
+    var btnNext = document.getElementById('quizNext');
+    var btnBack = document.getElementById('quizBack');
+    var navEl = document.getElementById('quizNav');
+    var current = 0;
+    var answers = {};
+
+    function isMulti(stepEl) { return stepEl.querySelector('[data-multi]') !== null; }
+    function isContacts(stepEl) { return stepEl.querySelector('.quiz__contacts') !== null; }
+
+    function validStep(idx) {
+      var s = realSteps[idx];
+      if (isContacts(s)) {
+        var phone = s.querySelector('input[name="phone"]');
+        return phone && phone.value.replace(/\D/g, '').length >= 11;
+      }
+      return !!answers[idx] && (!Array.isArray(answers[idx]) || answers[idx].length > 0);
+    }
+
+    function render() {
+      realSteps.forEach(function (s, i) { s.classList.toggle('is-active', i === current); });
+      doneStep.classList.remove('is-active');
+      var pct = ((current + 1) / total) * 100;
+      bar.style.width = pct + '%';
+      stepLabel.textContent = 'Шаг ' + (current + 1) + ' из ' + total;
+      btnBack.style.visibility = current === 0 ? 'hidden' : 'visible';
+      btnNext.textContent = current === total - 1 ? 'Отправить заявку →' : 'Далее →';
+      btnNext.disabled = !validStep(current);
+    }
+
+    // option clicks
+    realSteps.forEach(function (s, idx) {
+      s.querySelectorAll('.quiz-opt').forEach(function (opt) {
+        opt.addEventListener('click', function () {
+          if (isMulti(s)) {
+            opt.classList.toggle('is-selected');
+            answers[idx] = Array.prototype.slice.call(s.querySelectorAll('.quiz-opt.is-selected')).map(function (o) { return o.getAttribute('data-value'); });
+          } else {
+            s.querySelectorAll('.quiz-opt').forEach(function (o) { o.classList.remove('is-selected'); });
+            opt.classList.add('is-selected');
+            answers[idx] = opt.getAttribute('data-value');
+          }
+          btnNext.disabled = !validStep(current);
+        });
+      });
+      // contacts live validation
+      s.querySelectorAll('input, select').forEach(function (inp) {
+        inp.addEventListener('input', function () { btnNext.disabled = !validStep(current); });
+      });
+    });
+
+    btnNext.addEventListener('click', function () {
+      if (!validStep(current)) return;
+      if (current < total - 1) {
+        current++;
+        render();
+      } else {
+        // finish
+        var contacts = realSteps[current];
+        answers.name = (contacts.querySelector('input[name="name"]') || {}).value || '';
+        answers.phone = (contacts.querySelector('input[name="phone"]') || {}).value || '';
+        answers.time = (contacts.querySelector('select[name="time"]') || {}).value || '';
+        realSteps.forEach(function (s) { s.classList.remove('is-active'); });
+        bar.style.width = '100%';
+        stepLabel.textContent = 'Готово';
+        doneStep.classList.add('is-active');
+        navEl.style.display = 'none';
+        toast('Спасибо! Заявка из квиза отправлена.');
+        // console for demo
+        try { console.log('Quiz answers:', JSON.parse(JSON.stringify(answers))); } catch (e) {}
+      }
+    });
+
+    btnBack.addEventListener('click', function () {
+      if (current > 0) { current--; render(); }
+    });
+
+    render();
+  }
+
+  /* ---------- Header shadow on scroll ---------- */
+  var header = document.querySelector('.header');
+  var lastY = 0;
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY;
+    if (header) header.style.boxShadow = y > 10 ? '0 6px 24px -16px rgba(0,0,0,.4)' : 'none';
+    lastY = y;
+  }, { passive: true });
+
+})();
