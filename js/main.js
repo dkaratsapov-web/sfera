@@ -41,6 +41,48 @@
     if (e.key === 'Escape' && quizModal && !quizModal.hidden) closeQuiz();
   });
 
+  /* ---------- Types swipe hint (mobile) ---------- */
+  var typesScroll = document.querySelector('.types');
+  var typesHint = document.querySelector('.types__hint');
+  if (typesScroll && typesHint) {
+    typesScroll.addEventListener('scroll', function () { typesHint.classList.add('is-hidden'); }, { once: true, passive: true });
+  }
+
+  /* ---------- Case modal (портфолио) ---------- */
+  var caseModal = document.getElementById('caseModal');
+  function openCase(card) {
+    if (!caseModal) return;
+    var media = document.getElementById('caseMedia');
+    var g1 = card.getAttribute('data-g1') || '#3a47ff';
+    var g2 = card.getAttribute('data-g2') || '#7c4dff';
+    var img = card.getAttribute('data-img') || '';
+    var titleEl = card.querySelector('h3');
+    var full = card.querySelector('.project__full');
+    var tagEl = card.querySelector('.project__tag');
+    media.style.setProperty('--g1', g1);
+    media.style.setProperty('--g2', g2);
+    media.innerHTML = img ? '<img src="' + img + '" alt="" onerror="this.style.display=\'none\'">' : '';
+    var caseTag = document.getElementById('caseTag');
+    caseTag.textContent = tagEl ? tagEl.textContent : '';
+    caseTag.style.display = tagEl ? 'inline-block' : 'none';
+    document.getElementById('caseTitle').textContent = titleEl ? titleEl.textContent : '';
+    document.getElementById('caseBody').innerHTML = full ? full.innerHTML : '';
+    caseModal.scrollTop = 0;
+    caseModal.hidden = false;
+    document.body.classList.add('modal-open');
+  }
+  function closeCase() {
+    if (caseModal) { caseModal.hidden = true; document.body.classList.remove('modal-open'); }
+  }
+  document.querySelectorAll('[data-case-open]').forEach(function (card) {
+    card.addEventListener('click', function () { openCase(card); });
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCase(card); }
+    });
+  });
+  document.querySelectorAll('[data-case-close]').forEach(function (b) { b.addEventListener('click', closeCase); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && caseModal && !caseModal.hidden) closeCase(); });
+
   /* ---------- Toast ---------- */
   var toastEl = document.getElementById('toast');
   var toastTimer;
