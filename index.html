@@ -84,45 +84,113 @@
           <!-- Animated blueprint mockup -->
           <div class="hero__mockup" aria-hidden="true">
             <div class="mockup__grid"></div>
-            <svg class="mockup__svg" viewBox="0 0 480 470" fill="none">
-              <!-- ground -->
-              <path class="bp" pathLength="1" style="--d:0s"    d="M40 412 H440"/>
-              <!-- building body -->
-              <path class="bp" pathLength="1" style="--d:.15s" d="M120 412 V152 H360 V412"/>
-              <!-- roof / parapet -->
-              <path class="bp" pathLength="1" style="--d:.35s" d="M120 152 V126 H360 V152"/>
-              <path class="bp" pathLength="1" style="--d:.45s" d="M104 152 H376"/>
+            <svg class="mockup__svg" viewBox="0 0 520 540" fill="none">
+              <!-- sheet crop marks -->
+              <path class="bp bp--thin" pathLength="1" style="--d:0s" d="M28 44 V28 H44 M476 28 H492 V44 M28 496 V512 H44 M476 512 H492 V496"/>
+
+              <!-- glazing tint (under structure) -->
+              <rect class="glass" style="--d:1.5s" x="150" y="130" width="240" height="300"/>
+              <polygon class="glass glass--hl" style="--d:1.65s" points="170,130 250,130 150,310 150,230"/>
+              <rect class="glass glass--lit" style="--d:1.8s;--dp:0s"  x="153" y="193" width="54" height="54"/>
+              <rect class="glass glass--lit" style="--d:1.95s;--dp:1.3s" x="273" y="313" width="54" height="54"/>
+              <rect class="glass glass--lit" style="--d:2.05s;--dp:.6s" x="213" y="253" width="54" height="54"/>
+              <rect class="glass glass--lit" style="--d:2.15s;--dp:1.9s" x="333" y="193" width="54" height="54"/>
+
+              <!-- ground + soil hatch -->
+              <path class="bp" pathLength="1" style="--d:0s" d="M104 430 H432"/>
+              <path class="bp bp--thin" pathLength="1" style="--d:1s" d="M120 430 l-8 9 M150 430 l-8 9 M180 430 l-8 9 M210 430 l-8 9 M240 430 l-8 9 M270 430 l-8 9 M300 430 l-8 9 M330 430 l-8 9 M360 430 l-8 9 M390 430 l-8 9 M420 430 l-8 9"/>
+
+              <!-- parapet + roof line -->
+              <path class="bp" pathLength="1" style="--d:.1s" d="M150 130 V118 H390 V130"/>
+              <path class="bp" pathLength="1" style="--d:.12s" d="M150 130 H390"/>
+              <!-- rooftop unit + antenna -->
+              <path class="bp bp--thin" pathLength="1" style="--d:.85s" d="M248 118 V102 H300 V118 M262 102 V118 M281 102 V118"/>
+              <path class="bp bp--thin" pathLength="1" style="--d:.9s" d="M340 118 V92"/>
+
+              <!-- columns -->
+              <path class="bp" pathLength="1" style="--d:.15s" d="M150 118 V430"/>
+              <path class="bp" pathLength="1" style="--d:.22s" d="M210 118 V430"/>
+              <path class="bp" pathLength="1" style="--d:.29s" d="M270 118 V430"/>
+              <path class="bp" pathLength="1" style="--d:.36s" d="M330 118 V430"/>
+              <path class="bp" pathLength="1" style="--d:.43s" d="M390 118 V430"/>
               <!-- floor slabs -->
-              <path class="bp" pathLength="1" style="--d:.6s"  d="M120 218 H360"/>
-              <path class="bp" pathLength="1" style="--d:.72s" d="M120 284 H360"/>
-              <path class="bp" pathLength="1" style="--d:.84s" d="M120 350 H360"/>
-              <!-- mullions -->
-              <path class="bp" pathLength="1" style="--d:.98s" d="M180 152 V412"/>
-              <path class="bp" pathLength="1" style="--d:1.08s" d="M240 152 V412"/>
-              <path class="bp" pathLength="1" style="--d:1.18s" d="M300 152 V412"/>
+              <path class="bp" pathLength="1" style="--d:.5s"  d="M150 190 H390"/>
+              <path class="bp" pathLength="1" style="--d:.58s" d="M150 250 H390"/>
+              <path class="bp" pathLength="1" style="--d:.66s" d="M150 310 H390"/>
+              <path class="bp" pathLength="1" style="--d:.74s" d="M150 370 H390"/>
+
               <!-- entrance -->
-              <path class="bp bp--accent" pathLength="1" style="--d:1.34s" d="M206 412 V360 H274 V412"/>
-              <!-- dimension lines -->
-              <path class="bp" pathLength="1" style="--d:1.5s"  d="M84 126 V412 M78 132 L84 126 L90 132 M78 406 L84 412 L90 406"/>
-              <path class="bp" pathLength="1" style="--d:1.6s"  d="M120 440 H360 M126 434 L120 440 L126 446 M354 434 L360 440 L354 446"/>
-              <!-- corner / node dots -->
-              <circle class="mockup__dot" style="--d:1.7s" cx="120" cy="152" r="5"/>
-              <circle class="mockup__dot" style="--d:1.8s" cx="360" cy="152" r="5"/>
-              <circle class="mockup__dot" style="--d:1.9s" cx="240" cy="126" r="5"/>
+              <path class="bp bp--accent" pathLength="1" style="--d:.95s" d="M245 430 V388 H295 V430 M270 388 V430"/>
+              <path class="bp bp--thin" pathLength="1" style="--d:1s" d="M233 434 H307"/>
+              <circle class="mockup__dot" style="--d:1.05s" cx="262" cy="411" r="3"/>
+              <circle class="mockup__dot" style="--d:1.08s" cx="278" cy="411" r="3"/>
+
+              <!-- axis grid bubbles -->
+              <g class="lbl-group">
+                <path class="bp bp--thin" pathLength="1" style="--d:1s" d="M150 103 V118 M210 103 V118 M270 103 V118 M330 103 V118 M390 103 V118"/>
+                <circle class="bp bp--thin axis-bub" pathLength="1" style="--d:1.05s" cx="150" cy="92" r="11"/>
+                <circle class="bp bp--thin axis-bub" pathLength="1" style="--d:1.1s"  cx="210" cy="92" r="11"/>
+                <circle class="bp bp--thin axis-bub" pathLength="1" style="--d:1.15s" cx="270" cy="92" r="11"/>
+                <circle class="bp bp--thin axis-bub" pathLength="1" style="--d:1.2s"  cx="330" cy="92" r="11"/>
+                <circle class="bp bp--thin axis-bub" pathLength="1" style="--d:1.25s" cx="390" cy="92" r="11"/>
+                <text class="lbl lbl--axis" style="--d:1.4s" x="150" y="96" text-anchor="middle">1</text>
+                <text class="lbl lbl--axis" style="--d:1.45s" x="210" y="96" text-anchor="middle">2</text>
+                <text class="lbl lbl--axis" style="--d:1.5s" x="270" y="96" text-anchor="middle">3</text>
+                <text class="lbl lbl--axis" style="--d:1.55s" x="330" y="96" text-anchor="middle">4</text>
+                <text class="lbl lbl--axis" style="--d:1.6s" x="390" y="96" text-anchor="middle">5</text>
+              </g>
+
+              <!-- vertical dimension -->
+              <path class="bp bp--thin" pathLength="1" style="--d:1.3s" d="M150 130 H118 M150 430 H118 M120 136 V424 M120 136 L116 144 M120 136 L124 144 M120 424 L116 416 M120 424 L124 416 M116 190 H124 M116 250 H124 M116 310 H124 M116 370 H124"/>
+              <text class="lbl" style="--d:1.7s" transform="rotate(-90 104 280)" x="104" y="280" text-anchor="middle">18,0 м</text>
+              <!-- horizontal dimension -->
+              <path class="bp bp--thin" pathLength="1" style="--d:1.4s" d="M150 432 V476 M390 432 V476 M156 470 H384 M156 470 L164 466 M156 470 L164 474 M384 470 L376 466 M384 470 L376 474 M210 466 V474 M270 466 V474 M330 466 V474"/>
+              <text class="lbl" style="--d:1.75s" x="270" y="464" text-anchor="middle">24,0 м</text>
+
+              <!-- leader callout -->
+              <path class="bp bp--thin" pathLength="1" style="--d:1.6s" d="M390 168 H446 V150"/>
+              <circle class="mockup__dot" style="--d:1.65s" cx="390" cy="168" r="3.5"/>
+              <text class="lbl" style="--d:1.85s" x="448" y="144" text-anchor="end">витражный фасад</text>
+
+              <!-- title block -->
+              <path class="bp bp--thin" pathLength="1" style="--d:1.7s" d="M356 486 H474 V526 H356 Z M356 504 H474 M414 504 V526"/>
+              <text class="lbl lbl--sm lbl--axis" style="--d:1.95s" x="362" y="499">СФЕРА</text>
+              <text class="lbl lbl--sm" style="--d:2s" x="362" y="519">ФАСАД 1–5</text>
+              <text class="lbl lbl--sm" style="--d:2.05s" x="420" y="519">ЛИСТ 1</text>
+
+              <!-- compass -->
+              <g>
+                <circle class="bp bp--thin" pathLength="1" style="--d:.2s" cx="66" cy="92" r="20"/>
+                <g class="compass-needle">
+                  <polygon class="compass-n" points="66,74 60,92 66,86 72,92"/>
+                  <polygon class="compass-s" points="66,110 60,92 66,98 72,92"/>
+                </g>
+                <text class="lbl lbl--sm lbl--axis" style="--d:1.4s" x="66" y="68" text-anchor="middle">С</text>
+              </g>
+
+              <!-- node dots -->
+              <circle class="mockup__dot" style="--d:1.1s" cx="150" cy="130" r="5"/>
+              <circle class="mockup__dot" style="--d:1.15s" cx="390" cy="130" r="5"/>
+              <circle class="mockup__dot" style="--d:1.2s" cx="270" cy="118" r="5"/>
+              <circle class="mockup__dot" style="--d:1.25s" cx="340" cy="90" r="4.5"/>
+
+              <!-- plotter pen -->
+              <circle class="mockup__pen" cx="150" cy="118" r="5"/>
             </svg>
             <span class="mockup__scan"></span>
             <span class="mockup__chip mockup__chip--1"><i>✓</i> РНС под ключ</span>
             <span class="mockup__chip mockup__chip--2"><i>⏱</i> от 15 дней</span>
+            <span class="mockup__chip mockup__chip--3"><i>★</i> 1 500+ проектов</span>
           </div>
         </div>
 
-        <!-- Horizontal lead form -->
+        <!-- Lead form -->
         <form class="hero__cta-form form" data-form="hero">
+          <div class="hero__form-head">
+            <b>Бесплатная консультация</b>
+            <span>Перезвоним за 15 минут и бесплатно проконсультируем</span>
+          </div>
           <div class="hero__form-bar">
-            <div class="hero__form-text">
-              <b>Бесплатная консультация</b>
-              <span>Перезвоним за 15 минут</span>
-            </div>
             <label class="field">
               <span>Номер телефона</span>
               <input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required />
