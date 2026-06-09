@@ -275,7 +275,7 @@ ul { list-style: none; }
 .stats--row .stat b { font-size: clamp(26px, 2.6vw, 40px); }
 .stat { background: #fff; padding: 26px 28px; transition: background .25s; }
 .stat:hover { background: var(--mist); }
-.stat b { display: block; font-family: var(--display); font-size: clamp(32px, 4vw, 50px); font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+.stat b { display: block; font-family: var(--display); font-size: clamp(32px, 4vw, 50px); font-weight: 700; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
 .stat span { display: block; color: var(--muted); font-size: 14.5px; margin-top: 12px; }
 
 /* ============ TYPES ============ */
