@@ -352,8 +352,35 @@ ul { list-style: none; }
 .toast.is-show { transform: translate(-50%, 0); }
 
 /* ============ Reveal animation ============ */
-.reveal { opacity: 0; transform: translateY(28px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.reveal { opacity: 0; transform: translateY(36px); transition: opacity .85s var(--ease), transform .85s var(--ease); }
 .reveal.is-in { opacity: 1; transform: none; }
+
+/* staggered card reveal — карточки появляются каскадом */
+.type-card, .service, .project, .stage, .team__list li, .faq__item { opacity: 0; }
+.is-in .type-card,
+.is-in .service,
+.is-in .project,
+.is-in .stage,
+.is-in .team__list li,
+.is-in .faq__item {
+  opacity: 1;
+  animation: rise .65s var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * 75ms);
+}
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+
+/* мягкие переходы между блоками — растворяем границы тёмных секций */
+.section--dark, .section--final, .section--audit { position: relative; }
+.section--dark::before,
+.section--final::before,
+.section--audit::before {
+  content: ''; position: absolute; top: -1px; left: 0; right: 0; height: 84px;
+  background: linear-gradient(180deg, var(--mist), transparent);
+  pointer-events: none; z-index: 0;
+}
+.section--dark > .container,
+.section--final > .container,
+.section--audit > .container { position: relative; z-index: 1; }
 
 /* ============================================================
    RESPONSIVE
