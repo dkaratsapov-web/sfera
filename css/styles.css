@@ -288,7 +288,7 @@ ul { list-style: none; }
 .type-card__photo { position: relative; aspect-ratio: 16 / 10; background: linear-gradient(135deg, var(--g1, #3a47ff), var(--g2, #7c4dff)); overflow: hidden; }
 .type-card__photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .45s var(--ease); }
 .type-card:hover .type-card__photo img { transform: scale(1.06); }
-.type-card__photo::after { content: 'нужно фото'; position: absolute; bottom: 10px; right: 10px; font-size: 10.5px; font-weight: 700; color: #fff; background: rgba(0,0,0,.4); padding: 4px 9px; border-radius: 6px; letter-spacing: .04em; }
+.type-card__photo::after { content: none; position: absolute; bottom: 10px; right: 10px; font-size: 10.5px; font-weight: 700; color: #fff; background: rgba(0,0,0,.4); padding: 4px 9px; border-radius: 6px; letter-spacing: .04em; }
 .type-card__body { padding: 22px 24px 26px; }
 .type-card h3 { font-family: var(--display); font-size: 20px; font-weight: 600; color: var(--ink); margin-bottom: 10px; }
 .type-card p { color: var(--muted); font-size: 14.5px; }
@@ -325,7 +325,7 @@ ul { list-style: none; }
   background: linear-gradient(135deg, var(--g1, #3a47ff), var(--g2, #7c4dff));
   position: relative;
 }
-.project__img::after { content: 'нужно фото'; position: absolute; bottom: 12px; right: 12px; font-size: 10.5px; font-weight: 700; background: rgba(0,0,0,.35); padding: 4px 9px; border-radius: 6px; letter-spacing: .04em; }
+.project__img::after { content: none; position: absolute; bottom: 12px; right: 12px; font-size: 10.5px; font-weight: 700; background: rgba(0,0,0,.35); padding: 4px 9px; border-radius: 6px; letter-spacing: .04em; }
 .project__body { padding: 24px 26px; }
 .project__body h3 { font-family: var(--display); font-size: 20px; font-weight: 600; margin-bottom: 14px; }
 .project__body ul { display: flex; flex-direction: column; gap: 9px; }
@@ -435,7 +435,7 @@ body.modal-open { overflow: hidden; }
   background: linear-gradient(135deg, #2b36ff, #11163a); color: rgba(255,255,255,.7); font-weight: 700; letter-spacing: .05em;
   position: relative;
 }
-.team__photo::after { content: 'нужно фото'; position: absolute; bottom: 14px; right: 14px; font-size: 11px; font-weight: 700; background: rgba(0,0,0,.35); padding: 5px 10px; border-radius: 6px; }
+.team__photo::after { content: none; position: absolute; bottom: 14px; right: 14px; font-size: 11px; font-weight: 700; background: rgba(0,0,0,.35); padding: 5px 10px; border-radius: 6px; }
 .team__list { display: grid; gap: 4px; margin: 24px 0 28px; }
 .team__list li { display: grid; grid-template-columns: 70px 1fr; align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .team__list b { font-family: var(--display); font-size: 34px; font-weight: 700; color: var(--indigo); line-height: 1; }
