@@ -72,6 +72,15 @@
     requestAnimationFrame(step);
   }
 
+  /* ---------- Stagger index for cascading card reveal ---------- */
+  ['.types', '.services', '.projects', '.stages', '.team__list', '.faq'].forEach(function (sel) {
+    document.querySelectorAll(sel).forEach(function (group) {
+      Array.prototype.forEach.call(group.children, function (ch, i) {
+        ch.style.setProperty('--i', i % 8);
+      });
+    });
+  });
+
   /* ---------- Reveal + counters via IntersectionObserver ---------- */
   var counted = new WeakSet();
   if ('IntersectionObserver' in window) {
@@ -91,6 +100,7 @@
       io.observe(s);
     });
   } else {
+    document.querySelectorAll('.section').forEach(function (s) { s.classList.add('is-in'); });
     document.querySelectorAll('[data-count]').forEach(animateCount);
   }
 
