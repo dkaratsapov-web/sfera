@@ -456,8 +456,12 @@ ul { list-style: none; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
 
-/* мягкие переходы между блоками — тонкий разделитель между секциями */
-.section + .section, .hero + .section { border-top: 1px solid var(--line); }
+/* мягкий размытый переход в конце hero (без жёстких линий между секциями) */
+.hero::after {
+  content: ''; position: absolute; left: 7%; right: 7%; bottom: 0; height: 3px;
+  background: linear-gradient(90deg, transparent, rgba(43,54,255,.20), rgba(255,90,31,.16), transparent);
+  filter: blur(2px); pointer-events: none; z-index: 0;
+}
 
 /* ============================================================
    RESPONSIVE
