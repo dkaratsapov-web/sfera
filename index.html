@@ -219,7 +219,7 @@
 
         <div class="stats stats--row">
           <div class="stat"><b data-count="1500" data-suffix="+">1 500+</b><span>проектов создано</span></div>
-          <div class="stat"><b data-count="1" data-suffix=" млн м²">1 млн м²</b><span>площадь объектов за последний год</span></div>
+          <div class="stat"><b data-count="1000000" data-suffix=" м²">1 000 000 м²</b><span>площадь объектов за последний год</span></div>
           <div class="stat"><b data-count="90" data-suffix="+">90+</b><span>квалифицированных сотрудников</span></div>
           <div class="stat"><b data-count="40" data-suffix="">40</b><span>рабочих дней на разработку проекта</span></div>
         </div>
@@ -325,9 +325,21 @@
           <a class="service" href="#lead"><span class="service__num">05</span><h3>Сопровождение проекта</h3><p>Согласования, экспертиза, авторский надзор на стройке.</p></a>
           <a class="service" href="#lead"><span class="service__num">06</span><h3>Строительство</h3><p>Реализация объекта под ключ и контроль качества работ.</p></a>
         </div>
-        <div class="services__cta">
-          <a href="#lead" class="btn btn--primary">Отправить заявку</a>
-        </div>
+        <form class="hero__cta-form form services-cta-form" data-form="services">
+          <div class="hero__form-head">
+            <b>Бесплатная консультация</b>
+            <span>Перезвоним за 15 минут и бесплатно проконсультируем</span>
+          </div>
+          <div class="hero__form-bar">
+            <label class="field"><span>Номер телефона</span><input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required /></label>
+            <label class="field"><span>Ваше имя</span><input type="text" name="name" placeholder="Андрей" required /></label>
+            <button type="submit" class="btn btn--orange">Получить консультацию</button>
+          </div>
+          <label class="consent">
+            <input type="checkbox" required checked />
+            <span>Я даю согласие на <a href="#" data-todo>обработку персональных данных</a></span>
+          </label>
+        </form>
       </div>
     </section>
 
