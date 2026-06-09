@@ -48,6 +48,14 @@
     typesScroll.addEventListener('scroll', function () { typesHint.classList.add('is-hidden'); }, { once: true, passive: true });
   }
 
+  /* ---------- Pause hero animations when offscreen (perf) ---------- */
+  var heroEl = document.querySelector('.hero');
+  if (heroEl && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      heroEl.classList.toggle('hero--paused', !es[0].isIntersecting);
+    }, { threshold: 0 }).observe(heroEl);
+  }
+
   /* ---------- Case modal (портфолио) ---------- */
   var caseModal = document.getElementById('caseModal');
   function openCase(card) {
@@ -162,7 +170,7 @@
       });
     }, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' });
 
-    document.querySelectorAll('.section, .hero__mini-stats').forEach(function (s) {
+    document.querySelectorAll('.section').forEach(function (s) {
       s.classList.add('reveal');
       io.observe(s);
     });
