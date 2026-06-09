@@ -362,6 +362,15 @@ ul { list-style: none; }
 .case-check { display: grid; gap: 7px; padding: 0; }
 .case-check li { position: relative; padding-left: 26px; font-size: 14.8px; line-height: 1.5; color: var(--text); }
 .case-check li::before { content: '✓'; position: absolute; left: 0; top: 0; color: var(--orange); font-weight: 800; }
+
+/* открытая форма в поп-апе кейса */
+.case-form { border-top: 1px solid var(--line); padding-top: 22px; }
+.case-form h4 { font-family: var(--display); font-size: 19px; font-weight: 700; margin-bottom: 14px; }
+.case-form__row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; }
+.case-form input { font-family: var(--font); font-size: 15px; color: var(--text); padding: 13px 15px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; width: 100%; transition: border-color .2s, box-shadow .2s; }
+.case-form input:focus { outline: none; border-color: var(--indigo); box-shadow: 0 0 0 4px rgba(43,54,255,.12); }
+.case-form .btn { height: 50px; white-space: nowrap; }
+.consent--sm { margin-top: 12px; font-size: 12px; }
 .project__img {
   aspect-ratio: 16/10; display: flex; align-items: center; justify-content: center;
   font-weight: 700; color: rgba(255,255,255,.85); font-size: 15px; letter-spacing: .05em;
@@ -584,6 +593,7 @@ body.modal-open { overflow: hidden; }
   .types__form { flex-direction: column; }
   .types__form .field { width: 100%; }
   .case-specs { grid-template-columns: 1fr; }
+  .case-form__row { grid-template-columns: 1fr; }
   .header__cta { display: none; }
   .header__inner { gap: 14px; }
   .stat b { font-size: 38px; }
