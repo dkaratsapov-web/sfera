@@ -289,7 +289,7 @@ ul { list-style: none; }
 .types__form .btn { white-space: nowrap; height: 52px; }
 
 /* подсказка «листайте» (только мобайл) */
-.types__hint { display: none; }
+.scroll-hint { display: none; }
 @keyframes swipeHint { 0%, 100% { transform: translateX(0); opacity: .55; } 50% { transform: translateX(7px); opacity: 1; } }
 
 /* ============ SERVICES ============ */
@@ -318,10 +318,10 @@ ul { list-style: none; }
 .project__more { display: inline-block; margin-top: auto; padding-top: 14px; color: var(--indigo); font-weight: 700; font-size: 14px; }
 
 /* Case modal (портфолио) */
-.case-modal { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px; }
+.case-modal { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px; }
 .case-modal[hidden] { display: none; }
 .case-modal__overlay { position: absolute; inset: 0; background: rgba(8,10,25,.55); backdrop-filter: blur(3px); animation: fadeIn .25s ease; }
-.case-modal__dialog { position: relative; width: 100%; max-width: 880px; max-height: 92vh; overflow-y: auto; overflow-x: hidden; background: #fff; border-radius: 24px; box-shadow: 0 40px 90px -30px rgba(10,12,40,.6); animation: modalIn .3s var(--ease); }
+.case-modal__dialog { position: relative; width: 100%; max-width: min(880px, 100%); max-height: 92vh; overflow-y: auto; overflow-x: hidden; background: #fff; border-radius: 24px; box-shadow: 0 40px 90px -30px rgba(10,12,40,.6); animation: modalIn .3s var(--ease); }
 .case-modal__close { position: absolute; top: 16px; right: 16px; width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); font-size: 24px; line-height: 1; color: var(--ink); cursor: pointer; z-index: 2; box-shadow: var(--shadow-sm); }
 .case-modal__close:hover { background: #fff; }
 .case-modal__media { aspect-ratio: 16 / 8; background: linear-gradient(135deg, var(--g1, #3a47ff), var(--g2, #7c4dff)); position: relative; }
@@ -396,10 +396,10 @@ ul { list-style: none; }
 
 
 /* Quiz modal */
-.quiz-modal { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px; }
+.quiz-modal { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px; }
 .quiz-modal[hidden] { display: none; }
 .quiz-modal__overlay { position: absolute; inset: 0; background: rgba(8,10,25,.55); backdrop-filter: blur(3px); animation: fadeIn .25s ease; }
-.quiz-modal__dialog { position: relative; width: 100%; max-width: 780px; max-height: 92vh; overflow-y: auto; background: #fff; border-radius: 24px; padding: clamp(24px,4vw,40px); box-shadow: 0 40px 90px -30px rgba(10,12,40,.6); animation: modalIn .3s var(--ease); }
+.quiz-modal__dialog { position: relative; width: 100%; max-width: min(780px, 100%); max-height: 92vh; overflow-y: auto; overflow-x: hidden; background: #fff; border-radius: 24px; padding: clamp(22px,4vw,40px); box-shadow: 0 40px 90px -30px rgba(10,12,40,.6); animation: modalIn .3s var(--ease); }
 .quiz-modal__close { position: absolute; top: 16px; right: 16px; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 24px; line-height: 1; color: var(--muted); cursor: pointer; transition: .2s; z-index: 2; }
 .quiz-modal__close:hover { background: var(--mist); color: var(--ink); border-color: var(--ink); }
 .quiz-modal__head { margin-bottom: 26px; padding-right: 44px; }
@@ -567,20 +567,22 @@ body.modal-open { overflow: hidden; }
 
 @media (max-width: 640px) {
   .container { padding: 0 18px; }
-  .types, .services, .projects, .stages { grid-template-columns: 1fr; }
   .stats, .stats--row { grid-template-columns: 1fr 1fr; }
   .stats--row .stat { padding: 16px 12px; }
   .stats--row .stat b { font-size: clamp(22px, 6.5vw, 30px); }
   .hero__form-bar { grid-template-columns: 1fr; }
   .hero__mockup { max-width: 380px; }
-  /* типы объектов — горизонтальный скролл на мобайле */
-  .types { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; padding-bottom: 10px; margin-right: -18px; padding-right: 18px; scrollbar-width: none; }
-  .types::-webkit-scrollbar { display: none; }
-  .types > .type-card { flex: 0 0 82%; scroll-snap-align: start; }
-  .types__hint { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 13px; font-weight: 700; color: var(--indigo); transition: opacity .4s ease; }
-  .types__hint.is-hidden { opacity: 0; pointer-events: none; }
-  .types__hint i { width: 22px; height: 16px; position: relative; }
-  .types__hint i::before { content: '→'; position: absolute; left: 0; top: -2px; font-size: 17px; animation: swipeHint 1.3s ease-in-out infinite; }
+  /* карточные блоки — горизонтальный скролл на мобайле */
+  .types, .services, .projects, .stages {
+    display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch; padding-bottom: 10px; margin-right: -18px; padding-right: 18px; scrollbar-width: none;
+  }
+  .types::-webkit-scrollbar, .services::-webkit-scrollbar, .projects::-webkit-scrollbar, .stages::-webkit-scrollbar { display: none; }
+  .types > *, .services > *, .projects > *, .stages > * { flex: 0 0 80%; scroll-snap-align: start; }
+  .scroll-hint { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 13px; font-weight: 700; color: var(--indigo); transition: opacity .4s ease; }
+  .scroll-hint.is-hidden { opacity: 0; pointer-events: none; }
+  .scroll-hint i { width: 22px; height: 16px; position: relative; }
+  .scroll-hint i::before { content: '→'; position: absolute; left: 0; top: -2px; font-size: 17px; animation: swipeHint 1.3s ease-in-out infinite; }
   .types__cta { flex-direction: column; align-items: stretch; }
   .types__form { flex-direction: column; }
   .types__form .field { width: 100%; }
@@ -589,6 +591,12 @@ body.modal-open { overflow: hidden; }
   .header__cta { display: none; }
   .header__inner { gap: 14px; }
   .footer__inner { grid-template-columns: 1fr 1fr; }
+  .case-modal, .quiz-modal { padding: 10px; }
+  .case-modal__dialog, .quiz-modal__dialog { border-radius: 18px; max-height: 94vh; }
+  .case-modal__content { padding: 22px 18px; }
+  .quiz-modal__dialog { padding: 22px 18px; }
+  .case-modal__media { aspect-ratio: 16 / 10; }
+  .case-modal__close { width: 38px; height: 38px; top: 12px; right: 12px; font-size: 22px; }
 }
 
 /* Mobile nav drawer */
