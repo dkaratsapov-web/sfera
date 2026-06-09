@@ -578,7 +578,20 @@
           <span class="case-modal__tag" id="caseTag"></span>
           <h3 id="caseTitle"></h3>
           <div class="case-body" id="caseBody"></div>
-          <a href="#lead" class="btn btn--orange" data-case-close>Обсудить похожий проект</a>
+          <div class="case-form">
+            <h4>Обсудить похожий проект</h4>
+            <form class="form" data-form="case">
+              <div class="case-form__row">
+                <input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required />
+                <input type="text" name="name" placeholder="Ваше имя" />
+                <button type="submit" class="btn btn--orange">Отправить</button>
+              </div>
+              <label class="consent consent--sm">
+                <input type="checkbox" required checked />
+                <span>Согласие на <a href="#" data-todo>обработку персональных данных</a></span>
+              </label>
+            </form>
+          </div>
         </div>
       </div>
     </div>
