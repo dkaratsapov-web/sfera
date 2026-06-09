@@ -58,7 +58,7 @@
   function animateCount(el) {
     var target = parseFloat(el.getAttribute('data-count'));
     var suffix = el.getAttribute('data-suffix') || '';
-    var dur = 1400, start = null;
+    var dur = 4000, start = null;
     var isFloat = target % 1 !== 0;
     function step(ts) {
       if (!start) start = ts;
