@@ -32,7 +32,7 @@
         <a href="#types">Объекты</a>
         <a href="#services">Услуги</a>
         <a href="#projects">Проекты</a>
-        <a href="#quiz">Расчёт</a>
+        <a href="#" data-quiz-open>Расчёт</a>
         <a href="#stages">Этапы</a>
         <a href="#faq">Вопросы</a>
       </nav>
@@ -212,9 +212,8 @@
     <section class="section section--stats" id="why">
       <div class="container">
         <div class="section__head">
-          <h2 class="h2">Почему выбирают «Сферу»</h2>
+          <h2 class="h2">Почему выбирают Нас</h2>
           <p class="section__desc">Цифры, за которыми стоят реальные сданные объекты и довольные заказчики.</p>
-          <span class="todo-tag">Нужны точные цифры от клиента</span>
         </div>
 
         <div class="stats stats--row">
@@ -413,10 +412,12 @@
       </div>
     </section>
 
-    <!-- ============ 7. QUIZ (key block) ============ -->
-    <section class="section section--quiz" id="quiz">
-      <div class="container">
-        <div class="section__head">
+    <!-- ============ QUIZ MODAL ============ -->
+    <div class="quiz-modal" id="quizModal" hidden>
+      <div class="quiz-modal__overlay" data-quiz-close></div>
+      <div class="quiz-modal__dialog" role="dialog" aria-modal="true" aria-label="Расчёт стоимости проекта">
+        <button class="quiz-modal__close" type="button" data-quiz-close aria-label="Закрыть">×</button>
+        <div class="quiz-modal__head">
           <h2 class="h2">Рассчитайте стоимость проекта за 1–3 дня</h2>
           <p class="section__desc">Ответьте на несколько вопросов — подготовим персональный расчёт и пошаговое руководство.</p>
         </div>
@@ -491,7 +492,13 @@
           </div>
         </div>
       </div>
-    </section>
+    </div>
+
+    <!-- Quiz launcher (desktop, bottom-left) -->
+    <button class="quiz-fab" type="button" data-quiz-open aria-label="Рассчитать стоимость проекта">
+      <span class="quiz-fab__ico">🧮</span>
+      <span class="quiz-fab__txt">Рассчитать стоимость<small>проекта за 1–3 дня</small></span>
+    </button>
 
     <!-- ============ 8. ABOUT ============ -->
     <section class="section" id="about">
@@ -617,7 +624,7 @@
         <a href="#types">Объекты</a>
         <a href="#services">Услуги</a>
         <a href="#projects">Проекты</a>
-        <a href="#quiz">Расчёт стоимости</a>
+        <a href="#" data-quiz-open>Расчёт стоимости</a>
         <a href="#faq">Вопросы</a>
       </div>
       <div class="footer__col">
