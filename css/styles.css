@@ -589,6 +589,7 @@ body.modal-open { overflow: hidden; }
   .case-specs { grid-template-columns: 1fr; }
   .case-form__row { grid-template-columns: 1fr; }
   .header__cta { display: none; }
+  .burger { margin-left: auto; }
   .header__inner { gap: 14px; }
   .footer__inner { grid-template-columns: 1fr 1fr; }
   .case-modal, .quiz-modal { padding: 10px; }
