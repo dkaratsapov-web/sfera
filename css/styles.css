@@ -558,7 +558,7 @@ body.modal-open { overflow: hidden; }
 @media (max-width: 860px) {
   .audit, .about, .team, .final, .tg { grid-template-columns: 1fr; gap: 36px; }
   .tg__qr { grid-template-columns: 1fr 1fr; }
-  .about__visual { order: -1; }
+  .about__visual { display: none; }
   .quiz__contacts, .quiz__options--grid { grid-template-columns: 1fr; }
   .hero__form-bar { grid-template-columns: 1fr 1fr; align-items: stretch; }
   .hero__form-bar .btn { grid-column: 1 / -1; }
