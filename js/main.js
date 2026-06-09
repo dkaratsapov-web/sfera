@@ -209,7 +209,7 @@
   var lastY = 0;
   window.addEventListener('scroll', function () {
     var y = window.scrollY;
-    if (header) header.style.boxShadow = y > 10 ? '0 6px 24px -16px rgba(0,0,0,.4)' : 'none';
+    if (header) header.classList.toggle('is-scrolled', y > 8);
     lastY = y;
   }, { passive: true });
 
