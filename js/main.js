@@ -41,12 +41,11 @@
     if (e.key === 'Escape' && quizModal && !quizModal.hidden) closeQuiz();
   });
 
-  /* ---------- Types swipe hint (mobile) ---------- */
-  var typesScroll = document.querySelector('.types');
-  var typesHint = document.querySelector('.types__hint');
-  if (typesScroll && typesHint) {
-    typesScroll.addEventListener('scroll', function () { typesHint.classList.add('is-hidden'); }, { once: true, passive: true });
-  }
+  /* ---------- Swipe hints (mobile horizontal scrollers) ---------- */
+  [['.types', '.types__hint'], ['.services', '.services__hint'], ['.projects', '.projects__hint'], ['.stages', '.stages__hint']].forEach(function (p) {
+    var sc = document.querySelector(p[0]), hi = document.querySelector(p[1]);
+    if (sc && hi) sc.addEventListener('scroll', function () { hi.classList.add('is-hidden'); }, { once: true, passive: true });
+  });
 
   /* ---------- Pause hero animations when offscreen (perf) ---------- */
   var heroEl = document.querySelector('.hero');
