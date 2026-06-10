@@ -19,7 +19,7 @@
 
   --radius: 18px;
   --radius-sm: 12px;
-  --container: 1440px;
+  --container: 1600px;
   --shadow: 0 20px 50px -22px rgba(20, 24, 60, .28);
   --shadow-sm: 0 8px 24px -12px rgba(20, 24, 60, .25);
   --ease: cubic-bezier(.22, .61, .36, 1);
@@ -84,7 +84,7 @@ ul { list-style: none; }
 }
 .header__inner {
   display: flex; align-items: center; gap: 22px;
-  max-width: 1240px; margin: 0 auto; height: 60px;
+  max-width: 1380px; margin: 0 auto; height: 60px;
   padding: 0 12px 0 24px;
   background: rgba(255,255,255,.85); backdrop-filter: blur(16px);
   border: 1px solid var(--line); border-radius: 18px;
