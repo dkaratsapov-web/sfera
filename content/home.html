@@ -1,0 +1,914 @@
+<!-- ============ HEADER ============ -->
+  <header class="header" id="top">
+    <div class="container header__inner">
+      <a href="#top" class="logo" aria-label="Сфера — на главную">
+        <span class="logo__mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="44" height="44" fill="none">
+            <path d="M41.5 21A18 18 0 1 0 42 27.5" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/>
+            <path d="M24 12.5A11.5 11.5 0 1 1 14.8 31" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/>
+            <path d="M24 20.5a3.6 3.6 0 1 1-2.7 6" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="logo__text">сфера</span>
+      </a>
+
+      <nav class="nav" id="nav">
+        <a href="#services">Услуги</a>
+        <a href="#projects">Проекты</a>
+        <a href="#faq">Вопросы</a>
+        <a href="#contact">Контакты</a>
+        <a href="/articles/" class="nav__more">Статьи</a>
+      </nav>
+
+      <a href="/articles/" class="header__articles">Статьи</a>
+
+      <div class="header__contacts">
+        <a href="tel:+78000000000" class="header__phone" data-todo>8 800 000-00-00</a>
+        <span class="header__hours">с 9:00 до 19:00, Пн–Пт</span>
+      </div>
+
+      <button type="button" class="btn btn--primary header__cta" data-lead-open>Оставить заявку</button>
+      <button class="burger" id="burger" aria-label="Меню"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ============ 1. HERO ============ -->
+    <section class="hero" id="lead">
+      <div class="hero__grid-bg" aria-hidden="true"></div>
+      <div class="hero__orbit" aria-hidden="true">
+        <svg viewBox="0 0 600 600">
+          <circle cx="300" cy="300" r="250" fill="none" stroke="rgba(43,54,255,.18)" stroke-width="1.5"/>
+          <ellipse cx="300" cy="300" rx="250" ry="95" fill="none" stroke="rgba(43,54,255,.22)" stroke-width="1.5"/>
+          <ellipse cx="300" cy="300" rx="160" ry="250" fill="none" stroke="rgba(255,90,31,.18)" stroke-width="1.5"/>
+          <circle cx="300" cy="50" r="6" fill="var(--orange)"/>
+        </svg>
+      </div>
+
+      <div class="container">
+        <div class="hero__inner">
+          <div class="hero__content">
+            <span class="eyebrow"><i></i> Проектирование под ключ с 2014 года</span>
+            <h1 class="hero__title">
+              Проектирование <span class="accent">коммерческой</span> недвижимости под ключ
+            </h1>
+            <p class="hero__subhead">ДЛЯ ПОЛУЧЕНИЯ <span class="accent">РНС</span></p>
+            <p class="hero__lead">
+              Промышленные, складские и торговые объекты: от эскиза и согласований
+              до рабочей документации и сопровождения строительства.
+            </p>
+
+            <ul class="hero__utp-dots">
+              <li>Рабочая документация — <b>в подарок</b></li>
+              <li>Срок выполнения — от <b>15 дней</b></li>
+              <li>От проекта до получения <b>РНС</b> под ключ</li>
+            </ul>
+          </div>
+
+          <!-- Animated blueprint mockup -->
+          <div class="hero__mockup" aria-hidden="true">
+            <svg class="mockup__svg" viewBox="0 0 520 540" fill="none">
+              <!-- sheet crop marks -->
+              <path class="bp bp--thin" pathLength="1" style="--d:0s" d="M28 44 V28 H44 M476 28 H492 V44 M28 496 V512 H44 M476 512 H492 V496"/>
+
+              <!-- glazing tint (under structure) -->
+              <rect class="glass" style="--d:1.5s" x="150" y="130" width="240" height="300"/>
+              <polygon class="glass glass--hl" style="--d:1.65s" points="170,130 250,130 150,310 150,230"/>
+              <rect class="glass glass--lit" style="--d:1.8s;--dp:0s"  x="153" y="193" width="54" height="54"/>
+              <rect class="glass glass--lit" style="--d:1.95s;--dp:1.3s" x="273" y="313" width="54" height="54"/>
+              <rect class="glass glass--lit" style="--d:2.05s;--dp:.6s" x="213" y="253" width="54" height="54"/>
+              <rect class="glass glass--lit" style="--d:2.15s;--dp:1.9s" x="333" y="193" width="54" height="54"/>
+
+              <!-- ground + soil hatch -->
+              <path class="bp" pathLength="1" style="--d:0s" d="M104 430 H432"/>
+              <path class="bp bp--thin" pathLength="1" style="--d:1s" d="M120 430 l-8 9 M150 430 l-8 9 M180 430 l-8 9 M210 430 l-8 9 M240 430 l-8 9 M270 430 l-8 9 M300 430 l-8 9 M330 430 l-8 9 M360 430 l-8 9 M390 430 l-8 9 M420 430 l-8 9"/>
+
+              <!-- parapet + roof line -->
+              <path class="bp" pathLength="1" style="--d:.1s" d="M150 130 V118 H390 V130"/>
+              <path class="bp" pathLength="1" style="--d:.12s" d="M150 130 H390"/>
+              <!-- rooftop unit + antenna -->
+              <path class="bp bp--thin" pathLength="1" style="--d:.85s" d="M248 118 V102 H300 V118 M262 102 V118 M281 102 V118"/>
+              <path class="bp bp--thin" pathLength="1" style="--d:.9s" d="M340 118 V92"/>
+
+              <!-- columns -->
+              <path class="bp" pathLength="1" style="--d:.15s" d="M150 118 V430"/>
+              <path class="bp" pathLength="1" style="--d:.22s" d="M210 118 V430"/>
+              <path class="bp" pathLength="1" style="--d:.29s" d="M270 118 V430"/>
+              <path class="bp" pathLength="1" style="--d:.36s" d="M330 118 V430"/>
+              <path class="bp" pathLength="1" style="--d:.43s" d="M390 118 V430"/>
+              <!-- floor slabs -->
+              <path class="bp" pathLength="1" style="--d:.5s"  d="M150 190 H390"/>
+              <path class="bp" pathLength="1" style="--d:.58s" d="M150 250 H390"/>
+              <path class="bp" pathLength="1" style="--d:.66s" d="M150 310 H390"/>
+              <path class="bp" pathLength="1" style="--d:.74s" d="M150 370 H390"/>
+
+              <!-- entrance -->
+              <path class="bp bp--accent" pathLength="1" style="--d:.95s" d="M245 430 V388 H295 V430 M270 388 V430"/>
+              <path class="bp bp--thin" pathLength="1" style="--d:1s" d="M233 434 H307"/>
+              <circle class="mockup__dot" style="--d:1.05s" cx="262" cy="411" r="3"/>
+              <circle class="mockup__dot" style="--d:1.08s" cx="278" cy="411" r="3"/>
+
+              <!-- axis grid bubbles -->
+              <g class="lbl-group">
+                <path class="bp bp--thin" pathLength="1" style="--d:1s" d="M150 103 V118 M210 103 V118 M270 103 V118 M330 103 V118 M390 103 V118"/>
+                <circle class="bp bp--thin axis-bub" pathLength="1" style="--d:1.05s" cx="150" cy="92" r="11"/>
+                <circle class="bp bp--thin axis-bub" pathLength="1" style="--d:1.1s"  cx="210" cy="92" r="11"/>
+                <circle class="bp bp--thin axis-bub" pathLength="1" style="--d:1.15s" cx="270" cy="92" r="11"/>
+                <circle class="bp bp--thin axis-bub" pathLength="1" style="--d:1.2s"  cx="330" cy="92" r="11"/>
+                <circle class="bp bp--thin axis-bub" pathLength="1" style="--d:1.25s" cx="390" cy="92" r="11"/>
+                <text class="lbl lbl--axis" style="--d:1.4s" x="150" y="96" text-anchor="middle">1</text>
+                <text class="lbl lbl--axis" style="--d:1.45s" x="210" y="96" text-anchor="middle">2</text>
+                <text class="lbl lbl--axis" style="--d:1.5s" x="270" y="96" text-anchor="middle">3</text>
+                <text class="lbl lbl--axis" style="--d:1.55s" x="330" y="96" text-anchor="middle">4</text>
+                <text class="lbl lbl--axis" style="--d:1.6s" x="390" y="96" text-anchor="middle">5</text>
+              </g>
+
+              <!-- vertical dimension -->
+              <path class="bp bp--thin" pathLength="1" style="--d:1.3s" d="M150 130 H118 M150 430 H118 M120 136 V424 M120 136 L116 144 M120 136 L124 144 M120 424 L116 416 M120 424 L124 416 M116 190 H124 M116 250 H124 M116 310 H124 M116 370 H124"/>
+              <text class="lbl" style="--d:1.7s" transform="rotate(-90 104 280)" x="104" y="280" text-anchor="middle">18,0 м</text>
+              <!-- horizontal dimension -->
+              <path class="bp bp--thin" pathLength="1" style="--d:1.4s" d="M150 432 V476 M390 432 V476 M156 470 H384 M156 470 L164 466 M156 470 L164 474 M384 470 L376 466 M384 470 L376 474 M210 466 V474 M270 466 V474 M330 466 V474"/>
+              <text class="lbl" style="--d:1.75s" x="270" y="464" text-anchor="middle">24,0 м</text>
+
+              <!-- leader callout -->
+              <path class="bp bp--thin" pathLength="1" style="--d:1.6s" d="M390 168 H446 V150"/>
+              <circle class="mockup__dot" style="--d:1.65s" cx="390" cy="168" r="3.5"/>
+              <text class="lbl" style="--d:1.85s" x="448" y="144" text-anchor="end">витражный фасад</text>
+
+              <!-- title block -->
+              <path class="bp bp--thin" pathLength="1" style="--d:1.7s" d="M356 486 H474 V526 H356 Z M356 504 H474 M414 504 V526"/>
+              <text class="lbl lbl--sm lbl--axis" style="--d:1.95s" x="362" y="499">СФЕРА</text>
+              <text class="lbl lbl--sm" style="--d:2s" x="362" y="519">ФАСАД 1–5</text>
+              <text class="lbl lbl--sm" style="--d:2.05s" x="420" y="519">ЛИСТ 1</text>
+
+              <!-- compass -->
+              <g>
+                <circle class="bp bp--thin" pathLength="1" style="--d:.2s" cx="66" cy="92" r="20"/>
+                <g class="compass-needle">
+                  <polygon class="compass-n" points="66,74 60,92 66,86 72,92"/>
+                  <polygon class="compass-s" points="66,110 60,92 66,98 72,92"/>
+                </g>
+                <text class="lbl lbl--sm lbl--axis" style="--d:1.4s" x="66" y="68" text-anchor="middle">С</text>
+              </g>
+
+              <!-- node dots -->
+              <circle class="mockup__dot" style="--d:1.1s" cx="150" cy="130" r="5"/>
+              <circle class="mockup__dot" style="--d:1.15s" cx="390" cy="130" r="5"/>
+              <circle class="mockup__dot" style="--d:1.2s" cx="270" cy="118" r="5"/>
+              <circle class="mockup__dot" style="--d:1.25s" cx="340" cy="90" r="4.5"/>
+
+              <!-- plotter pen -->
+              <circle class="mockup__pen" cx="150" cy="118" r="5"/>
+            </svg>
+            <span class="mockup__scan"></span>
+            <span class="mockup__chip mockup__chip--1"><i>✓</i> РНС под ключ</span>
+            <span class="mockup__chip mockup__chip--2"><i>⏱</i> от 15 дней</span>
+            <span class="mockup__chip mockup__chip--3"><i>★</i> 1 500+ проектов</span>
+          </div>
+        </div>
+
+        <!-- Lead form -->
+        <form class="hero__cta-form form" data-form="hero">
+          <div class="hero__form-head">
+            <b>Бесплатная консультация</b>
+            <span>Перезвоним за 15 минут и бесплатно проконсультируем</span>
+          </div>
+          <div class="hero__form-bar">
+            <label class="field">
+              <span>Номер телефона</span>
+              <input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required />
+            </label>
+            <label class="field">
+              <span>Ваше имя</span>
+              <input type="text" name="name" placeholder="Андрей" required />
+            </label>
+            <button type="submit" class="btn btn--orange">Получить консультацию</button>
+          </div>
+          <label class="consent">
+            <input type="checkbox" required checked />
+            <span>Я даю согласие на <a href="#" data-todo>обработку персональных данных</a></span>
+          </label>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ 2. WHY US / GUARANTEES ============ -->
+    <section class="section section--stats" id="why">
+      <div class="container">
+        <div class="section__head">
+          <h2 class="h2">Почему выбирают нас</h2>
+          <p class="section__desc">Цифры, за которыми стоят реальные сданные объекты и довольные заказчики.</p>
+        </div>
+
+        <div class="stats stats--row">
+          <div class="stat"><b data-count="1500" data-suffix="+">1 500+</b><span>проектов создано</span></div>
+          <div class="stat"><b data-count="1000000" data-suffix=" м²">1 000 000 м²</b><span>площадь объектов за последний год</span></div>
+          <div class="stat"><b data-count="30" data-suffix="+">30+</b><span>квалифицированных сотрудников</span></div>
+          <div class="stat"><b data-count="40" data-suffix="">40</b><span>рабочих дней на разработку проекта</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3. OBJECT TYPES ============ -->
+    <section class="section section--dark" id="types">
+      <div class="container">
+        <div class="section__head section__head--light">
+          <h2 class="h2">С какими типами объектов мы работаем</h2>
+          <p class="section__desc">Полный цикл проектирования — без срыва сроков и лишних трат.</p>
+        </div>
+
+        <div class="types__hint scroll-hint" aria-hidden="true"><span>Листайте</span><i></i></div>
+
+        <div class="types">
+          <article class="type-card">
+            <div class="type-card__photo" data-todo style="--g1:#3a47ff;--g2:#7c4dff">
+              <img decoding="async" src="https://loremflickr.com/680/440/store,shop,building?lock=11" alt="Магазин" loading="lazy" onerror="this.style.display='none'" />
+            </div>
+            <div class="type-card__body">
+              <h3>Магазин</h3>
+              <p>Торговые здания с привлекательными витринами и удобной логистикой.</p>
+            </div>
+            <span class="type-card__arrow">→</span>
+          </article>
+          <article class="type-card">
+            <div class="type-card__photo" data-todo style="--g1:#ff7a18;--g2:#ff5a1f">
+              <img decoding="async" src="https://loremflickr.com/680/440/warehouse,interior?lock=22" alt="Склад" loading="lazy" onerror="this.style.display='none'" />
+            </div>
+            <div class="type-card__body">
+              <h3>Склад</h3>
+              <p>Современные склады и логистические центры с учётом хранения грузов.</p>
+            </div>
+            <span class="type-card__arrow">→</span>
+          </article>
+          <article class="type-card">
+            <div class="type-card__photo" data-todo style="--g1:#11c2a7;--g2:#2b36ff">
+              <img decoding="async" src="https://loremflickr.com/680/440/factory,production?lock=33" alt="Производство" loading="lazy" onerror="this.style.display='none'" />
+            </div>
+            <div class="type-card__body">
+              <h3>Производство</h3>
+              <p>Проектная документация для производственных объектов любой сложности.</p>
+            </div>
+            <span class="type-card__arrow">→</span>
+          </article>
+          <article class="type-card">
+            <div class="type-card__photo" data-todo style="--g1:#e8480f;--g2:#7c4dff">
+              <img decoding="async" src="https://loremflickr.com/680/440/car,workshop,garage?lock=44" alt="Автосервис" loading="lazy" onerror="this.style.display='none'" />
+            </div>
+            <div class="type-card__body">
+              <h3>Автосервис</h3>
+              <p>Автосервисы и автосалоны с продуманными потоками и зонами обслуживания.</p>
+            </div>
+            <span class="type-card__arrow">→</span>
+          </article>
+          <article class="type-card">
+            <div class="type-card__photo" data-todo style="--g1:#2b36ff;--g2:#11163a">
+              <img decoding="async" src="https://loremflickr.com/680/440/office,administrative,building?lock=55" alt="Административное здание" loading="lazy" onerror="this.style.display='none'" />
+            </div>
+            <div class="type-card__body">
+              <h3>Административное здание</h3>
+              <p>Офисно-административные центры с гибкими планировками и инженерией.</p>
+            </div>
+            <span class="type-card__arrow">→</span>
+          </article>
+          <article class="type-card">
+            <div class="type-card__photo" data-todo style="--g1:#ff5a1f;--g2:#2b36ff">
+              <img decoding="async" src="https://loremflickr.com/680/440/hotel,building?lock=66" alt="Отель" loading="lazy" onerror="this.style.display='none'" />
+            </div>
+            <div class="type-card__body">
+              <h3>Отель</h3>
+              <p>Гостиницы и отели — комфортные и стильные пространства для гостей.</p>
+            </div>
+            <span class="type-card__arrow">→</span>
+          </article>
+        </div>
+
+        <div class="types__cta">
+          <p>Если вашего типа объектов нет в этом списке — <b>уточните у специалиста!</b></p>
+          <form class="types__form form" data-form="types">
+            <label class="field"><input type="tel" name="phone" placeholder="+7 (___) ___-__-__" required /></label>
+            <button type="submit" class="btn btn--orange">Уточнить у специалиста</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4. SERVICES ============ -->
+    <section class="section" id="services">
+      <div class="container">
+        <div class="section__head">
+          <h2 class="h2">Наши услуги</h2>
+          <p class="section__desc">Закрываем весь путь объекта — от идеи до ввода в эксплуатацию.</p>
+        </div>
+
+        <div class="services__hint scroll-hint" aria-hidden="true"><span>Листайте</span><i></i></div>
+        <div class="services">
+          <a class="service" href="#lead"><span class="service__num">01</span><h3>Промышленное проектирование</h3><p>Заводы, цеха, производственные линии и инженерные системы.</p></a>
+          <a class="service" href="#lead"><span class="service__num">02</span><h3>Гражданское проектирование</h3><p>Общественные, торговые и административные здания.</p></a>
+          <a class="service" href="#lead"><span class="service__num">03</span><h3>Инженерное проектирование</h3><p>ОВ, ВК, электроснабжение, слаботочные системы, автоматизация.</p></a>
+          <a class="service" href="#lead"><span class="service__num">04</span><h3>Эскизное проектирование</h3><p>Концепция, объёмно-планировочные решения, визуализация.</p></a>
+          <a class="service" href="#lead"><span class="service__num">05</span><h3>Сопровождение проекта</h3><p>Согласования, экспертиза, авторский надзор на стройке.</p></a>
+          <a class="service" href="#lead"><span class="service__num">06</span><h3>Строительство</h3><p>Реализация объекта под ключ и контроль качества работ.</p></a>
+        </div>
+        <form class="hero__cta-form form services-cta-form" data-form="services">
+          <div class="hero__form-head">
+            <b>Бесплатная консультация</b>
+            <span>Перезвоним за 15 минут и бесплатно проконсультируем</span>
+          </div>
+          <div class="hero__form-bar">
+            <label class="field"><span>Номер телефона</span><input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required /></label>
+            <label class="field"><span>Ваше имя</span><input type="text" name="name" placeholder="Андрей" required /></label>
+            <button type="submit" class="btn btn--orange">Получить консультацию</button>
+          </div>
+          <label class="consent">
+            <input type="checkbox" required checked />
+            <span>Я даю согласие на <a href="#" data-todo>обработку персональных данных</a></span>
+          </label>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ 5. PROJECTS ============ -->
+    <section class="section section--mist" id="projects">
+      <div class="container">
+        <div class="section__head">
+          <h2 class="h2">Портфолио</h2>
+          <p class="section__desc">Реализованные проекты «Сферы».</p>        </div>
+
+        <div class="projects__hint scroll-hint" aria-hidden="true"><span>Листайте</span><i></i></div>
+        <div class="projects">
+          <!-- Кейс 1 -->
+          <article class="project" data-case-open role="button" tabindex="0"
+            data-g1="#3a47ff" data-g2="#7c4dff" data-img="/assets/cases/c1/preview.webp">
+            <div class="project__img" style="--g1:#3a47ff;--g2:#7c4dff"><img decoding="async" src="/assets/cases/c1/preview.webp" alt="Магазин в Истре" loading="lazy" onerror="this.style.display='none'" /></div>
+            <div class="project__body">
+              <span class="project__tag">Введён в эксплуатацию</span>
+              <h3>Магазин в Истре</h3>
+              <ul>
+                <li>Площадь: <b>647,6 м²</b></li>
+                <li>Этажность: <b>1 этаж</b></li>
+                <li>Истра, Московская область</li>
+              </ul>
+              <span class="project__more">Смотреть кейс →</span>
+            </div>
+            <div class="project__full" hidden>
+              <p class="case-lead">От корректировки проекта до ввода объекта.</p>
+              <ul class="case-specs">
+                <li><span>Объект</span><b>Магазин (ОКС)</b></li>
+                <li><span>Адрес</span><b>МО, округ Истра, с.п. Ядроминское</b></li>
+                <li><span>Площадь здания</span><b>647,6 м²</b></li>
+                <li><span>Этажность</span><b>1 этаж, нежилое</b></li>
+              </ul>
+              <h4>Что получено</h4>
+              <ul class="case-check">
+                <li>Разрешение на строительство — 15.07.2025 (RU50-08-33310-2025)</li>
+                <li>Разрешение на ввод — 21.04.2026 (RU50-08-37557-2026)</li>
+                <li>Орган выдачи: Главгосстройнадзор Московской области</li>
+              </ul>
+              <h4>Особенность кейса</h4>
+              <p>Участок был приобретён с готовой проектной документацией, которая не соответствовала фактически построенному объекту. Проект переработали и адаптировали под существующее здание, привели всё в соответствие с требованиями и прошли ввод без замечаний. В исходной документации отсутствовали рендеры — работали по фактическим фасадным решениям.</p>
+              <h4>Наши этапы работы</h4>
+              <ul class="case-check">
+                <li>Анализ исходной проектной документации</li>
+                <li>Корректировка проекта под фактическое исполнение</li>
+                <li>Приведение параметров в соответствие ГПЗУ</li>
+                <li>Сопровождение взаимодействия с надзорными органами</li>
+                <li>Подготовка пакета документов и получение РнВ без отказов</li>
+              </ul>
+              <h4>Результат</h4>
+              <p>Объект введён в эксплуатацию 21 апреля 2026 года. Заказчик получил полностью легализованный коммерческий объект без рисков предписаний, штрафов и проблем при проверках.</p>
+              <div class="case-gallery">
+                <img decoding="async" src="/assets/cases/c1/g1.webp" alt="" loading="lazy" />
+              </div>
+            </div>
+          </article>
+
+          <!-- Кейс 2 -->
+          <article class="project" data-case-open role="button" tabindex="0"
+            data-g1="#ff7a18" data-g2="#ff5a1f" data-img="/assets/cases/c2/preview.webp">
+            <div class="project__img" style="--g1:#ff7a18;--g2:#ff5a1f"><img decoding="async" src="/assets/cases/c2/preview.webp" alt="Магазин в Егорьевске" loading="lazy" onerror="this.style.display='none'" /></div>
+            <div class="project__body">
+              <span class="project__tag">Введён в эксплуатацию</span>
+              <h3>Магазин в Егорьевске</h3>
+              <ul>
+                <li>Площадь: <b>254,2 м²</b></li>
+                <li>Этажность: <b>1 этаж</b></li>
+                <li>Егорьевск, Московская область</li>
+              </ul>
+              <span class="project__more">Смотреть кейс →</span>
+            </div>
+            <div class="project__full" hidden>
+              <p class="case-lead">От строительства до официального ввода.</p>
+              <ul class="case-specs">
+                <li><span>Объект</span><b>Магазин (капитальное строение)</b></li>
+                <li><span>Адрес</span><b>МО, г.о. Егорьевск, ул. Крестьянская</b></li>
+                <li><span>Площадь здания</span><b>254,2 м²</b></li>
+                <li><span>Этажность</span><b>1 этаж, нежилое</b></li>
+              </ul>
+              <h4>Что получено</h4>
+              <ul class="case-check">
+                <li>Разрешение на строительство — 12.01.2024 (RU50-30-26260-2024)</li>
+                <li>Разрешение на ввод — 25.03.2026 (RU50-30-37219-2026)</li>
+                <li>Орган выдачи: Главгосстройнадзор Московской области</li>
+              </ul>
+              <h4>Особенность кейса</h4>
+              <p>Проект прошёл полный цикл: от получения разрешительной документации до итоговой приёмки объекта. Задача усложнялась необходимостью строгого соблюдения градостроительных параметров при строительстве капитального коммерческого объекта.</p>
+              <h4>Наши этапы работы</h4>
+              <ul class="case-check">
+                <li>Проверка соответствия проектной документации параметрам ГПЗУ</li>
+                <li>Сопровождение получения РнС без замечаний</li>
+                <li>Контроль соблюдения норм в процессе строительства</li>
+                <li>Подготовка комплекта документов для итоговой проверки</li>
+                <li>Получение разрешения на ввод объекта в эксплуатацию</li>
+              </ul>
+              <h4>Результат</h4>
+              <p>25 марта 2026 года объект официально принят надзорным органом. Заказчик получил чистый юридический статус объекта для коммерческой деятельности без рисков предписаний и штрафов.</p>
+              <div class="case-gallery">
+                <img decoding="async" src="/assets/cases/c2/g1.webp" alt="" loading="lazy" />
+                <img decoding="async" src="/assets/cases/c2/g2.webp" alt="" loading="lazy" />
+                <img decoding="async" src="/assets/cases/c2/g3.webp" alt="" loading="lazy" />
+                <img decoding="async" src="/assets/cases/c2/g4.webp" alt="" loading="lazy" />
+              </div>
+            </div>
+          </article>
+
+          <!-- Кейс 3 -->
+          <article class="project" data-case-open role="button" tabindex="0"
+            data-g1="#11c2a7" data-g2="#2b36ff" data-img="/assets/cases/c3/preview.webp">
+            <div class="project__img" style="--g1:#11c2a7;--g2:#2b36ff"><img decoding="async" src="/assets/cases/c3/preview.webp" alt="Магазин в Колюбакино" loading="lazy" onerror="this.style.display='none'" /></div>
+            <div class="project__body">
+              <span class="project__tag">Разрешение на строительство</span>
+              <h3>Магазин в Колюбакино</h3>
+              <ul>
+                <li>Площадь здания: <b>699,65 м²</b></li>
+                <li>Участок: <b>2 085 м²</b></li>
+                <li>Рузский округ, Московская область</li>
+              </ul>
+              <span class="project__more">Смотреть кейс →</span>
+            </div>
+            <div class="project__full" hidden>
+              <p class="case-lead">Капитальное строительство, официальное РнС.</p>
+              <ul class="case-specs">
+                <li><span>Объект</span><b>Магазин</b></li>
+                <li><span>Адрес</span><b>МО, Рузский округ, п. Колюбакино</b></li>
+                <li><span>Площадь здания</span><b>699,65 м²</b></li>
+                <li><span>Площадь застройки</span><b>770 м²</b></li>
+                <li><span>Строительный объём</span><b>3 206,03 м³</b></li>
+                <li><span>Этажность</span><b>1 этаж, нежилое</b></li>
+              </ul>
+              <h4>Что получено</h4>
+              <ul class="case-check">
+                <li>Разрешение на строительство — 11.02.2026 (RU50-19-36693-2026)</li>
+                <li>Срок действия: до 11.02.2028</li>
+                <li>ГПЗУ от 04.10.2024 · Орган: Главгосстройнадзор МО</li>
+                <li>Разработчик проектной документации: ООО «СФЕРА»</li>
+              </ul>
+              <h4>Особенность кейса</h4>
+              <p>Полноценное капитальное здание коммерческого назначения, строительство которого возможно только при строгом соблюдении градостроительных параметров и требований ст. 51 ГрК РФ.</p>
+              <h4>Что мы сделали</h4>
+              <ul class="case-check">
+                <li>Подтвердили соответствие проектной документации параметрам ГПЗУ</li>
+                <li>Обеспечили корректную градостроительную проработку объекта</li>
+                <li>Организовали получение РнС без замечаний и приостановок</li>
+              </ul>
+              <h4>Результат</h4>
+              <p>Разрешение на строительство получено, проект прошёл все проверки. Заказчик защищён от рисков отказов, предписаний и проблем при вводе объекта в эксплуатацию.</p>
+              <div class="case-gallery">
+                <img decoding="async" src="/assets/cases/c3/g1.webp" alt="" loading="lazy" />
+                <img decoding="async" src="/assets/cases/c3/g2.webp" alt="" loading="lazy" />
+              </div>
+            </div>
+          </article>
+
+          <!-- Кейс 4 -->
+          <article class="project" data-case-open role="button" tabindex="0"
+            data-g1="#e8480f" data-g2="#7c4dff" data-img="/assets/cases/c4/preview.webp">
+            <div class="project__img" style="--g1:#e8480f;--g2:#7c4dff"><img decoding="async" src="/assets/cases/c4/preview.webp" alt="Объект дорожного сервиса в Люберцах" loading="lazy" onerror="this.style.display='none'" /></div>
+            <div class="project__body">
+              <span class="project__tag">Введён в эксплуатацию</span>
+              <h3>Объект дорожного сервиса в Люберцах</h3>
+              <ul>
+                <li>Площадь: <b>751,6 м²</b></li>
+                <li>Этажность: <b>2 этажа</b></li>
+                <li>Люберцы, Московская область</li>
+              </ul>
+              <span class="project__more">Смотреть кейс →</span>
+            </div>
+            <div class="project__full" hidden>
+              <p class="case-lead">Капитальное строительство, полный цикл до ввода.</p>
+              <ul class="case-specs">
+                <li><span>Назначение</span><b>Объект дорожного сервиса</b></li>
+                <li><span>Адрес</span><b>МО, г. Люберцы, ул. Транспортная</b></li>
+                <li><span>Площадь здания</span><b>751,6 м²</b></li>
+                <li><span>Этажность</span><b>2 этажа</b></li>
+                <li><span>Конструктив</span><b>Металлокаркас + сэндвич-панели</b></li>
+              </ul>
+              <h4>Правовой статус</h4>
+              <ul class="case-check">
+                <li>Разрешение на строительство — 24.10.2023 (RU50-22-25282-2023)</li>
+                <li>Разрешение на ввод — 17.03.2025 (RU50-22-31366-2025)</li>
+                <li>Органы: Минжилполитики МО · Главгосстройнадзор МО</li>
+              </ul>
+              <h4>Что сделала наша команда</h4>
+              <ul class="case-check">
+                <li>Анализ градостроительных регламентов, ПЗЗ и допустимого использования</li>
+                <li>Подтверждение возможности размещения объекта дорожного сервиса</li>
+                <li>Сопровождение получения разрешения на строительство</li>
+                <li>Контроль соответствия параметров объекта проектной документации</li>
+                <li>Сопровождение подготовки техплана и получение РнВ</li>
+              </ul>
+              <h4>Результат</h4>
+              <p>Объект введён в эксплуатацию без отказов и замечаний. Технический план принят, объект готов к кадастровому учёту, регистрации прав и коммерческой эксплуатации.</p>
+              <div class="case-gallery">
+                <img decoding="async" src="/assets/cases/c4/g1.webp" alt="" loading="lazy" />
+                <img decoding="async" src="/assets/cases/c4/g2.webp" alt="" loading="lazy" />
+                <img decoding="async" src="/assets/cases/c4/g3.webp" alt="" loading="lazy" />
+                <img decoding="async" src="/assets/cases/c4/g4.webp" alt="" loading="lazy" />
+              </div>
+            </div>
+          </article>
+
+          <!-- Кейс 5 -->
+          <article class="project" data-case-open role="button" tabindex="0"
+            data-g1="#2b36ff" data-g2="#11163a" data-img="/assets/cases/c5/preview.webp">
+            <div class="project__img" style="--g1:#2b36ff;--g2:#11163a"><img decoding="async" src="/assets/cases/c5/preview.webp" alt="Производственно-складское здание в Кашине" loading="lazy" onerror="this.style.display='none'" /></div>
+            <div class="project__body">
+              <span class="project__tag">Стадия ввода</span>
+              <h3>Производственно-складское здание в Кашине</h3>
+              <ul>
+                <li>Площадь: <b>243,85 м²</b></li>
+                <li>Высота: <b>10,55 м</b></li>
+                <li>Кашин, Тверская область</li>
+              </ul>
+              <span class="project__more">Смотреть кейс →</span>
+            </div>
+            <div class="project__full" hidden>
+              <p class="case-lead">Промышленный объект, сопровождение до ввода.</p>
+              <ul class="case-specs">
+                <li><span>Объект</span><b>Производственно-складское здание</b></li>
+                <li><span>Адрес</span><b>Тверская обл., г. Кашин, ул. Строителей, 1</b></li>
+                <li><span>Площадь участка</span><b>12 599 м²</b></li>
+                <li><span>Площадь здания</span><b>243,85 м²</b></li>
+                <li><span>Строительный объём</span><b>2 570,85 м³</b></li>
+                <li><span>Высота здания</span><b>10,55 м</b></li>
+              </ul>
+              <h4>Правовой статус</h4>
+              <ul class="case-check">
+                <li>Разрешение на строительство — 13.02.2024 (69-41-36-2024)</li>
+                <li>Срок действия: до 13.02.2027 · ГПЗУ от 31.01.2022</li>
+                <li>Разработчик ПД: ООО «СФЕРА» · Застройщик: АО «Ритм»</li>
+              </ul>
+              <h4>Что сделала наша команда</h4>
+              <ul class="case-check">
+                <li>Анализ градостроительных ограничений участка</li>
+                <li>Подтверждение допустимости производственно-складского назначения</li>
+                <li>Разработка и сопровождение проектной документации</li>
+                <li>Получение разрешения на строительство без замечаний</li>
+                <li>Сопровождение объекта до стадии ввода в эксплуатацию</li>
+              </ul>
+              <h4>Результат</h4>
+              <p>Здание построено законно, с корректными параметрами и чистым правовым статусом. Заказчик минимизировал риски отказа во вводе, предписаний и проблем с регистрацией объекта.</p>
+              <div class="case-gallery">
+                <img decoding="async" src="/assets/cases/c5/g1.webp" alt="" loading="lazy" />
+                <img decoding="async" src="/assets/cases/c5/g2.webp" alt="" loading="lazy" />
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TELEGRAM / MAX ============ -->
+    <section class="section" id="telegram">
+      <div class="container tg">
+        <div class="tg__features">
+          <div class="tg__item">
+            <span class="tg__ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 2.5 15 0 18M12 3c-2.5 2.5-2.5 15 0 18"/></svg></span>
+            <div>
+              <h3>Вступите в канал Telegram или Max</h3>
+              <p>В закреплённом посте вы можете скачать пошаговый план — что нужно сделать для получения разрешения на строительство.</p>
+            </div>
+          </div>
+          <div class="tg__item">
+            <span class="tg__ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg></span>
+            <div>
+              <h3>Наш опыт и экспертность для достижения ваших целей</h3>
+              <p>Узнаёте последние новости и разборы реальных ситуаций, которые встречаются в нашей работе.</p>
+            </div>
+          </div>
+          <div class="tg__item">
+            <span class="tg__ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19a4 4 0 0 1-4 3h-2"/></svg></span>
+            <div>
+              <h3>Отвечаем на вопросы</h3>
+              <p>Оперативно отвечаем на вопросы и даём обратную связь по вашему объекту и вашей ситуации.</p>
+            </div>
+          </div>
+        </div>
+        <div class="tg__qr">
+          <a class="tg__card" href="https://t.me/proektsfera" target="_blank" rel="noopener">
+            <span class="tg__qrbox"><img decoding="async" src="/assets/qr-telegram.svg" alt="QR Telegram" loading="lazy" /></span>
+            <span class="tg__label">Telegram</span>
+          </a>
+          <a class="tg__card" href="#" data-todo>
+            <span class="tg__qrbox"><img decoding="async" src="/assets/qr-max.svg" alt="QR Max" loading="lazy" /></span>
+            <span class="tg__label">@PROEKTSFERA · Max</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CASE MODAL (портфолио) ============ -->
+    <div class="case-modal" id="caseModal" hidden>
+      <div class="case-modal__overlay" data-case-close></div>
+      <div class="case-modal__dialog" role="dialog" aria-modal="true" aria-label="Проект">
+        <button class="case-modal__close" type="button" data-case-close aria-label="Закрыть">×</button>
+        <div class="case-modal__media" id="caseMedia"></div>
+        <div class="case-modal__content">
+          <span class="case-modal__tag" id="caseTag"></span>
+          <h3 id="caseTitle"></h3>
+          <div class="case-body" id="caseBody"></div>
+          <div class="case-form">
+            <h4>Обсудить похожий проект</h4>
+            <form class="form" data-form="case">
+              <div class="case-form__row">
+                <input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required />
+                <input type="text" name="name" placeholder="Ваше имя" />
+                <button type="submit" class="btn btn--orange">Отправить</button>
+              </div>
+              <label class="consent consent--sm">
+                <input type="checkbox" required checked />
+                <span>Согласие на <a href="#" data-todo>обработку персональных данных</a></span>
+              </label>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 6. FREE AUDIT FORM ============ -->
+    <section class="section section--audit" id="audit">
+      <div class="container audit">
+        <div class="audit__info">
+          <h2 class="h2">Бесплатный анализ участка</h2>
+          <p class="section__desc">До старта проекта проверим ключевые риски строительства.</p>
+          <ul class="audit__list">
+            <li><span>01</span> Проверим, возможно ли получить разрешение на строительство</li>
+            <li><span>02</span> Найдём ограничения, которые могут привести к отказу</li>
+            <li><span>03</span> Подскажем, какие согласования нужны для объекта</li>
+            <li><span>04</span> Рассчитаем допустимую площадь и параметры здания</li>
+          </ul>
+        </div>
+        <form class="audit__form form" data-form="audit">
+          <h3 class="audit__form-title">Получить бесплатный анализ</h3>
+          <label class="field"><span>Имя</span><input type="text" name="name" placeholder="Имя" required /></label>
+          <label class="field"><span>Телефон</span><input type="tel" name="phone" placeholder="+7 (___) ___-__-__" required /></label>
+          <button type="submit" class="btn btn--orange btn--block">Отправить →</button>
+          <p class="form__note">Отправляя данные, вы соглашаетесь с <a href="#" data-todo>политикой конфиденциальности</a>.</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ QUIZ MODAL ============ -->
+    <div class="quiz-modal" id="quizModal" hidden>
+      <div class="quiz-modal__overlay" data-quiz-close></div>
+      <div class="quiz-modal__dialog" role="dialog" aria-modal="true" aria-label="Расчёт стоимости проекта">
+        <button class="quiz-modal__close" type="button" data-quiz-close aria-label="Закрыть">×</button>
+        <div class="quiz-modal__head">
+          <h2 class="h2">Рассчитаем стоимость проекта в течение 12 часов</h2>
+          <p class="section__desc">Ответьте на несколько вопросов — подготовим персональный расчёт и пошаговое руководство.</p>
+        </div>
+
+        <div class="quiz" id="quizApp">
+          <div class="quiz__progress"><div class="quiz__bar" id="quizBar"></div><span class="quiz__step-label" id="quizStepLabel">Шаг 1 из 4</span></div>
+
+          <!-- STEP 1 -->
+          <div class="quiz__step is-active" data-step="1">
+            <h3 class="quiz__q">Какой объект проектируем?</h3>
+            <div class="quiz__options quiz__options--grid" data-single>
+              <button type="button" class="quiz-opt" data-value="Промышленное здание">🏭 Промышленное здание</button>
+              <button type="button" class="quiz-opt" data-value="Складской комплекс">📦 Складской комплекс</button>
+              <button type="button" class="quiz-opt" data-value="ТРК / торговый центр">🛍️ ТРК / торговый центр</button>
+              <button type="button" class="quiz-opt" data-value="Автосалон">🚗 Автосалон</button>
+              <button type="button" class="quiz-opt" data-value="Офисно-деловой центр">🏢 Офисно-деловой центр</button>
+              <button type="button" class="quiz-opt" data-value="Другое">✦ Другое</button>
+            </div>
+          </div>
+
+          <!-- STEP 2 -->
+          <div class="quiz__step" data-step="2">
+            <h3 class="quiz__q">Какая площадь объекта?</h3>
+            <div class="quiz__options" data-single>
+              <button type="button" class="quiz-opt" data-value="до 500 м²">до 500 м²</button>
+              <button type="button" class="quiz-opt" data-value="500 – 1000 м²">500 – 1000 м²</button>
+              <button type="button" class="quiz-opt" data-value="1000 – 1500 м²">1000 – 1500 м²</button>
+              <button type="button" class="quiz-opt" data-value="1500+ м²">1500+ м²</button>
+            </div>
+          </div>
+
+          <!-- STEP 3 -->
+          <div class="quiz__step" data-step="3">
+            <h3 class="quiz__q">Что уже готово?</h3>
+            <p class="quiz__hint">Можно выбрать несколько вариантов</p>
+            <div class="quiz__options" data-multi>
+              <button type="button" class="quiz-opt" data-value="Есть участок">Есть участок в собственности / аренде</button>
+              <button type="button" class="quiz-opt" data-value="Есть выписка ЕГРН">Есть выписка ЕГРН</button>
+              <button type="button" class="quiz-opt" data-value="Есть эскиз / задание">Есть эскиз или техническое задание</button>
+              <button type="button" class="quiz-opt" data-value="Нужен дизайн">Нужно подобрать дизайн</button>
+              <button type="button" class="quiz-opt" data-value="Только идея">Пока только идея</button>
+            </div>
+          </div>
+
+          <!-- STEP 4 -->
+          <div class="quiz__step" data-step="4">
+            <h3 class="quiz__q">Куда отправить расчёт?</h3>
+            <div class="quiz__contacts">
+              <label class="field"><span>Ваше имя</span><input type="text" name="name" placeholder="Имя" /></label>
+              <label class="field"><span>Телефон <i>*</i></span><input type="tel" name="phone" placeholder="+7 (___) ___-__-__" required /></label>
+              <label class="field"><span>Удобное время для связи</span>
+                <select name="time">
+                  <option>В рабочее время (9:00–19:00)</option>
+                  <option>Утром (9:00–12:00)</option>
+                  <option>Днём (12:00–16:00)</option>
+                  <option>Вечером (16:00–19:00)</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <!-- SUCCESS -->
+          <div class="quiz__step quiz__success" data-step="done">
+            <div class="quiz__success-ico">✓</div>
+            <h3>Спасибо! Заявка отправлена</h3>
+            <p>Мы подготовим расчёт и свяжемся с вами в течение рабочего дня.</p>
+          </div>
+
+          <div class="quiz__nav" id="quizNav">
+            <button type="button" class="btn btn--ghost" id="quizBack">← Назад</button>
+            <button type="button" class="btn btn--orange" id="quizNext" disabled>Далее →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiz launcher (desktop, bottom-left) -->
+    <button class="quiz-fab" type="button" data-quiz-open aria-label="Рассчитать стоимость проекта">
+      <span class="quiz-fab__ico">🧮</span>
+      <span class="quiz-fab__txt">Рассчитать стоимость</span>
+    </button>
+
+    <!-- ============ 8. ABOUT ============ -->
+    <section class="section" id="about">
+      <div class="container about">
+        <div class="about__text">
+          <h2 class="h2">О компании</h2>
+          <p>«Сфера» — инженерно-проектное бюро полного цикла. Мы объединяем проектирование, согласования и сопровождение строительства в одну прозрачную услугу, чтобы заказчик получал предсказуемый результат в срок и в рамках бюджета.</p>
+          <p>Средний опыт сотрудников — более 10 лет в проектной сфере. Работаем с объектами коммерческой и промышленной недвижимости, помогаем пройти путь от концепции до ввода в эксплуатацию.</p>
+          <div class="about__badges">
+            <span class="badge" data-todo>Член СРО проектировщиков</span>
+            <span class="badge" data-todo>Выписка из реестра</span>
+          </div>        </div>
+        <div class="about__visual">
+          <div id="projectsMap" class="about__map" role="region" aria-label="Карта проектов «Сферы» по Москве и Московской области"></div>
+          <p class="about__map-note">Реализованные проекты по Москве и Московской области — нажмите на точку</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 9. STAGES ============ -->
+    <section class="section section--dark" id="stages">
+      <div class="container">
+        <div class="section__head section__head--light">
+          <h2 class="h2">Этапы работы</h2>
+          <p class="section__desc">Полная прозрачность и отчётность на каждом этапе.</p>
+        </div>
+        <div class="stages__hint scroll-hint" aria-hidden="true"><span>Листайте</span><i></i></div>
+        <div class="stages">
+          <div class="stage"><span class="stage__num">1</span><h3>Бесплатная консультация</h3><p>Анализируем задачу, участок и ограничения, формируем коммерческое предложение.</p></div>
+          <div class="stage"><span class="stage__num">2</span><h3>Проектирование и согласование</h3><p>Разрабатываем документацию, проходим экспертизу и получаем разрешения.</p></div>
+          <div class="stage"><span class="stage__num">3</span><h3>Строительство и контроль</h3><p>Реализуем объект и ведём авторский надзор за качеством работ.</p></div>
+          <div class="stage"><span class="stage__num">4</span><h3>Сдача объекта</h3><p>Передаём готовый результат и сопровождаем ввод в эксплуатацию.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 10. TEAM ============ -->
+    <section class="section section--mist" id="team">
+      <div class="container">
+        <div class="section__head">
+          <h2 class="h2">Команда специалистов</h2>
+        </div>
+        <div class="team">
+        <div class="team__photo"><img decoding="async" src="/assets/team.webp" alt="Команда «Сфера»" width="1600" height="614" loading="lazy" /></div>
+        <div class="team__numbers">
+          <ul class="team__list">
+            <li><b>8</b><span>руководящий состав</span></li>
+            <li><b>8</b><span>главные инженеры проекта (ГИП)</span></li>
+            <li><b>14</b><span>архитекторы</span></li>
+            <li><b>100</b><span>инженерный состав</span></li>
+            <li><b>15</b><span>административный состав</span></li>
+          </ul>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 11. FAQ ============ -->
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section__head">
+          <h2 class="h2">Часто задаваемые вопросы</h2>        </div>
+        <div class="faq">
+          <details class="faq__item"><summary>Нужно ли разрешение на строительство для коммерческого объекта?<i></i></summary><div class="faq__a" data-todo>Текст ответа уточняется. В большинстве случаев для капитальных коммерческих объектов разрешение требуется — на консультации разберём вашу ситуацию.</div></details>
+          <details class="faq__item"><summary>С чего начать получение разрешения на строительство?<i></i></summary><div class="faq__a" data-todo>Текст ответа уточняется. Обычно начинают с анализа участка (ГПЗУ, ограничения) и эскизного решения.</div></details>
+          <details class="faq__item"><summary>Сколько времени занимает получение разрешения?<i></i></summary><div class="faq__a" data-todo>Текст ответа уточняется. Сроки зависят от региона и типа объекта.</div></details>
+          <details class="faq__item"><summary>Какие документы нужны для получения РНС?<i></i></summary><div class="faq__a" data-todo>Текст ответа уточняется. Подготовим полный перечень под ваш объект.</div></details>
+          <details class="faq__item"><summary>Можно ли получить разрешение без проектирования?<i></i></summary><div class="faq__a" data-todo>Текст ответа уточняется.</div></details>
+          <details class="faq__item"><summary>Почему могут отказать в выдаче разрешения?<i></i></summary><div class="faq__a" data-todo>Текст ответа уточняется. Чаще всего причина — ограничения участка и несоответствие параметров.</div></details>
+          <details class="faq__item"><summary>Можно ли заранее понять, будет ли отказ?<i></i></summary><div class="faq__a" data-todo>Текст ответа уточняется. Для этого мы и проводим бесплатный анализ участка.</div></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 12. FINAL CTA ============ -->
+    <section class="section section--final" id="contact">
+      <div class="hero__grid-bg" aria-hidden="true"></div>
+      <div class="container final">
+        <div class="final__text">
+          <h2 class="h2">Не знаете, с чего начать?</h2>
+          <p>На каком бы этапе вы ни находились — окажем комплексную поддержку и приступим к работе. Пришлите документацию или опишите ситуацию, специалисты свяжутся с вами и разъяснят дальнейшие шаги.</p>
+        </div>
+        <form class="final__form form" data-form="final">
+          <label class="field"><span>Имя</span><input type="text" name="name" placeholder="Имя" required /></label>
+          <label class="field"><span>Телефон</span><input type="tel" name="phone" placeholder="+7 (___) ___-__-__" required /></label>
+          <label class="field"><span>Общая площадь проектируемого здания</span><input type="text" name="area" placeholder="например, 5 000 м²" /></label>
+          <fieldset class="field field--radio">
+            <span>Есть выписка ЕГРН?</span>
+            <div class="radios">
+              <label><input type="radio" name="egrn" value="да" /> Да</label>
+              <label><input type="radio" name="egrn" value="нет" /> Нет</label>
+            </div>
+          </fieldset>
+          <button type="submit" class="btn btn--orange btn--block">Отправить →</button>
+          <p class="form__note">Отправляя данные, вы соглашаетесь с <a href="#" data-todo>политикой конфиденциальности</a>.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ LEAD MODAL ============ -->
+  <div class="lead-modal" id="leadModal" hidden>
+    <div class="lead-modal__overlay" data-lead-close></div>
+    <div class="lead-modal__dialog" role="dialog" aria-modal="true" aria-label="Оставить заявку">
+      <button class="lead-modal__close" type="button" data-lead-close aria-label="Закрыть">×</button>
+      <h3 class="lead-modal__title">Оставить заявку</h3>
+      <p class="lead-modal__sub">Перезвоним за 15 минут и бесплатно проконсультируем</p>
+      <form class="form" data-form="lead">
+        <label class="field"><span>Номер телефона</span><input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required /></label>
+        <label class="field"><span>Ваше имя</span><input type="text" name="name" placeholder="Андрей" /></label>
+        <button type="submit" class="btn btn--orange btn--block">Получить консультацию</button>
+        <label class="consent"><input type="checkbox" required checked /><span>Я даю согласие на <a href="#" data-todo>обработку персональных данных</a></span></label>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__col footer__col--brand">
+        <a href="#top" class="logo logo--light">
+          <span class="logo__mark"><svg viewBox="0 0 48 48" width="40" height="40" fill="none"><path d="M41.5 21A18 18 0 1 0 42 27.5" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/><path d="M24 12.5A11.5 11.5 0 1 1 14.8 31" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/><path d="M24 20.5a3.6 3.6 0 1 1-2.7 6" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg></span>
+          <span class="logo__text">сфера</span>
+        </a>
+        <p>Проектирование объектов коммерческой недвижимости под ключ.</p>
+      </div>
+      <div class="footer__col">
+        <h4>Навигация</h4>
+        <a href="#types">Объекты</a>
+        <a href="#services">Услуги</a>
+        <a href="#projects">Проекты</a>
+        <a href="#" data-quiz-open>Расчёт стоимости</a>
+        <a href="#faq">Вопросы</a>
+      </div>
+      <div class="footer__col">
+        <h4>Контакты</h4>
+        <a href="tel:+78000000000" data-todo>8 800 000-00-00</a>
+        <a href="mailto:info@sfera-eng.ru" data-todo>info@sfera-eng.ru</a>
+        <span data-todo>г. Москва, адрес офиса</span>
+        <span>Пн–Пт, 9:00–19:00</span>
+      </div>
+      <div class="footer__col">
+        <h4>Реквизиты</h4>
+        <span data-todo>ООО «Сфера»</span>
+        <span data-todo>ИНН / ОГРН</span>
+        <span data-todo>Член СРО №…</span>
+      </div>
+    </div>
+    <div class="container footer__bottom">
+      <span>© 2026 СФЕРА. Все права защищены.</span>
+      <a href="#" data-todo>Политика конфиденциальности</a>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"СФЕРА","description":"Проектирование объектов коммерческой недвижимости под ключ, получение разрешения на строительство (РНС).","url":"https://проектирование-под-ключ.рф/","areaServed":"RU","knowsAbout":["проектирование коммерческой недвижимости","разрешение на строительство","проектная документация","ГПЗУ"]}</script>
