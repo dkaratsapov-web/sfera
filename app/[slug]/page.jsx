@@ -1,14 +1,18 @@
 import fs from 'fs';
 import path from 'path';
-import { articles } from '../../lib/articles';
+import { marked } from 'marked';
+import { getAllArticles, getArticle } from '../../lib/getArticles';
+
+const DOMAIN = 'https://проектирование-под-ключ.рф/';
+const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const part = (n) => fs.readFileSync(path.join(process.cwd(), 'content', n), 'utf8');
 
 export function generateStaticParams() {
-  return articles.map((a) => ({ slug: a.slug }));
+  return getAllArticles().map((a) => ({ slug: a.slug }));
 }
 
 export function generateMetadata({ params }) {
-  const a = articles.find((x) => x.slug === params.slug);
-  if (!a) return {};
+  const a = getArticle(params.slug);
   return {
     title: a.title + ' — СФЕРА',
     description: a.description,
@@ -19,6 +23,34 @@ export function generateMetadata({ params }) {
 }
 
 export default function ArticlePage({ params }) {
-  const html = fs.readFileSync(path.join(process.cwd(), 'content', params.slug + '.html'), 'utf8');
+  const a = getArticle(params.slug);
+  const others = getAllArticles().filter((x) => x.slug !== a.slug);
+  const bodyHtml = marked.parse(a.body || '');
+  const faq = Array.isArray(a.faq) ? a.faq : [];
+  const faqHtml = faq.length
+    ? '<h2>Часто задаваемые вопросы</h2><div class="faq">' +
+      faq.map((q) => '<details class="faq__item"><summary>' + esc(q.question) + '<i></i></summary><div class="faq__a">' + esc(q.answer) + '</div></details>').join('') +
+      '</div>'
+    : '';
+  const related = others.map((o) => '<a href="/' + o.slug + '/">' + esc(o.title) + '</a>').join('');
+
+  const jsonld =
+    '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.description, author: { '@type': 'Organization', name: 'СФЕРА' }, publisher: { '@type': 'Organization', name: 'СФЕРА' }, inLanguage: 'ru-RU', mainEntityOfPage: DOMAIN + a.slug + '/' }) + '</script>' +
+    '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Главная', item: DOMAIN }, { '@type': 'ListItem', position: 2, name: 'Статьи', item: DOMAIN + 'articles/' }, { '@type': 'ListItem', position: 3, name: a.category }] }) + '</script>' +
+    (faq.length ? '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((q) => ({ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: q.answer } })) }) + '</script>' : '');
+
+  const main =
+    '<main>' +
+    '<section class="section page-head"><div class="container"><nav class="breadcrumbs"><a href="/">Главная</a> — <a href="/articles/">Статьи</a> — ' + esc(a.category) + '</nav></div></section>' +
+    '<section class="section" style="padding-top:0"><div class="container">' +
+    '<article class="article article--single"><div class="article__meta">' + esc(a.category) + '</div>' +
+    '<h1 class="article__title">' + esc(a.title) + '</h1>' +
+    bodyHtml + faqHtml +
+    '<div class="article-cta"><div><b>Нужна консультация по вашему объекту?</b><span>Бесплатно проверим участок и подскажем по получению РНС.</span></div><button type="button" class="btn btn--orange" data-lead-open>Получить консультацию</button></div>' +
+    '</article></div></section>' +
+    '<section class="section article-related"><div class="container"><h2>Читайте также</h2><div class="article-related__list">' + related + '</div></div></section>' +
+    '</main>';
+
+  const html = part('_header.html') + main + part('_leadmodal.html') + part('_footer.html') + '<div class="toast" id="toast"></div>' + jsonld;
   return <div dangerouslySetInnerHTML={{ __html: html }} />;
 }

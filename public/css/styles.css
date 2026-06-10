@@ -585,9 +585,9 @@ body.modal-open { overflow: hidden; }
 .article h2 { font-family: var(--display); font-size: clamp(23px, 3vw, 32px); font-weight: 700; line-height: 1.12; margin-bottom: 16px; }
 .article h3 { font-family: var(--display); font-size: 19px; font-weight: 700; margin: 24px 0 10px; }
 .article p { color: var(--text); font-size: 16.5px; line-height: 1.7; margin-bottom: 14px; }
-.article ul.dotted { display: grid; gap: 8px; margin: 6px 0 16px; padding: 0; }
-.article ul.dotted li { position: relative; padding-left: 27px; color: var(--text); font-size: 16px; line-height: 1.6; }
-.article ul.dotted li::before { content: '✓'; position: absolute; left: 0; top: 0; color: var(--orange); font-weight: 800; }
+.article ul { display: grid; gap: 8px; margin: 6px 0 16px; padding: 0; }
+.article ul li { position: relative; padding-left: 27px; color: var(--text); font-size: 16px; line-height: 1.6; }
+.article ul li::before { content: '✓'; position: absolute; left: 0; top: 0; color: var(--orange); font-weight: 800; }
 .article__cta { margin-top: 18px; }
 
 /* ---------- SEO block ---------- */

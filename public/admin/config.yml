@@ -1,0 +1,39 @@
+backend:
+  name: github
+  repo: dkaratsapov-web/sfera
+  branch: claude/great-einstein-1a4gau
+  base_url: https://CHANGE-ME-OAUTH.workers.dev
+
+locale: ru
+publish_mode: simple
+media_folder: "public/assets/uploads"
+public_folder: "/assets/uploads"
+
+collections:
+  - name: articles
+    label: "Статьи"
+    label_singular: "Статья"
+    description: "Полезные статьи (раздел «Полезные статьи»). Каждая публикуется на отдельном URL."
+    folder: "content/articles"
+    create: true
+    delete: true
+    slug: "{{slug}}"
+    extension: md
+    format: yaml-frontmatter
+    summary: "{{title}}"
+    sortable_fields: ["order", "title"]
+    fields:
+      - { label: "Заголовок", name: "title", widget: "string" }
+      - { label: "Категория (метка)", name: "category", widget: "string", hint: "Напр.: Разрешение на строительство" }
+      - { label: "Порядок в списке", name: "order", widget: "number", value_type: "int", default: 10 }
+      - { label: "Meta description (для SEO)", name: "description", widget: "text" }
+      - { label: "Ключевые слова (через запятую)", name: "keywords", widget: "string", required: false }
+      - label: "Частые вопросы (FAQ)"
+        name: "faq"
+        widget: "list"
+        required: false
+        summary: "{{fields.question}}"
+        fields:
+          - { label: "Вопрос", name: "question", widget: "string" }
+          - { label: "Ответ", name: "answer", widget: "text" }
+      - { label: "Текст статьи", name: "body", widget: "markdown" }
