@@ -399,9 +399,12 @@ ul { list-style: none; }
 .case-form input { font-family: var(--font); font-size: 15px; color: var(--text); padding: 13px 15px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; width: 100%; transition: border-color .2s, box-shadow .2s; }
 .case-form input:focus { outline: none; border-color: var(--indigo); box-shadow: 0 0 0 4px rgba(43,54,255,.12); }
 .case-form .btn { height: 50px; white-space: nowrap; }
-.case-form .consent { justify-content: flex-start; align-items: flex-start; gap: 8px; max-width: none; text-align: left; }
-.case-form .consent input { flex-shrink: 0; margin-top: 2px; }
-.case-form .consent span { line-height: 1.4; }
+.case-modal .case-form .consent {
+  display: flex; width: 100%; max-width: none; margin: 14px 0 0;
+  justify-content: flex-start; align-items: flex-start; text-align: left; gap: 8px; flex-wrap: nowrap;
+}
+.case-modal .case-form .consent > input { flex: 0 0 auto; margin: 2px 0 0; }
+.case-modal .case-form .consent > span { flex: 1 1 auto; min-width: 0; line-height: 1.4; word-break: break-word; }
 .consent--sm { margin-top: 12px; font-size: 12px; }
 .project__img {
   aspect-ratio: 16/10; display: flex; align-items: center; justify-content: center;
