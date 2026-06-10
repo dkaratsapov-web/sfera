@@ -41,6 +41,22 @@
     if (e.key === 'Escape' && quizModal && !quizModal.hidden) closeQuiz();
   });
 
+  /* ---------- Lead modal («Оставить заявку») ---------- */
+  var leadModal = document.getElementById('leadModal');
+  function openLead() {
+    if (!leadModal) return;
+    leadModal.hidden = false;
+    document.body.classList.add('modal-open');
+    if (nav) nav.classList.remove('is-open');
+    if (burger) burger.classList.remove('is-open');
+  }
+  function closeLead() { if (leadModal) { leadModal.hidden = true; document.body.classList.remove('modal-open'); } }
+  document.querySelectorAll('[data-lead-open]').forEach(function (b) {
+    b.addEventListener('click', function (e) { e.preventDefault(); openLead(); });
+  });
+  document.querySelectorAll('[data-lead-close]').forEach(function (b) { b.addEventListener('click', closeLead); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && leadModal && !leadModal.hidden) closeLead(); });
+
   /* ---------- Swipe hints (mobile horizontal scrollers) ---------- */
   [['.types', '.types__hint'], ['.services', '.services__hint'], ['.projects', '.projects__hint'], ['.stages', '.stages__hint']].forEach(function (p) {
     var sc = document.querySelector(p[0]), hi = document.querySelector(p[1]);
