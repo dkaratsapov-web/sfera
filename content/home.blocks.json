@@ -49,7 +49,7 @@
         {
           "g1": "#3a47ff",
           "g2": "#7c4dff",
-          "img": "/assets/types/magazin.webp?v=2",
+          "img": "/assets/types/magazin.webp?v=3",
           "alt": "Магазин",
           "title": "Магазин",
           "text": "Торговые здания с привлекательными витринами и удобной логистикой."
@@ -57,7 +57,7 @@
         {
           "g1": "#ff7a18",
           "g2": "#ff5a1f",
-          "img": "/assets/types/sklad.webp?v=2",
+          "img": "/assets/types/sklad.webp?v=3",
           "alt": "Склад",
           "title": "Склад",
           "text": "Современные склады и логистические центры с учётом хранения грузов."
@@ -65,7 +65,7 @@
         {
           "g1": "#11c2a7",
           "g2": "#2b36ff",
-          "img": "/assets/types/proizvodstvo.webp?v=2",
+          "img": "/assets/types/proizvodstvo.webp?v=3",
           "alt": "Производство",
           "title": "Производство",
           "text": "Проектная документация для производственных объектов любой сложности."
@@ -73,7 +73,7 @@
         {
           "g1": "#e8480f",
           "g2": "#7c4dff",
-          "img": "/assets/types/avtoservis.webp?v=2",
+          "img": "/assets/types/avtoservis.webp?v=3",
           "alt": "Автосервис",
           "title": "Автосервис",
           "text": "Автосервисы и автосалоны с продуманными потоками и зонами обслуживания."
@@ -81,7 +81,7 @@
         {
           "g1": "#2b36ff",
           "g2": "#11163a",
-          "img": "/assets/types/admin.webp?v=2",
+          "img": "/assets/types/admin.webp?v=3",
           "alt": "Административное здание",
           "title": "Административное здание",
           "text": "Офисно-административные центры с гибкими планировками и инженерией."
@@ -89,7 +89,7 @@
         {
           "g1": "#ff5a1f",
           "g2": "#2b36ff",
-          "img": "/assets/types/otel.webp?v=2",
+          "img": "/assets/types/otel.webp?v=3",
           "alt": "Отель",
           "title": "Отель",
           "text": "Гостиницы и отели — комфортные и стильные пространства для гостей."
