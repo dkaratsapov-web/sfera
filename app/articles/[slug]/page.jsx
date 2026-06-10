@@ -18,7 +18,8 @@ export function generateMetadata({ params }) {
     description: a.description,
     keywords: a.keywords,
     alternates: { canonical: '/articles/' + a.slug + '/' },
-    openGraph: { type: 'article', locale: 'ru_RU', url: '/articles/' + a.slug + '/', title: a.title, description: a.description }
+    openGraph: { type: 'article', locale: 'ru_RU', url: '/articles/' + a.slug + '/', siteName: 'СФЕРА', title: a.title, description: a.description, images: ['/og.png'] },
+    twitter: { card: 'summary_large_image', title: a.title, description: a.description, images: ['/og.png'] }
   };
 }
 
