@@ -29,12 +29,12 @@ export default function RootLayout({ children }) {
   return (
     <html lang="ru" className={`${manrope.variable} ${spaceGrotesk.variable}`}>
       <head>
-        <link rel="stylesheet" href="/css/styles.css?v=8" />
+        <link rel="stylesheet" href="/css/styles.css?v=9" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
       </head>
       <body>
         {children}
-        <script src="/js/main.js" defer></script>
+        <script src="/js/main.js?v=2" defer></script>
       </body>
     </html>
   );

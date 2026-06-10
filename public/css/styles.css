@@ -484,12 +484,12 @@ body.modal-open { overflow: hidden; }
 .quiz__success p { color: var(--muted); }
 
 /* ============ ABOUT ============ */
-.about { display: grid; grid-template-columns: 1.2fr .8fr; gap: 56px; align-items: center; }
-.about__text p { color: var(--muted); font-size: 16.5px; margin-top: 18px; }
+.about { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 44px; align-items: center; }
+.about__text p { color: var(--muted); font-size: 15.5px; margin-top: 16px; max-width: 420px; }
 .about__badges { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
 .badge { font-size: 13.5px; font-weight: 700; padding: 9px 16px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--mist); }
 .about__visual { display: block; }
-.about__map { width: 100%; height: 400px; border-radius: var(--radius); border: 1px solid var(--line); overflow: hidden; position: relative; z-index: 0; isolation: isolate; }
+.about__map { width: 100%; height: clamp(450px, 56vh, 620px); border-radius: var(--radius); border: 1px solid var(--line); overflow: hidden; position: relative; z-index: 0; isolation: isolate; }
 .about__map-note { margin-top: 12px; font-size: 13.5px; color: var(--muted); text-align: center; }
 
 /* ============ STAGES ============ */
