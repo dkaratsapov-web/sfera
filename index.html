@@ -4,7 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>СФЕРА — Проектирование объектов коммерческой недвижимости под ключ</title>
-  <meta name="description" content="Сфера — проектирование объектов коммерческой недвижимости под ключ. Промышленное и гражданское проектирование, согласования, сопровождение. Работаем строго по договору." />
+  <meta name="description" content="Сфера — проектирование объектов коммерческой недвижимости под ключ. Получение разрешения на строительство (РНС), рабочая документация, согласования, сопровождение. Срок от 15 дней." />
+  <meta name="keywords" content="проектирование коммерческой недвижимости, разрешение на строительство, получение РНС, проектная документация, проектирование склада, проектирование магазина, проектирование производства, ГПЗУ, согласование строительства, проект под ключ, проектирование Москва" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://проектирование-под-ключ.рф/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="СФЕРА — проектирование коммерческой недвижимости под ключ" />
+  <meta property="og:description" content="Проектирование промышленных, складских и торговых объектов под ключ. Получение РНС, рабочая документация, сопровождение. Срок от 15 дней." />
+  <meta property="og:url" content="https://проектирование-под-ключ.рф/" />
+  <meta property="og:locale" content="ru_RU" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"СФЕРА","description":"Проектирование объектов коммерческой недвижимости под ключ, получение разрешения на строительство (РНС).","url":"https://проектирование-под-ключ.рф/","areaServed":"RU","knowsAbout":["проектирование коммерческой недвижимости","разрешение на строительство","проектная документация","ГПЗУ"]}</script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -33,14 +42,17 @@
         <a href="#projects">Проекты</a>
         <a href="#faq">Вопросы</a>
         <a href="#contact">Контакты</a>
+        <a href="articles.html" class="nav__more">Статьи</a>
       </nav>
+
+      <a href="articles.html" class="header__articles">Статьи</a>
 
       <div class="header__contacts">
         <a href="tel:+78000000000" class="header__phone" data-todo>8 800 000-00-00</a>
         <span class="header__hours">с 9:00 до 19:00, Пн–Пт</span>
       </div>
 
-      <a href="#lead" class="btn btn--primary header__cta">Оставить заявку</a>
+      <button type="button" class="btn btn--primary header__cta" data-lead-open>Оставить заявку</button>
       <button class="burger" id="burger" aria-label="Меню"><span></span><span></span><span></span></button>
     </div>
   </header>
@@ -711,10 +723,10 @@
           <div class="quiz__step" data-step="2">
             <h3 class="quiz__q">Какая площадь объекта?</h3>
             <div class="quiz__options" data-single>
-              <button type="button" class="quiz-opt" data-value="до 2 000 м²">до 2 000 м²</button>
-              <button type="button" class="quiz-opt" data-value="2 000 – 5 000 м²">2 000 – 5 000 м²</button>
-              <button type="button" class="quiz-opt" data-value="5 000 – 25 000 м²">5 000 – 25 000 м²</button>
-              <button type="button" class="quiz-opt" data-value="свыше 25 000 м²">свыше 25 000 м²</button>
+              <button type="button" class="quiz-opt" data-value="до 500 м²">до 500 м²</button>
+              <button type="button" class="quiz-opt" data-value="500 – 1000 м²">500 – 1000 м²</button>
+              <button type="button" class="quiz-opt" data-value="1000 – 1500 м²">1000 – 1500 м²</button>
+              <button type="button" class="quiz-opt" data-value="1500+ м²">1500+ м²</button>
             </div>
           </div>
 
@@ -874,6 +886,22 @@
       </div>
     </section>
   </main>
+
+  <!-- ============ LEAD MODAL ============ -->
+  <div class="lead-modal" id="leadModal" hidden>
+    <div class="lead-modal__overlay" data-lead-close></div>
+    <div class="lead-modal__dialog" role="dialog" aria-modal="true" aria-label="Оставить заявку">
+      <button class="lead-modal__close" type="button" data-lead-close aria-label="Закрыть">×</button>
+      <h3 class="lead-modal__title">Оставить заявку</h3>
+      <p class="lead-modal__sub">Перезвоним за 15 минут и бесплатно проконсультируем</p>
+      <form class="form" data-form="lead">
+        <label class="field"><span>Номер телефона</span><input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required /></label>
+        <label class="field"><span>Ваше имя</span><input type="text" name="name" placeholder="Андрей" /></label>
+        <button type="submit" class="btn btn--orange btn--block">Получить консультацию</button>
+        <label class="consent"><input type="checkbox" required checked /><span>Я даю согласие на <a href="#" data-todo>обработку персональных данных</a></span></label>
+      </form>
+    </div>
+  </div>
 
   <!-- ============ FOOTER ============ -->
   <footer class="footer">
