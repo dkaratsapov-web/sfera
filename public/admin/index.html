@@ -33,8 +33,59 @@
       '.project,.type-card,.service,.stage,.team__list li,.faq__item,.reveal{opacity:1!important;transform:none!important;animation:none!important}',
       '.project{cursor:default}',
       '.project__full{display:block!important;margin-top:14px;padding:20px 22px;background:#fff;border:1px solid #eceff5;border-radius:18px;box-shadow:0 10px 40px rgba(20,30,80,.06)}',
-      '.project__more{opacity:.55}'
+      '.project__more{opacity:.55}',
+      '.cms-quiz{background:#fff;border-radius:18px;padding:22px 24px;box-shadow:0 10px 40px rgba(20,30,80,.06)}',
+      '.cms-quiz .quiz__step{display:block!important;opacity:1!important;transform:none!important;animation:none!important;margin:0 0 14px;padding-bottom:14px;border-bottom:1px dashed #e3e6ef}',
+      '.cms-quiz .quiz__step:last-child{border-bottom:0}',
+      '.cms-quiz .quiz-opt{pointer-events:none}',
+      '.cms-quiz .quiz__nav{display:none!important}'
     ].join('\n'), { raw: true });
+
+    function buildQuiz(d) {
+      var steps = d.steps || [];
+      var total = steps.length + 1;
+      var stepsHtml = steps.map(function (st) {
+        var opts = (st.options || []).map(function (o) {
+          return '<button type="button" class="quiz-opt">' + esc(o.label) + '</button>';
+        }).join('');
+        var hint = st.hint ? '<p class="quiz__hint">' + esc(st.hint) + '</p>' : '';
+        var cls = 'quiz__options' + (st.grid ? ' quiz__options--grid' : '');
+        return '<div class="quiz__step"><h3 class="quiz__q">' + esc(st.question) + '</h3>' + hint +
+          '<div class="' + cls + '">' + opts + '</div></div>';
+      }).join('');
+      var contacts = '<div class="quiz__step"><h3 class="quiz__q">' + esc(d.contacts_question) + '</h3>' +
+        '<div class="quiz__contacts">' +
+          '<label class="field"><span>Ваше имя</span><input type="text" placeholder="Имя" /></label>' +
+          '<label class="field"><span>Телефон *</span><input type="tel" placeholder="+7 (___) ___-__-__" /></label>' +
+          '<label class="field"><span>Удобное время для связи</span><select><option>В рабочее время (9:00–19:00)</option></select></label>' +
+        '</div></div>';
+      var success = '<div class="quiz__step quiz__success"><div class="quiz__success-ico">✓</div><h3>' +
+        esc(d.success_title) + '</h3><p>' + esc(d.success_text) + '</p></div>';
+      return '<div class="cms-quiz">' +
+        '<div class="quiz-modal__head"><h2 class="h2">' + esc(d.title) + '</h2><p class="section__desc">' + esc(d.desc) + '</p></div>' +
+        '<div class="quiz"><div class="quiz__progress"><div class="quiz__bar" style="width:' + Math.round(100 / total) + '%"></div>' +
+        '<span class="quiz__step-label">Шаг 1 из ' + total + '</span></div>' +
+        stepsHtml + contacts + success + '</div></div>';
+    }
+
+    var PagesPreview = createClass({
+      render: function () {
+        var entry = this.props.entry;
+        var slug = entry.get('slug');
+        var data = entry.getIn(['data']);
+        var d = data && data.toJS ? data.toJS() : {};
+        if (slug === 'quiz' || (d.steps && d.contacts_question !== undefined)) {
+          return h('div', { className: 'cms-prev-wrap' },
+            h('p', { className: 'cms-prev-note' }, 'Так будет выглядеть квиз — прокрутите'),
+            h('div', { dangerouslySetInnerHTML: { __html: buildQuiz(d) } })
+          );
+        }
+        return h('div', { className: 'cms-prev-wrap' },
+          h('p', { className: 'cms-prev-note' }, 'Изменения появятся на сайте после публикации')
+        );
+      }
+    });
+    CMS.registerPreviewTemplate('pages', PagesPreview);
 
     function esc(s) { return (s == null ? '' : String(s)); }
 
