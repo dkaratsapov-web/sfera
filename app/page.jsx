@@ -1,8 +1,42 @@
 import fs from 'fs';
 import path from 'path';
-import { renderBlocks, renderHeader, renderFooter } from '../lib/getBlocks';
+import { renderBlocks, renderHeader, renderFooter, getBlocks } from '../lib/getBlocks';
 import { renderCasesHTML } from '../lib/getCases';
 import { renderQuiz } from '../lib/getQuiz';
+
+const DOMAIN = 'https://проектирование-под-ключ.рф/';
+
+function extraJsonLd() {
+  let out = '';
+  const faq = getBlocks().find((b) => b.type === 'faq');
+  if (faq && Array.isArray(faq.items) && faq.items.length) {
+    out += '<script type="application/ld+json">' + JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faq.items.map((q) => ({
+        '@type': 'Question',
+        name: q.q,
+        acceptedAnswer: { '@type': 'Answer', text: q.a }
+      }))
+    }) + '</script>';
+  }
+  out += '<script type="application/ld+json">' + JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'ProfessionalService',
+    name: 'СФЕРА',
+    url: DOMAIN,
+    description: 'Проектирование объектов коммерческой недвижимости под ключ, получение разрешения на строительство (РНС), рабочая документация и сопровождение.',
+    areaServed: ['Москва', 'Московская область', 'Россия'],
+    knowsAbout: ['проектирование коммерческой недвижимости', 'разрешение на строительство', 'проектная документация', 'ГПЗУ', 'согласование строительства'],
+    openingHoursSpecification: {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      opens: '09:00',
+      closes: '19:00'
+    }
+  }) + '</script>';
+  return out;
+}
 
 function readJSON(p) {
   return JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', 'parts', p), 'utf8'));
@@ -30,6 +64,8 @@ export default function Home() {
     /(<section class="section" id="about">[\s\S]*?<\/section>)\s*(<section class="section section--dark" id="stages">[\s\S]*?<\/section>)/,
     '<div class="drawing-sheet">\n$1\n\n$2\n</div>'
   );
+
+  html += extraJsonLd();
 
   return <div dangerouslySetInnerHTML={{ __html: html }} />;
 }
