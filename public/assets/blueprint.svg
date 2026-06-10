@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 720" fill="none">
+  <g stroke="#2b36ff">
+    <!-- Рамка чертёжного листа -->
+    <g stroke-opacity="0.22">
+      <rect x="22" y="22" width="1196" height="676" stroke-width="1.4"/>
+      <rect x="40" y="40" width="1160" height="640" stroke-width="2.4"/>
+      <!-- угловые засечки -->
+      <path d="M22 64 H40 M22 656 H40 M1200 64 H1218 M1200 656 H1218" stroke-width="1.2"/>
+    </g>
+
+    <!-- Глухое остекление (лёгкая заливка) -->
+    <rect x="440" y="250" width="360" height="300" fill="#2b36ff" fill-opacity="0.035" stroke="none"/>
+
+    <g stroke-opacity="0.16" stroke-linecap="round">
+      <!-- Земля -->
+      <path d="M360 550 H880" stroke-width="2"/>
+      <path d="M380 550 l-9 11 M412 550 l-9 11 M444 550 l-9 11 M476 550 l-9 11 M508 550 l-9 11 M540 550 l-9 11 M572 550 l-9 11 M604 550 l-9 11 M636 550 l-9 11 M668 550 l-9 11 M700 550 l-9 11 M732 550 l-9 11 M764 550 l-9 11 M796 550 l-9 11 M828 550 l-9 11 M860 550 l-9 11" stroke-width="1.1" stroke-opacity="0.12"/>
+
+      <!-- Парапет / кровля -->
+      <path d="M440 250 V236 H800 V250" stroke-width="2"/>
+      <path d="M440 250 H800" stroke-width="2"/>
+      <!-- надстройка на кровле -->
+      <path d="M580 236 V214 H660 V236 M600 214 V236 M620 214 V236 M640 214 V236" stroke-width="1.2"/>
+
+      <!-- Колонны (оси 1–5) -->
+      <path d="M440 236 V550" stroke-width="2"/>
+      <path d="M530 236 V550" stroke-width="2"/>
+      <path d="M620 236 V550" stroke-width="2"/>
+      <path d="M710 236 V550" stroke-width="2"/>
+      <path d="M800 236 V550" stroke-width="2"/>
+      <!-- Перекрытия -->
+      <path d="M440 330 H800" stroke-width="1.6"/>
+      <path d="M440 410 H800" stroke-width="1.6"/>
+      <path d="M440 490 H800" stroke-width="1.6"/>
+
+      <!-- Вход -->
+      <path d="M598 550 V506 H642 V550 M620 506 V550" stroke-width="1.6"/>
+    </g>
+
+    <!-- Оси и марки -->
+    <g stroke-opacity="0.16">
+      <path d="M440 236 V198 M530 236 V198 M620 236 V198 M710 236 V198 M800 236 V198" stroke-width="1.1"/>
+      <circle cx="440" cy="186" r="13" stroke-width="1.2"/>
+      <circle cx="530" cy="186" r="13" stroke-width="1.2"/>
+      <circle cx="620" cy="186" r="13" stroke-width="1.2"/>
+      <circle cx="710" cy="186" r="13" stroke-width="1.2"/>
+      <circle cx="800" cy="186" r="13" stroke-width="1.2"/>
+    </g>
+    <g fill="#2b36ff" fill-opacity="0.26" stroke="none" font-family="ui-monospace, monospace" font-size="15" font-weight="700" text-anchor="middle">
+      <text x="440" y="191">1</text>
+      <text x="530" y="191">2</text>
+      <text x="620" y="191">3</text>
+      <text x="710" y="191">4</text>
+      <text x="800" y="191">5</text>
+    </g>
+
+    <!-- Размерные линии -->
+    <g stroke-opacity="0.16" stroke-width="1.1">
+      <path d="M440 588 H800 M440 580 V596 M530 582 V594 M620 582 V594 M710 582 V594 M800 580 V596 M446 588 l8 -4 M446 588 l8 4 M794 588 l-8 -4 M794 588 l-8 4"/>
+      <path d="M392 250 V550 M384 250 H400 M384 550 H400 M392 256 l-4 8 M392 256 l4 8 M392 544 l-4 -8 M392 544 l4 -8 M384 330 H400 M384 410 H400 M384 490 H400"/>
+    </g>
+    <g fill="#2b36ff" fill-opacity="0.24" stroke="none" font-family="ui-monospace, monospace" font-size="16" font-weight="700">
+      <text x="620" y="610" text-anchor="middle">24,0 м</text>
+      <text x="378" y="400" text-anchor="middle" transform="rotate(-90 378 400)">14,0 м</text>
+    </g>
+
+    <!-- Выноска -->
+    <g stroke-opacity="0.16" stroke-width="1.1">
+      <path d="M800 300 H862 V282"/>
+      <circle cx="800" cy="300" r="3.4" fill="#2b36ff" fill-opacity="0.2" stroke="none"/>
+    </g>
+    <text x="866" y="278" fill="#2b36ff" fill-opacity="0.22" font-family="ui-monospace, monospace" font-size="14" font-weight="700">витражный фасад</text>
+
+    <!-- Штамп (бортовой) -->
+    <g stroke-opacity="0.22" stroke-width="1.2">
+      <rect x="946" y="600" width="254" height="80"/>
+      <path d="M946 632 H1200 M946 656 H1200 M1066 600 V680 M1140 632 V680"/>
+    </g>
+    <g fill="#2b36ff" fill-opacity="0.28" stroke="none" font-family="ui-monospace, monospace" font-weight="700">
+      <text x="958" y="622" font-size="17">СФЕРА</text>
+      <text x="958" y="649" font-size="12" fill-opacity="0.2">ФАСАД В ОСЯХ 1–5</text>
+      <text x="958" y="673" font-size="12" fill-opacity="0.2">М 1:100</text>
+      <text x="1076" y="650" font-size="11" fill-opacity="0.2">ЛИСТ</text>
+      <text x="1152" y="662" font-size="20">1</text>
+    </g>
+  </g>
+</svg>
