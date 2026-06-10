@@ -169,7 +169,7 @@
           coords.push([p.lat, p.lng]);
         });
         if (coords.length > 1) {
-          map.setBounds(ymaps.util.bounds.fromPoints(coords), { checkZoomRange: true, zoomMargin: 40 });
+          map.setBounds(ymaps.util.bounds.fromPoints(coords), { checkZoomRange: true, zoomMargin: [8, 8, 36, 8] });
         }
       });
     };
