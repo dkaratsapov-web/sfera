@@ -475,6 +475,7 @@ body.modal-open { overflow: hidden; }
 .about__map .leaflet-container { font-family: var(--font); background: var(--mist); }
 .about__map .leaflet-popup-content { font-size: 14px; line-height: 1.4; }
 .about__map .leaflet-popup-content b { color: var(--indigo); }
+.about__map .leaflet-attribution-flag { display: none !important; }
 .about__map-note { margin-top: 12px; font-size: 13.5px; color: var(--muted); text-align: center; }
 
 /* ============ STAGES ============ */
