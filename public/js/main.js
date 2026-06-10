@@ -57,8 +57,14 @@
 
   /* ---------- Lead modal («Оставить заявку») ---------- */
   var leadModal = document.getElementById('leadModal');
-  function openLead() {
+  var leadTitleEl = leadModal ? leadModal.querySelector('.lead-modal__title') : null;
+  var leadSubEl = leadModal ? leadModal.querySelector('.lead-modal__sub') : null;
+  var leadTitleDefault = leadTitleEl ? leadTitleEl.textContent : '';
+  var leadSubDefault = leadSubEl ? leadSubEl.textContent : '';
+  function openLead(title, sub) {
     if (!leadModal) return;
+    if (leadTitleEl) leadTitleEl.textContent = title || leadTitleDefault;
+    if (leadSubEl) leadSubEl.textContent = sub || leadSubDefault;
     leadModal.hidden = false;
     document.body.classList.add('modal-open');
     if (nav) nav.classList.remove('is-open');
@@ -66,7 +72,11 @@
   }
   function closeLead() { if (leadModal) { leadModal.hidden = true; document.body.classList.remove('modal-open'); } }
   document.querySelectorAll('[data-lead-open]').forEach(function (b) {
-    b.addEventListener('click', function (e) { e.preventDefault(); openLead(); });
+    function fire(e) { e.preventDefault(); openLead(b.getAttribute('data-lead-title'), b.getAttribute('data-lead-sub')); }
+    b.addEventListener('click', fire);
+    if (b.tagName !== 'BUTTON' && b.tagName !== 'A') {
+      b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') fire(e); });
+    }
   });
   document.querySelectorAll('[data-lead-close]').forEach(function (b) { b.addEventListener('click', closeLead); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && leadModal && !leadModal.hidden) closeLead(); });

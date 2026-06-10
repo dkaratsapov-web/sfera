@@ -39,7 +39,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="ru" className={`${manrope.variable} ${spaceGrotesk.variable}`}>
       <head>
-        <link rel="stylesheet" href="/css/styles.css?v=16" />
+        <link rel="stylesheet" href="/css/styles.css?v=17" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
         <link rel="apple-touch-icon" href="/favicon.svg?v=2" />
         <link rel="manifest" href="/site.webmanifest" />
@@ -49,7 +49,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         {children}
-        <script src="/js/main.js?v=2" defer></script>
+        <script src="/js/main.js?v=3" defer></script>
         <Script id="yandex-metrika" strategy="afterInteractive" dangerouslySetInnerHTML={{ __html: `
           (function(m,e,t,r,i,k,a){
             m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
