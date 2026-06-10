@@ -340,7 +340,7 @@ ul { list-style: none; }
 .section--dark#stages { background-color: #eef1f8; }
 @media (max-width: 860px) {
   .drawing-sheet { background-image: none; }
-  .drawing-sheet::before { left: 10px; right: 10px; }
+  .drawing-sheet::before { display: none; }
 }
 #projects > .container, #telegram > .container { position: relative; z-index: 1; }
 #team { padding-top: clamp(20px, 2.5vw, 36px); }
