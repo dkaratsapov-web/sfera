@@ -557,6 +557,9 @@ body.modal-open { overflow: hidden; }
 /* ---------- Header «Статьи» ---------- */
 .header__articles { font-size: 15px; font-weight: 600; color: var(--text); padding: 8px 16px; border: 1.5px solid var(--line); border-radius: 999px; transition: border-color .2s, color .2s; white-space: nowrap; }
 .header__articles:hover { border-color: var(--ink); color: var(--indigo); }
+.header__articles { position: relative; overflow: visible; }
+.header__articles::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; border: 2px solid var(--orange); opacity: 0; pointer-events: none; animation: artPulse 3.5s ease-out infinite; }
+@keyframes artPulse { 0% { transform: scale(1); opacity: .55; } 16% { transform: scale(1.22); opacity: 0; } 100% { transform: scale(1.22); opacity: 0; } }
 .nav__more { display: none; }
 .nav.is-open .nav__more { display: block; }
 
