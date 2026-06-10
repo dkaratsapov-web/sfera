@@ -243,7 +243,7 @@
         });
         io.unobserve(en.target);
       });
-    }, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' });
+    }, { threshold: 0, rootMargin: '0px 0px -80px 0px' });
 
     document.querySelectorAll('.section').forEach(function (s) {
       s.classList.add('reveal');
