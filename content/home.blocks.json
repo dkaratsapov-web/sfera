@@ -1,64 +1,292 @@
 {
   "blocks": [
     {
-      "type": "html",
-      "name": "Hero (первый экран)",
-      "html": "<section class=\"hero\" id=\"lead\">\n      <div class=\"hero__grid-bg\" aria-hidden=\"true\"></div>\n      <div class=\"hero__orbit\" aria-hidden=\"true\">\n        <svg viewBox=\"0 0 600 600\">\n          <circle cx=\"300\" cy=\"300\" r=\"250\" fill=\"none\" stroke=\"rgba(43,54,255,.18)\" stroke-width=\"1.5\"/>\n          <ellipse cx=\"300\" cy=\"300\" rx=\"250\" ry=\"95\" fill=\"none\" stroke=\"rgba(43,54,255,.22)\" stroke-width=\"1.5\"/>\n          <ellipse cx=\"300\" cy=\"300\" rx=\"160\" ry=\"250\" fill=\"none\" stroke=\"rgba(255,90,31,.18)\" stroke-width=\"1.5\"/>\n          <circle cx=\"300\" cy=\"50\" r=\"6\" fill=\"var(--orange)\"/>\n        </svg>\n      </div>\n\n      <div class=\"container\">\n        <div class=\"hero__inner\">\n          <div class=\"hero__content\">\n            <span class=\"eyebrow\"><i></i> Проектирование под ключ с 2014 года</span>\n            <h1 class=\"hero__title\">\n              Проектирование <span class=\"accent\">коммерческой</span> недвижимости под ключ\n            </h1>\n            <p class=\"hero__subhead\">ДЛЯ ПОЛУЧЕНИЯ <span class=\"accent\">РНС</span></p>\n            <p class=\"hero__lead\">\n              Промышленные, складские и торговые объекты: от эскиза и согласований\n              до рабочей документации и сопровождения строительства.\n            </p>\n\n            <ul class=\"hero__utp-dots\">\n              <li>Рабочая документация — <b>в подарок</b></li>\n              <li>Срок выполнения — от <b>15 дней</b></li>\n              <li>От проекта до получения <b>РНС</b> под ключ</li>\n            </ul>\n          </div>\n\n          <!-- Animated blueprint mockup -->\n          <div class=\"hero__mockup\" aria-hidden=\"true\">\n            <svg class=\"mockup__svg\" viewBox=\"0 0 520 540\" fill=\"none\">\n              <!-- sheet crop marks -->\n              <path class=\"bp bp--thin\" pathLength=\"1\" style=\"--d:0s\" d=\"M28 44 V28 H44 M476 28 H492 V44 M28 496 V512 H44 M476 512 H492 V496\"/>\n\n              <!-- glazing tint (under structure) -->\n              <rect class=\"glass\" style=\"--d:1.5s\" x=\"150\" y=\"130\" width=\"240\" height=\"300\"/>\n              <polygon class=\"glass glass--hl\" style=\"--d:1.65s\" points=\"170,130 250,130 150,310 150,230\"/>\n              <rect class=\"glass glass--lit\" style=\"--d:1.8s;--dp:0s\"  x=\"153\" y=\"193\" width=\"54\" height=\"54\"/>\n              <rect class=\"glass glass--lit\" style=\"--d:1.95s;--dp:1.3s\" x=\"273\" y=\"313\" width=\"54\" height=\"54\"/>\n              <rect class=\"glass glass--lit\" style=\"--d:2.05s;--dp:.6s\" x=\"213\" y=\"253\" width=\"54\" height=\"54\"/>\n              <rect class=\"glass glass--lit\" style=\"--d:2.15s;--dp:1.9s\" x=\"333\" y=\"193\" width=\"54\" height=\"54\"/>\n\n              <!-- ground + soil hatch -->\n              <path class=\"bp\" pathLength=\"1\" style=\"--d:0s\" d=\"M104 430 H432\"/>\n              <path class=\"bp bp--thin\" pathLength=\"1\" style=\"--d:1s\" d=\"M120 430 l-8 9 M150 430 l-8 9 M180 430 l-8 9 M210 430 l-8 9 M240 430 l-8 9 M270 430 l-8 9 M300 430 l-8 9 M330 430 l-8 9 M360 430 l-8 9 M390 430 l-8 9 M420 430 l-8 9\"/>\n\n              <!-- parapet + roof line -->\n              <path class=\"bp\" pathLength=\"1\" style=\"--d:.1s\" d=\"M150 130 V118 H390 V130\"/>\n              <path class=\"bp\" pathLength=\"1\" style=\"--d:.12s\" d=\"M150 130 H390\"/>\n              <!-- rooftop unit + antenna -->\n              <path class=\"bp bp--thin\" pathLength=\"1\" style=\"--d:.85s\" d=\"M248 118 V102 H300 V118 M262 102 V118 M281 102 V118\"/>\n              <path class=\"bp bp--thin\" pathLength=\"1\" style=\"--d:.9s\" d=\"M340 118 V92\"/>\n\n              <!-- columns -->\n              <path class=\"bp\" pathLength=\"1\" style=\"--d:.15s\" d=\"M150 118 V430\"/>\n              <path class=\"bp\" pathLength=\"1\" style=\"--d:.22s\" d=\"M210 118 V430\"/>\n              <path class=\"bp\" pathLength=\"1\" style=\"--d:.29s\" d=\"M270 118 V430\"/>\n              <path class=\"bp\" pathLength=\"1\" style=\"--d:.36s\" d=\"M330 118 V430\"/>\n              <path class=\"bp\" pathLength=\"1\" style=\"--d:.43s\" d=\"M390 118 V430\"/>\n              <!-- floor slabs -->\n              <path class=\"bp\" pathLength=\"1\" style=\"--d:.5s\"  d=\"M150 190 H390\"/>\n              <path class=\"bp\" pathLength=\"1\" style=\"--d:.58s\" d=\"M150 250 H390\"/>\n              <path class=\"bp\" pathLength=\"1\" style=\"--d:.66s\" d=\"M150 310 H390\"/>\n              <path class=\"bp\" pathLength=\"1\" style=\"--d:.74s\" d=\"M150 370 H390\"/>\n\n              <!-- entrance -->\n              <path class=\"bp bp--accent\" pathLength=\"1\" style=\"--d:.95s\" d=\"M245 430 V388 H295 V430 M270 388 V430\"/>\n              <path class=\"bp bp--thin\" pathLength=\"1\" style=\"--d:1s\" d=\"M233 434 H307\"/>\n              <circle class=\"mockup__dot\" style=\"--d:1.05s\" cx=\"262\" cy=\"411\" r=\"3\"/>\n              <circle class=\"mockup__dot\" style=\"--d:1.08s\" cx=\"278\" cy=\"411\" r=\"3\"/>\n\n              <!-- axis grid bubbles -->\n              <g class=\"lbl-group\">\n                <path class=\"bp bp--thin\" pathLength=\"1\" style=\"--d:1s\" d=\"M150 103 V118 M210 103 V118 M270 103 V118 M330 103 V118 M390 103 V118\"/>\n                <circle class=\"bp bp--thin axis-bub\" pathLength=\"1\" style=\"--d:1.05s\" cx=\"150\" cy=\"92\" r=\"11\"/>\n                <circle class=\"bp bp--thin axis-bub\" pathLength=\"1\" style=\"--d:1.1s\"  cx=\"210\" cy=\"92\" r=\"11\"/>\n                <circle class=\"bp bp--thin axis-bub\" pathLength=\"1\" style=\"--d:1.15s\" cx=\"270\" cy=\"92\" r=\"11\"/>\n                <circle class=\"bp bp--thin axis-bub\" pathLength=\"1\" style=\"--d:1.2s\"  cx=\"330\" cy=\"92\" r=\"11\"/>\n                <circle class=\"bp bp--thin axis-bub\" pathLength=\"1\" style=\"--d:1.25s\" cx=\"390\" cy=\"92\" r=\"11\"/>\n                <text class=\"lbl lbl--axis\" style=\"--d:1.4s\" x=\"150\" y=\"96\" text-anchor=\"middle\">1</text>\n                <text class=\"lbl lbl--axis\" style=\"--d:1.45s\" x=\"210\" y=\"96\" text-anchor=\"middle\">2</text>\n                <text class=\"lbl lbl--axis\" style=\"--d:1.5s\" x=\"270\" y=\"96\" text-anchor=\"middle\">3</text>\n                <text class=\"lbl lbl--axis\" style=\"--d:1.55s\" x=\"330\" y=\"96\" text-anchor=\"middle\">4</text>\n                <text class=\"lbl lbl--axis\" style=\"--d:1.6s\" x=\"390\" y=\"96\" text-anchor=\"middle\">5</text>\n              </g>\n\n              <!-- vertical dimension -->\n              <path class=\"bp bp--thin\" pathLength=\"1\" style=\"--d:1.3s\" d=\"M150 130 H118 M150 430 H118 M120 136 V424 M120 136 L116 144 M120 136 L124 144 M120 424 L116 416 M120 424 L124 416 M116 190 H124 M116 250 H124 M116 310 H124 M116 370 H124\"/>\n              <text class=\"lbl\" style=\"--d:1.7s\" transform=\"rotate(-90 104 280)\" x=\"104\" y=\"280\" text-anchor=\"middle\">18,0 м</text>\n              <!-- horizontal dimension -->\n              <path class=\"bp bp--thin\" pathLength=\"1\" style=\"--d:1.4s\" d=\"M150 432 V476 M390 432 V476 M156 470 H384 M156 470 L164 466 M156 470 L164 474 M384 470 L376 466 M384 470 L376 474 M210 466 V474 M270 466 V474 M330 466 V474\"/>\n              <text class=\"lbl\" style=\"--d:1.75s\" x=\"270\" y=\"464\" text-anchor=\"middle\">24,0 м</text>\n\n              <!-- leader callout -->\n              <path class=\"bp bp--thin\" pathLength=\"1\" style=\"--d:1.6s\" d=\"M390 168 H446 V150\"/>\n              <circle class=\"mockup__dot\" style=\"--d:1.65s\" cx=\"390\" cy=\"168\" r=\"3.5\"/>\n              <text class=\"lbl\" style=\"--d:1.85s\" x=\"448\" y=\"144\" text-anchor=\"end\">витражный фасад</text>\n\n              <!-- title block -->\n              <path class=\"bp bp--thin\" pathLength=\"1\" style=\"--d:1.7s\" d=\"M356 486 H474 V526 H356 Z M356 504 H474 M414 504 V526\"/>\n              <text class=\"lbl lbl--sm lbl--axis\" style=\"--d:1.95s\" x=\"362\" y=\"499\">СФЕРА</text>\n              <text class=\"lbl lbl--sm\" style=\"--d:2s\" x=\"362\" y=\"519\">ФАСАД 1–5</text>\n              <text class=\"lbl lbl--sm\" style=\"--d:2.05s\" x=\"420\" y=\"519\">ЛИСТ 1</text>\n\n              <!-- compass -->\n              <g>\n                <circle class=\"bp bp--thin\" pathLength=\"1\" style=\"--d:.2s\" cx=\"66\" cy=\"92\" r=\"20\"/>\n                <g class=\"compass-needle\">\n                  <polygon class=\"compass-n\" points=\"66,74 60,92 66,86 72,92\"/>\n                  <polygon class=\"compass-s\" points=\"66,110 60,92 66,98 72,92\"/>\n                </g>\n                <text class=\"lbl lbl--sm lbl--axis\" style=\"--d:1.4s\" x=\"66\" y=\"68\" text-anchor=\"middle\">С</text>\n              </g>\n\n              <!-- node dots -->\n              <circle class=\"mockup__dot\" style=\"--d:1.1s\" cx=\"150\" cy=\"130\" r=\"5\"/>\n              <circle class=\"mockup__dot\" style=\"--d:1.15s\" cx=\"390\" cy=\"130\" r=\"5\"/>\n              <circle class=\"mockup__dot\" style=\"--d:1.2s\" cx=\"270\" cy=\"118\" r=\"5\"/>\n              <circle class=\"mockup__dot\" style=\"--d:1.25s\" cx=\"340\" cy=\"90\" r=\"4.5\"/>\n\n              <!-- plotter pen -->\n              <circle class=\"mockup__pen\" cx=\"150\" cy=\"118\" r=\"5\"/>\n            </svg>\n            <span class=\"mockup__scan\"></span>\n            <span class=\"mockup__chip mockup__chip--1\"><i>✓</i> РНС под ключ</span>\n            <span class=\"mockup__chip mockup__chip--2\"><i>⏱</i> от 15 дней</span>\n            <span class=\"mockup__chip mockup__chip--3\"><i>★</i> 1 500+ проектов</span>\n          </div>\n        </div>\n\n        <!-- Lead form -->\n        <form class=\"hero__cta-form form\" data-form=\"hero\">\n          <div class=\"hero__form-head\">\n            <b>Бесплатная консультация</b>\n            <span>Перезвоним за 15 минут и бесплатно проконсультируем</span>\n          </div>\n          <div class=\"hero__form-bar\">\n            <label class=\"field\">\n              <span>Номер телефона</span>\n              <input type=\"tel\" name=\"phone\" inputmode=\"tel\" placeholder=\"+7 (___) ___-__-__\" required />\n            </label>\n            <label class=\"field\">\n              <span>Ваше имя</span>\n              <input type=\"text\" name=\"name\" placeholder=\"Андрей\" required />\n            </label>\n            <button type=\"submit\" class=\"btn btn--orange\">Получить консультацию</button>\n          </div>\n          <label class=\"consent\">\n            <input type=\"checkbox\" required checked />\n            <span>Я даю согласие на <a href=\"#\" data-todo>обработку персональных данных</a></span>\n          </label>\n        </form>\n      </div>\n    </section>"
+      "eyebrow": "Проектирование под ключ с 2014 года",
+      "title_before": "Проектирование",
+      "title_accent": "коммерческой",
+      "title_after": "недвижимости под ключ",
+      "subhead_before": "ДЛЯ ПОЛУЧЕНИЯ",
+      "subhead_accent": "РНС",
+      "lead": "Промышленные, складские и торговые объекты: от эскиза и согласований до рабочей документации и сопровождения строительства.",
+      "utp": [
+        "Рабочая документация — **в подарок**",
+        "Срок выполнения — от **15 дней**",
+        "От проекта до получения **РНС** под ключ"
+      ],
+      "type": "hero"
     },
     {
-      "type": "html",
-      "name": "Преимущества / цифры",
-      "html": "<section class=\"section section--stats\" id=\"why\">\n      <div class=\"container\">\n        <div class=\"section__head\">\n          <h2 class=\"h2\">Почему выбирают нас</h2>\n          <p class=\"section__desc\">Цифры, за которыми стоят реальные сданные объекты и довольные заказчики.</p>\n        </div>\n\n        <div class=\"stats stats--row\">\n          <div class=\"stat\"><b data-count=\"1500\" data-suffix=\"+\">1 500+</b><span>проектов создано</span></div>\n          <div class=\"stat\"><b data-count=\"1000000\" data-suffix=\" м²\">1 000 000 м²</b><span>площадь объектов за последний год</span></div>\n          <div class=\"stat\"><b data-count=\"30\" data-suffix=\"+\">30+</b><span>квалифицированных сотрудников</span></div>\n          <div class=\"stat\"><b data-count=\"40\" data-suffix=\"\">40</b><span>рабочих дней на разработку проекта</span></div>\n        </div>\n      </div>\n    </section>"
+      "heading": "Почему выбирают нас",
+      "sub": "Цифры, за которыми стоят реальные сданные объекты и довольные заказчики.",
+      "items": [
+        {
+          "value": "1 500+",
+          "suffix": "+",
+          "label": "проектов создано"
+        },
+        {
+          "value": "1 000 000 м²",
+          "suffix": " м²",
+          "label": "площадь объектов за последний год"
+        },
+        {
+          "value": "30+",
+          "suffix": "+",
+          "label": "квалифицированных сотрудников"
+        },
+        {
+          "value": "40",
+          "suffix": "",
+          "label": "рабочих дней на разработку проекта"
+        }
+      ],
+      "type": "stats"
     },
     {
-      "type": "html",
-      "name": "Типы объектов",
-      "html": "<section class=\"section section--dark\" id=\"types\">\n      <div class=\"container\">\n        <div class=\"section__head section__head--light\">\n          <h2 class=\"h2\">С какими типами объектов мы работаем</h2>\n          <p class=\"section__desc\">Полный цикл проектирования — без срыва сроков и лишних трат.</p>\n        </div>\n\n        <div class=\"types__hint scroll-hint\" aria-hidden=\"true\"><span>Листайте</span><i></i></div>\n\n        <div class=\"types\">\n          <article class=\"type-card\">\n            <div class=\"type-card__photo\" data-todo style=\"--g1:#3a47ff;--g2:#7c4dff\">\n              <img decoding=\"async\" src=\"https://loremflickr.com/680/440/store,shop,building?lock=11\" alt=\"Магазин\" loading=\"lazy\" onerror=\"this.style.display='none'\" />\n            </div>\n            <div class=\"type-card__body\">\n              <h3>Магазин</h3>\n              <p>Торговые здания с привлекательными витринами и удобной логистикой.</p>\n            </div>\n            <span class=\"type-card__arrow\">→</span>\n          </article>\n          <article class=\"type-card\">\n            <div class=\"type-card__photo\" data-todo style=\"--g1:#ff7a18;--g2:#ff5a1f\">\n              <img decoding=\"async\" src=\"https://loremflickr.com/680/440/warehouse,interior?lock=22\" alt=\"Склад\" loading=\"lazy\" onerror=\"this.style.display='none'\" />\n            </div>\n            <div class=\"type-card__body\">\n              <h3>Склад</h3>\n              <p>Современные склады и логистические центры с учётом хранения грузов.</p>\n            </div>\n            <span class=\"type-card__arrow\">→</span>\n          </article>\n          <article class=\"type-card\">\n            <div class=\"type-card__photo\" data-todo style=\"--g1:#11c2a7;--g2:#2b36ff\">\n              <img decoding=\"async\" src=\"https://loremflickr.com/680/440/factory,production?lock=33\" alt=\"Производство\" loading=\"lazy\" onerror=\"this.style.display='none'\" />\n            </div>\n            <div class=\"type-card__body\">\n              <h3>Производство</h3>\n              <p>Проектная документация для производственных объектов любой сложности.</p>\n            </div>\n            <span class=\"type-card__arrow\">→</span>\n          </article>\n          <article class=\"type-card\">\n            <div class=\"type-card__photo\" data-todo style=\"--g1:#e8480f;--g2:#7c4dff\">\n              <img decoding=\"async\" src=\"https://loremflickr.com/680/440/car,workshop,garage?lock=44\" alt=\"Автосервис\" loading=\"lazy\" onerror=\"this.style.display='none'\" />\n            </div>\n            <div class=\"type-card__body\">\n              <h3>Автосервис</h3>\n              <p>Автосервисы и автосалоны с продуманными потоками и зонами обслуживания.</p>\n            </div>\n            <span class=\"type-card__arrow\">→</span>\n          </article>\n          <article class=\"type-card\">\n            <div class=\"type-card__photo\" data-todo style=\"--g1:#2b36ff;--g2:#11163a\">\n              <img decoding=\"async\" src=\"https://loremflickr.com/680/440/office,administrative,building?lock=55\" alt=\"Административное здание\" loading=\"lazy\" onerror=\"this.style.display='none'\" />\n            </div>\n            <div class=\"type-card__body\">\n              <h3>Административное здание</h3>\n              <p>Офисно-административные центры с гибкими планировками и инженерией.</p>\n            </div>\n            <span class=\"type-card__arrow\">→</span>\n          </article>\n          <article class=\"type-card\">\n            <div class=\"type-card__photo\" data-todo style=\"--g1:#ff5a1f;--g2:#2b36ff\">\n              <img decoding=\"async\" src=\"https://loremflickr.com/680/440/hotel,building?lock=66\" alt=\"Отель\" loading=\"lazy\" onerror=\"this.style.display='none'\" />\n            </div>\n            <div class=\"type-card__body\">\n              <h3>Отель</h3>\n              <p>Гостиницы и отели — комфортные и стильные пространства для гостей.</p>\n            </div>\n            <span class=\"type-card__arrow\">→</span>\n          </article>\n        </div>\n\n        <div class=\"types__cta\">\n          <p>Если вашего типа объектов нет в этом списке — <b>уточните у специалиста!</b></p>\n          <form class=\"types__form form\" data-form=\"types\">\n            <label class=\"field\"><input type=\"tel\" name=\"phone\" placeholder=\"+7 (___) ___-__-__\" required /></label>\n            <button type=\"submit\" class=\"btn btn--orange\">Уточнить у специалиста</button>\n          </form>\n        </div>\n      </div>\n    </section>"
+      "heading": "С какими типами объектов мы работаем",
+      "sub": "Полный цикл проектирования — без срыва сроков и лишних трат.",
+      "cards": [
+        {
+          "g1": "#3a47ff",
+          "g2": "#7c4dff",
+          "img": "https://loremflickr.com/680/440/store,shop,building?lock=11",
+          "alt": "Магазин",
+          "title": "Магазин",
+          "text": "Торговые здания с привлекательными витринами и удобной логистикой."
+        },
+        {
+          "g1": "#ff7a18",
+          "g2": "#ff5a1f",
+          "img": "https://loremflickr.com/680/440/warehouse,interior?lock=22",
+          "alt": "Склад",
+          "title": "Склад",
+          "text": "Современные склады и логистические центры с учётом хранения грузов."
+        },
+        {
+          "g1": "#11c2a7",
+          "g2": "#2b36ff",
+          "img": "https://loremflickr.com/680/440/factory,production?lock=33",
+          "alt": "Производство",
+          "title": "Производство",
+          "text": "Проектная документация для производственных объектов любой сложности."
+        },
+        {
+          "g1": "#e8480f",
+          "g2": "#7c4dff",
+          "img": "https://loremflickr.com/680/440/car,workshop,garage?lock=44",
+          "alt": "Автосервис",
+          "title": "Автосервис",
+          "text": "Автосервисы и автосалоны с продуманными потоками и зонами обслуживания."
+        },
+        {
+          "g1": "#2b36ff",
+          "g2": "#11163a",
+          "img": "https://loremflickr.com/680/440/office,administrative,building?lock=55",
+          "alt": "Административное здание",
+          "title": "Административное здание",
+          "text": "Офисно-административные центры с гибкими планировками и инженерией."
+        },
+        {
+          "g1": "#ff5a1f",
+          "g2": "#2b36ff",
+          "img": "https://loremflickr.com/680/440/hotel,building?lock=66",
+          "alt": "Отель",
+          "title": "Отель",
+          "text": "Гостиницы и отели — комфортные и стильные пространства для гостей."
+        }
+      ],
+      "cta_text": "Если вашего типа объектов нет в этом списке — **уточните у специалиста!**",
+      "cta_button": "Уточнить у специалиста",
+      "type": "types"
     },
     {
-      "type": "html",
-      "name": "Услуги",
-      "html": "<section class=\"section\" id=\"services\">\n      <div class=\"container\">\n        <div class=\"section__head\">\n          <h2 class=\"h2\">Наши услуги</h2>\n          <p class=\"section__desc\">Закрываем весь путь объекта — от идеи до ввода в эксплуатацию.</p>\n        </div>\n\n        <div class=\"services__hint scroll-hint\" aria-hidden=\"true\"><span>Листайте</span><i></i></div>\n        <div class=\"services\">\n          <a class=\"service\" href=\"#lead\"><span class=\"service__num\">01</span><h3>Промышленное проектирование</h3><p>Заводы, цеха, производственные линии и инженерные системы.</p></a>\n          <a class=\"service\" href=\"#lead\"><span class=\"service__num\">02</span><h3>Гражданское проектирование</h3><p>Общественные, торговые и административные здания.</p></a>\n          <a class=\"service\" href=\"#lead\"><span class=\"service__num\">03</span><h3>Инженерное проектирование</h3><p>ОВ, ВК, электроснабжение, слаботочные системы, автоматизация.</p></a>\n          <a class=\"service\" href=\"#lead\"><span class=\"service__num\">04</span><h3>Эскизное проектирование</h3><p>Концепция, объёмно-планировочные решения, визуализация.</p></a>\n          <a class=\"service\" href=\"#lead\"><span class=\"service__num\">05</span><h3>Сопровождение проекта</h3><p>Согласования, экспертиза, авторский надзор на стройке.</p></a>\n          <a class=\"service\" href=\"#lead\"><span class=\"service__num\">06</span><h3>Строительство</h3><p>Реализация объекта под ключ и контроль качества работ.</p></a>\n        </div>\n        <form class=\"hero__cta-form form services-cta-form\" data-form=\"services\">\n          <div class=\"hero__form-head\">\n            <b>Бесплатная консультация</b>\n            <span>Перезвоним за 15 минут и бесплатно проконсультируем</span>\n          </div>\n          <div class=\"hero__form-bar\">\n            <label class=\"field\"><span>Номер телефона</span><input type=\"tel\" name=\"phone\" inputmode=\"tel\" placeholder=\"+7 (___) ___-__-__\" required /></label>\n            <label class=\"field\"><span>Ваше имя</span><input type=\"text\" name=\"name\" placeholder=\"Андрей\" required /></label>\n            <button type=\"submit\" class=\"btn btn--orange\">Получить консультацию</button>\n          </div>\n          <label class=\"consent\">\n            <input type=\"checkbox\" required checked />\n            <span>Я даю согласие на <a href=\"#\" data-todo>обработку персональных данных</a></span>\n          </label>\n        </form>\n      </div>\n    </section>"
+      "heading": "Наши услуги",
+      "sub": "Закрываем весь путь объекта — от идеи до ввода в эксплуатацию.",
+      "items": [
+        {
+          "num": "01",
+          "title": "Промышленное проектирование",
+          "text": "Заводы, цеха, производственные линии и инженерные системы."
+        },
+        {
+          "num": "02",
+          "title": "Гражданское проектирование",
+          "text": "Общественные, торговые и административные здания."
+        },
+        {
+          "num": "03",
+          "title": "Инженерное проектирование",
+          "text": "ОВ, ВК, электроснабжение, слаботочные системы, автоматизация."
+        },
+        {
+          "num": "04",
+          "title": "Эскизное проектирование",
+          "text": "Концепция, объёмно-планировочные решения, визуализация."
+        },
+        {
+          "num": "05",
+          "title": "Сопровождение проекта",
+          "text": "Согласования, экспертиза, авторский надзор на стройке."
+        },
+        {
+          "num": "06",
+          "title": "Строительство",
+          "text": "Реализация объекта под ключ и контроль качества работ."
+        }
+      ],
+      "type": "services"
     },
     {
-      "type": "html",
-      "name": "Портфолио",
-      "html": "<section class=\"section section--mist\" id=\"projects\">\n      <div class=\"container\">\n        <div class=\"section__head\">\n          <h2 class=\"h2\">Портфолио</h2>\n          <p class=\"section__desc\">Реализованные проекты «Сферы».</p>        </div>\n\n        <div class=\"projects__hint scroll-hint\" aria-hidden=\"true\"><span>Листайте</span><i></i></div>\n        <div class=\"projects\">\n          <!-- CASES:AUTO -->\n        </div>\n      </div>\n    </section>"
+      "heading": "Портфолио",
+      "sub": "Реализованные проекты «Сферы».",
+      "type": "portfolio"
     },
     {
-      "type": "html",
-      "name": "Telegram / Max",
-      "html": "<section class=\"section\" id=\"telegram\">\n      <div class=\"container tg\">\n        <div class=\"tg__features\">\n          <div class=\"tg__item\">\n            <span class=\"tg__ico\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c2.5 2.5 2.5 15 0 18M12 3c-2.5 2.5-2.5 15 0 18\"/></svg></span>\n            <div>\n              <h3>Вступите в канал Telegram или Max</h3>\n              <p>В закреплённом посте вы можете скачать пошаговый план — что нужно сделать для получения разрешения на строительство.</p>\n            </div>\n          </div>\n          <div class=\"tg__item\">\n            <span class=\"tg__ico\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.4\" fill=\"currentColor\" stroke=\"none\"/></svg></span>\n            <div>\n              <h3>Наш опыт и экспертность для достижения ваших целей</h3>\n              <p>Узнаёте последние новости и разборы реальных ситуаций, которые встречаются в нашей работе.</p>\n            </div>\n          </div>\n          <div class=\"tg__item\">\n            <span class=\"tg__ico\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M4 13v-1a8 8 0 0 1 16 0v1\"/><rect x=\"3\" y=\"13\" width=\"4\" height=\"6\" rx=\"1.5\"/><rect x=\"17\" y=\"13\" width=\"4\" height=\"6\" rx=\"1.5\"/><path d=\"M19 19a4 4 0 0 1-4 3h-2\"/></svg></span>\n            <div>\n              <h3>Отвечаем на вопросы</h3>\n              <p>Оперативно отвечаем на вопросы и даём обратную связь по вашему объекту и вашей ситуации.</p>\n            </div>\n          </div>\n        </div>\n        <div class=\"tg__qr\">\n          <a class=\"tg__card\" href=\"https://t.me/proektsfera\" target=\"_blank\" rel=\"noopener\">\n            <span class=\"tg__qrbox\"><img decoding=\"async\" src=\"/assets/qr-telegram.svg\" alt=\"QR Telegram\" loading=\"lazy\" /></span>\n            <span class=\"tg__label\">Telegram</span>\n          </a>\n          <a class=\"tg__card\" href=\"#\" data-todo>\n            <span class=\"tg__qrbox\"><img decoding=\"async\" src=\"/assets/qr-max.svg\" alt=\"QR Max\" loading=\"lazy\" /></span>\n            <span class=\"tg__label\">@PROEKTSFERA · Max</span>\n          </a>\n        </div>\n      </div>\n    </section>"
+      "items": [
+        {
+          "title": "Вступите в канал Telegram или Max",
+          "text": "В закреплённом посте вы можете скачать пошаговый план — что нужно сделать для получения разрешения на строительство."
+        },
+        {
+          "title": "Наш опыт и экспертность для достижения ваших целей",
+          "text": "Узнаёте последние новости и разборы реальных ситуаций, которые встречаются в нашей работе."
+        },
+        {
+          "title": "Отвечаем на вопросы",
+          "text": "Оперативно отвечаем на вопросы и даём обратную связь по вашему объекту и вашей ситуации."
+        }
+      ],
+      "type": "telegram"
     },
     {
-      "type": "html",
-      "name": "Бесплатный анализ участка",
-      "html": "<section class=\"section section--audit\" id=\"audit\">\n      <div class=\"container audit\">\n        <div class=\"audit__info\">\n          <h2 class=\"h2\">Бесплатный анализ участка</h2>\n          <p class=\"section__desc\">До старта проекта проверим ключевые риски строительства.</p>\n          <ul class=\"audit__list\">\n            <li><span>01</span> Проверим, возможно ли получить разрешение на строительство</li>\n            <li><span>02</span> Найдём ограничения, которые могут привести к отказу</li>\n            <li><span>03</span> Подскажем, какие согласования нужны для объекта</li>\n            <li><span>04</span> Рассчитаем допустимую площадь и параметры здания</li>\n          </ul>\n        </div>\n        <form class=\"audit__form form\" data-form=\"audit\">\n          <h3 class=\"audit__form-title\">Получить бесплатный анализ</h3>\n          <label class=\"field\"><span>Имя</span><input type=\"text\" name=\"name\" placeholder=\"Имя\" required /></label>\n          <label class=\"field\"><span>Телефон</span><input type=\"tel\" name=\"phone\" placeholder=\"+7 (___) ___-__-__\" required /></label>\n          <button type=\"submit\" class=\"btn btn--orange btn--block\">Отправить →</button>\n          <p class=\"form__note\">Отправляя данные, вы соглашаетесь с <a href=\"#\" data-todo>политикой конфиденциальности</a>.</p>\n        </form>\n      </div>\n    </section>"
+      "heading": "Бесплатный анализ участка",
+      "sub": "До старта проекта проверим ключевые риски строительства.",
+      "list": [
+        {
+          "num": "01",
+          "text": "Проверим, возможно ли получить разрешение на строительство"
+        },
+        {
+          "num": "02",
+          "text": "Найдём ограничения, которые могут привести к отказу"
+        },
+        {
+          "num": "03",
+          "text": "Подскажем, какие согласования нужны для объекта"
+        },
+        {
+          "num": "04",
+          "text": "Рассчитаем допустимую площадь и параметры здания"
+        }
+      ],
+      "type": "audit"
     },
     {
-      "type": "html",
-      "name": "О компании / карта",
-      "html": "<section class=\"section\" id=\"about\">\n      <div class=\"container about\">\n        <div class=\"about__text\">\n          <h2 class=\"h2\">О компании</h2>\n          <p>«Сфера» — инженерно-проектное бюро полного цикла. Мы объединяем проектирование, согласования и сопровождение строительства в одну прозрачную услугу, чтобы заказчик получал предсказуемый результат в срок и в рамках бюджета.</p>\n          <p>Средний опыт сотрудников — более 10 лет в проектной сфере. Работаем с объектами коммерческой и промышленной недвижимости, помогаем пройти путь от концепции до ввода в эксплуатацию.</p>\n          <div class=\"about__badges\">\n            <span class=\"badge\" data-todo>Член СРО проектировщиков</span>\n            <span class=\"badge\" data-todo>Выписка из реестра</span>\n          </div>        </div>\n        <div class=\"about__visual\">\n          <div id=\"projectsMap\" class=\"about__map\" role=\"region\" aria-label=\"Карта проектов «Сферы» по Москве и Московской области\"></div>\n          <p class=\"about__map-note\">Реализованные проекты по Москве и Московской области — нажмите на точку</p>\n        </div>\n      </div>\n    </section>"
+      "heading": "О компании",
+      "paras": [
+        "«Сфера» — инженерно-проектное бюро полного цикла. Мы объединяем проектирование, согласования и сопровождение строительства в одну прозрачную услугу, чтобы заказчик получал предсказуемый результат в срок и в рамках бюджета.",
+        "Средний опыт сотрудников — более 10 лет в проектной сфере. Работаем с объектами коммерческой и промышленной недвижимости, помогаем пройти путь от концепции до ввода в эксплуатацию."
+      ],
+      "badges": [
+        "Член СРО проектировщиков",
+        "Выписка из реестра"
+      ],
+      "type": "about"
     },
     {
-      "type": "html",
-      "name": "Этапы работы",
-      "html": "<section class=\"section section--dark\" id=\"stages\">\n      <div class=\"container\">\n        <div class=\"section__head section__head--light\">\n          <h2 class=\"h2\">Этапы работы</h2>\n          <p class=\"section__desc\">Полная прозрачность и отчётность на каждом этапе.</p>\n        </div>\n        <div class=\"stages__hint scroll-hint\" aria-hidden=\"true\"><span>Листайте</span><i></i></div>\n        <div class=\"stages\">\n          <div class=\"stage\"><span class=\"stage__num\">1</span><h3>Бесплатная консультация</h3><p>Анализируем задачу, участок и ограничения, формируем коммерческое предложение.</p></div>\n          <div class=\"stage\"><span class=\"stage__num\">2</span><h3>Проектирование и согласование</h3><p>Разрабатываем документацию, проходим экспертизу и получаем разрешения.</p></div>\n          <div class=\"stage\"><span class=\"stage__num\">3</span><h3>Строительство и контроль</h3><p>Реализуем объект и ведём авторский надзор за качеством работ.</p></div>\n          <div class=\"stage\"><span class=\"stage__num\">4</span><h3>Сдача объекта</h3><p>Передаём готовый результат и сопровождаем ввод в эксплуатацию.</p></div>\n        </div>\n      </div>\n    </section>"
+      "heading": "Этапы работы",
+      "sub": "Полная прозрачность и отчётность на каждом этапе.",
+      "items": [
+        {
+          "num": "1",
+          "title": "Бесплатная консультация",
+          "text": "Анализируем задачу, участок и ограничения, формируем коммерческое предложение."
+        },
+        {
+          "num": "2",
+          "title": "Проектирование и согласование",
+          "text": "Разрабатываем документацию, проходим экспертизу и получаем разрешения."
+        },
+        {
+          "num": "3",
+          "title": "Строительство и контроль",
+          "text": "Реализуем объект и ведём авторский надзор за качеством работ."
+        },
+        {
+          "num": "4",
+          "title": "Сдача объекта",
+          "text": "Передаём готовый результат и сопровождаем ввод в эксплуатацию."
+        }
+      ],
+      "type": "stages"
     },
     {
-      "type": "html",
-      "name": "Команда",
-      "html": "<section class=\"section section--mist\" id=\"team\">\n      <div class=\"container\">\n        <div class=\"section__head\">\n          <h2 class=\"h2\">Команда специалистов</h2>\n        </div>\n        <div class=\"team\">\n        <div class=\"team__photo\"><img decoding=\"async\" src=\"/assets/team.webp\" alt=\"Команда «Сфера»\" width=\"1600\" height=\"614\" loading=\"lazy\" /></div>\n        <div class=\"team__numbers\">\n          <ul class=\"team__list\">\n            <li><b>8</b><span>руководящий состав</span></li>\n            <li><b>8</b><span>главные инженеры проекта (ГИП)</span></li>\n            <li><b>14</b><span>архитекторы</span></li>\n            <li><b>100</b><span>инженерный состав</span></li>\n            <li><b>15</b><span>административный состав</span></li>\n          </ul>\n        </div>\n        </div>\n      </div>\n    </section>"
+      "heading": "Команда специалистов",
+      "img": "/assets/team.webp",
+      "img_w": "1600",
+      "img_h": "614",
+      "numbers": [
+        {
+          "value": "8",
+          "label": "руководящий состав"
+        },
+        {
+          "value": "8",
+          "label": "главные инженеры проекта (ГИП)"
+        },
+        {
+          "value": "14",
+          "label": "архитекторы"
+        },
+        {
+          "value": "100",
+          "label": "инженерный состав"
+        },
+        {
+          "value": "15",
+          "label": "административный состав"
+        }
+      ],
+      "type": "team"
     },
     {
-      "type": "html",
-      "name": "Вопросы (FAQ)",
-      "html": "<section class=\"section\" id=\"faq\">\n      <div class=\"container\">\n        <div class=\"section__head\">\n          <h2 class=\"h2\">Часто задаваемые вопросы</h2>        </div>\n        <div class=\"faq\">\n          <details class=\"faq__item\"><summary>Нужно ли разрешение на строительство для коммерческого объекта?<i></i></summary><div class=\"faq__a\" data-todo>Текст ответа уточняется. В большинстве случаев для капитальных коммерческих объектов разрешение требуется — на консультации разберём вашу ситуацию.</div></details>\n          <details class=\"faq__item\"><summary>С чего начать получение разрешения на строительство?<i></i></summary><div class=\"faq__a\" data-todo>Текст ответа уточняется. Обычно начинают с анализа участка (ГПЗУ, ограничения) и эскизного решения.</div></details>\n          <details class=\"faq__item\"><summary>Сколько времени занимает получение разрешения?<i></i></summary><div class=\"faq__a\" data-todo>Текст ответа уточняется. Сроки зависят от региона и типа объекта.</div></details>\n          <details class=\"faq__item\"><summary>Какие документы нужны для получения РНС?<i></i></summary><div class=\"faq__a\" data-todo>Текст ответа уточняется. Подготовим полный перечень под ваш объект.</div></details>\n          <details class=\"faq__item\"><summary>Можно ли получить разрешение без проектирования?<i></i></summary><div class=\"faq__a\" data-todo>Текст ответа уточняется.</div></details>\n          <details class=\"faq__item\"><summary>Почему могут отказать в выдаче разрешения?<i></i></summary><div class=\"faq__a\" data-todo>Текст ответа уточняется. Чаще всего причина — ограничения участка и несоответствие параметров.</div></details>\n          <details class=\"faq__item\"><summary>Можно ли заранее понять, будет ли отказ?<i></i></summary><div class=\"faq__a\" data-todo>Текст ответа уточняется. Для этого мы и проводим бесплатный анализ участка.</div></details>\n        </div>\n      </div>\n    </section>"
+      "heading": "Часто задаваемые вопросы",
+      "items": [
+        {
+          "q": "Нужно ли разрешение на строительство для коммерческого объекта?",
+          "a": "Текст ответа уточняется. В большинстве случаев для капитальных коммерческих объектов разрешение требуется — на консультации разберём вашу ситуацию."
+        },
+        {
+          "q": "С чего начать получение разрешения на строительство?",
+          "a": "Текст ответа уточняется. Обычно начинают с анализа участка (ГПЗУ, ограничения) и эскизного решения."
+        },
+        {
+          "q": "Сколько времени занимает получение разрешения?",
+          "a": "Текст ответа уточняется. Сроки зависят от региона и типа объекта."
+        },
+        {
+          "q": "Какие документы нужны для получения РНС?",
+          "a": "Текст ответа уточняется. Подготовим полный перечень под ваш объект."
+        },
+        {
+          "q": "Можно ли получить разрешение без проектирования?",
+          "a": "Текст ответа уточняется."
+        },
+        {
+          "q": "Почему могут отказать в выдаче разрешения?",
+          "a": "Текст ответа уточняется. Чаще всего причина — ограничения участка и несоответствие параметров."
+        },
+        {
+          "q": "Можно ли заранее понять, будет ли отказ?",
+          "a": "Текст ответа уточняется. Для этого мы и проводим бесплатный анализ участка."
+        }
+      ],
+      "type": "faq"
     },
     {
-      "type": "html",
-      "name": "Финальный CTA",
-      "html": "<section class=\"section section--final\" id=\"contact\">\n      <div class=\"hero__grid-bg\" aria-hidden=\"true\"></div>\n      <div class=\"container final\">\n        <div class=\"final__text\">\n          <h2 class=\"h2\">Не знаете, с чего начать?</h2>\n          <p>На каком бы этапе вы ни находились — окажем комплексную поддержку и приступим к работе. Пришлите документацию или опишите ситуацию, специалисты свяжутся с вами и разъяснят дальнейшие шаги.</p>\n        </div>\n        <form class=\"final__form form\" data-form=\"final\">\n          <label class=\"field\"><span>Имя</span><input type=\"text\" name=\"name\" placeholder=\"Имя\" required /></label>\n          <label class=\"field\"><span>Телефон</span><input type=\"tel\" name=\"phone\" placeholder=\"+7 (___) ___-__-__\" required /></label>\n          <label class=\"field\"><span>Общая площадь проектируемого здания</span><input type=\"text\" name=\"area\" placeholder=\"например, 5 000 м²\" /></label>\n          <fieldset class=\"field field--radio\">\n            <span>Есть выписка ЕГРН?</span>\n            <div class=\"radios\">\n              <label><input type=\"radio\" name=\"egrn\" value=\"да\" /> Да</label>\n              <label><input type=\"radio\" name=\"egrn\" value=\"нет\" /> Нет</label>\n            </div>\n          </fieldset>\n          <button type=\"submit\" class=\"btn btn--orange btn--block\">Отправить →</button>\n          <p class=\"form__note\">Отправляя данные, вы соглашаетесь с <a href=\"#\" data-todo>политикой конфиденциальности</a>.</p>\n        </form>\n      </div>\n    </section>"
+      "heading": "Не знаете, с чего начать?",
+      "text": "На каком бы этапе вы ни находились — окажем комплексную поддержку и приступим к работе. Пришлите документацию или опишите ситуацию, специалисты свяжутся с вами и разъяснят дальнейшие шаги.",
+      "type": "final"
     }
   ]
 }

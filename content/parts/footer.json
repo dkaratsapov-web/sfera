@@ -1,3 +1,49 @@
 {
-  "html": "<footer class=\"footer\">\n    <div class=\"container footer__inner\">\n      <div class=\"footer__col footer__col--brand\">\n        <a href=\"#top\" class=\"logo logo--light\">\n          <span class=\"logo__mark\"><svg viewBox=\"0 0 48 48\" width=\"40\" height=\"40\" fill=\"none\"><path d=\"M41.5 21A18 18 0 1 0 42 27.5\" stroke=\"currentColor\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M24 12.5A11.5 11.5 0 1 1 14.8 31\" stroke=\"currentColor\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M24 20.5a3.6 3.6 0 1 1-2.7 6\" stroke=\"currentColor\" stroke-width=\"4.2\" stroke-linecap=\"round\"/></svg></span>\n          <span class=\"logo__text\">сфера</span>\n        </a>\n        <p>Проектирование объектов коммерческой недвижимости под ключ.</p>\n      </div>\n      <div class=\"footer__col\">\n        <h4>Навигация</h4>\n        <a href=\"#types\">Объекты</a>\n        <a href=\"#services\">Услуги</a>\n        <a href=\"#projects\">Проекты</a>\n        <a href=\"#\" data-quiz-open>Расчёт стоимости</a>\n        <a href=\"#faq\">Вопросы</a>\n      </div>\n      <div class=\"footer__col\">\n        <h4>Контакты</h4>\n        <a href=\"tel:+78000000000\" data-todo>8 800 000-00-00</a>\n        <a href=\"mailto:info@sfera-eng.ru\" data-todo>info@sfera-eng.ru</a>\n        <span data-todo>г. Москва, адрес офиса</span>\n        <span>Пн–Пт, 9:00–19:00</span>\n      </div>\n      <div class=\"footer__col\">\n        <h4>Реквизиты</h4>\n        <span data-todo>ООО «Сфера»</span>\n        <span data-todo>ИНН / ОГРН</span>\n        <span data-todo>Член СРО №…</span>\n      </div>\n    </div>\n    <div class=\"container footer__bottom\">\n      <span>© 2026 СФЕРА. Все права защищены.</span>\n      <a href=\"#\" data-todo>Политика конфиденциальности</a>\n    </div>\n  </footer>"
+  "logo_text": "сфера",
+  "about_text": "Проектирование объектов коммерческой недвижимости под ключ.",
+  "nav_title": "Навигация",
+  "nav": [
+    {
+      "label": "Объекты",
+      "href": "#types",
+      "quiz": false
+    },
+    {
+      "label": "Услуги",
+      "href": "#services",
+      "quiz": false
+    },
+    {
+      "label": "Проекты",
+      "href": "#projects",
+      "quiz": false
+    },
+    {
+      "label": "Расчёт стоимости",
+      "href": "#",
+      "quiz": true
+    },
+    {
+      "label": "Вопросы",
+      "href": "#faq",
+      "quiz": false
+    }
+  ],
+  "contacts_title": "Контакты",
+  "phone": "8 800 000-00-00",
+  "phone_href": "tel:+78000000000",
+  "email": "info@sfera-eng.ru",
+  "email_href": "mailto:info@sfera-eng.ru",
+  "contacts_extra": [
+    "г. Москва, адрес офиса",
+    "Пн–Пт, 9:00–19:00"
+  ],
+  "req_title": "Реквизиты",
+  "req": [
+    "ООО «Сфера»",
+    "ИНН / ОГРН",
+    "Член СРО №…"
+  ],
+  "copyright": "© 2026 СФЕРА. Все права защищены.",
+  "privacy_label": "Политика конфиденциальности"
 }
