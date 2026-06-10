@@ -19,12 +19,26 @@
 
   /* ---------- Quiz modal ---------- */
   var quizModal = document.getElementById('quizModal');
+  var quizSized = false;
+  function equalizeQuiz() {
+    if (!quizModal) return;
+    var steps = quizModal.querySelectorAll('.quiz__step');
+    var max = 0;
+    steps.forEach(function (s) {
+      var prevDisplay = s.style.display;
+      s.style.visibility = 'hidden'; s.style.position = 'absolute'; s.style.display = 'block'; s.style.width = '100%';
+      if (s.offsetHeight > max) max = s.offsetHeight;
+      s.style.visibility = ''; s.style.position = ''; s.style.display = prevDisplay; s.style.width = '';
+    });
+    if (max) steps.forEach(function (s) { s.style.minHeight = max + 'px'; });
+  }
   function openQuiz() {
     if (!quizModal) return;
     quizModal.hidden = false;
     document.body.classList.add('modal-open');
     if (nav) nav.classList.remove('is-open');
     if (burger) burger.classList.remove('is-open');
+    if (!quizSized) { quizSized = true; setTimeout(equalizeQuiz, 30); }
   }
   function closeQuiz() {
     if (!quizModal) return;
@@ -106,9 +120,9 @@
   document.querySelectorAll('[data-case-close]').forEach(function (b) { b.addEventListener('click', closeCase); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && caseModal && !caseModal.hidden) closeCase(); });
 
-  /* ---------- Projects map (Яндекс.Карты) ---------- */
+  /* ---------- Projects map (Яндекс.Карты, ленивая загрузка для производительности) ---------- */
   var mapEl = document.getElementById('projectsMap');
-  if (mapEl && window.ymaps) {
+  if (mapEl) {
     var points = [
       { lat: 56.002, lng: 36.553, type: 'Магазин', addr: 'Истра, с.п. Ядроминское' },
       { lat: 55.383, lng: 39.041, type: 'Магазин', addr: 'Егорьевск, ул. Крестьянская' },
@@ -116,25 +130,40 @@
       { lat: 55.678, lng: 37.903, type: 'Объект дорожного сервиса', addr: 'Люберцы, ул. Транспортная' },
       { lat: 57.362, lng: 37.608, type: 'Производственно-складское здание', addr: 'г. Кашин, Тверская обл.' }
     ];
-    ymaps.ready(function () {
-      var map = new ymaps.Map(mapEl, {
-        center: [55.75, 37.62], zoom: 7, controls: ['zoomControl']
-      }, { suppressMapOpenBlock: true });
-      map.behaviors.disable('scrollZoom');
-      var coords = [];
-      points.forEach(function (p) {
-        var pm = new ymaps.Placemark([p.lat, p.lng], {
-          balloonContentHeader: p.type,
-          balloonContentBody: p.addr,
-          hintContent: p.type + ' — ' + p.addr
-        }, { preset: 'islands#dotIcon', iconColor: '#ff5a1f' });
-        map.geoObjects.add(pm);
-        coords.push([p.lat, p.lng]);
+    var initMap = function () {
+      window.ymaps.ready(function () {
+        var map = new ymaps.Map(mapEl, {
+          center: [55.75, 37.62], zoom: 7, controls: ['zoomControl']
+        }, { suppressMapOpenBlock: true });
+        map.behaviors.disable('scrollZoom');
+        var coords = [];
+        points.forEach(function (p) {
+          var pm = new ymaps.Placemark([p.lat, p.lng], {
+            balloonContentHeader: p.type,
+            balloonContentBody: p.addr,
+            hintContent: p.type + ' — ' + p.addr
+          }, { preset: 'islands#dotIcon', iconColor: '#ff5a1f' });
+          map.geoObjects.add(pm);
+          coords.push([p.lat, p.lng]);
+        });
+        if (coords.length > 1) {
+          map.setBounds(ymaps.util.bounds.fromPoints(coords), { checkZoomRange: true, zoomMargin: 40 });
+        }
       });
-      if (coords.length > 1) {
-        map.setBounds(ymaps.util.bounds.fromPoints(coords), { checkZoomRange: true, zoomMargin: 40 });
-      }
-    });
+    };
+    var loadMap = function () {
+      if (window.ymaps) { initMap(); return; }
+      var sc = document.createElement('script');
+      sc.src = 'https://api-maps.yandex.ru/2.1/?apikey=6d0d355d-8b26-4ff4-91a5-b35345d207d3&lang=ru_RU';
+      sc.onload = initMap;
+      document.head.appendChild(sc);
+    };
+    if ('IntersectionObserver' in window) {
+      var mio = new IntersectionObserver(function (es) {
+        if (es[0].isIntersecting) { mio.disconnect(); loadMap(); }
+      }, { rootMargin: '400px' });
+      mio.observe(mapEl);
+    } else { loadMap(); }
   }
 
   /* ---------- Toast ---------- */
