@@ -1,0 +1,151 @@
+<!-- ============ 1. HERO ============ -->
+    <!-- ============ 2. WHY US / GUARANTEES ============ -->
+    <!-- ============ 3. OBJECT TYPES ============ -->
+    <!-- ============ 4. SERVICES ============ -->
+    <!-- ============ 5. PROJECTS ============ -->
+    <!-- ============ TELEGRAM / MAX ============ -->
+    <!-- ============ CASE MODAL (портфолио) ============ -->
+    <div class="case-modal" id="caseModal" hidden>
+      <div class="case-modal__overlay" data-case-close></div>
+      <div class="case-modal__dialog" role="dialog" aria-modal="true" aria-label="Проект">
+        <button class="case-modal__close" type="button" data-case-close aria-label="Закрыть">×</button>
+        <div class="case-modal__media" id="caseMedia"></div>
+        <div class="case-modal__content">
+          <span class="case-modal__tag" id="caseTag"></span>
+          <h3 id="caseTitle"></h3>
+          <div class="case-body" id="caseBody"></div>
+          <div class="case-form">
+            <h4>Обсудить похожий проект</h4>
+            <form class="form" data-form="case">
+              <div class="case-form__row">
+                <input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required />
+                <input type="text" name="name" placeholder="Ваше имя" />
+                <button type="submit" class="btn btn--orange">Отправить</button>
+              </div>
+              <label class="consent consent--sm">
+                <input type="checkbox" required checked />
+                <span>Согласие на <a href="#" data-todo>обработку персональных данных</a></span>
+              </label>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 6. FREE AUDIT FORM ============ -->
+    <!-- ============ QUIZ MODAL ============ -->
+    <div class="quiz-modal" id="quizModal" hidden>
+      <div class="quiz-modal__overlay" data-quiz-close></div>
+      <div class="quiz-modal__dialog" role="dialog" aria-modal="true" aria-label="Расчёт стоимости проекта">
+        <button class="quiz-modal__close" type="button" data-quiz-close aria-label="Закрыть">×</button>
+        <div class="quiz-modal__head">
+          <h2 class="h2">Рассчитаем стоимость проекта в течение 12 часов</h2>
+          <p class="section__desc">Ответьте на несколько вопросов — подготовим персональный расчёт и пошаговое руководство.</p>
+        </div>
+
+        <div class="quiz" id="quizApp">
+          <div class="quiz__progress"><div class="quiz__bar" id="quizBar"></div><span class="quiz__step-label" id="quizStepLabel">Шаг 1 из 4</span></div>
+
+          <!-- STEP 1 -->
+          <div class="quiz__step is-active" data-step="1">
+            <h3 class="quiz__q">Какой объект проектируем?</h3>
+            <div class="quiz__options quiz__options--grid" data-single>
+              <button type="button" class="quiz-opt" data-value="Промышленное здание">🏭 Промышленное здание</button>
+              <button type="button" class="quiz-opt" data-value="Складской комплекс">📦 Складской комплекс</button>
+              <button type="button" class="quiz-opt" data-value="ТРК / торговый центр">🛍️ ТРК / торговый центр</button>
+              <button type="button" class="quiz-opt" data-value="Автосалон">🚗 Автосалон</button>
+              <button type="button" class="quiz-opt" data-value="Офисно-деловой центр">🏢 Офисно-деловой центр</button>
+              <button type="button" class="quiz-opt" data-value="Другое">✦ Другое</button>
+            </div>
+          </div>
+
+          <!-- STEP 2 -->
+          <div class="quiz__step" data-step="2">
+            <h3 class="quiz__q">Какая площадь объекта?</h3>
+            <div class="quiz__options" data-single>
+              <button type="button" class="quiz-opt" data-value="до 500 м²">до 500 м²</button>
+              <button type="button" class="quiz-opt" data-value="500 – 1000 м²">500 – 1000 м²</button>
+              <button type="button" class="quiz-opt" data-value="1000 – 1500 м²">1000 – 1500 м²</button>
+              <button type="button" class="quiz-opt" data-value="1500+ м²">1500+ м²</button>
+            </div>
+          </div>
+
+          <!-- STEP 3 -->
+          <div class="quiz__step" data-step="3">
+            <h3 class="quiz__q">Что уже готово?</h3>
+            <p class="quiz__hint">Можно выбрать несколько вариантов</p>
+            <div class="quiz__options" data-multi>
+              <button type="button" class="quiz-opt" data-value="Есть участок">Есть участок в собственности / аренде</button>
+              <button type="button" class="quiz-opt" data-value="Есть выписка ЕГРН">Есть выписка ЕГРН</button>
+              <button type="button" class="quiz-opt" data-value="Есть эскиз / задание">Есть эскиз или техническое задание</button>
+              <button type="button" class="quiz-opt" data-value="Нужен дизайн">Нужно подобрать дизайн</button>
+              <button type="button" class="quiz-opt" data-value="Только идея">Пока только идея</button>
+            </div>
+          </div>
+
+          <!-- STEP 4 -->
+          <div class="quiz__step" data-step="4">
+            <h3 class="quiz__q">Куда отправить расчёт?</h3>
+            <div class="quiz__contacts">
+              <label class="field"><span>Ваше имя</span><input type="text" name="name" placeholder="Имя" /></label>
+              <label class="field"><span>Телефон <i>*</i></span><input type="tel" name="phone" placeholder="+7 (___) ___-__-__" required /></label>
+              <label class="field"><span>Удобное время для связи</span>
+                <select name="time">
+                  <option>В рабочее время (9:00–19:00)</option>
+                  <option>Утром (9:00–12:00)</option>
+                  <option>Днём (12:00–16:00)</option>
+                  <option>Вечером (16:00–19:00)</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <!-- SUCCESS -->
+          <div class="quiz__step quiz__success" data-step="done">
+            <div class="quiz__success-ico">✓</div>
+            <h3>Спасибо! Заявка отправлена</h3>
+            <p>Мы подготовим расчёт и свяжемся с вами в течение рабочего дня.</p>
+          </div>
+
+          <div class="quiz__nav" id="quizNav">
+            <button type="button" class="btn btn--ghost" id="quizBack">← Назад</button>
+            <button type="button" class="btn btn--orange" id="quizNext" disabled>Далее →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiz launcher (desktop, bottom-left) -->
+    <button class="quiz-fab" type="button" data-quiz-open aria-label="Рассчитать стоимость проекта">
+      <span class="quiz-fab__ico">🧮</span>
+      <span class="quiz-fab__txt">Рассчитать стоимость</span>
+    </button>
+
+    <!-- ============ 8. ABOUT ============ -->
+    <!-- ============ 9. STAGES ============ -->
+    <!-- ============ 10. TEAM ============ -->
+    <!-- ============ 11. FAQ ============ -->
+    <!-- ============ 12. FINAL CTA ============ -->
+
+<!-- ============ LEAD MODAL ============ -->
+  <div class="lead-modal" id="leadModal" hidden>
+    <div class="lead-modal__overlay" data-lead-close></div>
+    <div class="lead-modal__dialog" role="dialog" aria-modal="true" aria-label="Оставить заявку">
+      <button class="lead-modal__close" type="button" data-lead-close aria-label="Закрыть">×</button>
+      <h3 class="lead-modal__title">Оставить заявку</h3>
+      <p class="lead-modal__sub">Перезвоним за 15 минут и бесплатно проконсультируем</p>
+      <form class="form" data-form="lead">
+        <label class="field"><span>Номер телефона</span><input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required /></label>
+        <label class="field"><span>Ваше имя</span><input type="text" name="name" placeholder="Андрей" /></label>
+        <button type="submit" class="btn btn--orange btn--block">Получить консультацию</button>
+        <label class="consent"><input type="checkbox" required checked /><span>Я даю согласие на <a href="#" data-todo>обработку персональных данных</a></span></label>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ FOOTER ============ -->
+  
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"СФЕРА","description":"Проектирование объектов коммерческой недвижимости под ключ, получение разрешения на строительство (РНС).","url":"https://проектирование-под-ключ.рф/","areaServed":"RU","knowsAbout":["проектирование коммерческой недвижимости","разрешение на строительство","проектная документация","ГПЗУ"]}</script>

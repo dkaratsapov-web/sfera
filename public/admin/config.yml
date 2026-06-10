@@ -92,3 +92,94 @@ collections:
         widget: "list"
         required: false
         field: { label: "Фото", name: "image", widget: "image" }
+
+  - name: pages
+    label: "Страница"
+    description: "Содержимое и порядок блоков главной страницы."
+    files:
+      - name: home
+        label: "Главная — блоки"
+        file: "content/home.blocks.json"
+        description: "Перетаскивайте блоки мышью, чтобы изменить порядок на странице. Кнопка «Добавить блок» — новый раздел из шаблона."
+        fields:
+          - label: "Блоки страницы"
+            name: "blocks"
+            label_singular: "Блок"
+            widget: "list"
+            types:
+              - label: "Готовый блок сайта (HTML)"
+                name: "html"
+                summary: "{{fields.name}}"
+                fields:
+                  - { label: "Название блока", name: "name", widget: "string", hint: "Только для админки, на сайте не показывается" }
+                  - { label: "HTML-код блока", name: "html", widget: "code", default_language: "html", allow_language_selection: false, output_code_only: true }
+              - label: "Текст"
+                name: "text"
+                summary: "Текст: {{fields.heading}}"
+                fields:
+                  - { label: "Фон", name: "theme", widget: "select", default: "light", options: [ { label: "Светлый", value: "light" }, { label: "Тёмный", value: "dark" }, { label: "Серый (mist)", value: "mist" } ] }
+                  - { label: "Заголовок", name: "heading", widget: "string", required: false }
+                  - { label: "Подзаголовок", name: "sub", widget: "string", required: false }
+                  - { label: "Текст", name: "body", widget: "markdown" }
+                  - { label: "Якорь (id для ссылки, необяз.)", name: "anchor", widget: "string", required: false }
+              - label: "Текст + фото"
+                name: "text_image"
+                summary: "Текст+фото: {{fields.heading}}"
+                fields:
+                  - { label: "Фон", name: "theme", widget: "select", default: "light", options: [ { label: "Светлый", value: "light" }, { label: "Тёмный", value: "dark" }, { label: "Серый (mist)", value: "mist" } ] }
+                  - { label: "Заголовок", name: "heading", widget: "string", required: false }
+                  - { label: "Текст", name: "body", widget: "markdown" }
+                  - { label: "Фото", name: "image", widget: "image" }
+                  - { label: "Alt фото", name: "alt", widget: "string", required: false }
+                  - { label: "Фото слева", name: "image_side", widget: "select", default: "right", options: [ { label: "Справа", value: "right" }, { label: "Слева", value: "left" } ] }
+                  - { label: "Якорь (id, необяз.)", name: "anchor", widget: "string", required: false }
+              - label: "Преимущества (карточки)"
+                name: "features"
+                summary: "Карточки: {{fields.heading}}"
+                fields:
+                  - { label: "Фон", name: "theme", widget: "select", default: "dark", options: [ { label: "Светлый", value: "light" }, { label: "Тёмный", value: "dark" }, { label: "Серый (mist)", value: "mist" } ] }
+                  - { label: "Заголовок", name: "heading", widget: "string", required: false }
+                  - { label: "Подзаголовок", name: "sub", widget: "string", required: false }
+                  - label: "Карточки"
+                    name: "items"
+                    widget: "list"
+                    summary: "{{fields.title}}"
+                    fields:
+                      - { label: "Заголовок", name: "title", widget: "string" }
+                      - { label: "Текст", name: "text", widget: "text" }
+                  - { label: "Якорь (id, необяз.)", name: "anchor", widget: "string", required: false }
+              - label: "Цифры / статистика"
+                name: "stats"
+                summary: "Цифры: {{fields.heading}}"
+                fields:
+                  - { label: "Заголовок", name: "heading", widget: "string", required: false }
+                  - { label: "Подзаголовок", name: "sub", widget: "string", required: false }
+                  - label: "Показатели"
+                    name: "items"
+                    widget: "list"
+                    summary: "{{fields.value}} {{fields.label}}"
+                    fields:
+                      - { label: "Значение (число)", name: "value", widget: "string", hint: "Напр.: 1500 или 1 000 000" }
+                      - { label: "Приставка", name: "suffix", widget: "string", required: false, hint: "Напр.: + или « м²»" }
+                      - { label: "Подпись", name: "label", widget: "string" }
+                  - { label: "Якорь (id, необяз.)", name: "anchor", widget: "string", required: false }
+              - label: "Призыв к действию (CTA)"
+                name: "cta"
+                summary: "CTA: {{fields.heading}}"
+                fields:
+                  - { label: "Заголовок", name: "heading", widget: "string" }
+                  - { label: "Текст", name: "text", widget: "text", required: false }
+                  - { label: "Текст кнопки", name: "button_label", widget: "string", default: "Оставить заявку" }
+                  - { label: "Якорь (id, необяз.)", name: "anchor", widget: "string", required: false }
+      - name: header
+        label: "Шапка сайта"
+        file: "content/parts/header.json"
+        description: "Логотип, меню, телефон, кнопка заявки (HTML)."
+        fields:
+          - { label: "HTML шапки", name: "html", widget: "code", default_language: "html", allow_language_selection: false, output_code_only: true }
+      - name: footer
+        label: "Подвал сайта"
+        file: "content/parts/footer.json"
+        description: "Контакты, навигация, реквизиты в подвале (HTML)."
+        fields:
+          - { label: "HTML подвала", name: "html", widget: "code", default_language: "html", allow_language_selection: false, output_code_only: true }

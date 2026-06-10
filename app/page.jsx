@@ -1,14 +1,31 @@
 import fs from 'fs';
 import path from 'path';
+import { renderBlocks } from '../lib/getBlocks';
 import { renderCasesHTML } from '../lib/getCases';
 
+function readJSON(p) {
+  return JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', 'parts', p), 'utf8'));
+}
+function readFile(p) {
+  return fs.readFileSync(path.join(process.cwd(), 'content', 'parts', p), 'utf8');
+}
+
 export default function Home() {
-  let html = fs.readFileSync(path.join(process.cwd(), 'content', 'home.html'), 'utf8');
+  const header = readJSON('header.json').html;
+  const footer = readJSON('footer.json').html;
+  const system = readFile('system.html');
+
+  let html =
+    header +
+    '\n  <main>\n' +
+    renderBlocks() +
+    '\n  </main>\n\n' +
+    footer +
+    '\n\n' +
+    system;
+
   // Кейсы портфолио берутся из content/cases (редактируются в админке).
-  // Заменяем статичный блок .projects сгенерированными карточками на этапе сборки.
-  html = html.replace(
-    /<div class="projects">[\s\S]*?<\/article>\s*<\/div>/,
-    `<div class="projects">\n${renderCasesHTML()}\n        </div>`
-  );
+  html = html.replace('<!-- CASES:AUTO -->', renderCasesHTML());
+
   return <div dangerouslySetInnerHTML={{ __html: html }} />;
 }
