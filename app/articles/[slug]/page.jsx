@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { marked } from 'marked';
-import { getAllArticles, getArticle } from '../../lib/getArticles';
+import { getAllArticles, getArticle } from '../../../lib/getArticles';
 
 const DOMAIN = 'https://проектирование-под-ключ.рф/';
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -17,8 +17,8 @@ export function generateMetadata({ params }) {
     title: a.title + ' — СФЕРА',
     description: a.description,
     keywords: a.keywords,
-    alternates: { canonical: '/' + a.slug + '/' },
-    openGraph: { type: 'article', locale: 'ru_RU', url: '/' + a.slug + '/', title: a.title, description: a.description }
+    alternates: { canonical: '/articles/' + a.slug + '/' },
+    openGraph: { type: 'article', locale: 'ru_RU', url: '/articles/' + a.slug + '/', title: a.title, description: a.description }
   };
 }
 
@@ -32,11 +32,11 @@ export default function ArticlePage({ params }) {
       faq.map((q) => '<details class="faq__item"><summary>' + esc(q.question) + '<i></i></summary><div class="faq__a">' + esc(q.answer) + '</div></details>').join('') +
       '</div>'
     : '';
-  const related = others.map((o) => '<a href="/' + o.slug + '/">' + esc(o.title) + '</a>').join('');
+  const related = others.map((o) => '<a href="/articles/' + o.slug + '/">' + esc(o.title) + '</a>').join('');
 
   const jsonld =
-    '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.description, author: { '@type': 'Organization', name: 'СФЕРА' }, publisher: { '@type': 'Organization', name: 'СФЕРА' }, inLanguage: 'ru-RU', mainEntityOfPage: DOMAIN + a.slug + '/' }) + '</script>' +
-    '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Главная', item: DOMAIN }, { '@type': 'ListItem', position: 2, name: 'Статьи', item: DOMAIN + 'articles/' }, { '@type': 'ListItem', position: 3, name: a.category }] }) + '</script>' +
+    '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.description, author: { '@type': 'Organization', name: 'СФЕРА' }, publisher: { '@type': 'Organization', name: 'СФЕРА' }, inLanguage: 'ru-RU', mainEntityOfPage: DOMAIN + 'articles/' + a.slug + '/' }) + '</script>' +
+    '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Главная', item: DOMAIN }, { '@type': 'ListItem', position: 2, name: 'Статьи', item: DOMAIN + 'articles/' }, { '@type': 'ListItem', position: 3, name: a.category, item: DOMAIN + 'articles/' + a.slug + '/' }] }) + '</script>' +
     (faq.length ? '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((q) => ({ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: q.answer } })) }) + '</script>' : '');
 
   const main =

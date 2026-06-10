@@ -16,7 +16,7 @@ export const metadata = {
 export default function ArticlesPage() {
   const arts = getAllArticles();
   const cards = arts.map((a) =>
-    '<a class="article-card" href="/' + a.slug + '/"><span class="article-card__cat">' + esc(a.category) + '</span><h2>' + esc(a.title) + '</h2><p>' + esc(a.description) + '</p><span class="article-card__more">Читать статью →</span></a>'
+    '<a class="article-card" href="/articles/' + a.slug + '/"><span class="article-card__cat">' + esc(a.category) + '</span><h2>' + esc(a.title) + '</h2><p>' + esc(a.description) + '</p><span class="article-card__more">Читать статью →</span></a>'
   ).join('');
 
   const main =
