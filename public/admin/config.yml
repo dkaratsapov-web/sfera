@@ -357,3 +357,31 @@ collections:
             field: { label: "Строка", name: "line", widget: "string" }
           - { label: "Копирайт", name: "copyright", widget: "string" }
           - { label: "Ссылка «Политика конфиденциальности» (текст)", name: "privacy_label", widget: "string" }
+
+      - name: quiz
+        label: "Квиз (калькулятор стоимости)"
+        file: "content/quiz.json"
+        description: "Всплывающий калькулятор «Рассчитать стоимость»: шаги, вопросы и варианты ответов. Шаги можно добавлять, удалять и перетаскивать."
+        fields:
+          - { label: "Заголовок", name: "title", widget: "string" }
+          - { label: "Подзаголовок", name: "desc", widget: "text" }
+          - label: "Шаги-вопросы"
+            name: "steps"
+            label_singular: "Шаг"
+            widget: "list"
+            summary: "{{fields.question}}"
+            fields:
+              - { label: "Вопрос", name: "question", widget: "string" }
+              - { label: "Подсказка (необязательно)", name: "hint", widget: "string", required: false }
+              - { label: "Показывать плиткой (сетка)", name: "grid", widget: "boolean", default: false, required: false }
+              - { label: "Можно выбрать несколько ответов", name: "multi", widget: "boolean", default: false, required: false }
+              - label: "Варианты ответов"
+                name: "options"
+                widget: "list"
+                summary: "{{fields.label}}"
+                fields:
+                  - { label: "Текст (можно с эмодзи)", name: "label", widget: "string" }
+                  - { label: "Значение (попадает в заявку)", name: "value", widget: "string" }
+          - { label: "Вопрос на шаге контактов", name: "contacts_question", widget: "string" }
+          - { label: "Заголовок экрана «Спасибо»", name: "success_title", widget: "string" }
+          - { label: "Текст после отправки", name: "success_text", widget: "text" }
