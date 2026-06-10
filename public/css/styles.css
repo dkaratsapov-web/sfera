@@ -303,7 +303,7 @@ ul { list-style: none; }
 .services-cta-form { margin-top: 30px; }
 #types { padding-top: clamp(40px, 5vw, 60px); padding-bottom: clamp(40px, 5vw, 60px); }
 #services { padding-top: clamp(40px, 5vw, 60px); padding-bottom: clamp(20px, 2.5vw, 36px); }
-#projects { margin-top: -44px; padding-top: clamp(84px, 8vw, 108px); padding-bottom: clamp(40px, 5vw, 60px); position: relative; z-index: 1; }
+#projects { padding-top: clamp(76px, 7.5vw, 104px); padding-bottom: clamp(40px, 5vw, 60px); }
 #stages { padding-bottom: clamp(20px, 2.5vw, 36px); }
 
 /* «Журнальная» светлая подложка: Портфолио + Каналы (идут друг за другом) */
