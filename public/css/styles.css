@@ -524,6 +524,14 @@ body.modal-open { overflow: hidden; }
 .team__list li:first-child { border-left: 0; padding-left: 0; }
 .team__list b { font-family: var(--display); font-size: clamp(32px, 3.6vw, 46px); font-weight: 700; color: var(--indigo); line-height: 1; }
 .team__list span { color: var(--muted); font-size: 13.5px; }
+@media (max-width: 860px) {
+  .team__photo img { height: auto; }
+  .team__numbers { margin-top: 22px; }
+  .team__list li { flex: 0 0 50%; min-width: 0; padding: 12px 0; border-left: 0; }
+  .team__list li:first-child { padding-left: 0; }
+  .team__list li:nth-child(even) { border-left: 1px solid var(--line); padding-left: 18px; }
+  .team__list li:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
 
 /* ============ FAQ ============ */
 .faq { display: grid; gap: 12px; max-width: none; }
