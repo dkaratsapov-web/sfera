@@ -156,7 +156,7 @@
       window.ymaps.ready(function () {
         var map = new ymaps.Map(mapEl, {
           center: [55.75, 37.62], zoom: 7, controls: ['zoomControl']
-        }, { suppressMapOpenBlock: true });
+        }, { suppressMapOpenBlock: true, avoidFractionalZoom: false });
         map.behaviors.disable('scrollZoom');
         var coords = [];
         points.forEach(function (p) {
