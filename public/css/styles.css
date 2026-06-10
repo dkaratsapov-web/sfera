@@ -313,15 +313,10 @@ ul { list-style: none; }
 #projects::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 110px; background: linear-gradient(180deg, #fff 0%, rgba(255,255,255,0) 100%); pointer-events: none; z-index: 0; }
 #telegram::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 110px; background: linear-gradient(0deg, #fff 0%, rgba(255,255,255,0) 100%); pointer-events: none; z-index: 0; }
 
-/* ===== Единый чертёжный лист под «О компании» и «Этапы работы» ===== */
+/* ===== Светлая подложка под «О компании» и «Этапы работы» ===== */
 .drawing-sheet {
   position: relative; z-index: 0;
   background-color: #eef1f8;
-  background-image: url('/assets/blueprint-draw.svg?v=2');
-  background-repeat: no-repeat;
-  background-position: center;
-  background-attachment: fixed;
-  background-size: cover;
 }
 .drawing-sheet #about, .drawing-sheet #stages { background-color: transparent; position: relative; z-index: 1; }
 /* плавные переходы сверху и снизу подложки (в белые соседние секции) */
@@ -331,9 +326,6 @@ ul { list-style: none; }
 /* запасной фон, если блоки не обёрнуты (изменён порядок) */
 #about, #stages { background-color: #eef1f8; position: relative; z-index: 0; }
 .section--dark#stages { background-color: #eef1f8; }
-@media (max-width: 860px) {
-  .drawing-sheet { background-image: none; }
-}
 #projects > .container, #telegram > .container { position: relative; z-index: 1; }
 #team { padding-top: clamp(20px, 2.5vw, 36px); }
 #audit { padding-top: clamp(40px, 5vw, 60px); }
@@ -400,11 +392,12 @@ ul { list-style: none; }
 .case-form input:focus { outline: none; border-color: var(--indigo); box-shadow: 0 0 0 4px rgba(43,54,255,.12); }
 .case-form .btn { height: 50px; white-space: nowrap; }
 .case-modal .case-form .consent {
-  display: flex; width: 100%; max-width: none; margin: 14px 0 0;
-  justify-content: flex-start; align-items: flex-start; text-align: left; gap: 8px; flex-wrap: nowrap;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start;
+  align-self: stretch; width: 100%; max-width: none; margin: 14px 0 0; gap: 8px;
+  justify-items: start; text-align: left;
 }
-.case-modal .case-form .consent > input { flex: 0 0 auto; margin: 2px 0 0; }
-.case-modal .case-form .consent > span { flex: 1 1 auto; min-width: 0; line-height: 1.4; word-break: break-word; }
+.case-modal .case-form .consent > input { margin: 2px 0 0; }
+.case-modal .case-form .consent > span { min-width: 0; line-height: 1.4; overflow-wrap: anywhere; }
 .consent--sm { margin-top: 12px; font-size: 12px; }
 .project__img {
   aspect-ratio: 16/10; display: flex; align-items: center; justify-content: center;
