@@ -18,6 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%232b36ff' stroke-width='2.5'/%3E%3Cellipse cx='16' cy='16' rx='13' ry='5' fill='none' stroke='%23ff5a1f' stroke-width='2'/%3E%3C/svg%3E" />
 </head>
@@ -792,16 +793,9 @@
             <span class="badge" data-todo>Член СРО проектировщиков</span>
             <span class="badge" data-todo>Выписка из реестра</span>
           </div>        </div>
-        <div class="about__visual" aria-hidden="true">
-          <div class="about__sphere">
-            <svg viewBox="0 0 320 320">
-              <circle cx="160" cy="160" r="140" fill="none" stroke="rgba(43,54,255,.25)" stroke-width="1.5"/>
-              <ellipse cx="160" cy="160" rx="140" ry="50" fill="none" stroke="rgba(43,54,255,.35)" stroke-width="1.5"/>
-              <ellipse cx="160" cy="160" rx="50" ry="140" fill="none" stroke="rgba(255,90,31,.35)" stroke-width="1.5"/>
-              <ellipse cx="160" cy="160" rx="100" ry="140" fill="none" stroke="rgba(43,54,255,.2)" stroke-width="1.5"/>
-              <circle cx="160" cy="160" r="6" fill="var(--orange)"/>
-            </svg>
-          </div>
+        <div class="about__visual">
+          <div id="projectsMap" class="about__map" role="region" aria-label="Карта проектов «Сферы» по Москве и Московской области"></div>
+          <p class="about__map-note">Реализованные проекты по Москве и Московской области — нажмите на точку</p>
         </div>
       </div>
     </section>
@@ -944,6 +938,7 @@
   <!-- Toast -->
   <div class="toast" id="toast"></div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
   <script src="js/main.js" defer></script>
 </body>
 </html>
