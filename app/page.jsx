@@ -20,13 +20,16 @@ function extraJsonLd() {
       }))
     }) + '</script>';
   }
-  out += '<script type="application/ld+json">' + JSON.stringify({
+  const services = getBlocks().find((b) => b.type === 'services');
+  const ps = {
     '@context': 'https://schema.org',
     '@type': 'ProfessionalService',
     name: 'СФЕРА',
     url: DOMAIN,
+    image: DOMAIN + 'og.png',
     description: 'Проектирование объектов коммерческой недвижимости под ключ, получение разрешения на строительство (РНС), рабочая документация и сопровождение.',
     areaServed: ['Москва', 'Московская область', 'Россия'],
+    sameAs: ['https://t.me/proektsfera'],
     knowsAbout: ['проектирование коммерческой недвижимости', 'разрешение на строительство', 'проектная документация', 'ГПЗУ', 'согласование строительства'],
     openingHoursSpecification: {
       '@type': 'OpeningHoursSpecification',
@@ -34,7 +37,18 @@ function extraJsonLd() {
       opens: '09:00',
       closes: '19:00'
     }
-  }) + '</script>';
+  };
+  if (services && Array.isArray(services.items) && services.items.length) {
+    ps.hasOfferCatalog = {
+      '@type': 'OfferCatalog',
+      name: 'Услуги проектирования',
+      itemListElement: services.items.map((s) => ({
+        '@type': 'Offer',
+        itemOffered: { '@type': 'Service', name: s.title, description: s.text }
+      }))
+    };
+  }
+  out += '<script type="application/ld+json">' + JSON.stringify(ps) + '</script>';
   return out;
 }
 
