@@ -2,7 +2,7 @@ backend:
   name: github
   repo: dkaratsapov-web/sfera
   branch: claude/great-einstein-1a4gau
-  base_url: https://CHANGE-ME-OAUTH.workers.dev
+  base_url: https://sfera-cms-auth.d-karatsapov.workers.dev
 
 locale: ru
 publish_mode: simple
