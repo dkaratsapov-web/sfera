@@ -320,7 +320,7 @@ ul { list-style: none; }
   background-repeat: no-repeat;
   background-position: center;
   background-attachment: fixed;
-  background-size: min(1000px, 82vw) auto;
+  background-size: cover;
 }
 .drawing-sheet #about, .drawing-sheet #stages { background-color: transparent; position: relative; z-index: 1; }
 /* рамка чертёжного листа — тянется на всю высоту подложки, до самого низа */
@@ -338,7 +338,7 @@ ul { list-style: none; }
 #about, #stages { background-color: #eef1f8; position: relative; z-index: 0; }
 .section--dark#stages { background-color: #eef1f8; }
 @media (max-width: 860px) {
-  .drawing-sheet { background-attachment: scroll; background-size: 150% auto; background-position: center; }
+  .drawing-sheet { background-attachment: scroll; background-size: 100% auto; background-position: top center; }
   .drawing-sheet::before { left: 10px; right: 10px; }
 }
 #projects > .container, #telegram > .container { position: relative; z-index: 1; }
