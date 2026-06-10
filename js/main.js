@@ -106,6 +106,31 @@
   document.querySelectorAll('[data-case-close]').forEach(function (b) { b.addEventListener('click', closeCase); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && caseModal && !caseModal.hidden) closeCase(); });
 
+  /* ---------- Projects map (Leaflet + OSM) ---------- */
+  var mapEl = document.getElementById('projectsMap');
+  if (mapEl && window.L) {
+    var points = [
+      { lat: 56.002, lng: 36.553, type: 'Магазин', addr: 'Истра, с.п. Ядроминское' },
+      { lat: 55.383, lng: 39.041, type: 'Магазин', addr: 'Егорьевск, ул. Крестьянская' },
+      { lat: 55.663, lng: 36.503, type: 'Магазин', addr: 'Рузский округ, п. Колюбакино' },
+      { lat: 55.678, lng: 37.903, type: 'Объект дорожного сервиса', addr: 'Люберцы, ул. Транспортная' },
+      { lat: 57.362, lng: 37.608, type: 'Производственно-складское здание', addr: 'г. Кашин, Тверская обл.' }
+    ];
+    var map = L.map(mapEl, { scrollWheelZoom: false, attributionControl: true });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18, attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+    var latlngs = [];
+    points.forEach(function (p) {
+      L.circleMarker([p.lat, p.lng], {
+        radius: 9, color: '#fff', weight: 2, fillColor: '#ff5a1f', fillOpacity: 1
+      }).addTo(map).bindPopup('<b>' + p.type + '</b><br>' + p.addr);
+      latlngs.push([p.lat, p.lng]);
+    });
+    map.fitBounds(latlngs, { padding: [40, 40] });
+    setTimeout(function () { map.invalidateSize(); }, 200);
+  }
+
   /* ---------- Toast ---------- */
   var toastEl = document.getElementById('toast');
   var toastTimer;
