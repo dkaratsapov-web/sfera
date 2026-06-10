@@ -209,10 +209,13 @@ collections:
                     name: "paras"
                     widget: "list"
                     field: { label: "Абзац", name: "para", widget: "text" }
-                  - label: "Бейджи (под текстом)"
+                  - label: "Бейджи-документы (под текстом)"
                     name: "badges"
                     widget: "list"
-                    field: { label: "Бейдж", name: "badge", widget: "string" }
+                    summary: "{{fields.label}}"
+                    fields:
+                      - { label: "Название", name: "label", widget: "string" }
+                      - { label: "Документ (PDF/изображение)", name: "file", widget: "file", required: false, hint: "Загрузите файл — бейдж станет кликабельной ссылкой" }
               - label: "Этапы работы"
                 name: "stages"
                 summary: "Этапы: {{fields.heading}}"
