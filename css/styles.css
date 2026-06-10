@@ -306,7 +306,8 @@ ul { list-style: none; }
 #stages { padding-bottom: clamp(20px, 2.5vw, 36px); }
 
 /* «Журнальная» светлая подложка: Портфолио + Каналы (идут друг за другом) */
-#projects, #telegram { background: #f6f4ee; }
+/* подложка всегда сплошная — не зависит от reveal-анимации секции (иначе мелькает белый при скролле) */
+#projects, #telegram { background: #f6f4ee; opacity: 1; transform: none; }
 #telegram { padding-bottom: clamp(48px, 6vw, 76px); }
 #projects::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 110px; background: linear-gradient(180deg, #fff 0%, rgba(255,255,255,0) 100%); pointer-events: none; z-index: 0; }
 #telegram::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 110px; background: linear-gradient(0deg, #fff 0%, rgba(255,255,255,0) 100%); pointer-events: none; z-index: 0; }
