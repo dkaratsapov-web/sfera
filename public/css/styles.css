@@ -303,7 +303,7 @@ ul { list-style: none; }
 .services-cta-form { margin-top: 30px; }
 #types { padding-top: clamp(40px, 5vw, 60px); padding-bottom: clamp(40px, 5vw, 60px); }
 #services { padding-top: clamp(40px, 5vw, 60px); padding-bottom: clamp(20px, 2.5vw, 36px); }
-#projects { padding-top: clamp(40px, 5vw, 64px); padding-bottom: clamp(40px, 5vw, 60px); }
+#projects { margin-top: -44px; padding-top: clamp(84px, 8vw, 108px); padding-bottom: clamp(40px, 5vw, 60px); position: relative; z-index: 1; }
 #stages { padding-bottom: clamp(20px, 2.5vw, 36px); }
 
 /* «Журнальная» светлая подложка: Портфолио + Каналы (идут друг за другом) */
@@ -487,8 +487,8 @@ body.modal-open { overflow: hidden; }
 .quiz__success p { color: var(--muted); }
 
 /* ============ ABOUT ============ */
-.about { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 44px; align-items: center; }
-.about__text p { color: var(--muted); font-size: 15.5px; margin-top: 16px; max-width: 420px; }
+.about { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; }
+.about__text p { color: var(--muted); font-size: 15.5px; margin-top: 16px; max-width: 620px; }
 .about__badges { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
 .badge { font-size: 13.5px; font-weight: 700; padding: 9px 16px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--mist); }
 .about__visual { display: block; }
