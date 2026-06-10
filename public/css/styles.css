@@ -312,21 +312,25 @@ ul { list-style: none; }
 #projects::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 110px; background: linear-gradient(180deg, #fff 0%, rgba(255,255,255,0) 100%); pointer-events: none; z-index: 0; }
 #telegram::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 110px; background: linear-gradient(0deg, #fff 0%, rgba(255,255,255,0) 100%); pointer-events: none; z-index: 0; }
 
-/* ===== Чертёжный лист под «О компании» и «Этапы работы» ===== */
-#about, #stages { background-color: #eef1f8; position: relative; z-index: 0; }
-.section--dark#stages { background-color: #eef1f8; }
-#about {
+/* ===== Единый чертёжный лист под «О компании» и «Этапы работы» ===== */
+.drawing-sheet {
+  position: relative; z-index: 0;
+  background-color: #eef1f8;
   background-image: url('/assets/blueprint.svg');
   background-repeat: no-repeat;
   background-position: center;
   background-attachment: fixed;
-  background-size: min(1120px, 92%) auto;
+  background-size: min(1120px, 92vw) auto;
 }
-#about::after, #stages::after { content: ''; position: absolute; left: 0; right: 0; height: 100px; z-index: -1; pointer-events: none; }
-#about::after { top: 0; background: linear-gradient(180deg, #fff, rgba(255,255,255,0)); }
-#stages::after { bottom: 0; background: linear-gradient(0deg, #fff, rgba(255,255,255,0)); }
+.drawing-sheet #about, .drawing-sheet #stages { background-color: transparent; position: relative; z-index: 1; }
+.drawing-sheet::before, .drawing-sheet::after { content: ''; position: absolute; left: 0; right: 0; height: 100px; z-index: 0; pointer-events: none; }
+.drawing-sheet::before { top: 0; background: linear-gradient(180deg, #fff, rgba(255,255,255,0)); }
+.drawing-sheet::after { bottom: 0; background: linear-gradient(0deg, #fff, rgba(255,255,255,0)); }
+/* запасной фон, если блоки не обёрнуты (изменён порядок) */
+#about, #stages { background-color: #eef1f8; position: relative; z-index: 0; }
+.section--dark#stages { background-color: #eef1f8; }
 @media (max-width: 860px) {
-  #about { background-attachment: scroll; background-size: 150% auto; background-position: center 30%; }
+  .drawing-sheet { background-attachment: scroll; background-size: 150% auto; background-position: center; }
 }
 #projects > .container, #telegram > .container { position: relative; z-index: 1; }
 #team { padding-top: clamp(20px, 2.5vw, 36px); }

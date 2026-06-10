@@ -24,5 +24,12 @@ export default function Home() {
   // Квиз берётся из content/quiz.json (редактируется в админке).
   html = html.replace('<!-- QUIZ:AUTO -->', renderQuiz());
 
+  // Единый «чертёжный лист»: оборачиваем смежные блоки «О компании» и «Этапы работы»,
+  // чтобы фиксированный фон-чертёж был общим и бесшовным (один элемент).
+  html = html.replace(
+    /(<section class="section" id="about">[\s\S]*?<\/section>)\s*(<section class="section section--dark" id="stages">[\s\S]*?<\/section>)/,
+    '<div class="drawing-sheet">\n$1\n\n$2\n</div>'
+  );
+
   return <div dangerouslySetInnerHTML={{ __html: html }} />;
 }
