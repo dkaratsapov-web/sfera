@@ -1,81 +1,91 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 720" fill="none">
-  <g stroke="#2b36ff">
-    <!-- (рамка вынесена в CSS) -->
-
-    <!-- Глухое остекление (лёгкая заливка) -->
-    <rect x="440" y="250" width="360" height="300" fill="#2b36ff" fill-opacity="0.035" stroke="none"/>
-
-    <g stroke-opacity="0.16" stroke-linecap="round">
-      <!-- Земля -->
-      <path d="M360 550 H880" stroke-width="2"/>
-      <path d="M380 550 l-9 11 M412 550 l-9 11 M444 550 l-9 11 M476 550 l-9 11 M508 550 l-9 11 M540 550 l-9 11 M572 550 l-9 11 M604 550 l-9 11 M636 550 l-9 11 M668 550 l-9 11 M700 550 l-9 11 M732 550 l-9 11 M764 550 l-9 11 M796 550 l-9 11 M828 550 l-9 11 M860 550 l-9 11" stroke-width="1.1" stroke-opacity="0.12"/>
-
-      <!-- Парапет / кровля -->
-      <path d="M440 250 V236 H800 V250" stroke-width="2"/>
-      <path d="M440 250 H800" stroke-width="2"/>
-      <!-- надстройка на кровле -->
-      <path d="M580 236 V214 H660 V236 M600 214 V236 M620 214 V236 M640 214 V236" stroke-width="1.2"/>
-
-      <!-- Колонны (оси 1–5) -->
-      <path d="M440 236 V550" stroke-width="2"/>
-      <path d="M530 236 V550" stroke-width="2"/>
-      <path d="M620 236 V550" stroke-width="2"/>
-      <path d="M710 236 V550" stroke-width="2"/>
-      <path d="M800 236 V550" stroke-width="2"/>
-      <!-- Перекрытия -->
-      <path d="M440 330 H800" stroke-width="1.6"/>
-      <path d="M440 410 H800" stroke-width="1.6"/>
-      <path d="M440 490 H800" stroke-width="1.6"/>
-
-      <!-- Вход -->
-      <path d="M598 550 V506 H642 V550 M620 506 V550" stroke-width="1.6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" fill="none" preserveAspectRatio="xMidYMid slice">
+  <g stroke="#2b36ff" stroke-linecap="round">
+    <!-- Верхняя размерная цепочка -->
+    <g stroke-opacity="0.14" stroke-width="1.1">
+      <path d="M150 70 H1130 M150 64 V76 M310 66 V74 M470 66 V74 M630 66 V74 M790 66 V74 M950 66 V74 M1130 64 V76"/>
+      <path d="M156 70 l8 -4 M156 70 l8 4 M1124 70 l-8 -4 M1124 70 l-8 4"/>
     </g>
-
-    <!-- Оси и марки -->
+    <!-- Компас -->
     <g stroke-opacity="0.16">
-      <path d="M440 236 V198 M530 236 V198 M620 236 V198 M710 236 V198 M800 236 V198" stroke-width="1.1"/>
-      <circle cx="440" cy="186" r="13" stroke-width="1.2"/>
-      <circle cx="530" cy="186" r="13" stroke-width="1.2"/>
-      <circle cx="620" cy="186" r="13" stroke-width="1.2"/>
-      <circle cx="710" cy="186" r="13" stroke-width="1.2"/>
-      <circle cx="800" cy="186" r="13" stroke-width="1.2"/>
+      <circle cx="78" cy="92" r="20" stroke-width="1.2"/>
+      <polygon points="78,76 72,92 78,87 84,92" fill="#2b36ff" fill-opacity="0.18" stroke="none"/>
+      <polygon points="78,108 72,92 78,97 84,92" fill="none" stroke-width="1"/>
     </g>
-    <g fill="#2b36ff" fill-opacity="0.26" stroke="none" font-family="ui-monospace, monospace" font-size="15" font-weight="700" text-anchor="middle">
-      <text x="440" y="191">1</text>
-      <text x="530" y="191">2</text>
-      <text x="620" y="191">3</text>
-      <text x="710" y="191">4</text>
-      <text x="800" y="191">5</text>
+    <text x="78" y="60" text-anchor="middle" fill="#2b36ff" fill-opacity="0.22" font-family="ui-monospace,monospace" font-size="14" font-weight="700">С</text>
+
+    <!-- Остекление -->
+    <rect x="470" y="285" width="340" height="300" fill="#2b36ff" fill-opacity="0.035" stroke="none"/>
+
+    <!-- Фасад -->
+    <g stroke-opacity="0.16" stroke-width="2">
+      <path d="M380 600 H900"/>
+      <path d="M470 285 V271 H810 V285 M470 285 H810"/>
+      <path d="M470 271 V600 M555 271 V600 M640 271 V600 M725 271 V600 M810 271 V600"/>
+      <path d="M470 370 H810 M470 455 H810 M470 540 H810"/>
+    </g>
+    <g stroke-opacity="0.14" stroke-width="1.2">
+      <path d="M590 271 V249 H670 V271 M610 249 V271 M630 249 V271 M650 249 V271"/>
+      <path d="M615 600 V556 H665 V600 M640 556 V600"/>
+    </g>
+    <g stroke-opacity="0.1" stroke-width="1">
+      <path d="M398 600 l-9 11 M428 600 l-9 11 M458 600 l-9 11 M488 600 l-9 11 M518 600 l-9 11 M548 600 l-9 11 M578 600 l-9 11 M608 600 l-9 11 M638 600 l-9 11 M668 600 l-9 11 M698 600 l-9 11 M728 600 l-9 11 M758 600 l-9 11 M788 600 l-9 11 M818 600 l-9 11 M848 600 l-9 11 M878 600 l-9 11"/>
     </g>
 
-    <!-- Размерные линии -->
-    <g stroke-opacity="0.16" stroke-width="1.1">
-      <path d="M440 588 H800 M440 580 V596 M530 582 V594 M620 582 V594 M710 582 V594 M800 580 V596 M446 588 l8 -4 M446 588 l8 4 M794 588 l-8 -4 M794 588 l-8 4"/>
-      <path d="M392 250 V550 M384 250 H400 M384 550 H400 M392 256 l-4 8 M392 256 l4 8 M392 544 l-4 -8 M392 544 l4 -8 M384 330 H400 M384 410 H400 M384 490 H400"/>
+    <g stroke-opacity="0.15" stroke-width="1.1">
+      <path d="M470 271 V224 M555 271 V224 M640 271 V224 M725 271 V224 M810 271 V224"/>
+      <circle cx="470" cy="212" r="13"/><circle cx="555" cy="212" r="13"/><circle cx="640" cy="212" r="13"/><circle cx="725" cy="212" r="13"/><circle cx="810" cy="212" r="13"/>
     </g>
-    <g fill="#2b36ff" fill-opacity="0.24" stroke="none" font-family="ui-monospace, monospace" font-size="16" font-weight="700">
-      <text x="620" y="610" text-anchor="middle">24,0 м</text>
-      <text x="378" y="400" text-anchor="middle" transform="rotate(-90 378 400)">14,0 м</text>
+    <g fill="#2b36ff" fill-opacity="0.24" stroke="none" font-family="ui-monospace,monospace" font-size="14" font-weight="700" text-anchor="middle">
+      <text x="470" y="217">1</text><text x="555" y="217">2</text><text x="640" y="217">3</text><text x="725" y="217">4</text><text x="810" y="217">5</text>
     </g>
 
-    <!-- Выноска -->
-    <g stroke-opacity="0.16" stroke-width="1.1">
-      <path d="M800 300 H862 V282"/>
-      <circle cx="800" cy="300" r="3.4" fill="#2b36ff" fill-opacity="0.2" stroke="none"/>
+    <g stroke-opacity="0.14" stroke-width="1.1">
+      <path d="M470 632 H810 M470 624 V640 M555 626 V638 M640 626 V638 M725 626 V638 M810 624 V640 M476 632 l8 -4 M476 632 l8 4 M804 632 l-8 -4 M804 632 l-8 4"/>
+      <path d="M428 285 V600 M420 285 H436 M420 600 H436 M428 291 l-4 8 M428 291 l4 8 M428 594 l-4 -8 M428 594 l4 -8 M420 370 H436 M420 455 H436 M420 540 H436"/>
     </g>
-    <text x="866" y="278" fill="#2b36ff" fill-opacity="0.22" font-family="ui-monospace, monospace" font-size="14" font-weight="700">витражный фасад</text>
+    <g fill="#2b36ff" fill-opacity="0.22" stroke="none" font-family="ui-monospace,monospace" font-size="15" font-weight="700">
+      <text x="640" y="654" text-anchor="middle">24,0 м</text>
+      <text x="414" y="445" text-anchor="middle" transform="rotate(-90 414 445)">14,0 м</text>
+    </g>
 
-    <!-- Штамп (бортовой) -->
-    <g stroke-opacity="0.22" stroke-width="1.2">
-      <rect x="946" y="600" width="254" height="80"/>
-      <path d="M946 632 H1200 M946 656 H1200 M1066 600 V680 M1140 632 V680"/>
+    <g stroke-opacity="0.15" stroke-width="1.1">
+      <path d="M810 330 H890 V308"/>
+      <circle cx="810" cy="330" r="3.4" fill="#2b36ff" fill-opacity="0.2" stroke="none"/>
+      <path d="M810 470 H912 V452"/>
+      <circle cx="810" cy="470" r="3.4" fill="#2b36ff" fill-opacity="0.2" stroke="none"/>
     </g>
-    <g fill="#2b36ff" fill-opacity="0.28" stroke="none" font-family="ui-monospace, monospace" font-weight="700">
-      <text x="958" y="622" font-size="17">СФЕРА</text>
-      <text x="958" y="649" font-size="12" fill-opacity="0.2">ФАСАД В ОСЯХ 1–5</text>
-      <text x="958" y="673" font-size="12" fill-opacity="0.2">М 1:100</text>
-      <text x="1076" y="650" font-size="11" fill-opacity="0.2">ЛИСТ</text>
-      <text x="1152" y="662" font-size="20">1</text>
+    <g fill="#2b36ff" fill-opacity="0.2" stroke="none" font-family="ui-monospace,monospace" font-size="13" font-weight="700">
+      <text x="894" y="304">витражный фасад</text>
+      <text x="916" y="448">сэндвич-панель</text>
+    </g>
+
+    <!-- План этажа -->
+    <g stroke-opacity="0.13" stroke-width="1.2">
+      <rect x="120" y="676" width="320" height="104"/>
+      <path d="M120 710 H440 M120 744 H440 M200 676 V780 M280 676 V780 M360 676 V780"/>
+      <path d="M150 676 V668 H176 V676 M295 780 V792 H325 V780"/>
+    </g>
+    <text x="124" y="666" fill="#2b36ff" fill-opacity="0.2" font-family="ui-monospace,monospace" font-size="12" font-weight="700">ПЛАН 1 ЭТАЖА</text>
+
+    <!-- Узел -->
+    <g stroke-opacity="0.14" stroke-width="1.1">
+      <circle cx="610" cy="730" r="34"/>
+      <path d="M610 712 V748 M592 730 H628 M598 718 L622 742 M598 742 L622 718"/>
+      <path d="M644 730 H700"/>
+    </g>
+    <text x="704" y="734" fill="#2b36ff" fill-opacity="0.2" font-family="ui-monospace,monospace" font-size="12" font-weight="700">УЗЕЛ 1</text>
+
+    <!-- Штамп -->
+    <g stroke-opacity="0.2" stroke-width="1.2">
+      <rect x="946" y="690" width="294" height="90"/>
+      <path d="M946 722 H1240 M946 752 H1240 M1086 690 V780 M1170 722 V780"/>
+    </g>
+    <g fill="#2b36ff" fill-opacity="0.26" stroke="none" font-family="ui-monospace,monospace" font-weight="700">
+      <text x="958" y="712" font-size="17">СФЕРА</text>
+      <text x="958" y="742" font-size="11.5" fill-opacity="0.2">ФАСАД В ОСЯХ 1–5</text>
+      <text x="958" y="770" font-size="11.5" fill-opacity="0.2">М 1:100 · ГИП</text>
+      <text x="1098" y="742" font-size="10.5" fill-opacity="0.2">ЛИСТ</text>
+      <text x="1196" y="752" font-size="20">1</text>
     </g>
   </g>
 </svg>
