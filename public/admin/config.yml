@@ -37,3 +37,58 @@ collections:
           - { label: "Вопрос", name: "question", widget: "string" }
           - { label: "Ответ", name: "answer", widget: "text" }
       - { label: "Текст статьи", name: "body", widget: "markdown" }
+
+  - name: cases
+    label: "Кейсы (портфолио)"
+    label_singular: "Кейс"
+    description: "Реализованные проекты в блоке «Портфолио» на главной."
+    folder: "content/cases"
+    create: true
+    delete: true
+    slug: "{{slug}}"
+    extension: md
+    format: yaml-frontmatter
+    summary: "{{title}}"
+    sortable_fields: ["order", "title"]
+    fields:
+      - { label: "Заголовок", name: "title", widget: "string", hint: "Напр.: Магазин в Истре" }
+      - { label: "Порядок в списке", name: "order", widget: "number", value_type: "int", default: 10 }
+      - { label: "Метка статуса", name: "tag", widget: "string", hint: "Напр.: Введён в эксплуатацию / Разрешение на строительство / Стадия ввода" }
+      - { label: "Превью (фото обложки)", name: "preview", widget: "image", hint: "Главное фото карточки кейса" }
+      - { label: "Alt превью", name: "alt", widget: "string", required: false }
+      - { label: "Цвет градиента 1", name: "g1", widget: "string", default: "#2b36ff", hint: "HEX, напр. #3a47ff" }
+      - { label: "Цвет градиента 2", name: "g2", widget: "string", default: "#7c4dff", hint: "HEX, напр. #7c4dff" }
+      - label: "Краткие данные (на карточке)"
+        name: "card"
+        widget: "list"
+        summary: "{{fields.label}} {{fields.value}}"
+        hint: "Строки под заголовком карточки. Если «Значение» пусто — строка выводится целиком (напр. город)."
+        fields:
+          - { label: "Подпись", name: "label", widget: "string" }
+          - { label: "Значение", name: "value", widget: "string", required: false }
+      - { label: "Лид (первая строка в окне кейса)", name: "lead", widget: "string" }
+      - label: "Характеристики объекта"
+        name: "specs"
+        widget: "list"
+        summary: "{{fields.label}}: {{fields.value}}"
+        fields:
+          - { label: "Параметр", name: "label", widget: "string" }
+          - { label: "Значение", name: "value", widget: "string" }
+      - label: "Блоки описания"
+        name: "blocks"
+        widget: "list"
+        summary: "{{fields.heading}}"
+        hint: "Заполните «Список» ИЛИ «Текст». Если есть список — он выводится галочками."
+        fields:
+          - { label: "Заголовок блока", name: "heading", widget: "string", hint: "Напр.: Что получено / Результат" }
+          - label: "Список (по пунктам)"
+            name: "items"
+            widget: "list"
+            required: false
+            field: { label: "Пункт", name: "item", widget: "string" }
+          - { label: "Текст (абзац)", name: "text", widget: "text", required: false }
+      - label: "Галерея"
+        name: "gallery"
+        widget: "list"
+        required: false
+        field: { label: "Фото", name: "image", widget: "image" }
