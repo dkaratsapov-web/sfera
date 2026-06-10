@@ -24,8 +24,8 @@
   --shadow-sm: 0 8px 24px -12px rgba(20, 24, 60, .25);
   --ease: cubic-bezier(.22, .61, .36, 1);
 
-  --font: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --display: 'Space Grotesk', var(--font);
+  --font: var(--font-manrope), 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --display: var(--font-grotesk), 'Space Grotesk', var(--font);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
