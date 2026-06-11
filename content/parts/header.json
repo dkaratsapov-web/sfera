@@ -2,23 +2,29 @@
   "logo_text": "сфера",
   "nav": [
     {
+      "label": "Получение РНС",
+      "href": "/razreshenie-na-stroitelstvo/",
+      "cta": true,
+      "more": false
+    },
+    {
       "label": "Услуги",
-      "href": "#services",
+      "href": "/#services",
       "more": false
     },
     {
       "label": "Проекты",
-      "href": "#projects",
+      "href": "/#projects",
       "more": false
     },
     {
       "label": "Вопросы",
-      "href": "#faq",
+      "href": "/#faq",
       "more": false
     },
     {
       "label": "Контакты",
-      "href": "#contact",
+      "href": "/#contact",
       "more": false
     },
     {

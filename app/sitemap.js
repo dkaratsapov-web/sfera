@@ -7,6 +7,7 @@ export default function sitemap() {
   const today = new Date().toISOString().slice(0, 10);
   return [
     { url: DOMAIN + '/', lastModified: today, changeFrequency: 'monthly', priority: 1 },
+    { url: DOMAIN + '/razreshenie-na-stroitelstvo/', lastModified: today, changeFrequency: 'monthly', priority: 0.9 },
     { url: DOMAIN + '/articles/', lastModified: today, changeFrequency: 'weekly', priority: 0.8 },
     ...arts.map((a) => ({
       url: DOMAIN + '/articles/' + a.slug + '/',

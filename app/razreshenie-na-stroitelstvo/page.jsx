@@ -1,0 +1,162 @@
+import fs from 'fs';
+import path from 'path';
+import { renderHeader, renderFooter } from '../../lib/getBlocks';
+import { renderQuiz } from '../../lib/getQuiz';
+
+const DOMAIN = 'https://проектирование-под-ключ.рф/';
+const PATH = 'razreshenie-na-stroitelstvo/';
+
+function readJSON(p) {
+  return JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', 'parts', p), 'utf8'));
+}
+function readFile(p) {
+  return fs.readFileSync(path.join(process.cwd(), 'content', 'parts', p), 'utf8');
+}
+
+export const metadata = {
+  title: 'Получение разрешения на строительство (РНС) под ключ в Москве и МО — СФЕРА',
+  description: 'Поможем получить разрешение на строительство (РНС) для коммерческих и промышленных объектов под ключ: анализ участка, проектная документация, согласования, подача и получение РНС. Срок от 15 дней, без отказов.',
+  keywords: 'получение разрешения на строительство, получить РНС, разрешение на строительство под ключ, РНС Москва, разрешение на строительство коммерческого объекта, проектная документация для РНС, ГПЗУ, согласование строительства',
+  alternates: { canonical: '/' + PATH },
+  openGraph: {
+    type: 'website', locale: 'ru_RU', url: '/' + PATH, siteName: 'СФЕРА',
+    title: 'Получение разрешения на строительство (РНС) под ключ — СФЕРА',
+    description: 'Разрешение на строительство под ключ: анализ участка, проектная документация, согласования, получение РНС. Срок от 15 дней.',
+    images: ['/og.png']
+  },
+  twitter: { card: 'summary_large_image', images: ['/og.png'] }
+};
+
+const FAQ = [
+  { q: 'Нужно ли разрешение на строительство для коммерческого объекта?', a: 'Да, для большинства капитальных коммерческих объектов (магазины, склады, производства, административные здания) разрешение на строительство обязательно — это требование статьи 51 Градостроительного кодекса РФ. Исключения есть для некапитальных строений. На бесплатной консультации определим, требуется ли РНС для вашего объекта.' },
+  { q: 'Сколько времени занимает получение РНС?', a: 'Само разрешение надзорный орган выдаёт в срок до 5 рабочих дней после подачи полного комплекта. Основное время уходит на подготовку — проектную документацию и согласования: обычно от 15 дней до нескольких месяцев в зависимости от сложности и типа объекта.' },
+  { q: 'Какие документы нужны для получения разрешения?', a: 'Правоустанавливающие документы на участок, ГПЗУ, схема планировочной организации земельного участка (СПОЗУ), проектная документация со всеми разделами, при необходимости — результаты инженерных изысканий и положительное заключение экспертизы. Точный перечень готовим под ваш объект.' },
+  { q: 'Можно ли получить РНС без проектной документации?', a: 'Нет. Проектная документация — обязательная часть пакета для получения РНС на капитальный объект. Мы закрываем весь путь: от эскиза и проектной документации до подачи и получения разрешения.' },
+  { q: 'Что делать, если уже получили отказ?', a: 'Разберём причину отказа (чаще всего это несоответствие параметрам ГПЗУ, ошибки в документации или ограничения участка), скорректируем документацию и подадим повторно. В большинстве случаев отказ устраним.' },
+  { q: 'Работаете ли вы за пределами Москвы и области?', a: 'Да. Основные проекты — Москва и Московская область, но мы работаем и с объектами в других регионах. Обсудим вашу ситуацию на бесплатной консультации.' }
+];
+
+function leadForm(name, head, sub) {
+  return `<form class="hero__cta-form form" data-form="${name}">
+        <div class="hero__form-head"><b>${head}</b><span>${sub}</span></div>
+        <div class="hero__form-bar">
+          <label class="field"><span>Номер телефона</span><input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required /></label>
+          <label class="field"><span>Ваше имя</span><input type="text" name="name" placeholder="Андрей" required /></label>
+          <button type="submit" class="btn btn--orange">Получить консультацию</button>
+        </div>
+        <label class="consent"><input type="checkbox" required checked /><span>Я даю согласие на <a href="#">обработку персональных данных</a></span></label>
+      </form>`;
+}
+
+export default function RnsPage() {
+  const header = renderHeader(readJSON('header.json'));
+  const footer = renderFooter(readJSON('footer.json'));
+  let system = readFile('system.html');
+  system = system.replace('<!-- QUIZ:AUTO -->', renderQuiz());
+
+  const faqHtml = FAQ.map((q) =>
+    `<details class="faq__item"><summary>${q.q}<i></i></summary><div class="faq__a">${q.a}</div></details>`).join('');
+
+  const main = `<main>
+    <section class="section page-head"><div class="container"><nav class="breadcrumbs"><a href="/">Главная</a> — Получение разрешения на строительство</nav></div></section>
+
+    <section class="hero" id="lead">
+      <div class="hero__grid-bg" aria-hidden="true"></div>
+      <div class="container">
+        <div class="hero__content" style="max-width:820px">
+          <span class="eyebrow"><i></i> Под ключ · от 15 дней · без отказов</span>
+          <h1 class="hero__title">Получение <span class="accent">разрешения на строительство</span> под ключ</h1>
+          <p class="hero__lead">Берём на себя весь путь — от анализа участка и проектной документации до подачи и получения РНС в надзорном органе. Работаем с коммерческими и промышленными объектами в Москве и Московской области.</p>
+          <ul class="hero__utp-dots">
+            <li>Проектная документация — <b>в составе услуги</b></li>
+            <li>Срок — от <b>15 дней</b></li>
+            <li>Сопровождение <b>до получения РНС</b></li>
+          </ul>
+        </div>
+        ${leadForm('rns-hero', 'Бесплатная консультация по РНС', 'Перезвоним за 15 минут и оценим ваш объект')}
+      </div>
+    </section>
+
+    <section class="section"><div class="container">
+      <div class="section__head"><h2 class="h2">Что такое разрешение на строительство</h2><p class="section__desc">Документ, дающий законное право возводить, реконструировать и вводить капитальный объект в эксплуатацию.</p></div>
+      <div class="block-prose">
+        <p>Разрешение на строительство (РНС) — официальный документ, который подтверждает соответствие проектной документации требованиям градостроительного регламента, проекта планировки и параметрам участка. Без РНС капитальное строительство коммерческого объекта незаконно: это риски штрафов, предписаний, сноса и невозможности ввести объект в эксплуатацию.</p>
+        <p>РНС требуется в большинстве случаев согласно статье 51 Градостроительного кодекса РФ. «Сфера» проводит объект через весь путь — проверяет допустимость застройки, готовит проектную документацию, согласует и получает разрешение, а затем сопровождает до ввода в эксплуатацию.</p>
+        <h3>Каким объектам нужно РНС</h3>
+        <ul>
+          <li>Магазины и торговые здания</li>
+          <li>Склады и логистические комплексы</li>
+          <li>Производственные здания и цеха</li>
+          <li>Автосервисы, автосалоны, объекты дорожного сервиса</li>
+          <li>Административные и офисные здания</li>
+          <li>Гостиницы и отели</li>
+        </ul>
+      </div>
+    </div></section>
+
+    <section class="section section--dark"><div class="container">
+      <div class="section__head section__head--light"><h2 class="h2">Этапы получения РНС под ключ</h2><p class="section__desc">Прозрачно и с отчётностью на каждом шаге.</p></div>
+      <div class="stages">
+        <div class="stage"><span class="stage__num">1</span><h3>Консультация и анализ участка</h3><p>Бесплатно проверяем ГПЗУ, ограничения и допустимые параметры застройки.</p></div>
+        <div class="stage"><span class="stage__num">2</span><h3>Эскиз и параметры</h3><p>Готовим эскизное решение и подтверждаем возможность размещения объекта.</p></div>
+        <div class="stage"><span class="stage__num">3</span><h3>Проектная документация</h3><p>Разрабатываем СПОЗУ и все необходимые разделы проекта.</p></div>
+        <div class="stage"><span class="stage__num">4</span><h3>Согласования и экспертиза</h3><p>Проходим согласования и экспертизу там, где это требуется.</p></div>
+        <div class="stage"><span class="stage__num">5</span><h3>Подача в надзорный орган</h3><p>Формируем и подаём полный комплект документов на РНС.</p></div>
+        <div class="stage"><span class="stage__num">6</span><h3>Получение РНС</h3><p>Получаем разрешение и сопровождаем объект до ввода в эксплуатацию.</p></div>
+      </div>
+    </div></section>
+
+    <section class="section section--audit" id="audit"><div class="container audit">
+      <div class="audit__info">
+        <h2 class="h2">Документы для получения РНС</h2>
+        <p class="section__desc">Базовый комплект — точный перечень готовим под ваш объект.</p>
+        <ul class="audit__list">
+          <li><span>01</span> Правоустанавливающие документы на участок</li>
+          <li><span>02</span> ГПЗУ — градостроительный план земельного участка</li>
+          <li><span>03</span> Схема планировочной организации земельного участка (СПОЗУ)</li>
+          <li><span>04</span> Проектная документация со всеми необходимыми разделами</li>
+          <li><span>05</span> Результаты инженерных изысканий (при необходимости)</li>
+          <li><span>06</span> Положительное заключение экспертизы (для отдельных объектов)</li>
+        </ul>
+      </div>
+      ${leadForm('rns-audit', 'Узнать перечень для своего объекта', 'Подскажем, какие документы нужны именно вам')}
+    </div></section>
+
+    <section class="section section--stats"><div class="container">
+      <div class="section__head"><h2 class="h2">Почему «Сфера»</h2><p class="section__desc">Опыт, за которым реальные сданные объекты.</p></div>
+      <div class="stats stats--row">
+        <div class="stat"><b data-count="1500" data-suffix="+">1 500+</b><span>реализованных проектов</span></div>
+        <div class="stat"><b data-count="1000000" data-suffix=" м²">1 000 000 м²</b><span>площадь объектов за год</span></div>
+        <div class="stat"><b data-count="30" data-suffix="+">30+</b><span>квалифицированных специалистов</span></div>
+        <div class="stat"><b data-count="15" data-suffix="">15</b><span>дней — от старта проекта</span></div>
+      </div>
+    </div></section>
+
+    <section class="section" id="faq"><div class="container">
+      <div class="section__head"><h2 class="h2">Частые вопросы о РНС</h2></div>
+      <div class="faq">${faqHtml}</div>
+    </div></section>
+
+    <section class="section section--final" id="contact">
+      <div class="hero__grid-bg" aria-hidden="true"></div>
+      <div class="container final">
+        <div class="final__text"><h2 class="h2">Получите РНС без отказов и срыва сроков</h2><p>Опишите объект — специалист бесплатно проверит участок, оценит сроки и стоимость и подскажет дальнейшие шаги.</p></div>
+        <form class="final__form form" data-form="rns-final">
+          <label class="field"><span>Имя</span><input type="text" name="name" placeholder="Имя" required /></label>
+          <label class="field"><span>Телефон</span><input type="tel" name="phone" placeholder="+7 (___) ___-__-__" required /></label>
+          <label class="field"><span>Тип объекта</span><input type="text" name="object" placeholder="например, склад 2 000 м²" /></label>
+          <button type="submit" class="btn btn--orange btn--block">Отправить →</button>
+          <p class="form__note">Отправляя данные, вы соглашаетесь с <a href="#">политикой конфиденциальности</a>.</p>
+        </form>
+      </div>
+    </section>
+  </main>`;
+
+  const jsonld =
+    '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'Service', serviceType: 'Получение разрешения на строительство (РНС)', name: 'Получение разрешения на строительство под ключ', provider: { '@type': 'Organization', name: 'СФЕРА', url: DOMAIN }, areaServed: ['Москва', 'Московская область', 'Россия'], description: 'Получение разрешения на строительство для коммерческих и промышленных объектов под ключ: анализ участка, проектная документация, согласования, подача и получение РНС.', url: DOMAIN + PATH }) + '</script>' +
+    '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Главная', item: DOMAIN }, { '@type': 'ListItem', position: 2, name: 'Получение разрешения на строительство', item: DOMAIN + PATH }] }) + '</script>' +
+    '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map((q) => ({ '@type': 'Question', name: q.q, acceptedAnswer: { '@type': 'Answer', text: q.a } })) }) + '</script>';
+
+  const html = header + '\n' + main + '\n' + footer + '\n' + system + jsonld;
+  return <div dangerouslySetInnerHTML={{ __html: html }} />;
+}
