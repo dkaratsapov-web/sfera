@@ -36,6 +36,24 @@ const FAQ = [
   { q: 'Работаете ли вы за пределами Москвы и области?', a: 'Да. Основные проекты — Москва и Московская область, но мы работаем и с объектами в других регионах. Обсудим вашу ситуацию на бесплатной консультации.' }
 ];
 
+const TYPES = [
+  { t: 'Магазин', img: '/assets/types/magazin.webp?v=3', g1: '#3a47ff', g2: '#7c4dff', d: 'Получим РНС для торгового здания — от анализа участка до разрешения.' },
+  { t: 'Склад', img: '/assets/types/sklad.webp?v=3', g1: '#ff7a18', g2: '#ff5a1f', d: 'РНС для складов и логистических комплексов с учётом норм хранения.' },
+  { t: 'Производство', img: '/assets/types/proizvodstvo.webp?v=3', g1: '#11c2a7', g2: '#2b36ff', d: 'Разрешение на строительство производственных объектов любой сложности.' },
+  { t: 'Автосервис', img: '/assets/types/avtoservis.webp?v=3', g1: '#e8480f', g2: '#7c4dff', d: 'РНС для автосервисов, автосалонов и объектов дорожного сервиса.' },
+  { t: 'Административное здание', img: '/assets/types/admin.webp?v=3', g1: '#2b36ff', g2: '#11163a', d: 'Разрешение на строительство офисно-административных центров.' },
+  { t: 'Отель', img: '/assets/types/otel.webp?v=3', g1: '#ff5a1f', g2: '#2b36ff', d: 'РНС для гостиниц и отелей — проект и согласования под ключ.' }
+];
+
+function typesCards() {
+  return TYPES.map((c) =>
+    `<article class="type-card" data-lead-open data-lead-title="${c.t} — получение РНС" data-lead-sub="Оставьте заявку — оценим объект и сроки получения разрешения" role="button" tabindex="0" aria-label="Заявка на РНС: ${c.t}">
+            <div class="type-card__photo" style="--g1:${c.g1};--g2:${c.g2}"><img decoding="async" src="${c.img}" alt="Получение РНС: ${c.t}" width="1280" height="720" loading="lazy" onerror="this.style.display='none'" /></div>
+            <div class="type-card__body"><h3>${c.t}</h3><p>${c.d}</p></div>
+            <span class="type-card__arrow">→</span>
+          </article>`).join('\n          ');
+}
+
 function leadForm(name, head, sub) {
   return `<form class="hero__cta-form form" data-form="${name}">
         <div class="hero__form-head"><b>${head}</b><span>${sub}</span></div>
@@ -76,6 +94,14 @@ export default function RnsPage() {
         ${leadForm('rns-hero', 'Бесплатная консультация по РНС', 'Перезвоним за 15 минут и оценим ваш объект')}
       </div>
     </section>
+
+    <section class="section section--dark" id="types"><div class="container">
+      <div class="section__head section__head--light"><h2 class="h2">Для каких объектов получаем РНС</h2><p class="section__desc">Полный цикл — от анализа участка до получения разрешения на строительство.</p></div>
+      <div class="types__hint scroll-hint" aria-hidden="true"><span>Листайте</span><i></i></div>
+      <div class="types">
+          ${typesCards()}
+      </div>
+    </div></section>
 
     <section class="section"><div class="container">
       <div class="section__head"><h2 class="h2">Что такое разрешение на строительство</h2><p class="section__desc">Документ, дающий законное право возводить, реконструировать и вводить капитальный объект в эксплуатацию.</p></div>
