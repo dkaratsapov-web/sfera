@@ -2,7 +2,31 @@ import fs from 'fs';
 import path from 'path';
 import { renderHeader, renderFooter } from '../../lib/getBlocks';
 import { renderQuiz } from '../../lib/getQuiz';
-import * as F from '../../lib/fragments';
+
+const RNS_MOCKUP = `<div class="rns-mock" aria-hidden="true">
+            <div class="rns-doc">
+              <div class="rns-doc__scan"></div>
+              <span class="rns-doc__badge">Госстройнадзор · РФ</span>
+              <h4 class="rns-doc__title">Разрешение<br/>на строительство</h4>
+              <div class="rns-doc__no">№ RU50-08-33310-2026</div>
+              <div class="rns-doc__rows">
+                <div class="rns-doc__row" style="--d:.6s"><span style="width:44px"></span><i></i></div>
+                <div class="rns-doc__row" style="--d:.74s"><span style="width:60px"></span><i></i></div>
+                <div class="rns-doc__row" style="--d:.88s"><span style="width:34px"></span><i></i></div>
+                <div class="rns-doc__row" style="--d:1.02s"><span style="width:52px"></span><i></i></div>
+                <div class="rns-doc__row" style="--d:1.16s"><span style="width:40px"></span><i></i></div>
+              </div>
+              <div class="rns-doc__foot">
+                <div class="rns-doc__sign"><span></span><small>Гл. госстройнадзора</small></div>
+                <div class="rns-stamp">
+                  <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/><circle cx="50" cy="50" r="36"/><path class="rns-stamp__check" d="M34 51 l11 12 l22 -26"/></svg>
+                </div>
+              </div>
+            </div>
+            <span class="rns-chip rns-chip--1"><i>✓</i> Без отказов</span>
+            <span class="rns-chip rns-chip--2"><i>⏱</i> от 15 дней</span>
+            <span class="rns-chip rns-chip--3"><i>★</i> под ключ</span>
+          </div>`;
 
 const DOMAIN = 'https://проектирование-под-ключ.рф/';
 const PATH = 'razreshenie-na-stroitelstvo/';
@@ -93,7 +117,7 @@ export default function RnsPage() {
               <li>Сопровождение <b>до получения РНС</b></li>
             </ul>
           </div>
-          ${F.HERO_MOCKUP}
+          ${RNS_MOCKUP}
         </div>
         ${leadForm('rns-hero', 'Бесплатная консультация по РНС', 'Перезвоним за 15 минут и оценим ваш объект')}
       </div>

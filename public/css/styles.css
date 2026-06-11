@@ -222,6 +222,37 @@ ul { list-style: none; }
 @keyframes chipIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes chipFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 
+/* ===== РНС: анимация «Разрешение на строительство» (одобрение документа) ===== */
+.rns-mock { position: relative; width: 100%; max-width: 440px; margin: 0 auto; }
+.rns-doc { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 30px 70px -32px rgba(20,24,60,.45); padding: 30px 32px 26px; overflow: hidden; animation: rnsDocIn .7s var(--ease) both; }
+@keyframes rnsDocIn { from { opacity: 0; transform: translateY(22px) rotate(-1.2deg); } to { opacity: 1; transform: none; } }
+.rns-doc__badge { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--indigo); background: rgba(43,54,255,.08); padding: 4px 11px; border-radius: 999px; }
+.rns-doc__title { font-family: var(--display); font-size: 25px; font-weight: 700; line-height: 1.08; letter-spacing: -.015em; color: var(--ink); margin: 14px 0 7px; }
+.rns-doc__no { font-family: ui-monospace, 'SFMono-Regular', monospace; font-size: 12px; color: var(--muted); }
+.rns-doc__rows { margin: 24px 0; display: grid; gap: 14px; }
+.rns-doc__row { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+.rns-doc__row span { height: 7px; border-radius: 4px; background: var(--mist-2); }
+.rns-doc__row i { height: 7px; border-radius: 4px; background: linear-gradient(90deg, var(--indigo), var(--indigo-2)); transform: scaleX(0); transform-origin: left; animation: rnsFill .55s var(--ease) forwards; animation-delay: var(--d, .6s); }
+@keyframes rnsFill { to { transform: scaleX(1); } }
+.rns-doc__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: 4px; }
+.rns-doc__sign span { display: block; width: 116px; height: 1.5px; background: var(--line); margin-bottom: 6px; }
+.rns-doc__sign small { font-size: 10.5px; color: var(--muted); }
+.rns-doc__scan { position: absolute; left: 0; right: 0; top: 0; height: 42%; background: linear-gradient(180deg, rgba(43,54,255,.12), rgba(43,54,255,0)); pointer-events: none; opacity: 0; animation: rnsScan 2.3s var(--ease) .3s 1; }
+@keyframes rnsScan { 0% { transform: translateY(-100%); opacity: 0; } 14% { opacity: 1; } 86% { transform: translateY(240%); opacity: 1; } 100% { transform: translateY(240%); opacity: 0; } }
+.rns-stamp { position: relative; width: 88px; height: 88px; color: #1aa35a; opacity: 0; transform: scale(1.7) rotate(-20deg); animation: rnsStamp .5s cubic-bezier(.2,1.5,.4,1) 1.5s forwards; }
+.rns-stamp svg { width: 100%; height: 100%; display: block; }
+.rns-stamp circle { fill: none; stroke: currentColor; stroke-width: 3; opacity: .85; }
+.rns-stamp__check { fill: none; stroke: currentColor; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 64; stroke-dashoffset: 64; animation: rnsCheck .4s var(--ease) 1.95s forwards; }
+@keyframes rnsStamp { to { opacity: 1; transform: scale(1) rotate(-9deg); } }
+@keyframes rnsCheck { to { stroke-dashoffset: 0; } }
+.rns-chip { position: absolute; display: inline-flex; align-items: center; gap: 7px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 9px 15px; font-weight: 700; font-size: 13.5px; box-shadow: var(--shadow); opacity: 0; animation: chipIn .7s var(--ease) forwards, chipFloat 5s ease-in-out infinite; }
+.rns-chip i { color: var(--orange); font-style: normal; }
+.rns-chip--1 { top: -16px; right: 4%; animation-delay: 1.8s, 2.6s; }
+.rns-chip--2 { bottom: 18%; left: -7%; animation-delay: 2s, 2.8s; }
+.rns-chip--3 { bottom: -14px; right: 18%; animation-delay: 2.2s, 3s; }
+.hero--paused .rns-doc__scan { animation-play-state: paused; }
+.hero--paused .rns-chip { animation-play-state: paused; }
+
 /* ---------- Lead form (narrow, centered) ---------- */
 .hero__cta-form { max-width: 760px; margin: 48px auto 0; }
 .hero__form-head { text-align: center; margin-bottom: 18px; }
@@ -736,4 +767,9 @@ body.modal-open { overflow: hidden; }
   .mockup__scan, .mockup__pen { display: none; }
   /* контент, который появляется через анимации — всегда видим без движения */
   .reveal, .type-card, .service, .project, .stage, .team__list li, .faq__item { opacity: 1 !important; transform: none !important; }
+  /* РНС-мокап — финальное состояние без движения */
+  .rns-doc__row i { transform: none !important; }
+  .rns-stamp, .rns-chip { opacity: 1 !important; transform: none !important; }
+  .rns-stamp__check { stroke-dashoffset: 0 !important; }
+  .rns-doc__scan { display: none; }
 }
