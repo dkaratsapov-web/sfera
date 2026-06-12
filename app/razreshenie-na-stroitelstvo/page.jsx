@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { renderHeader, renderFooter } from '../../lib/getBlocks';
+import { renderHeader, renderFooter, renderTelegram } from '../../lib/getBlocks';
 import { renderQuiz } from '../../lib/getQuiz';
 import { renderCasesHTML } from '../../lib/getCases';
 
@@ -176,6 +176,8 @@ export default function RnsPage() {
         ${renderCasesHTML()}
       </div>
     </div></section>
+
+    ${renderTelegram()}
 
     <section class="section section--dark"><div class="container">
       <div class="section__head section__head--light"><h2 class="h2">Этапы получения РНС под ключ</h2><p class="section__desc">Прозрачно и с отчётностью на каждом шаге.</p></div>
