@@ -123,22 +123,7 @@ export default function RnsPage() {
       </div>
     </section>
 
-    <section class="section section--dark" id="types"><div class="container">
-      <div class="section__head section__head--light"><h2 class="h2">Для каких объектов получаем РНС</h2><p class="section__desc">Полный цикл — от анализа участка до получения разрешения на строительство.</p></div>
-      <div class="types__hint scroll-hint" aria-hidden="true"><span>Листайте</span><i></i></div>
-      <div class="types">
-          ${typesCards()}
-      </div>
-      <div class="types__cta">
-        <p>Если вашего объекта нет в списке — <b>свяжитесь, подскажем по получению РНС!</b></p>
-        <form class="types__form form" data-form="rns-types">
-          <label class="field"><input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required /></label>
-          <button type="submit" class="btn btn--orange">Уточнить у специалиста</button>
-        </form>
-      </div>
-    </div></section>
-
-    <section class="section"><div class="container">
+<section class="section"><div class="container">
       <div class="section__head"><h2 class="h2">Почему мы?</h2><p class="section__desc">Берём ответственность за результат и закрываем весь цикл — от проекта до ввода объекта.</p></div>
       <div class="why">
         <div class="why-card">
@@ -157,6 +142,21 @@ export default function RnsPage() {
           <span class="why-card__ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9.5 21v-5h5v5"/><path d="M10 11h4"/></svg></span>
           <h3>Сопровождение до ввода</h3><p>Не бросаем после РНС — ведём объект до ввода в эксплуатацию.</p>
         </div>
+      </div>
+    </div></section>
+
+    <section class="section section--dark" id="types"><div class="container">
+      <div class="section__head section__head--light"><h2 class="h2">Для каких объектов получаем РНС</h2><p class="section__desc">Полный цикл — от анализа участка до получения разрешения на строительство.</p></div>
+      <div class="types__hint scroll-hint" aria-hidden="true"><span>Листайте</span><i></i></div>
+      <div class="types">
+          ${typesCards()}
+      </div>
+      <div class="types__cta">
+        <p>Если вашего объекта нет в списке — <b>свяжитесь, подскажем по получению РНС!</b></p>
+        <form class="types__form form" data-form="rns-types">
+          <label class="field"><input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required /></label>
+          <button type="submit" class="btn btn--orange">Уточнить у специалиста</button>
+        </form>
       </div>
     </div></section>
 
