@@ -24,7 +24,7 @@ const RNS_MOCKUP = `<div class="rns-mock" aria-hidden="true">
               </div>
             </div>
             <span class="rns-chip rns-chip--1"><i>✓</i> Без отказов</span>
-            <span class="rns-chip rns-chip--2"><i>⏱</i> от 15 дней</span>
+            <span class="rns-chip rns-chip--2"><i>📄</i> Официально</span>
             <span class="rns-chip rns-chip--3"><i>★</i> под ключ</span>
           </div>`;
 
@@ -108,9 +108,9 @@ export default function RnsPage() {
       <div class="container">
         <div class="hero__inner">
           <div class="hero__content">
-            <span class="eyebrow"><i></i> Под ключ · от 15 дней · без отказов</span>
+            <span class="eyebrow"><i></i> Под ключ · без отказов</span>
             <h1 class="hero__title">Получение <span class="accent">разрешения на строительство</span> под ключ</h1>
-            <p class="hero__lead">Берём на себя весь путь — от анализа участка и проектной документации до подачи и получения РНС в надзорном органе. Работаем с коммерческими и промышленными объектами в Москве и Московской области.</p>
+            <p class="hero__lead">Берём на себя весь путь — от анализа участка и проектной документации до подачи и получения РНС в надзорном органе.<br/>Работаем <b>только</b> с коммерческими и промышленными объектами в Москве и Московской области.</p>
             <ul class="hero__utp-dots">
               <li>Проектная документация — <b>в составе услуги</b></li>
               <li>Срок — от <b>15 дней</b></li>
