@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { renderHeader, renderFooter } from '../../lib/getBlocks';
 import { renderQuiz } from '../../lib/getQuiz';
+import { renderCasesHTML } from '../../lib/getCases';
 
 const RNS_MOCKUP = `<div class="rns-mock" aria-hidden="true">
             <div class="rns-doc">
@@ -165,6 +166,14 @@ export default function RnsPage() {
         <div class="rns-fig"><b>50+</b><span>Разрешений на строительство получено в 2025 году</span></div>
         <div class="rns-fig"><b>300+</b><span>Разрешений на строительство получено с 2019 года</span></div>
         <div class="rns-fig"><b>45</b><span>Рабочих дней составляет средний срок получения разрешения на строительство</span></div>
+      </div>
+    </div></section>
+
+    <section class="section section--mist" id="projects"><div class="container">
+      <div class="section__head"><h2 class="h2">Реализованные проекты</h2><p class="section__desc">Объекты, по которым мы прошли весь путь — от проектной документации до разрешения и ввода в эксплуатацию.</p></div>
+      <div class="projects__hint scroll-hint" aria-hidden="true"><span>Листайте</span><i></i></div>
+      <div class="projects">
+        ${renderCasesHTML()}
       </div>
     </div></section>
 
