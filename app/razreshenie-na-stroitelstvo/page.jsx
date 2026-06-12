@@ -129,6 +129,13 @@ export default function RnsPage() {
       <div class="types">
           ${typesCards()}
       </div>
+      <div class="types__cta">
+        <p>Если вашего объекта нет в списке — <b>свяжитесь, подскажем по получению РНС!</b></p>
+        <form class="types__form form" data-form="rns-types">
+          <label class="field"><input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required /></label>
+          <button type="submit" class="btn btn--orange">Уточнить у специалиста</button>
+        </form>
+      </div>
     </div></section>
 
     <section class="section"><div class="container">
