@@ -458,6 +458,13 @@ ul { list-style: none; }
 .block-prose li::before { content: '✓'; position: absolute; left: 0; top: 0; color: var(--orange); font-weight: 700; }
 .audit__list { display: grid; gap: 14px; margin-top: 30px; }
 .audit__list li { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start; font-size: 15.5px; }
+/* Преимущества «Почему мы?» */
+.why { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.why-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 28px 24px; transition: transform .25s var(--ease), box-shadow .25s; }
+.why-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+.why-card__ico { width: 50px; height: 50px; border-radius: 13px; background: rgba(255,90,31,.12); color: var(--orange); display: grid; place-items: center; margin-bottom: 18px; }
+.why-card h3 { font-family: var(--display); font-size: 18px; font-weight: 600; color: var(--ink); margin-bottom: 8px; line-height: 1.25; }
+.why-card p { color: var(--muted); font-size: 14px; line-height: 1.5; }
 .audit__list span { font-family: var(--display); font-weight: 700; color: var(--orange); font-size: 18px; background: rgba(255,90,31,.14); width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; }
 .audit__form { background: #fff; color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); padding: 32px; box-shadow: var(--shadow); }
 .audit__form-title { font-family: var(--display); font-size: 23px; font-weight: 700; margin-bottom: 8px; }
@@ -698,6 +705,7 @@ body.modal-open { overflow: hidden; }
   .types, .services, .projects { grid-template-columns: repeat(2, 1fr); }
   .stages { grid-template-columns: repeat(2, 1fr); }
   .stats, .stats--row { grid-template-columns: repeat(2, 1fr); }
+  .why { grid-template-columns: repeat(2, 1fr); }
   .nav, .header__contacts { display: none; }
   .burger { display: flex; }
   .header__cta { margin-left: auto; }

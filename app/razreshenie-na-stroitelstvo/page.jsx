@@ -139,6 +139,28 @@ export default function RnsPage() {
     </div></section>
 
     <section class="section"><div class="container">
+      <div class="section__head"><h2 class="h2">Почему мы?</h2><p class="section__desc">Берём ответственность за результат и закрываем весь цикл — от проекта до ввода объекта.</p></div>
+      <div class="why">
+        <div class="why-card">
+          <span class="why-card__ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
+          <h3>Гарантия получения РНС</h3><p>Доводим до результата — разрешение получено, без бесконечных доработок и приостановок.</p>
+        </div>
+        <div class="why-card">
+          <span class="why-card__ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.5-3 2.8-4.6 5.5-4.6S14 16 14.5 19"/><path d="M16 5.5a3 3 0 0 1 0 6M20.5 19c-.3-2-1.3-3.3-2.8-4"/></svg></span>
+          <h3>Опыт более 10 лет</h3><p>Главные инженеры проекта и профильные специалисты в штате — без подрядчиков-посредников.</p>
+        </div>
+        <div class="why-card">
+          <span class="why-card__ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v5h5"/><path d="M7 3h7l5 5v11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9 13h6M9 17h4"/></svg></span>
+          <h3>Рабочая документация — бесплатно</h3><p>Входит в стоимость услуги, без скрытых доплат и допсоглашений.</p>
+        </div>
+        <div class="why-card">
+          <span class="why-card__ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9.5 21v-5h5v5"/><path d="M10 11h4"/></svg></span>
+          <h3>Сопровождение до ввода</h3><p>Не бросаем после РНС — ведём объект до ввода в эксплуатацию.</p>
+        </div>
+      </div>
+    </div></section>
+
+    <section class="section"><div class="container">
       <div class="section__head"><h2 class="h2">Что такое разрешение на строительство</h2><p class="section__desc">Документ, дающий законное право возводить, реконструировать и вводить капитальный объект в эксплуатацию.</p></div>
       <div class="block-prose">
         <p>Разрешение на строительство (РНС) — официальный документ, который подтверждает соответствие проектной документации требованиям градостроительного регламента, проекта планировки и параметрам участка. Без РНС капитальное строительство коммерческого объекта незаконно: это риски штрафов, предписаний, сноса и невозможности ввести объект в эксплуатацию.</p>
@@ -184,7 +206,7 @@ export default function RnsPage() {
     </div></section>
 
     <section class="section section--stats"><div class="container">
-      <div class="section__head"><h2 class="h2">Почему «Сфера»</h2><p class="section__desc">Опыт, за которым реальные сданные объекты.</p></div>
+      <div class="section__head"><h2 class="h2">«Сфера» в цифрах</h2><p class="section__desc">Опыт, за которым реальные сданные объекты.</p></div>
       <div class="stats stats--row">
         <div class="stat"><b data-count="1500" data-suffix="+">1 500+</b><span>реализованных проектов</span></div>
         <div class="stat"><b data-count="1000000" data-suffix=" м²">1 000 000 м²</b><span>площадь объектов за год</span></div>
