@@ -604,10 +604,16 @@ body.modal-open { overflow: hidden; }
 .footer__col a, .footer__col span { display: block; color: var(--muted); font-size: 14.5px; margin-bottom: 6px; transition: color .2s; }
 .footer__col a:hover { color: var(--indigo); }
 .footer__col--brand p { color: var(--muted); font-size: 14.5px; margin-top: 10px; max-width: 260px; }
-.footer__site-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; background: #0c0f16; color: #b6ff2e; border: 1.5px solid #b6ff2e; font-family: var(--display); font-weight: 700; font-size: 13.5px; letter-spacing: .01em; padding: 10px 18px; border-radius: 999px; transition: transform .22s var(--ease), background .22s, color .22s; box-shadow: 0 6px 20px rgba(182,255,46,.3); }
-.footer__site-btn:hover { background: #b6ff2e; color: #0c0f16; transform: translateY(-2px); }
-.footer__site-btn i { font-style: normal; font-size: 15px; line-height: 1; transition: transform .22s var(--ease); }
+/* Кредит разработчика — по центру */
+.footer__credit { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 22px 0 4px; }
+.footer__credit-label { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); opacity: .85; }
+.footer__site-btn { display: inline-flex; align-items: center; gap: 9px; background: #0b0e15; color: #fff; border: 1px solid rgba(182,255,46,.4); font-family: var(--display); font-weight: 600; font-size: 13.5px; letter-spacing: .01em; padding: 9px 16px 9px 13px; border-radius: 999px; transition: transform .25s var(--ease), border-color .25s, box-shadow .25s; }
+.footer__site-btn b { font-weight: 700; color: #b6ff2e; }
+.footer__site-btn-dot { width: 7px; height: 7px; border-radius: 50%; background: #b6ff2e; box-shadow: 0 0 0 0 rgba(182,255,46,.6); animation: creditPulse 2.4s ease-in-out infinite; }
+.footer__site-btn i { font-style: normal; font-size: 14px; line-height: 1; color: #b6ff2e; transition: transform .25s var(--ease); }
+.footer__site-btn:hover { transform: translateY(-2px); border-color: #b6ff2e; box-shadow: 0 10px 26px -8px rgba(182,255,46,.45); }
 .footer__site-btn:hover i { transform: translateX(3px); }
+@keyframes creditPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(182,255,46,.55); } 50% { box-shadow: 0 0 0 5px rgba(182,255,46,0); } }
 .footer__bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; font-size: 13.5px; color: var(--muted); flex-wrap: wrap; gap: 12px; }
 .footer__bottom a { color: var(--muted); text-decoration: underline; }
 
