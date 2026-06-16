@@ -378,11 +378,10 @@
 
   /* ---------- Header shadow on scroll ---------- */
   var header = document.querySelector('.header');
-  var lastY = 0;
+  var scrolled = false;
   window.addEventListener('scroll', function () {
-    var y = window.scrollY;
-    if (header) header.classList.toggle('is-scrolled', y > 8);
-    lastY = y;
+    var s = window.scrollY > 8;
+    if (s !== scrolled) { scrolled = s; if (header) header.classList.toggle('is-scrolled', s); }
   }, { passive: true });
 
 })();
