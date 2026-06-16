@@ -102,11 +102,18 @@ export default function RnsPage() {
     `<details class="faq__item"><summary>${q.q}<i></i></summary><div class="faq__a">${q.a}</div></details>`).join('');
 
   const main = `<main>
-    <section class="section page-head"><div class="container"><nav class="breadcrumbs"><a href="/">Главная</a> — Получение разрешения на строительство</nav></div></section>
-
     <section class="hero" id="lead">
       <div class="hero__grid-bg" aria-hidden="true"></div>
+      <div class="hero__orbit" aria-hidden="true">
+        <svg viewBox="0 0 600 600">
+          <circle cx="300" cy="300" r="250" fill="none" stroke="rgba(43,54,255,.18)" stroke-width="1.5"/>
+          <ellipse cx="300" cy="300" rx="250" ry="95" fill="none" stroke="rgba(43,54,255,.22)" stroke-width="1.5"/>
+          <ellipse cx="300" cy="300" rx="160" ry="250" fill="none" stroke="rgba(255,90,31,.18)" stroke-width="1.5"/>
+          <circle cx="300" cy="50" r="6" fill="var(--orange)"/>
+        </svg>
+      </div>
       <div class="container">
+        <nav class="breadcrumbs"><a href="/">Главная</a> — Получение разрешения на строительство</nav>
         <div class="hero__inner">
           <div class="hero__content">
             <span class="eyebrow"><i></i> Под ключ · без отказов</span>
