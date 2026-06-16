@@ -2,10 +2,12 @@ import fs from 'fs';
 import path from 'path';
 import { marked } from 'marked';
 import { getAllArticles, getArticle } from '../../../lib/getArticles';
+import { renderHeader, renderFooter } from '../../../lib/getBlocks';
 
 const DOMAIN = 'https://проектирование-под-ключ.рф/';
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const part = (n) => fs.readFileSync(path.join(process.cwd(), 'content', n), 'utf8');
+const readJSON = (n) => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', 'parts', n), 'utf8'));
 
 export function generateStaticParams() {
   return getAllArticles().map((a) => ({ slug: a.slug }));
@@ -52,6 +54,6 @@ export default function ArticlePage({ params }) {
     '<section class="section article-related"><div class="container"><h2>Читайте также</h2><div class="article-related__list">' + related + '</div></div></section>' +
     '</main>';
 
-  const html = part('_header.html') + main + part('_leadmodal.html') + part('_footer.html') + '<div class="toast" id="toast"></div>' + jsonld;
+  const html = renderHeader(readJSON('header.json')) + main + part('_leadmodal.html') + renderFooter(readJSON('footer.json')) + '<div class="toast" id="toast"></div>' + jsonld;
   return <div dangerouslySetInnerHTML={{ __html: html }} />;
 }

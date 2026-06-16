@@ -1,9 +1,11 @@
 import fs from 'fs';
 import path from 'path';
 import { getAllArticles } from '../../lib/getArticles';
+import { renderHeader, renderFooter } from '../../lib/getBlocks';
 
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const part = (n) => fs.readFileSync(path.join(process.cwd(), 'content', n), 'utf8');
+const readJSON = (n) => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', 'parts', n), 'utf8'));
 
 export const metadata = {
   title: 'Статьи о проектировании и получении РНС — СФЕРА',
@@ -27,6 +29,6 @@ export default function ArticlesPage() {
     '<section class="section seo"><div class="container"><h2 class="seo__title">Проектирование коммерческой недвижимости и получение РНС под ключ</h2><p>«Сфера» — инженерно-проектное бюро полного цикла: проектирование промышленных, складских, торговых и административных объектов, разработка проектной документации, сопровождение получения разрешения на строительство (РНС) и ввода объекта в эксплуатацию. Москва, Московская область и другие регионы. Срок проекта — от 15 дней.</p><ul class="seo__tags"><li>проектирование коммерческой недвижимости под ключ</li><li>получение разрешения на строительство</li><li>как получить РНС</li><li>проектирование склада</li><li>проектирование магазина</li><li>проектирование производства</li><li>проектирование автосервиса</li><li>разработка проектной документации</li><li>анализ земельного участка</li><li>согласование строительства</li><li>авторский надзор</li><li>ввод объекта в эксплуатацию</li></ul></div></section>' +
     '</main>';
 
-  const html = part('_header.html') + main + part('_leadmodal.html') + part('_footer.html') + '<div class="toast" id="toast"></div>';
+  const html = renderHeader(readJSON('header.json')) + main + part('_leadmodal.html') + renderFooter(readJSON('footer.json')) + '<div class="toast" id="toast"></div>';
   return <div dangerouslySetInnerHTML={{ __html: html }} />;
 }

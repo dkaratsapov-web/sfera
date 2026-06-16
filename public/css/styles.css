@@ -593,19 +593,28 @@ body.modal-open { overflow: hidden; }
 /* ============ FINAL ============ */
 .section--final { background: #fff; color: var(--text); overflow: hidden; }
 .section--final .hero__grid-bg { -webkit-mask-image: radial-gradient(ellipse 70% 80% at 80% 50%, #000 20%, transparent 70%); mask-image: radial-gradient(ellipse 70% 80% at 80% 50%, #000 20%, transparent 70%); background-image: linear-gradient(rgba(43,54,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(43,54,255,.05) 1px, transparent 1px); }
-.final { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+.final { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
 .final__text p { color: var(--muted); font-size: 16.5px; margin-top: 18px; max-width: 480px; }
+.final__msg { margin-top: 30px; }
+.final__msg-label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 13px; }
+.final__msg-row { display: flex; gap: 14px; }
+.msg-btn { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; color: #fff; transition: transform .22s var(--ease), box-shadow .22s; box-shadow: 0 6px 16px -8px rgba(15,20,38,.4); }
+.msg-btn svg { width: 27px; height: 27px; }
+.msg-btn--wa { background: #25D366; }
+.msg-btn--tg { background: #29a9eb; }
+.msg-btn--phone { background: var(--orange); }
+.msg-btn:hover { transform: translateY(-4px); box-shadow: 0 12px 24px -8px rgba(15,20,38,.5); }
 .final__form { background: #fff; color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); padding: 32px; box-shadow: var(--shadow); }
 
 /* ============ FOOTER ============ */
-.footer { background: #fff; color: var(--text); padding: 32px 0 16px; border-top: 1px solid var(--line); }
+.footer { background: #fff; color: var(--text); padding: 32px 0 10px; border-top: 1px solid var(--line); }
 .footer__inner { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 18px 40px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 .footer__col h4 { font-family: var(--display); font-size: 15px; font-weight: 600; margin-bottom: 10px; color: var(--ink); }
 .footer__col a, .footer__col span { display: block; color: var(--muted); font-size: 14.5px; margin-bottom: 6px; transition: color .2s; }
 .footer__col a:hover { color: var(--indigo); }
 .footer__col--brand p { color: var(--muted); font-size: 14.5px; margin-top: 10px; max-width: 260px; }
 /* Кредит разработчика — по центру */
-.footer__credit { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 22px 0 4px; }
+.footer__credit { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 0 0; }
 .footer__credit-label { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); opacity: .85; }
 .footer__site-btn { display: inline-flex; align-items: center; gap: 9px; background: #0b0e15; color: #fff; border: 1px solid rgba(182,255,46,.4); font-family: var(--display); font-weight: 600; font-size: 13.5px; letter-spacing: .01em; padding: 9px 16px 9px 13px; border-radius: 999px; transition: transform .25s var(--ease), border-color .25s, box-shadow .25s; }
 .footer__site-btn b { font-weight: 700; color: #b6ff2e; }
@@ -614,7 +623,7 @@ body.modal-open { overflow: hidden; }
 .footer__site-btn:hover { transform: translateY(-2px); border-color: #b6ff2e; box-shadow: 0 10px 26px -8px rgba(182,255,46,.45); }
 .footer__site-btn:hover i { transform: translateX(3px); }
 @keyframes creditPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(182,255,46,.55); } 50% { box-shadow: 0 0 0 5px rgba(182,255,46,0); } }
-.footer__bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; font-size: 13.5px; color: var(--muted); flex-wrap: wrap; gap: 12px; }
+.footer__bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; font-size: 13.5px; color: var(--muted); flex-wrap: wrap; gap: 12px; }
 .footer__bottom a { color: var(--muted); text-decoration: underline; }
 
 /* ============ Toast ============ */
