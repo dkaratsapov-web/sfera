@@ -1,4 +1,22 @@
+# зависимости и сборка
 node_modules
 .next
 out
+
+# секреты и окружение — НИКОГДА не коммитить
+.env
+.env.*
+*.local
+*.key
+*.pem
+*.p12
+secrets.*
+
+# системное / логи
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+
+# прочие артефакты
 *.pdf
