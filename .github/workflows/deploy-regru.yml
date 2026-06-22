@@ -1,0 +1,43 @@
+name: Deploy to Reg.ru (FTPS)
+
+# Сборка статики в приватном репозитории и заливка на хостинг Reg.ru.
+# Работает на приватном репо (GitHub Actions доступен и для private).
+#
+# СНАЧАЛА добавьте 4 секрета: Settings → Secrets and variables → Actions →
+#   REGRU_FTP_HOST      — адрес FTP (например server123.hosting.reg.ru)
+#   REGRU_FTP_USER      — логин FTP
+#   REGRU_FTP_PASSWORD  — пароль FTP
+#   REGRU_FTP_DIR       — путь к корню сайта, ОБЯЗАТЕЛЬНО со слешем в конце
+#                         (например /www/проектирование-под-ключ.рф/ )
+#
+# ПОТОМ раскомментируйте блок push ниже — и деплой пойдёт автоматически
+# на каждый коммит в рабочую ветку. Сейчас — только ручной запуск (Run workflow).
+
+on:
+  workflow_dispatch:
+  # push:
+  #   branches: ["claude/great-einstein-1a4gau"]
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - run: npm install
+      - run: npm run build
+
+      - name: Deploy to Reg.ru via FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.REGRU_FTP_HOST }}
+          username: ${{ secrets.REGRU_FTP_USER }}
+          password: ${{ secrets.REGRU_FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./out/
+          server-dir: ${{ secrets.REGRU_FTP_DIR }}

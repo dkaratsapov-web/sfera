@@ -1,0 +1,29 @@
+# Настройки для Apache-хостинга (Reg.ru). Файл попадает в out/ при сборке.
+
+# Страница 404 (статический экспорт Next.js кладёт 404.html в корень)
+ErrorDocument 404 /404.html
+
+# Принудительный HTTPS (если возникнут циклы редиректа — удалите этот блок)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} off
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# Сжатие текстовых ресурсов
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml \
+    application/javascript application/json image/svg+xml
+</IfModule>
+
+# Кэширование статики (версии css/js бьются через ?v=)
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType text/html "access plus 10 minutes"
+</IfModule>
