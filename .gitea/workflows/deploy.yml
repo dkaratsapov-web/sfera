@@ -1,0 +1,34 @@
+name: Deploy to Reg.ru
+
+# Автодеплой для Gitea (российский self-hosted git).
+# Полный аналог GitHub Actions: на каждый push в прод-ветку собираем статику
+# и заливаем на хостинг Reg.ru по FTPS. Внешних маркетплейс-зависимостей нет
+# (кроме checkout) — заливка через lftp.
+#
+# Секреты репозитория (Settings → Actions → Secrets):
+#   REGRU_FTP_HOST, REGRU_FTP_USER, REGRU_FTP_PASSWORD,
+#   REGRU_FTP_DIR  — путь к корню сайта со слешем в конце.
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    container: node:20-bookworm
+    steps:
+      - uses: actions/checkout@v4
+
+      - run: npm install
+      - run: npm run build
+
+      - name: Install lftp
+        run: apt-get update && apt-get install -y lftp
+
+      - name: Upload to Reg.ru (FTPS)
+        run: |
+          lftp -c "set ftp:ssl-force true; set ssl:verify-certificate no; \
+            open -u '${{ secrets.REGRU_FTP_USER }}','${{ secrets.REGRU_FTP_PASSWORD }}' '${{ secrets.REGRU_FTP_HOST }}'; \
+            mirror -R --delete --parallel=4 ./out/ '${{ secrets.REGRU_FTP_DIR }}'; bye"
