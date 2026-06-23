@@ -372,7 +372,7 @@ ul { list-style: none; }
 .project:focus-visible { outline: 2px solid var(--indigo); outline-offset: 3px; }
 .project__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .45s var(--ease); }
 .project:hover .project__img img { transform: scale(1.06); }
-.project__more { display: inline-block; margin-top: auto; padding-top: 14px; color: var(--indigo); font-weight: 700; font-size: 14px; }
+.project__more { align-self: flex-start; margin-top: auto; padding-top: 14px; color: var(--orange); font-weight: 700; font-size: 14px; }
 
 /* Case modal (портфолио) */
 .case-modal { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px; }
@@ -388,7 +388,7 @@ ul { list-style: none; }
 .case-modal__tag { display: inline-block; font-size: 12.5px; font-weight: 700; color: var(--indigo); background: rgba(43,54,255,.08); padding: 5px 12px; border-radius: 999px; margin-bottom: 12px; }
 
 /* case content (preview tag + modal body) */
-.project__tag { display: inline-block; font-size: 11.5px; font-weight: 700; color: var(--indigo); background: rgba(43,54,255,.08); padding: 4px 11px; border-radius: 999px; margin-bottom: 10px; }
+.project__tag { align-self: flex-start; font-size: 11.5px; font-weight: 700; color: var(--indigo); background: rgba(43,54,255,.08); padding: 4px 11px; border-radius: 999px; margin-bottom: 10px; }
 .project__full { display: none; }
 .case-body { margin-bottom: 24px; }
 .case-lead { color: var(--muted); font-size: 15.5px; margin-bottom: 18px; }
