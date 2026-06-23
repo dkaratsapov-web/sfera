@@ -176,6 +176,7 @@ export default function RnsPage() {
         <form class="types__form form" data-form="rns-types">
           <label class="field"><input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required /></label>
           <button type="submit" class="btn btn--orange">Уточнить у специалиста</button>
+          <p class="form__note form__note--full">Нажимая кнопку, вы соглашаетесь с <a href="/politika-konfidencialnosti/" target="_blank" rel="noopener">политикой конфиденциальности</a> и <a href="/soglasie-na-obrabotku-personalnyh-dannyh/" target="_blank" rel="noopener">обработкой персональных данных</a>.</p>
         </form>
       </div>
     </div></section>
