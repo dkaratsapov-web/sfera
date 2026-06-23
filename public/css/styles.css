@@ -628,6 +628,19 @@ body.modal-open { overflow: hidden; }
 @keyframes creditPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(182,255,46,.55); } 50% { box-shadow: 0 0 0 5px rgba(182,255,46,0); } }
 .footer__bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; font-size: 13.5px; color: var(--muted); flex-wrap: wrap; gap: 12px; }
 .footer__bottom a { color: var(--muted); text-decoration: underline; }
+.footer__legal { display: flex; gap: 18px; flex-wrap: wrap; }
+
+/* ============ Юридические страницы ============ */
+.legal { max-width: 920px; }
+.legal__meta { color: var(--muted); font-size: 14px; margin-bottom: 26px; }
+.legal h2 { font-family: var(--display); font-size: clamp(18px, 2.2vw, 22px); font-weight: 700; color: var(--ink); margin: 30px 0 12px; }
+.legal h3 { font-family: var(--display); font-size: 17px; font-weight: 700; color: var(--ink); margin: 20px 0 8px; }
+.legal p { color: var(--text); font-size: 15.5px; line-height: 1.7; margin-bottom: 12px; }
+.legal ul, .legal ol { margin: 8px 0 16px; padding-left: 22px; display: grid; gap: 7px; }
+.legal li { color: var(--text); font-size: 15.5px; line-height: 1.6; }
+.legal a { color: var(--indigo); text-decoration: underline; }
+.legal__contacts { background: var(--mist); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 24px; margin-top: 8px; }
+.legal__contacts p { margin-bottom: 6px; }
 
 /* ============ Toast ============ */
 .toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 120%); background: var(--ink); color: #fff; padding: 15px 26px; border-radius: 12px; font-weight: 600; box-shadow: var(--shadow); z-index: 200; transition: transform .4s var(--ease), opacity .3s var(--ease), visibility .3s; max-width: 90vw; opacity: 0; visibility: hidden; pointer-events: none; }

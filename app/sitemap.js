@@ -9,6 +9,8 @@ export default function sitemap() {
     { url: DOMAIN + '/', lastModified: today, changeFrequency: 'monthly', priority: 1 },
     { url: DOMAIN + '/razreshenie-na-stroitelstvo/', lastModified: today, changeFrequency: 'monthly', priority: 0.9 },
     { url: DOMAIN + '/articles/', lastModified: today, changeFrequency: 'weekly', priority: 0.8 },
+    { url: DOMAIN + '/politika-konfidencialnosti/', lastModified: today, changeFrequency: 'yearly', priority: 0.2 },
+    { url: DOMAIN + '/soglasie-na-obrabotku-personalnyh-dannyh/', lastModified: today, changeFrequency: 'yearly', priority: 0.2 },
     ...arts.map((a) => ({
       url: DOMAIN + '/articles/' + a.slug + '/',
       lastModified: a.date || today,

@@ -88,7 +88,7 @@ function leadForm(name, head, sub) {
           <label class="field"><span>Ваше имя</span><input type="text" name="name" placeholder="Андрей" required /></label>
           <button type="submit" class="btn btn--orange">Получить консультацию</button>
         </div>
-        <label class="consent"><input type="checkbox" required checked /><span>Я даю согласие на <a href="#">обработку персональных данных</a></span></label>
+        <label class="consent"><input type="checkbox" required checked /><span>Я даю согласие на <a href="/soglasie-na-obrabotku-personalnyh-dannyh/" target="_blank" rel="noopener">обработку персональных данных</a></span></label>
       </form>`;
 }
 
@@ -101,7 +101,6 @@ export default function RnsPage() {
       { label: 'Получение РНС', href: '/razreshenie-na-stroitelstvo/', cta: true },
       { label: 'Объекты', href: '#types' },
       { label: 'Проекты', href: '#projects' },
-      { label: 'Документы', href: '#audit' },
       { label: 'Вопросы', href: '#faq' },
       { label: 'Контакты', href: '#contact' },
       { label: 'Статьи', href: '/articles/', more: true }
@@ -251,7 +250,7 @@ export default function RnsPage() {
           <label class="field"><span>Телефон</span><input type="tel" name="phone" placeholder="+7 (___) ___-__-__" required /></label>
           <label class="field"><span>Тип объекта</span><input type="text" name="object" placeholder="например, склад 2 000 м²" /></label>
           <button type="submit" class="btn btn--orange btn--block">Отправить →</button>
-          <p class="form__note">Отправляя данные, вы соглашаетесь с <a href="#">политикой конфиденциальности</a>.</p>
+          <p class="form__note">Отправляя данные, вы соглашаетесь с <a href="/politika-konfidencialnosti/" target="_blank" rel="noopener">политикой конфиденциальности</a>.</p>
         </form>
       </div>
     </section>
