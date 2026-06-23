@@ -96,6 +96,9 @@ ul { list-style: none; }
 .logo__mark { color: var(--orange); display: inline-flex; }
 .logo__text { font-family: var(--display); font-weight: 700; font-size: 27px; letter-spacing: .005em; line-height: 1; color: var(--orange); text-transform: lowercase; }
 .logo--light { color: #fff; }
+.logo__img { height: 36px; width: auto; display: block; }
+.footer .logo__img { height: 30px; }
+@media (max-width: 600px) { .logo__img { height: 30px; } }
 
 .nav { display: flex; align-items: center; gap: 26px; margin-left: 8px; margin-right: auto; }
 .nav a { font-size: 15px; font-weight: 600; color: var(--text); position: relative; padding: 4px 0; }

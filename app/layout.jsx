@@ -39,9 +39,9 @@ export default function RootLayout({ children }) {
   return (
     <html lang="ru" className={`${manrope.variable} ${spaceGrotesk.variable}`}>
       <head>
-        <link rel="stylesheet" href="/css/styles.css?v=38" />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
-        <link rel="apple-touch-icon" href="/favicon.svg?v=2" />
+        <link rel="stylesheet" href="/css/styles.css?v=39" />
+        <link rel="icon" type="image/png" href="/favicon.png?v=3" />
+        <link rel="apple-touch-icon" href="/favicon.png?v=3" />
         <link rel="manifest" href="/site.webmanifest" />
         <link rel="dns-prefetch" href="https://api-maps.yandex.ru" />
         <link rel="preconnect" href="https://api-maps.yandex.ru" crossOrigin="anonymous" />
