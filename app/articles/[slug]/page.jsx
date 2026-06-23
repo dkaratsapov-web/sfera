@@ -20,8 +20,8 @@ export function generateMetadata({ params }) {
     description: a.description,
     keywords: a.keywords,
     alternates: { canonical: '/articles/' + a.slug + '/' },
-    openGraph: { type: 'article', locale: 'ru_RU', url: '/articles/' + a.slug + '/', siteName: 'СФЕРА', title: a.title, description: a.description, images: ['/og.png'] },
-    twitter: { card: 'summary_large_image', title: a.title, description: a.description, images: ['/og.png'] }
+    openGraph: { type: 'article', locale: 'ru_RU', url: '/articles/' + a.slug + '/', siteName: 'СФЕРА', title: a.title, description: a.description, images: ['/og.png?v=2'] },
+    twitter: { card: 'summary_large_image', title: a.title, description: a.description, images: ['/og.png?v=2'] }
   };
 }
 
@@ -38,7 +38,7 @@ export default function ArticlePage({ params }) {
   const related = others.map((o) => '<a href="/articles/' + o.slug + '/">' + esc(o.title) + '</a>').join('');
 
   const jsonld =
-    '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.description, image: DOMAIN + 'og.png', author: { '@type': 'Organization', name: 'СФЕРА', url: DOMAIN }, publisher: { '@type': 'Organization', name: 'СФЕРА', logo: { '@type': 'ImageObject', url: DOMAIN + 'favicon.png' } }, datePublished: a.date || '2026-02-01', dateModified: a.date || '2026-02-01', inLanguage: 'ru-RU', mainEntityOfPage: DOMAIN + 'articles/' + a.slug + '/' }) + '</script>' +
+    '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.description, image: DOMAIN + 'og.png?v=2', author: { '@type': 'Organization', name: 'СФЕРА', url: DOMAIN }, publisher: { '@type': 'Organization', name: 'СФЕРА', logo: { '@type': 'ImageObject', url: DOMAIN + 'favicon.png' } }, datePublished: a.date || '2026-02-01', dateModified: a.date || '2026-02-01', inLanguage: 'ru-RU', mainEntityOfPage: DOMAIN + 'articles/' + a.slug + '/' }) + '</script>' +
     '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Главная', item: DOMAIN }, { '@type': 'ListItem', position: 2, name: 'Статьи', item: DOMAIN + 'articles/' }, { '@type': 'ListItem', position: 3, name: a.category, item: DOMAIN + 'articles/' + a.slug + '/' }] }) + '</script>' +
     (faq.length ? '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((q) => ({ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: q.answer } })) }) + '</script>' : '');
 

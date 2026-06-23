@@ -26,7 +26,7 @@ function extraJsonLd() {
     '@type': 'ProfessionalService',
     name: 'СФЕРА',
     url: DOMAIN,
-    image: DOMAIN + 'og.png',
+    image: DOMAIN + 'og.png?v=2',
     description: 'Проектирование объектов коммерческой недвижимости под ключ, получение разрешения на строительство (РНС), рабочая документация и сопровождение.',
     areaServed: ['Москва', 'Московская область', 'Россия'],
     sameAs: ['https://t.me/proektsfera'],

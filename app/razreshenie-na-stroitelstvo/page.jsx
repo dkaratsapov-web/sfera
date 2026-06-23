@@ -48,9 +48,9 @@ export const metadata = {
     type: 'website', locale: 'ru_RU', url: '/' + PATH, siteName: 'СФЕРА',
     title: 'Получение разрешения на строительство (РНС) под ключ — СФЕРА',
     description: 'Разрешение на строительство под ключ: анализ участка, проектная документация, согласования, получение РНС. Срок от 15 дней.',
-    images: ['/og.png']
+    images: ['/og.png?v=2']
   },
-  twitter: { card: 'summary_large_image', images: ['/og.png'] }
+  twitter: { card: 'summary_large_image', images: ['/og.png?v=2'] }
 };
 
 const FAQ = [
