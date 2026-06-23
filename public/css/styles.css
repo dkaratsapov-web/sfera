@@ -553,7 +553,8 @@ body.modal-open { overflow: hidden; }
 .badge--doc .badge__ico { color: var(--orange); flex-shrink: 0; }
 .about__visual { display: block; }
 .about__map { width: 100%; height: clamp(450px, 56vh, 620px); border-radius: var(--radius); border: 1px solid var(--line); overflow: hidden; position: relative; z-index: 0; isolation: isolate; }
-.about__map-note { margin-top: 12px; font-size: 13.5px; color: var(--muted); text-align: center; }
+.about__map-note { margin: 0 0 14px; font-size: 16px; font-weight: 700; color: var(--ink); text-align: center; }
+.map-note__accent { color: var(--orange); }
 
 /* ============ STAGES ============ */
 .stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; counter-reset: s; }
