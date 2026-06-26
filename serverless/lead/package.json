@@ -1,0 +1,9 @@
+{
+  "name": "sfera-lead-handler",
+  "version": "1.0.0",
+  "description": "Приём заявок с сайта Сфера → MAX + e-mail",
+  "main": "index.js",
+  "dependencies": {
+    "nodemailer": "^6.9.14"
+  }
+}

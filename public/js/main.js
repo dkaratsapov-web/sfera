@@ -216,12 +216,39 @@
   }
   document.querySelectorAll('input[type="tel"]').forEach(maskPhone);
 
-  /* ---------- Forms (demo submit) ---------- */
+  /* ---------- Отправка заявок ---------- */
+  // ВСТАВЬТЕ сюда URL функции приёма заявок после её деплоя (Yandex Cloud Function).
+  // Пока пусто — формы работают в демо-режиме (показывают «отправлено» без реальной отправки).
+  var LEAD_ENDPOINT = '';
+
+  function collectForm(form) {
+    var d = { form: form.getAttribute('data-form'), page: location.pathname };
+    form.querySelectorAll('input, select, textarea').forEach(function (el) {
+      if (!el.name) return;
+      if (el.type === 'checkbox') { d[el.name] = el.checked ? 'да' : 'нет'; return; }
+      if (el.type === 'radio') { if (el.checked) d[el.name] = el.value; return; }
+      if (el.value) d[el.name] = el.value;
+    });
+    return d;
+  }
+
+  function sendLead(data, onOk, onErr) {
+    if (!LEAD_ENDPOINT) { onOk && onOk(); return; } // демо-режим
+    fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      .then(function (r) { return r.ok ? r : Promise.reject(); })
+      .then(function () { onOk && onOk(); })
+      .catch(function () { onErr && onErr(); });
+  }
+
   document.querySelectorAll('form[data-form]').forEach(function (form) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      toast('Спасибо! Заявка отправлена — мы скоро свяжемся с вами.');
-      form.reset();
+      var btn = form.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      sendLead(collectForm(form),
+        function () { toast('Спасибо! Заявка отправлена — мы скоро свяжемся с вами.'); form.reset(); if (btn) btn.disabled = false; },
+        function () { toast('Не удалось отправить. Позвоните нам: +7 (958) 295-01-72'); if (btn) btn.disabled = false; }
+      );
     });
   });
 
@@ -364,8 +391,7 @@
         doneStep.classList.add('is-active');
         navEl.style.display = 'none';
         toast('Спасибо! Заявка из квиза отправлена.');
-        // console for demo
-        try { console.log('Quiz answers:', JSON.parse(JSON.stringify(answers))); } catch (e) {}
+        sendLead({ form: 'quiz', page: location.pathname, name: answers.name, phone: answers.phone, time: answers.time, answers: answers });
       }
     });
 
