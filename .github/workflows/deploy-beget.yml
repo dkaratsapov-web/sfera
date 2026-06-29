@@ -1,0 +1,43 @@
+name: Deploy to Beget (FTPS)
+
+# Сборка статики и заливка на хостинг Beget по FTPS.
+# Работает и на приватном репозитории (GitHub Actions доступен для private).
+#
+# СНАЧАЛА добавьте 4 секрета: Settings → Secrets and variables → Actions →
+#   BEGET_FTP_HOST      — FTP-сервер Beget (например <логин>.beget.tech)
+#   BEGET_FTP_USER      — FTP-логин
+#   BEGET_FTP_PASSWORD  — FTP-пароль
+#   BEGET_FTP_DIR       — путь к корню сайта, ОБЯЗАТЕЛЬНО со слешем в конце
+#                         (из панели Beget, например: /проектирование-под-ключ.рф/public_html/)
+#
+# ПОТОМ раскомментируйте блок push ниже — деплой пойдёт автоматически на каждый
+# коммит. Сейчас — только ручной запуск (вкладка Actions → Run workflow).
+
+on:
+  workflow_dispatch:
+  # push:
+  #   branches: ["claude/great-einstein-1a4gau"]
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - run: npm install
+      - run: npm run build
+
+      - name: Deploy to Beget via FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.BEGET_FTP_HOST }}
+          username: ${{ secrets.BEGET_FTP_USER }}
+          password: ${{ secrets.BEGET_FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./out/
+          server-dir: ${{ secrets.BEGET_FTP_DIR }}
