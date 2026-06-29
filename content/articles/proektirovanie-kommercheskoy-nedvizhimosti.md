@@ -1,4 +1,5 @@
 ---
+cover: /assets/articles/proektirovanie-kommercheskoy-nedvizhimosti.webp
 title: "Проектирование коммерческой недвижимости под ключ: этапы, состав документации и подводные камни"
 category: "Проектирование"
 order: 2

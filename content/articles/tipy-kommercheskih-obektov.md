@@ -1,4 +1,5 @@
 ---
+cover: /assets/articles/tipy-kommercheskih-obektov.webp
 title: "Типы коммерческих объектов: особенности проектирования складов, магазинов, производств и других зданий"
 category: "Типы объектов"
 order: 4

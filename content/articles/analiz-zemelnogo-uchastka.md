@@ -1,4 +1,5 @@
 ---
+cover: /assets/articles/analiz-zemelnogo-uchastka.webp
 title: "Анализ земельного участка перед строительством: как избежать отказа в
   РНС и не потерять деньги"
 category: Анализ участка

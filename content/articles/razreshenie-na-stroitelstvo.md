@@ -1,4 +1,5 @@
 ---
+cover: /assets/articles/razreshenie-na-stroitelstvo.webp
 title: "Разрешение на строительство (РНС): что это, зачем нужно и как его получить в 2026 году"
 category: "Разрешение на строительство"
 order: 1
