@@ -614,9 +614,12 @@ body.modal-open { overflow: hidden; }
 
 /* ============ FOOTER ============ */
 .footer { background: #fff; color: var(--text); padding: 32px 0 10px; border-top: 1px solid var(--line); }
-.footer__inner { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 18px 40px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.footer__inner { display: grid; grid-template-columns: 1.4fr 0.9fr 1.1fr 1.9fr; gap: 18px 36px; padding-bottom: 18px; border-bottom: 1px solid var(--line); align-items: start; }
 .footer__col h4 { font-family: var(--display); font-size: 15px; font-weight: 600; margin-bottom: 10px; color: var(--ink); }
 .footer__col a, .footer__col span { display: block; color: var(--muted); font-size: 14.5px; margin-bottom: 6px; transition: color .2s; }
+/* Реквизиты — в два столбца, компактно (одна высота с остальными колонками) */
+.footer__reqs { columns: 2; column-gap: 24px; }
+.footer__col--req span { font-size: 12.5px; line-height: 1.4; margin-bottom: 5px; break-inside: avoid; -webkit-column-break-inside: avoid; }
 .footer__col a:hover { color: var(--indigo); }
 .footer__col--brand p { color: var(--muted); font-size: 14.5px; margin-top: 10px; max-width: 260px; }
 /* Кредит разработчика — по центру */
@@ -801,6 +804,7 @@ body.modal-open { overflow: hidden; }
   .burger { margin-left: auto; }
   .header__inner { gap: 14px; }
   .footer__inner { grid-template-columns: 1fr 1fr; }
+  .footer__reqs { columns: 1; }
   .case-modal, .quiz-modal { padding: 10px; }
   .case-modal__dialog, .quiz-modal__dialog { border-radius: 18px; max-height: 94vh; }
   .case-modal__content { padding: 22px 18px; }
