@@ -247,7 +247,7 @@
       if (btn) btn.disabled = true;
       sendLead(collectForm(form),
         function () { toast('Спасибо! Заявка отправлена — мы скоро свяжемся с вами.'); form.reset(); if (btn) btn.disabled = false; },
-        function () { toast('Не удалось отправить. Позвоните нам: +7 (958) 295-01-72'); if (btn) btn.disabled = false; }
+        function () { toast('Не удалось отправить. Позвоните нам: +7 (910) 531-95-08'); if (btn) btn.disabled = false; }
       );
     });
   });
