@@ -420,4 +420,34 @@
     if (s !== scrolled) { scrolled = s; if (header) header.classList.toggle('is-scrolled', s); }
   }, { passive: true });
 
+  /* ---------- Цели Метрики: ФАКТИЧЕСКИЙ переход в мессенджер ----------
+     Цель срабатывает не по клику, а только если после клика по ссылке
+     мессенджера страница реально ушла в фон (приложение/вкладка открылись)
+     в течение 1.5 сек — это практический максимум «фактического перехода». */
+  (function () {
+    var YM_ID = 110089691;
+    function goalFor(href) {
+      if (!href) return null;
+      if (/wa\.me|whatsapp/i.test(href)) return 'whatsapp_open';
+      if (/(^|\/\/)t\.me/i.test(href)) return 'telegram_open';
+      if (/max\.ru/i.test(href)) return 'max_open';
+      if (/^tel:/i.test(href)) return 'phone_call';
+      return null;
+    }
+    var pending = null, timer = null;
+    function arm(goal) { pending = goal; clearTimeout(timer); timer = setTimeout(function () { pending = null; }, 1500); }
+    function confirmOpen() {
+      if (!pending) return;
+      try { if (window.ym) ym(YM_ID, 'reachGoal', pending); } catch (e) {}
+      pending = null; clearTimeout(timer);
+    }
+    document.querySelectorAll('a[href]').forEach(function (a) {
+      var goal = goalFor(a.getAttribute('href'));
+      if (goal) a.addEventListener('click', function () { arm(goal); });
+    });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') confirmOpen(); });
+    window.addEventListener('blur', confirmOpen);
+    window.addEventListener('pagehide', confirmOpen);
+  })();
+
 })();
