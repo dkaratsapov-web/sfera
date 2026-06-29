@@ -240,13 +240,20 @@
       .catch(function () { onErr && onErr(); });
   }
 
+  // Переход на страницу «спасибо» (для цели в Метрике), back — вернуться откуда пришли
+  function goThankYou() {
+    if (location.pathname.indexOf('/spasibo') === 0) return;
+    var back = location.pathname + location.search + location.hash;
+    location.href = '/spasibo/?back=' + encodeURIComponent(back);
+  }
+
   document.querySelectorAll('form[data-form]').forEach(function (form) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var btn = form.querySelector('button[type="submit"]');
       if (btn) btn.disabled = true;
       sendLead(collectForm(form),
-        function () { toast('Спасибо! Заявка отправлена — мы скоро свяжемся с вами.'); form.reset(); if (btn) btn.disabled = false; },
+        function () { form.reset(); goThankYou(); },
         function () { toast('Не удалось отправить. Позвоните нам: +7 (910) 531-95-08'); if (btn) btn.disabled = false; }
       );
     });
@@ -390,8 +397,11 @@
         stepLabel.textContent = 'Готово';
         doneStep.classList.add('is-active');
         navEl.style.display = 'none';
-        toast('Спасибо! Заявка из квиза отправлена.');
-        sendLead({ form: 'quiz', page: location.pathname, name: answers.name, phone: answers.phone, time: answers.time, answers: answers });
+        sendLead(
+          { form: 'quiz', page: location.pathname, name: answers.name, phone: answers.phone, time: answers.time, answers: answers },
+          goThankYou,
+          function () { toast('Не удалось отправить. Позвоните нам: +7 (910) 531-95-08'); }
+        );
       }
     });
 
