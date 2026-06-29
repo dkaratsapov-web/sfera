@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { renderHeader, renderFooter, renderTelegram } from '../../lib/getBlocks';
+import { renderHeader, renderFooter, renderTelegram, TYPES_CONTACT } from '../../lib/getBlocks';
 import { renderQuiz } from '../../lib/getQuiz';
 import { renderCasesHTML } from '../../lib/getCases';
 
@@ -172,12 +172,15 @@ export default function RnsPage() {
           ${typesCards()}
       </div>
       <div class="types__cta">
-        <p>Если вашего объекта нет в списке — <b>свяжитесь, подскажем по получению РНС!</b></p>
-        <form class="types__form form" data-form="rns-types">
-          <label class="field"><input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required /></label>
-          <button type="submit" class="btn btn--orange">Уточнить у специалиста</button>
-          <p class="form__note form__note--full">Нажимая кнопку, вы соглашаетесь с <a href="/politika-konfidencialnosti/" target="_blank" rel="noopener">политикой конфиденциальности</a> и <a href="/soglasie-na-obrabotku-personalnyh-dannyh/" target="_blank" rel="noopener">обработкой персональных данных</a>.</p>
-        </form>
+        <div class="types__cta-main">
+          <p>Если вашего объекта нет в списке — <b>свяжитесь, подскажем по получению РНС!</b></p>
+          <form class="types__form form" data-form="rns-types">
+            <label class="field"><input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required /></label>
+            <button type="submit" class="btn btn--orange">Уточнить у специалиста</button>
+            <p class="form__note form__note--full">Нажимая кнопку, вы соглашаетесь с <a href="/politika-konfidencialnosti/" target="_blank" rel="noopener">политикой конфиденциальности</a> и <a href="/soglasie-na-obrabotku-personalnyh-dannyh/" target="_blank" rel="noopener">обработкой персональных данных</a>.</p>
+          </form>
+        </div>
+        ${TYPES_CONTACT}
       </div>
     </div></section>
 

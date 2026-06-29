@@ -321,8 +321,18 @@ ul { list-style: none; }
 .type-card:hover .type-card__arrow { transform: translateX(4px); }
 
 /* «нет вашего типа?» — форма под карточками */
-.types__cta { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 18px 24px; box-shadow: var(--shadow-sm); }
+.types__cta { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 22px 36px; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 20px 26px; box-shadow: var(--shadow-sm); }
+.types__cta-main { flex: 1 1 440px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 .types__cta p { font-size: 17px; font-weight: 600; max-width: none; }
+/* Контакты в блоке-форме: телефон + мессенджеры */
+.types__contact { display: flex; flex-direction: column; align-items: flex-end; gap: 9px; text-align: right; }
+.types__contact-label { font-size: 13px; color: var(--muted); }
+.types__phone { font-family: var(--display); font-weight: 700; font-size: 22px; color: var(--ink); white-space: nowrap; transition: color .2s; }
+.types__phone:hover { color: var(--orange); }
+.types__msgs { display: flex; gap: 10px; }
+.types__msgs .msg-btn { width: 42px; height: 42px; box-shadow: 0 5px 14px -7px rgba(15,20,38,.45); }
+.types__msgs .msg-btn svg { width: 21px; height: 21px; }
+.msg-btn--max { background: #6e5bff; }
 .types__cta b { color: var(--indigo); }
 .types__form { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 12px; }
 .types__form .field { width: 220px; }
@@ -796,6 +806,8 @@ body.modal-open { overflow: hidden; }
   .scroll-hint i { width: 22px; height: 16px; position: relative; }
   .scroll-hint i::before { content: '→'; position: absolute; left: 0; top: -2px; font-size: 17px; animation: swipeHint 1.3s ease-in-out infinite; }
   .types__cta { flex-direction: column; align-items: stretch; }
+  .types__cta-main { flex-basis: auto; }
+  .types__contact { align-items: center; text-align: center; }
   .types__form { flex-direction: column; }
   .types__form .field { width: 100%; }
   .case-specs { grid-template-columns: 1fr; }
