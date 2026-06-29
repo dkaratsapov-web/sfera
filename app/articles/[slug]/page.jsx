@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { marked } from 'marked';
-import { getAllArticles, getArticle } from '../../../lib/getArticles';
+import { getAllArticles, getArticle, articleCover } from '../../../lib/getArticles';
 import { renderHeader, renderFooter } from '../../../lib/getBlocks';
 
 const DOMAIN = 'https://проектирование-под-ключ.рф/';
@@ -27,6 +27,7 @@ export function generateMetadata({ params }) {
 
 export default function ArticlePage({ params }) {
   const a = getArticle(params.slug);
+  const cov = articleCover(a);
   const others = getAllArticles().filter((x) => x.slug !== a.slug);
   const bodyHtml = marked.parse(a.body || '');
   const faq = Array.isArray(a.faq) ? a.faq : [];
@@ -46,8 +47,10 @@ export default function ArticlePage({ params }) {
     '<main>' +
     '<section class="section page-head"><div class="container"><nav class="breadcrumbs"><a href="/">Главная</a> — <a href="/articles/">Статьи</a> — ' + esc(a.category) + '</nav></div></section>' +
     '<section class="section" style="padding-top:0"><div class="container">' +
-    '<article class="article article--single"><div class="article__meta">' + esc(a.category) + '</div>' +
-    '<h1 class="article__title">' + esc(a.title) + '</h1>' +
+    '<div class="article-hero" style="--g1:' + cov.g1 + ';--g2:' + cov.g2 + '">' +
+    (cov.cover ? '<img class="article-hero__img" src="' + cov.cover + '" alt="' + esc(a.title) + '" decoding="async" />' : '') +
+    '<div class="article-hero__overlay"><span class="article-hero__cat">' + esc(a.category) + '</span><h1 class="article-hero__title">' + esc(a.title) + '</h1></div></div>' +
+    '<article class="article article--single">' +
     bodyHtml + faqHtml +
     '<div class="article-cta"><div><b>Нужна консультация по вашему объекту?</b><span>Бесплатно проверим участок и подскажем по получению РНС.</span></div><button type="button" class="btn btn--orange" data-lead-open>Получить консультацию</button></div>' +
     '</article></div></section>' +

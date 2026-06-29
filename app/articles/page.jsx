@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { getAllArticles } from '../../lib/getArticles';
+import { getAllArticles, articleCover } from '../../lib/getArticles';
 import { renderHeader, renderFooter } from '../../lib/getBlocks';
 
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -18,9 +18,14 @@ export const metadata = {
 
 export default function ArticlesPage() {
   const arts = getAllArticles();
-  const cards = arts.map((a) =>
-    '<a class="article-card" href="/articles/' + a.slug + '/"><span class="article-card__cat">' + esc(a.category) + '</span><h2>' + esc(a.title) + '</h2><p>' + esc(a.description) + '</p><span class="article-card__more">Читать статью →</span></a>'
-  ).join('');
+  const cards = arts.map((a) => {
+    const c = articleCover(a);
+    const img = c.cover ? '<img class="article-card__img" src="' + c.cover + '" alt="' + esc(a.title) + '" loading="lazy" decoding="async" />' : '';
+    return '<a class="article-card" href="/articles/' + a.slug + '/">' +
+      '<div class="article-card__cover" style="--g1:' + c.g1 + ';--g2:' + c.g2 + '">' + img + '<span class="article-card__cat">' + esc(a.category) + '</span></div>' +
+      '<div class="article-card__body"><h2>' + esc(a.title) + '</h2><p>' + esc(a.description) + '</p><span class="article-card__more">Читать статью →</span></div>' +
+      '</a>';
+  }).join('');
 
   const main =
     '<main>' +
