@@ -860,3 +860,18 @@ body.modal-open { overflow: hidden; }
   .rns-stamp__check { stroke-dashoffset: 0 !important; }
   .rns-doc__scan { display: none; }
 }
+
+/* ---------- Cookie-баннер ---------- */
+.cookie-banner{position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;max-width:920px;margin:0 auto;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between;
+  background:#11163a;color:#fff;padding:16px 20px;border-radius:14px;
+  box-shadow:0 12px 40px rgba(0,0,0,.28);animation:cookieUp .35s ease both}
+@keyframes cookieUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.cookie-banner.is-hide{opacity:0;transform:translateY(16px);transition:.3s}
+.cookie-banner__text{margin:0;font-size:13.5px;line-height:1.5;color:#e7e9f5;flex:1 1 420px}
+.cookie-banner__text a{color:#ff8a3d;text-decoration:underline}
+.cookie-banner__btn{flex:0 0 auto;background:linear-gradient(135deg,#ff7a18,#ff5a1f);color:#fff;border:0;
+  padding:11px 26px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.cookie-banner__btn:hover{filter:brightness(1.06)}
+@media(max-width:560px){.cookie-banner{flex-direction:column;align-items:stretch;text-align:left}
+  .cookie-banner__btn{width:100%}}

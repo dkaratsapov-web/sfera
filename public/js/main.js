@@ -4,6 +4,27 @@
 (function () {
   'use strict';
 
+  /* ---------- Cookie-уведомление (152-ФЗ) ---------- */
+  try {
+    if (!localStorage.getItem('cookie_ok')) {
+      var cb = document.createElement('div');
+      cb.className = 'cookie-banner';
+      cb.innerHTML = '<p class="cookie-banner__text">Мы используем файлы cookie и сервисы аналитики (Яндекс.Метрика), ' +
+        'чтобы сайт работал корректно и удобно. Продолжая пользоваться сайтом, вы соглашаетесь с их использованием. ' +
+        'Подробнее — в <a href="/politika-konfidencialnosti/">Политике конфиденциальности</a>.</p>' +
+        '<button type="button" class="cookie-banner__btn">Принять</button>';
+      var show = function () {
+        document.body.appendChild(cb);
+        cb.querySelector('.cookie-banner__btn').addEventListener('click', function () {
+          try { localStorage.setItem('cookie_ok', '1'); } catch (e) {}
+          cb.classList.add('is-hide');
+          setTimeout(function () { if (cb.parentNode) cb.parentNode.removeChild(cb); }, 300);
+        });
+      };
+      if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
+    }
+  } catch (e) {}
+
   /* ---------- Mobile nav ---------- */
   var burger = document.getElementById('burger');
   var nav = document.getElementById('nav');
