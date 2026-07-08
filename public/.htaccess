@@ -1,7 +1,25 @@
-# Настройки для Apache-хостинга (Reg.ru). Файл попадает в out/ при сборке.
+# Настройки для Apache-хостинга (Beget/Reg.ru). Файл попадает в out/ при сборке.
 
 # Страница 404 (статический экспорт Next.js кладёт 404.html в корень)
 ErrorDocument 404 /404.html
+
+# Запрет листинга каталогов
+Options -Indexes
+
+# Заголовки безопасности
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+</IfModule>
+
+# Закрыть доступ к служебным файлам, если случайно попадут в корень сайта
+<FilesMatch "\.(config\.php|ini|log|bak|sql|env)$">
+  Require all denied
+</FilesMatch>
+RedirectMatch 404 (?i)/\.git
 
 # Принудительный HTTPS (если возникнут циклы редиректа — удалите этот блок)
 <IfModule mod_rewrite.c>

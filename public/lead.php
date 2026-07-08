@@ -3,27 +3,45 @@
 // Секреты (токен MAX, почта) НЕ здесь, а в отдельном файле ВНЕ корня сайта:
 //   <домашняя папка>/lead.config.php  — создаётся вручную в файловом менеджере.
 
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
 header('Content-Type: application/json; charset=utf-8');
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
+// Форма отправляется с того же домена — CORS-заголовки не нужны. Принимаем только POST.
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(array('ok'=>false)); exit; }
 
 $cfgPath = dirname($_SERVER['DOCUMENT_ROOT']) . '/lead.config.php';
 $cfg = file_exists($cfgPath) ? (include $cfgPath) : array();
 
-$raw = file_get_contents('php://input');
+// Ограничение размера тела запроса (защита от мусорных/флуд-запросов).
+$raw = file_get_contents('php://input', false, null, 0, 20000);
 $data = json_decode($raw, true);
 if (!is_array($data)) { $data = $_POST; }
+
+// Honeypot: скрытое поле website должно быть пустым. Заполнено — бот: тихо отвечаем «ок».
+if (!empty($data['website'])) { echo json_encode(array('ok' => true)); exit; }
+
 if (empty($data['phone']) && empty($data['name'])) {
   http_response_code(400); echo json_encode(array('ok' => false, 'error' => 'empty')); exit;
 }
 
+// Лёгкий антифлуд: не чаще 1 заявки в 15 сек с одного IP.
+$ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '0';
+$flag = sys_get_temp_dir() . '/lead_' . md5($ip);
+if (file_exists($flag) && (time() - filemtime($flag)) < 15) {
+  http_response_code(429); echo json_encode(array('ok' => false, 'error' => 'too_many')); exit;
+}
+@touch($flag);
+
+// Обрезка длины полей и удаление переводов строк (защита от инъекций в письмо).
+$clean = function ($v) {
+  $v = is_scalar($v) ? (string)$v : json_encode($v, JSON_UNESCAPED_UNICODE);
+  $v = str_replace(array("\r", "\n"), ' ', $v);
+  return mb_substr(trim($v), 0, 500);
+};
+
 $labels = array('form'=>'Форма','name'=>'Имя','phone'=>'Телефон','object'=>'Объект',
                 'area'=>'Площадь','egrn'=>'Выписка ЕГРН','time'=>'Время для связи','page'=>'Страница');
 $lines = array('Новая заявка с сайта');
-foreach ($labels as $k => $l) { if (!empty($data[$k])) $lines[] = $l . ': ' . $data[$k]; }
-if (!empty($data['answers'])) $lines[] = 'Ответы квиза: ' . json_encode($data['answers'], JSON_UNESCAPED_UNICODE);
+foreach ($labels as $k => $l) { if (!empty($data[$k])) $lines[] = $l . ': ' . $clean($data[$k]); }
+if (!empty($data['answers'])) $lines[] = 'Ответы квиза: ' . mb_substr(json_encode($data['answers'], JSON_UNESCAPED_UNICODE), 0, 1000);
 $text = implode("\n", $lines);
 
 // 1) E-mail

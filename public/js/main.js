@@ -248,6 +248,14 @@
   }
 
   document.querySelectorAll('form[data-form]').forEach(function (form) {
+    // Honeypot-поле для отсечения ботов (люди его не видят и не заполняют).
+    if (!form.querySelector('input[name="website"]')) {
+      var hp = document.createElement('input');
+      hp.type = 'text'; hp.name = 'website'; hp.tabIndex = -1;
+      hp.setAttribute('autocomplete', 'off'); hp.setAttribute('aria-hidden', 'true');
+      hp.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;opacity:0';
+      form.appendChild(hp);
+    }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var btn = form.querySelector('button[type="submit"]');
