@@ -40,4 +40,6 @@ jobs:
           protocol: ftps
           port: 21
           local-dir: ./out/
-          server-dir: ${{ secrets.BEGET_FTP_DIR }}
+          # FTP-аккаунт sferaeon_deploy уже привязан к папке public_html,
+          # поэтому корень для заливки — "/". Секрет BEGET_FTP_DIR больше не нужен.
+          server-dir: /
