@@ -46,8 +46,10 @@ jobs:
           set ftp:ssl-protect-data true;
           set ssl:verify-certificate no;
           set ftp:passive-mode true;
-          set net:max-retries 3;
-          set net:timeout 20;
+          set ftp:use-site-utime false;
+          set net:max-retries 5;
+          set net:timeout 25;
+          set net:persist-retries 5;
           open -u \"$FTP_USER\",\"$FTP_PASS\" \"$FTP_HOST\";
-          mirror -R --delete --parallel=4 --verbose ./out/ /;
+          mirror -R --no-perms --parallel=1 --delete --exclude '^cgi-bin/' --verbose ./out/ /;
           "
