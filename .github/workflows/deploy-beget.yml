@@ -31,15 +31,23 @@ jobs:
       - run: npm install
       - run: npm run build
 
-      - name: Deploy to Beget via FTPS
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.BEGET_FTP_HOST }}
-          username: ${{ secrets.BEGET_FTP_USER }}
-          password: ${{ secrets.BEGET_FTP_PASSWORD }}
-          protocol: ftps
-          port: 21
-          local-dir: ./out/
-          # FTP-аккаунт sferaeon_deploy уже привязан к папке public_html,
-          # поэтому корень для заливки — "/". Секрет BEGET_FTP_DIR больше не нужен.
-          server-dir: /
+      # Заливка через lftp — стабильнее с FTPS Beget, чем FTP-Deploy-Action
+      # (тот падал на закрытии TLS: ERR_SSL_BAD_RECORD_TYPE). FTP-аккаунт
+      # sferaeon_deploy привязан к public_html, поэтому корень заливки — "/".
+      - name: Deploy to Beget via FTPS (lftp)
+        env:
+          FTP_HOST: ${{ secrets.BEGET_FTP_HOST }}
+          FTP_USER: ${{ secrets.BEGET_FTP_USER }}
+          FTP_PASS: ${{ secrets.BEGET_FTP_PASSWORD }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          lftp -c "
+          set ftp:ssl-force true;
+          set ftp:ssl-protect-data true;
+          set ssl:verify-certificate no;
+          set ftp:passive-mode true;
+          set net:max-retries 3;
+          set net:timeout 20;
+          open -u \"$FTP_USER\",\"$FTP_PASS\" \"$FTP_HOST\";
+          mirror -R --delete --parallel=4 --verbose ./out/ /;
+          "
