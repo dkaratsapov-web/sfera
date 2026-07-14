@@ -244,6 +244,19 @@ var points = [
   // Пока пусто — формы работают в демо-режиме (показывают «отправлено» без реальной отправки).
   var LEAD_ENDPOINT = '/lead.php';
 
+  // Первое касание: сохраняем источник перехода и UTM-метки (для аналитики заявок).
+  try {
+    var qp = new URLSearchParams(location.search);
+    var utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+    if (utmKeys.some(function (k) { return qp.get(k); }) && !localStorage.getItem('lead_utm')) {
+      var u = {}; utmKeys.forEach(function (k) { if (qp.get(k)) u[k] = qp.get(k); });
+      localStorage.setItem('lead_utm', JSON.stringify(u));
+    }
+    if (document.referrer && document.referrer.indexOf(location.host) === -1 && !localStorage.getItem('lead_ref')) {
+      localStorage.setItem('lead_ref', document.referrer);
+    }
+  } catch (e) {}
+
   function collectForm(form) {
     var d = { form: form.getAttribute('data-form'), page: location.pathname };
     form.querySelectorAll('input, select, textarea').forEach(function (el) {
@@ -252,6 +265,12 @@ var points = [
       if (el.type === 'radio') { if (el.checked) d[el.name] = el.value; return; }
       if (el.value) d[el.name] = el.value;
     });
+    try {
+      var uu = localStorage.getItem('lead_utm');
+      if (uu) { var uo = JSON.parse(uu); for (var k in uo) d[k] = uo[k]; }
+      var rr = localStorage.getItem('lead_ref');
+      if (rr) d.referrer = rr;
+    } catch (e) {}
     return d;
   }
 

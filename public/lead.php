@@ -37,19 +37,66 @@ if (file_exists($flag) && (time() - filemtime($flag)) < 15) {
 }
 @touch($flag);
 
-// Обрезка длины полей и удаление переводов строк (защита от инъекций в письмо).
+date_default_timezone_set('Europe/Moscow');
+
+// Обрезка длины полей и удаление переводов строк (защита от инъекций).
 $clean = function ($v) {
   $v = is_scalar($v) ? (string)$v : json_encode($v, JSON_UNESCAPED_UNICODE);
   $v = str_replace(array("\r", "\n"), ' ', $v);
   return mb_substr(trim($v), 0, 500);
 };
+$esc = function ($s) { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); };
 
-$labels = array('form'=>'Форма','name'=>'Имя','phone'=>'Телефон','object'=>'Объект',
-                'area'=>'Площадь','egrn'=>'Выписка ЕГРН','time'=>'Время для связи','page'=>'Страница');
-$lines = array('Новая заявка с сайта');
-foreach ($labels as $k => $l) { if (!empty($data[$k])) $lines[] = $l . ': ' . $clean($data[$k]); }
-if (!empty($data['answers'])) $lines[] = 'Ответы квиза: ' . mb_substr(json_encode($data['answers'], JSON_UNESCAPED_UNICODE), 0, 1000);
-$text = implode("\n", $lines);
+// Человекочитаемые названия форм
+$formNames = array(
+  'hero'     => 'Быстрая заявка (главный экран)',
+  'lead'     => 'Заявка — кнопка «Оставить заявку»',
+  'services' => 'Заявка из блока «Услуги»',
+  'types'    => 'Заявка из блока «Типы объектов»',
+  'audit'    => 'Бесплатный анализ участка',
+  'final'    => 'Заявка на расчёт проекта',
+  'quiz'     => 'Заявка после квиза',
+  'case'     => 'Запрос по проекту (портфолио)',
+);
+$formKey  = isset($data['form']) ? (string)$data['form'] : '';
+$formName = isset($formNames[$formKey]) ? $formNames[$formKey] : ($formKey ? $formKey : 'Заявка');
+
+// Основные поля (иконка, подпись, значение)
+$fields = array();
+$fmap = array(
+  'name'   => array('👤', 'Имя'),
+  'phone'  => array('📞', 'Телефон'),
+  'object' => array('🏗', 'Объект'),
+  'area'   => array('📐', 'Площадь'),
+  'egrn'   => array('📄', 'Выписка ЕГРН'),
+  'time'   => array('⏰', 'Удобное время'),
+);
+foreach ($fmap as $k => $m) { if (!empty($data[$k])) $fields[] = array($m[0], $m[1], $clean($data[$k])); }
+if (!empty($data['answers'])) $fields[] = array('📝', 'Ответы квиза', mb_substr(json_encode($data['answers'], JSON_UNESCAPED_UNICODE), 0, 1000));
+
+// Доп. данные (форма, страница, источник, UTM, дата)
+$page = !empty($data['page']) ? $clean($data['page']) : '/';
+$meta = array();
+$meta[] = array('📋', 'Форма', $formName);
+$meta[] = array('🔗', 'Страница', 'https://проектирование-под-ключ.рф' . $page);
+if (!empty($data['referrer'])) $meta[] = array('↩️', 'Источник перехода', $clean($data['referrer']));
+foreach (array('utm_source','utm_medium','utm_campaign','utm_content','utm_term') as $u) {
+  if (!empty($data[$u])) $meta[] = array('🎯', $u, $clean($data[$u]));
+}
+$meta[] = array('🕐', 'Дата', date('d.m.Y H:i'));
+
+//Плоский текст (e-mail + лог)
+$plain = array('Новая заявка с сайта', '');
+foreach ($fields as $f) $plain[] = $f[1] . ': ' . $f[2];
+$plain[] = '';
+foreach ($meta as $m) $plain[] = $m[1] . ': ' . $m[2];
+$text = implode("\n", $plain);
+
+// HTML-версия для Telegram
+$html = "🔔 <b>Новая заявка с сайта</b>\n";
+foreach ($fields as $f) $html .= "\n" . $f[0] . ' <b>' . $esc($f[1]) . ':</b> ' . $esc($f[2]);
+$html .= "\n";
+foreach ($meta as $m) $html .= "\n" . $m[0] . ' <b>' . $esc($m[1]) . ':</b> ' . $esc($m[2]);
 
 // Safety-net: пишем заявку в лог ВНЕ корня сайта (на случай сбоя почты/мессенджеров).
 @file_put_contents(dirname($_SERVER['DOCUMENT_ROOT']) . '/leads.log',
@@ -88,7 +135,8 @@ if (!empty($cfg['tg_token']) && !empty($cfg['tg_chat_id'])) {
   $url = 'https://api.telegram.org/bot' . $cfg['tg_token'] . '/sendMessage';
   $post = http_build_query(array(
     'chat_id' => $cfg['tg_chat_id'],
-    'text' => $text,
+    'text' => $html,
+    'parse_mode' => 'HTML',
     'disable_web_page_preview' => 'true',
   ));
   $done = false;
