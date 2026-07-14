@@ -909,3 +909,5 @@ body.modal-open { overflow: hidden; }
 .cookie-banner__btn:hover{filter:brightness(1.06)}
 @media(max-width:560px){.cookie-banner{flex-direction:column;align-items:stretch;text-align:left}
   .cookie-banner__btn{width:100%}}
+
+.about__reestr { margin-top: 22px; display: inline-flex; }

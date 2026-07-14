@@ -154,24 +154,25 @@
   /* ---------- Projects map (Яндекс.Карты, ленивая загрузка для производительности) ---------- */
   var mapEl = document.getElementById('projectsMap');
   if (mapEl) {
-    var points = [
-      { lat: 56.002, lng: 36.553, type: 'Магазин', addr: 'Истра, с.п. Ядроминское' },
-      { lat: 55.383, lng: 39.041, type: 'Магазин', addr: 'Егорьевск, ул. Крестьянская' },
-      { lat: 55.663, lng: 36.503, type: 'Магазин', addr: 'Рузский округ, п. Колюбакино' },
-      { lat: 55.678, lng: 37.903, type: 'Объект дорожного сервиса', addr: 'Люберцы, ул. Транспортная' },
-      { lat: 57.362, lng: 37.608, type: 'Производственно-складское здание', addr: 'г. Кашин, Тверская обл.' },
-      { lat: 56.2625, lng: 34.3289, type: 'Магазин', addr: 'Ржев' },
-      { lat: 56.1856, lng: 36.9786, type: 'Офисное здание', addr: 'Солнечногорск' },
-      { lat: 56.205, lng: 36.795, type: 'Магазин', addr: 'Солнечногорский р-н, с.п. Кривцовское' },
-      { lat: 55.39, lng: 39.03, type: 'Магазин', addr: 'Егорьевск' },
-      { lat: 57.2417, lng: 37.8631, type: 'Магазин', addr: 'Калязин' },
-      { lat: 56.8587, lng: 35.9176, type: 'Производственное здание', addr: 'Тверь' },
-      { lat: 56.0739, lng: 37.0586, type: 'Производственное здание', addr: 'Солнечногорский р-н, д.п. Поварово' },
-      { lat: 56.300, lng: 37.450, type: 'Склад', addr: 'Дмитровский округ, дер. Рождествено' },
-      { lat: 56.3333, lng: 36.7333, type: 'Склад', addr: 'Клин' },
-      { lat: 55.7969, lng: 37.9386, type: 'Склад', addr: 'Балашиха' },
-      { lat: 55.552, lng: 38.225, type: 'Склад', addr: 'Раменский округ, д. Тимоново' },
-      { lat: 56.3447, lng: 37.5219, type: 'Склад', addr: 'Дмитров' }
+var points = [
+      { lat: 55.6, lng: 37.6, name: "Московская обл.", total: 8, types: "Магазин — 3, Жилое здание — 2, Здание бытового обслуживания — 2, С — 1" },
+      { lat: 56.183, lng: 36.978, name: "Солнечногорск", total: 7, types: "Склад — 2, Офисное здание — 1, Магазин — 1, Производственное здание — 1, Гараж — 1, Обследование — 1" },
+      { lat: 55.919, lng: 36.868, name: "Истра", total: 3, types: "Автосервис — 2, Магазин — 1" },
+      { lat: 56.859, lng: 35.912, name: "Тверь", total: 2, types: "Производственное здание — 2" },
+      { lat: 56.344, lng: 37.522, name: "Дмитров", total: 2, types: "Склад — 2" },
+      { lat: 55.421, lng: 38.262, name: "Бронницы", total: 2, types: "Жилое здание — 1, Автосервис — 1" },
+      { lat: 55.796, lng: 37.938, name: "Балашиха", total: 2, types: "Склад — 2" },
+      { lat: 56.263, lng: 34.329, name: "Ржев", total: 1, types: "Магазин — 1" },
+      { lat: 56.86, lng: 35.92, name: "Тверская обл.", total: 1, types: "Жилое здание — 1" },
+      { lat: 55.383, lng: 39.041, name: "Егорьевск", total: 1, types: "Магазин — 1" },
+      { lat: 57.242, lng: 37.863, name: "Калязин", total: 1, types: "Магазин — 1" },
+      { lat: 56.333, lng: 36.728, name: "Клин", total: 1, types: "Склад — 1" },
+      { lat: 55.567, lng: 38.23, name: "Раменск", total: 1, types: "Склад — 1" },
+      { lat: 54.74, lng: 55.96, name: "Респ. Башкортостан", total: 1, types: "Магазин — 1" },
+      { lat: 57.421, lng: 34.97, name: "Спирово", total: 1, types: "Магазин — 1" },
+      { lat: 56.702, lng: 36.762, name: "Конаково", total: 1, types: "Производственное здание — 1" },
+      { lat: 54.19, lng: 37.62, name: "Тульская обл.", total: 1, types: "Прочее — 1" },
+      { lat: 55.75, lng: 37.62, name: "Москва", total: 1, types: "Прочее — 1" },
     ];
     var initMap = function () {
       window.ymaps.ready(function () {
@@ -182,10 +183,11 @@
         var coords = [];
         points.forEach(function (p) {
           var pm = new ymaps.Placemark([p.lat, p.lng], {
-            balloonContentHeader: p.type,
-            balloonContentBody: p.addr,
-            hintContent: p.type + ' — ' + p.addr
-          }, { preset: 'islands#dotIcon', iconColor: '#ff5a1f' });
+            iconContent: String(p.total),
+            balloonContentHeader: p.name + ' — ' + p.total + ' объект(ов) в 2026',
+            balloonContentBody: p.types,
+            hintContent: p.name + ': ' + p.total + ' объект(ов) в 2026'
+          }, { preset: 'islands#orangeCircleIcon', iconColor: '#ff5a1f' });
           map.geoObjects.add(pm);
           coords.push([p.lat, p.lng]);
         });
