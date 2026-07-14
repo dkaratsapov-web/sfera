@@ -15,7 +15,7 @@ $cfg = file_exists($cfgPath) ? (include $cfgPath) : array();
 if (empty($cfg['mail_to']))   $cfg['mail_to']   = 'sfera-vitamin@yandex.ru';
 if (empty($cfg['mail_from'])) $cfg['mail_from'] = 'zayavka@xn-----6kchmccvcqimtidgflhe4b3i2g.xn--p1ai';
 if (empty($cfg['tg_token']))   $cfg['tg_token']   = '8459718770:AAFXrhXnnPCGClgnI2hDcHsbpV3bovOUYqY';
-if (empty($cfg['tg_chat_id'])) $cfg['tg_chat_id'] = '169920903';
+if (empty($cfg['tg_chat_id'])) $cfg['tg_chat_id'] = '-5596867756';
 
 // Ограничение размера тела запроса (защита от мусорных/флуд-запросов).
 $raw = file_get_contents('php://input', false, null, 0, 20000);
