@@ -40,7 +40,7 @@ export default function RootLayout({ children }) {
     <html lang="ru" className={`${manrope.variable} ${spaceGrotesk.variable}`}>
       <head>
         <meta name="yandex-verification" content="dd25e47bfaa20076" />
-        <link rel="stylesheet" href="/css/styles.css?v=50" />
+        <link rel="stylesheet" href="/css/styles.css?v=51" />
         <link rel="icon" type="image/png" href="/favicon.png?v=3" />
         <link rel="apple-touch-icon" href="/favicon.png?v=3" />
         <link rel="manifest" href="/site.webmanifest" />

@@ -189,12 +189,14 @@
       ],
       "badges": [
         {
-          "label": "Член СРО проектировщиков",
-          "file": ""
+          "label": "Свидетельство СРО",
+          "file": "",
+          "placeholder": true
         },
         {
           "label": "Выписка из реестра",
-          "file": ""
+          "file": "",
+          "placeholder": true
         }
       ],
       "type": "about"
