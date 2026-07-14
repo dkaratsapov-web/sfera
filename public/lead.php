@@ -1,5 +1,5 @@
 <?php
-// Приём заявок с сайта → e-mail + MAX. Работает на хостинге с PHP (Beget).
+// Приём заявок с сайта → e-mail + MAX + Telegram. Работает на хостинге с PHP (Beget).
 // Секреты (токен MAX, почта) НЕ здесь, а в отдельном файле ВНЕ корня сайта:
 //   <домашняя папка>/lead.config.php  — создаётся вручную в файловом менеджере.
 
@@ -69,6 +69,24 @@ if (!empty($cfg['max_token']) && !empty($cfg['max_chat_id'])) {
     curl_exec($ch);
     curl_close($ch);
   }
+}
+
+// 3) Telegram (бот). Токен от @BotFather, chat_id — личный чат/группа/канал.
+if (!empty($cfg['tg_token']) && !empty($cfg['tg_chat_id']) && function_exists('curl_init')) {
+  $url = 'https://api.telegram.org/bot' . $cfg['tg_token'] . '/sendMessage';
+  $ch = curl_init($url);
+  curl_setopt_array($ch, array(
+    CURLOPT_POST => true,
+    CURLOPT_POSTFIELDS => http_build_query(array(
+      'chat_id' => $cfg['tg_chat_id'],
+      'text' => $text,
+      'disable_web_page_preview' => 'true',
+    )),
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_TIMEOUT => 10,
+  ));
+  curl_exec($ch);
+  curl_close($ch);
 }
 
 echo json_encode(array('ok' => true));

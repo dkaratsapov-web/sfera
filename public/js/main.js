@@ -242,7 +242,7 @@ var points = [
   /* ---------- Отправка заявок ---------- */
   // ВСТАВЬТЕ сюда URL функции приёма заявок после её деплоя (Yandex Cloud Function).
   // Пока пусто — формы работают в демо-режиме (показывают «отправлено» без реальной отправки).
-  var LEAD_ENDPOINT = '';
+  var LEAD_ENDPOINT = '/lead.php';
 
   function collectForm(form) {
     var d = { form: form.getAttribute('data-form'), page: location.pathname };
