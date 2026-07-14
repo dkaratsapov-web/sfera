@@ -104,11 +104,14 @@ foreach ($meta as $m) $html .= "\n" . $m[0] . ' <b>' . $esc($m[1]) . ':</b> ' . 
 
 // 1) E-mail
 if (!empty($cfg['mail_to'])) {
-  $subject = '=?UTF-8?B?' . base64_encode('Новая заявка с сайта') . '?=';
+  $subject = '=?UTF-8?B?' . base64_encode('Новая заявка с сайта — ' . $formName) . '?=';
+  $from = !empty($cfg['mail_from']) ? $cfg['mail_from'] : ('zayavka@' . (isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost'));
   $headers  = "MIME-Version: 1.0\r\n";
   $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
-  if (!empty($cfg['mail_from'])) $headers .= 'From: ' . $cfg['mail_from'] . "\r\n";
-  @mail($cfg['mail_to'], $subject, $text, $headers);
+  $headers .= 'From: =?UTF-8?B?' . base64_encode('Сайт «Сфера»') . '?= <' . $from . ">\r\n";
+  $headers .= 'Reply-To: ' . $from . "\r\n";
+  // -f (envelope sender) резко повышает доставляемость на Яндекс/Mail с хостинга Beget.
+  @mail($cfg['mail_to'], $subject, $text, $headers, '-f' . $from);
 }
 
 // 2) MAX (бот)
