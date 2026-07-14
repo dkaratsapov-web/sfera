@@ -12,7 +12,7 @@ $cfg = file_exists($cfgPath) ? (include $cfgPath) : array();
 
 // Значения по умолчанию — заявки на почту и в Telegram работают сразу, без lead.config.php.
 // (PHP-исходник по http не отдаётся; репозиторий приватный. Переопределяется через lead.config.php.)
-if (empty($cfg['mail_to']))   $cfg['mail_to']   = 'sfera.eng@yandex.ru';
+if (empty($cfg['mail_to']))   $cfg['mail_to']   = 'sfera-vitamin@yandex.ru';
 if (empty($cfg['mail_from'])) $cfg['mail_from'] = 'zayavka@xn-----6kchmccvcqimtidgflhe4b3i2g.xn--p1ai';
 if (empty($cfg['tg_token']))   $cfg['tg_token']   = '8459718770:AAFXrhXnnPCGClgnI2hDcHsbpV3bovOUYqY';
 if (empty($cfg['tg_chat_id'])) $cfg['tg_chat_id'] = '169920903';
@@ -83,21 +83,35 @@ if (!empty($cfg['max_token']) && !empty($cfg['max_chat_id'])) {
 }
 
 // 3) Telegram (бот). Токен от @BotFather, chat_id — личный чат/группа/канал.
-if (!empty($cfg['tg_token']) && !empty($cfg['tg_chat_id']) && function_exists('curl_init')) {
+// Отправка через curl, а если он недоступен/не сработал — через file_get_contents.
+if (!empty($cfg['tg_token']) && !empty($cfg['tg_chat_id'])) {
   $url = 'https://api.telegram.org/bot' . $cfg['tg_token'] . '/sendMessage';
-  $ch = curl_init($url);
-  curl_setopt_array($ch, array(
-    CURLOPT_POST => true,
-    CURLOPT_POSTFIELDS => http_build_query(array(
-      'chat_id' => $cfg['tg_chat_id'],
-      'text' => $text,
-      'disable_web_page_preview' => 'true',
-    )),
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_TIMEOUT => 10,
+  $post = http_build_query(array(
+    'chat_id' => $cfg['tg_chat_id'],
+    'text' => $text,
+    'disable_web_page_preview' => 'true',
   ));
-  curl_exec($ch);
-  curl_close($ch);
+  $done = false;
+  if (function_exists('curl_init')) {
+    $ch = curl_init($url);
+    curl_setopt_array($ch, array(
+      CURLOPT_POST => true,
+      CURLOPT_POSTFIELDS => $post,
+      CURLOPT_RETURNTRANSFER => true,
+      CURLOPT_TIMEOUT => 12,
+    ));
+    $res = curl_exec($ch);
+    $done = ($res !== false && curl_getinfo($ch, CURLINFO_HTTP_CODE) == 200);
+    curl_close($ch);
+  }
+  if (!$done && ini_get('allow_url_fopen')) {
+    @file_get_contents($url, false, stream_context_create(array('http' => array(
+      'method' => 'POST',
+      'header' => "Content-Type: application/x-www-form-urlencoded\r\n",
+      'content' => $post,
+      'timeout' => 12,
+    ))));
+  }
 }
 
 echo json_encode(array('ok' => true));
