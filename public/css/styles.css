@@ -566,6 +566,26 @@ body.modal-open { overflow: hidden; }
 .about__map { width: 100%; height: clamp(450px, 56vh, 620px); border-radius: var(--radius); border: 1px solid var(--line); overflow: hidden; position: relative; z-index: 0; isolation: isolate; }
 .about__map-note { margin: 0 0 14px; font-size: 16px; font-weight: 700; color: var(--ink); text-align: center; }
 .map-note__accent { color: var(--orange); }
+.about--solo { display: block; }
+.about--solo .about__text { max-width: 880px; }
+
+/* ============ GEO (карта объектов, акцентный блок) ============ */
+.geo { background: linear-gradient(180deg, #fff 0%, #f5f6fb 100%); }
+.geo__head { text-align: center; max-width: 780px; margin: 0 auto 28px; }
+.geo__eyebrow { display: inline-block; font-size: 12.5px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--orange); margin-bottom: 12px; }
+.geo__sub { color: var(--muted); font-size: 16px; margin-top: 12px; }
+.geo__stats { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin: 0 auto 28px; }
+.geo__stat { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 30px; text-align: center; min-width: 168px; box-shadow: var(--shadow-sm); }
+.geo__stat b { display: block; font-family: var(--display); font-size: 36px; font-weight: 700; color: var(--orange); line-height: 1; }
+.geo__stat span { display: block; margin-top: 7px; font-size: 13.5px; color: var(--muted); font-weight: 600; }
+.geo__mapwrap { position: relative; }
+.geo__map { width: 100%; height: clamp(520px, 66vh, 760px); border-radius: 20px; overflow: hidden; border: 2px solid var(--orange); box-shadow: 0 24px 60px rgba(232, 88, 12, .16); position: relative; z-index: 0; isolation: isolate; }
+.geo__hint { position: absolute; top: 16px; left: 16px; z-index: 2; background: rgba(17, 22, 58, .86); color: #fff; font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 10px; pointer-events: none; }
+@media (max-width: 768px) {
+  .geo__map { height: 400px; }
+  .geo__stat { min-width: 132px; padding: 14px 18px; }
+  .geo__stat b { font-size: 28px; }
+}
 
 /* ============ STAGES ============ */
 .stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; counter-reset: s; }
