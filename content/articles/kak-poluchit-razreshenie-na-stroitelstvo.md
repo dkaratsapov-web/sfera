@@ -1,4 +1,5 @@
 ---
+cover: /assets/articles/kak-poluchit-razreshenie-na-stroitelstvo.webp
 title: "Как получить разрешение на строительство под ключ: пошаговая инструкция и чек-лист 2026"
 category: "Разрешение на строительство"
 order: 6

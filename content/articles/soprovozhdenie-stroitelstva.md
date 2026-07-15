@@ -1,4 +1,5 @@
 ---
+cover: /assets/articles/soprovozhdenie-stroitelstva.webp
 title: "Согласование и сопровождение строительства: как пройти путь от проекта до ввода объекта в эксплуатацию"
 category: "Сопровождение"
 order: 5
