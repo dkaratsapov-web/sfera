@@ -321,7 +321,7 @@ ul { list-style: none; }
 .type-card:hover .type-card__arrow { transform: translateX(4px); }
 
 /* «нет вашего типа?» — форма под карточками */
-.types__cta { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 22px 52px; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 20px 26px; box-shadow: var(--shadow-sm); }
+.types__cta { margin: 18px auto 0; max-width: 900px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 22px 48px; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 20px 34px; box-shadow: var(--shadow-sm); }
 .types__cta-main { flex: 0 1 500px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 .types__cta p { font-size: 17px; font-weight: 600; max-width: none; }
 /* Контакты в блоке-форме: телефон + мессенджеры */
