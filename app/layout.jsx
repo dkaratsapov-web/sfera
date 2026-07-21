@@ -1,21 +1,12 @@
-import fs from 'fs';
-import path from 'path';
 import { Manrope } from 'next/font/google';
 
 const manrope = Manrope({
   subsets: ['latin', 'cyrillic'],
   variable: '--font-manrope',
-  display: 'fallback',
+  display: 'optional',
   adjustFontFallback: true,
   fallback: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Arial', 'sans-serif']
 });
-
-// Инлайн CSS первого экрана: убираем render-blocking внешнего файла (сборка SSG).
-const inlineCss = fs
-  .readFileSync(path.join(process.cwd(), 'public/css/styles.css'), 'utf8')
-  .replace(/\/\*[\s\S]*?\*\//g, '')
-  .replace(/\s+/g, ' ')
-  .trim();
 
 export const metadata = {
   metadataBase: new URL('https://проектирование-под-ключ.рф'),
@@ -45,7 +36,7 @@ export default function RootLayout({ children }) {
     <html lang="ru" className={`${manrope.variable}`}>
       <head>
         <meta name="yandex-verification" content="dd25e47bfaa20076" />
-        <style dangerouslySetInnerHTML={{ __html: inlineCss }} />
+        <link rel="stylesheet" href="/css/styles.css?v=57" />
         <link rel="icon" type="image/png" href="/favicon.png?v=3" />
         <link rel="apple-touch-icon" href="/favicon.png?v=3" />
         <link rel="manifest" href="/site.webmanifest" />
