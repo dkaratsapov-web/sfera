@@ -46,7 +46,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         {children}
-        <div className="float-msgs" aria-label="Связаться в мессенджере">
+        <div className="float-msgs" role="group" aria-label="Связаться в мессенджере">
           <a className="msg-btn msg-btn--tg" href="https://t.me/Sferaproekt" target="_blank" rel="noopener" aria-label="Написать в Telegram">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.94 4.64 18.9 19c-.22 1.01-.83 1.26-1.68.78l-4.64-3.42-2.24 2.16c-.25.25-.46.46-.93.46l.33-4.73 8.6-7.77c.37-.33-.08-.52-.58-.19l-10.63 6.7-4.58-1.43c-1-.31-1.01-1 .21-1.48l17.9-6.9c.83-.31 1.56.19 1.29 1.48z" /></svg>
           </a>
