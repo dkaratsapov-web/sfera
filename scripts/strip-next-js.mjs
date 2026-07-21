@@ -1,0 +1,34 @@
+// Postbuild: сайт полностью статический (нет клиентских React-компонентов,
+// навигация обычными <a>, весь интерактив в /js/main.js). React-рантайм Next.js
+// только гидрирует статику и не нужен — вырезаем его из HTML ради скорости.
+// НЕ трогаем: шрифты (/_next/static/media), их CSS (/_next/static/css), /js/main.js,
+// инлайн-скрипты Метрики и загрузчик Callibri.
+import fs from 'fs';
+import path from 'path';
+
+const ROOT = 'out';
+let files = 0, before = 0, after = 0;
+
+function walk(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walk(p);
+    else if (e.name.endsWith('.html')) strip(p);
+  }
+}
+
+function strip(file) {
+  let h = fs.readFileSync(file, 'utf8');
+  const b = h.length;
+  // 1) внешние <script src="/_next/static/chunks/....js">
+  h = h.replace(/<script\b[^>]*\bsrc="\/_next\/static\/chunks\/[^"]*"[^>]*><\/script>/g, '');
+  // 2) preload-и этих чанков (любой порядок атрибутов)
+  h = h.replace(/<link\b[^>]*\/_next\/static\/chunks\/[^>]*>/g, (m) => (/rel="preload"/.test(m) ? '' : m));
+  // 3) инлайн-бутстрап гидрации (self.__next_f...)
+  h = h.replace(/<script>\s*(?:\(self\.__next_f=self\.__next_f\|\|\[\]\)|self\.__next_f)[\s\S]*?<\/script>/g, '');
+  fs.writeFileSync(file, h);
+  files++; before += b; after += h.length;
+}
+
+walk(ROOT);
+console.log(`strip-next-js: обработано ${files} html, ${(before - after) / 1024 | 0} КБ HTML убрано (плюс не грузятся сами JS-чанки)`);

@@ -1,4 +1,5 @@
-import Script from 'next/script';
+import fs from 'fs';
+import path from 'path';
 import { Manrope } from 'next/font/google';
 
 const manrope = Manrope({
@@ -8,6 +9,13 @@ const manrope = Manrope({
   adjustFontFallback: true,
   fallback: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Arial', 'sans-serif']
 });
+
+// Инлайн CSS первого экрана: убираем render-blocking внешнего файла (сборка SSG).
+const inlineCss = fs
+  .readFileSync(path.join(process.cwd(), 'public/css/styles.css'), 'utf8')
+  .replace(/\/\*[\s\S]*?\*\//g, '')
+  .replace(/\s+/g, ' ')
+  .trim();
 
 export const metadata = {
   metadataBase: new URL('https://проектирование-под-ключ.рф'),
@@ -37,7 +45,7 @@ export default function RootLayout({ children }) {
     <html lang="ru" className={`${manrope.variable}`}>
       <head>
         <meta name="yandex-verification" content="dd25e47bfaa20076" />
-        <link rel="stylesheet" href="/css/styles.css?v=56" />
+        <style dangerouslySetInnerHTML={{ __html: inlineCss }} />
         <link rel="icon" type="image/png" href="/favicon.png?v=3" />
         <link rel="apple-touch-icon" href="/favicon.png?v=3" />
         <link rel="manifest" href="/site.webmanifest" />
@@ -59,7 +67,7 @@ export default function RootLayout({ children }) {
           </a>
         </div>
         <script src="/js/main.js?v=18" defer></script>
-        <Script id="yandex-metrika" strategy="afterInteractive" dangerouslySetInnerHTML={{ __html: `
+        <script dangerouslySetInnerHTML={{ __html: `
           (function(m,e,t,r,i,k,a){
             m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
             m[i].l=1*new Date();
@@ -68,7 +76,10 @@ export default function RootLayout({ children }) {
           })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=110089691', 'ym');
           ym(110089691, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
         ` }} />
-        <Script src="https://cdn.callibri.ru/callibri.js" strategy="lazyOnload" />
+        <noscript><div><img src="https://mc.yandex.ru/watch/110089691" style={{ position: 'absolute', left: '-9999px' }} alt="" /></div></noscript>
+        <script dangerouslySetInnerHTML={{ __html: `
+          addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='https://cdn.callibri.ru/callibri.js';s.defer=true;document.body.appendChild(s);},1500);});
+        ` }} />
       </body>
     </html>
   );

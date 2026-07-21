@@ -1,7 +1,10 @@
 {
   "name": "sfera",
   "private": true,
-  "scripts": { "dev": "next dev", "build": "next build" },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build && node scripts/strip-next-js.mjs"
+  },
   "dependencies": {
     "next": "14.2.5",
     "react": "18.3.1",
