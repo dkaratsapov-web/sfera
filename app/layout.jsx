@@ -1,15 +1,12 @@
 import Script from 'next/script';
-import { Manrope, Space_Grotesk } from 'next/font/google';
+import { Manrope } from 'next/font/google';
 
 const manrope = Manrope({
   subsets: ['latin', 'cyrillic'],
   variable: '--font-manrope',
-  display: 'swap'
-});
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'],
-  variable: '--font-grotesk',
-  display: 'swap'
+  display: 'fallback',
+  adjustFontFallback: true,
+  fallback: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Arial', 'sans-serif']
 });
 
 export const metadata = {
@@ -37,10 +34,10 @@ export const viewport = { themeColor: '#ffffff' };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="ru" className={`${manrope.variable} ${spaceGrotesk.variable}`}>
+    <html lang="ru" className={`${manrope.variable}`}>
       <head>
         <meta name="yandex-verification" content="dd25e47bfaa20076" />
-        <link rel="stylesheet" href="/css/styles.css?v=55" />
+        <link rel="stylesheet" href="/css/styles.css?v=56" />
         <link rel="icon" type="image/png" href="/favicon.png?v=3" />
         <link rel="apple-touch-icon" href="/favicon.png?v=3" />
         <link rel="manifest" href="/site.webmanifest" />
@@ -71,8 +68,7 @@ export default function RootLayout({ children }) {
           })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=110089691', 'ym');
           ym(110089691, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
         ` }} />
-        <noscript><div><img src="https://mc.yandex.ru/watch/110089691" style={{ position: 'absolute', left: '-9999px' }} alt="" /></div></noscript>
-        <script src="https://cdn.callibri.ru/callibri.js" type="text/javascript" charSet="utf-8" defer></script>
+        <Script src="https://cdn.callibri.ru/callibri.js" strategy="lazyOnload" />
       </body>
     </html>
   );
