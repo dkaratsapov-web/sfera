@@ -29,10 +29,8 @@
       background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);
       border-radius:28px;padding:48px 40px 44px;
       box-shadow:0 40px 90px -30px rgba(0,0,0,.6);backdrop-filter:blur(6px)}
-    .logo{display:inline-flex;align-items:center;gap:11px;margin-bottom:26px;font-weight:800;
-      font-size:19px;letter-spacing:.04em}
-    .logo .dot{width:34px;height:34px;border-radius:50%;
-      background:linear-gradient(135deg,var(--orange),var(--orange2));box-shadow:0 8px 22px -6px rgba(255,90,31,.7)}
+    .logo{display:inline-block;margin-bottom:26px}
+    .logo img{height:42px;width:auto;display:block}
     .eyebrow{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.16em;
       text-transform:uppercase;color:var(--orange);background:rgba(255,90,31,.12);
       border:1px solid rgba(255,90,31,.3);padding:7px 15px;border-radius:99px;margin-bottom:20px}
@@ -61,7 +59,7 @@
 </head>
 <body>
   <main class="card">
-    <div class="logo"><span class="dot"></span>СФЕРА</div>
+    <div class="logo"><img src="/assets/logo.png?v=2" alt="Сфера" /></div>
     <span class="eyebrow">Полезно, если вы строите</span>
     <h1>Канал «Сфера» — про <b>проектирование и РНС</b></h1>
     <p class="lead">Подпишитесь в удобном мессенджере. В закреплённом посте — пошаговый план получения разрешения на строительство.</p>
@@ -80,7 +78,6 @@
         Перейти в MAX
       </a>
     </div>
-    <p class="foot"><a href="https://проектирование-под-ключ.рф" target="_blank" rel="noopener">проектирование-под-ключ.рф</a></p>
   </main>
 
   <!-- Яндекс.Метрика (тот же счётчик) — для замера переходов -->
