@@ -235,19 +235,30 @@ var points = [
     toastTimer = setTimeout(function () { toastEl.classList.remove('is-show'); }, 3500);
   }
 
-  /* ---------- Phone mask (light) ---------- */
+  /* ---------- Phone mask (с корректным удалением) ---------- */
   function maskPhone(input) {
-    input.addEventListener('input', function () {
+    var prev = '';
+    input.addEventListener('input', function (e) {
       var d = input.value.replace(/\D/g, '');
-      if (d.startsWith('8')) d = '7' + d.slice(1);
-      if (!d.startsWith('7')) d = '7' + d;
-      d = d.slice(0, 11);
-      var out = '+7';
-      if (d.length > 1) out += ' (' + d.slice(1, 4);
-      if (d.length >= 4) out += ') ' + d.slice(4, 7);
-      if (d.length >= 7) out += '-' + d.slice(7, 9);
-      if (d.length >= 9) out += '-' + d.slice(9, 11);
+      // Удаление формат-символа (скобки/пробел/дефис): цифры не уменьшились —
+      // значит стёрли разделитель, убираем и последнюю цифру, иначе поле «залипает».
+      var isDelete = e && typeof e.inputType === 'string' && e.inputType.indexOf('delete') === 0;
+      if (isDelete && d.length === prev.length && d.length > 0) d = d.slice(0, -1);
+      if (d) {
+        if (d[0] === '8') d = '7' + d.slice(1);
+        if (d[0] !== '7') d = '7' + d;
+        d = d.slice(0, 11);
+      }
+      var out = '';
+      if (d.length) {
+        out = '+7';
+        if (d.length > 1) out += ' (' + d.slice(1, 4);
+        if (d.length >= 4) out += ') ' + d.slice(4, 7);
+        if (d.length >= 7) out += '-' + d.slice(7, 9);
+        if (d.length >= 9) out += '-' + d.slice(9, 11);
+      }
       input.value = out;
+      prev = d;
     });
   }
   document.querySelectorAll('input[type="tel"]').forEach(maskPhone);
