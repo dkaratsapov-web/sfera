@@ -9,6 +9,22 @@ import path from 'path';
 const ROOT = 'out';
 let files = 0, before = 0, after = 0;
 
+// ЗАЩИТА: если в проекте появился клиентский React-компонент ('use client'),
+// гидрация нужна — НЕ вырезаем JS (иначе интерактив молча сломается).
+function hasClientComponents(dir) {
+  if (!fs.existsSync(dir)) return false;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) { if (hasClientComponents(p)) return true; }
+    else if (/\.(jsx?|tsx?)$/.test(e.name) && /['"]use client['"]/.test(fs.readFileSync(p, 'utf8'))) return true;
+  }
+  return false;
+}
+if (['app', 'components', 'lib'].some(hasClientComponents)) {
+  console.log('strip-next-js: обнаружены клиентские компоненты — JS НЕ вырезаю (гидрация нужна).');
+  process.exit(0);
+}
+
 function walk(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
