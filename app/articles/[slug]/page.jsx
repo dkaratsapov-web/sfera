@@ -16,7 +16,7 @@ export function generateStaticParams() {
 export function generateMetadata({ params }) {
   const a = getArticle(params.slug);
   return {
-    title: a.title + ' — СФЕРА',
+    title: (a.metaTitle || a.title) + ' — СФЕРА',
     description: a.description,
     keywords: a.keywords,
     alternates: { canonical: '/articles/' + a.slug + '/' },
