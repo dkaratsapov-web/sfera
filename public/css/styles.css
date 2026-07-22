@@ -669,6 +669,9 @@ body.modal-open { overflow: hidden; }
 .final__msg { margin-top: 30px; }
 .final__msg-label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 13px; }
 .final__msg-row { display: flex; gap: 14px; }
+.geo-cities { display: flex; flex-wrap: wrap; gap: 14px; }
+.geo-city { display: inline-flex; align-items: center; font-size: 16px; font-weight: 700; color: var(--text); background: #f6f7fb; border: 1px solid var(--line); border-radius: 14px; padding: 15px 22px; transition: border-color .2s, color .2s, transform .2s; }
+.geo-city:hover { border-color: var(--orange); color: var(--orange-d); transform: translateY(-2px); }
 .final__phone { display: inline-block; margin-top: 16px; font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: .01em; }
 .final__phone:hover { color: var(--orange-d); }
 .msg-btn { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; color: #fff; transition: transform .22s var(--ease), box-shadow .22s; box-shadow: 0 6px 16px -8px rgba(15,20,38,.4); }

@@ -245,6 +245,13 @@ export default function RnsPage() {
       <div class="faq">${faqHtml}</div>
     </div></section>
 
+    <section class="section"><div class="container">
+      <div class="section__head"><h2 class="h2">География работы</h2><p class="section__desc">Работаем по всей Москве и Московской области. Отдельные страницы по городам Подмосковья:</p></div>
+      <div class="geo-cities">
+        <a class="geo-city" href="/razreshenie-na-stroitelstvo-v-klinu/">Разрешение на строительство в Клину →</a>
+      </div>
+    </div></section>
+
     <section class="section section--final" id="contact">
       <div class="hero__grid-bg" aria-hidden="true"></div>
       <div class="container final">
