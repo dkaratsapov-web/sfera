@@ -21,6 +21,10 @@ Options -Indexes
 </FilesMatch>
 RedirectMatch 404 (?i)/\.git
 
+# 301 со старых плоских URL гео-страниц на новые вложенные (без дублей)
+RedirectMatch 301 ^/razreshenie-na-stroitelstvo-v-klinu/?$ /razreshenie-na-stroitelstvo/v-klinu/
+RedirectMatch 301 ^/razreshenie-na-stroitelstvo-v-istre/?$ /razreshenie-na-stroitelstvo/v-istre/
+
 # Принудительный HTTPS (если возникнут циклы редиректа — удалите этот блок)
 <IfModule mod_rewrite.c>
   RewriteEngine On

@@ -1,10 +1,10 @@
 import fs from 'fs';
 import path from 'path';
-import { renderHeader, renderFooter, renderTelegram, TYPES_CONTACT } from '../../lib/getBlocks';
-import { renderQuiz } from '../../lib/getQuiz';
+import { renderHeader, renderFooter, renderTelegram, TYPES_CONTACT } from '../../../lib/getBlocks';
+import { renderQuiz } from '../../../lib/getQuiz';
 
 const DOMAIN = 'https://проектирование-под-ключ.рф/';
-const PATH = 'razreshenie-na-stroitelstvo-v-istre/';
+const PATH = 'razreshenie-na-stroitelstvo/v-istre/';
 
 function readJSON(p) { return JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', 'parts', p), 'utf8')); }
 function readFile(p) { return fs.readFileSync(path.join(process.cwd(), 'content', 'parts', p), 'utf8'); }
