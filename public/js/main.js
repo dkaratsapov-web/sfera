@@ -239,6 +239,7 @@ var points = [
   function maskPhone(input) {
     var prev = '';
     input.addEventListener('input', function (e) {
+      if (input.setCustomValidity) input.setCustomValidity('');
       var d = input.value.replace(/\D/g, '');
       // Удаление формат-символа (скобки/пробел/дефис): цифры не уменьшились —
       // значит стёрли разделитель, убираем и последнюю цифру, иначе поле «залипает».
@@ -324,6 +325,22 @@ var points = [
     }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      // Проверка телефона: отправляем только при полном номере (11 цифр).
+      var phone = form.querySelector('input[name="phone"]');
+      if (phone) {
+        var digits = phone.value.replace(/\D/g, '');
+        if (digits.length < 11) {
+          phone.focus();
+          if (phone.setCustomValidity && phone.reportValidity) {
+            phone.setCustomValidity('Введите номер телефона полностью');
+            phone.reportValidity();
+          } else {
+            toast('Введите корректный номер телефона');
+          }
+          return;
+        }
+        if (phone.setCustomValidity) phone.setCustomValidity('');
+      }
       var btn = form.querySelector('button[type="submit"]');
       if (btn) btn.disabled = true;
       sendLead(collectForm(form),
