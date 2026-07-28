@@ -9,6 +9,7 @@ export default function sitemap() {
     { url: DOMAIN + '/', lastModified: today, changeFrequency: 'monthly', priority: 1 },
     { url: DOMAIN + '/razreshenie-na-stroitelstvo/', lastModified: today, changeFrequency: 'monthly', priority: 0.9 },
     { url: DOMAIN + '/razreshenie-na-stroitelstvo-v-klinu/', lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
+    { url: DOMAIN + '/razreshenie-na-stroitelstvo-v-istre/', lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
     { url: DOMAIN + '/articles/', lastModified: today, changeFrequency: 'weekly', priority: 0.8 },
     { url: DOMAIN + '/politika-konfidencialnosti/', lastModified: today, changeFrequency: 'yearly', priority: 0.2 },
     { url: DOMAIN + '/soglasie-na-obrabotku-personalnyh-dannyh/', lastModified: today, changeFrequency: 'yearly', priority: 0.2 },
