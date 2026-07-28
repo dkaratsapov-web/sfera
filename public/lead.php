@@ -58,6 +58,10 @@ $formNames = array(
   'final'    => 'Заявка на расчёт проекта',
   'quiz'     => 'Заявка после квиза',
   'case'     => 'Запрос по проекту (портфолио)',
+  'lead-catcher' => '🎯 Ловец лидов (авто-консультация, 90 сек)',
+  'klin-hero'  => 'Клин · Бесплатная консультация (первый экран)',
+  'klin-types' => 'Клин · Заявка из блока «Типы объектов»',
+  'klin-final' => 'Клин · Заявка на расчёт',
 );
 $formKey  = isset($data['form']) ? (string)$data['form'] : '';
 $formName = isset($formNames[$formKey]) ? $formNames[$formKey] : ($formKey ? $formKey : 'Заявка');
