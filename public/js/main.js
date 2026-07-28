@@ -350,6 +350,23 @@ var points = [
     });
   });
 
+  /* ---------- Мобильная кнопка связи (FAB) ---------- */
+  var mfab = document.getElementById('mfab');
+  if (mfab) {
+    var mfabToggle = mfab.querySelector('.mfab__toggle');
+    function closeMfab() { mfab.classList.remove('open'); mfabToggle.setAttribute('aria-expanded', 'false'); }
+    mfabToggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = mfab.classList.toggle('open');
+      mfabToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('click', function (e) {
+      if (mfab.classList.contains('open') && !mfab.contains(e.target)) closeMfab();
+    });
+    mfab.querySelectorAll('.mfab__item').forEach(function (a) { a.addEventListener('click', closeMfab); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMfab(); });
+  }
+
   /* ---------- Animated counters ---------- */
   function animateCount(el) {
     var target = parseFloat(el.getAttribute('data-count'));
