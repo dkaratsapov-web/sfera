@@ -93,21 +93,7 @@
   }
   function closeLead() { if (leadModal) { leadModal.hidden = true; document.body.classList.remove('modal-open'); var lf = leadModal.querySelector('form[data-form]'); if (lf) lf.setAttribute('data-form', 'lead'); } }
 
-  /* ---------- Ловец лидов: через 90 сек предлагаем бесплатную консультацию (раз за сессию) ---------- */
-  if (leadModal && !/\/spasibo\//.test(location.pathname)) {
-    var catcherDone = false;
-    try { catcherDone = !!sessionStorage.getItem('sfera_catcher'); } catch (e) {}
-    if (!catcherDone) {
-      setTimeout(function () {
-        // не мешаем, если модал/квиз уже открыт
-        if (!leadModal.hidden || document.body.classList.contains('modal-open')) return;
-        try { sessionStorage.setItem('sfera_catcher', '1'); } catch (e) {}
-        var lf = leadModal.querySelector('form[data-form]');
-        if (lf) lf.setAttribute('data-form', 'lead-catcher');
-        openLead('Вам доступна бесплатная консультация!', 'Оставьте свой номер, и наш специалист свяжется с вами в течение 15 минут.');
-      }, 90000);
-    }
-  }
+  /* ---------- Ловец лидов: временно отключён (легко вернуть) ---------- */
   document.querySelectorAll('[data-lead-open]').forEach(function (b) {
     function fire(e) { e.preventDefault(); openLead(b.getAttribute('data-lead-title'), b.getAttribute('data-lead-sub')); }
     b.addEventListener('click', fire);
