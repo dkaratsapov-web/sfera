@@ -246,10 +246,14 @@ export default function RnsPage() {
     </div></section>
 
     <section class="section"><div class="container">
-      <div class="section__head"><h2 class="h2">География работы</h2><p class="section__desc">Работаем по всей Москве и Московской области. Отдельные страницы по городам Подмосковья:</p></div>
+      <div class="section__head"><h2 class="h2">География работы</h2><p class="section__desc">Работаем по всей Москве, Московской и Тверской области. Отдельные страницы по городам с нашими реализованными объектами:</p></div>
       <div class="geo-cities">
-        <a class="geo-city" href="/razreshenie-na-stroitelstvo/v-klinu/">Разрешение на строительство в Клину →</a>
         <a class="geo-city" href="/razreshenie-na-stroitelstvo/v-istre/">Разрешение на строительство в Истре →</a>
+        <a class="geo-city" href="/razreshenie-na-stroitelstvo/v-egorievske/">Разрешение на строительство в Егорьевске →</a>
+        <a class="geo-city" href="/razreshenie-na-stroitelstvo/v-kolyubakino/">Разрешение на строительство в Колюбакино →</a>
+        <a class="geo-city" href="/razreshenie-na-stroitelstvo/v-lyubertsah/">Разрешение на строительство в Люберцах →</a>
+        <a class="geo-city" href="/razreshenie-na-stroitelstvo/v-kashine/">Разрешение на строительство в Кашине →</a>
+        <a class="geo-city" href="/razreshenie-na-stroitelstvo/v-klinu/">Разрешение на строительство в Клину →</a>
       </div>
     </div></section>
 
