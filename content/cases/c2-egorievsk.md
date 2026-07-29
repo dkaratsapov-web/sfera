@@ -1,5 +1,6 @@
 ---
 title: Магазин в Егорьевске
+page: /razreshenie-na-stroitelstvo/v-egorievske/
 order: 2
 tag: Введён в эксплуатацию
 g1: "#ff7a18"

@@ -1,5 +1,6 @@
 ---
 title: Объект дорожного сервиса в Люберцах
+page: /razreshenie-na-stroitelstvo/v-lyubertsah/
 order: 4
 tag: Введён в эксплуатацию
 g1: "#e8480f"

@@ -1,5 +1,6 @@
 ---
 title: Магазин в Истре
+page: /razreshenie-na-stroitelstvo/v-istre/
 order: 1
 tag: Введён в эксплуатацию
 g1: "#3a47ff"

@@ -1,5 +1,6 @@
 ---
 title: Производственно-складское здание в Кашине
+page: /razreshenie-na-stroitelstvo/v-kashine/
 order: 5
 tag: Стадия ввода
 g1: "#2b36ff"

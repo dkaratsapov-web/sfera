@@ -1,5 +1,6 @@
 ---
 title: Магазин в Колюбакино
+page: /razreshenie-na-stroitelstvo/v-kolyubakino/
 order: 3
 tag: Разрешение на строительство
 g1: "#11c2a7"
