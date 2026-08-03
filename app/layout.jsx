@@ -44,6 +44,7 @@ export default function RootLayout({ children }) {
         <link rel="preconnect" href="https://api-maps.yandex.ru" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://mc.yandex.ru" />
         <link rel="dns-prefetch" href="https://api.tgtrack.ru" />
+        <link rel="dns-prefetch" href="https://max.tgtrack.ru" />
       </head>
       <body>
         {children}
@@ -81,8 +82,9 @@ export default function RootLayout({ children }) {
           ym(110089691, 'init', {webvisor:true, clickmap:true, ecommerce:"dataLayer", accurateTrackBounce:true, trackLinks:true});
         ` }} />
         <noscript><div><img src="https://mc.yandex.ru/watch/110089691" style={{ position: 'absolute', left: '-9999px' }} alt="" /></div></noscript>
-        {/* Трекинг подписок в Telegram и Max (tgtrack), привязан к счётчику Яндекс.Метрики 110089691 */}
+        {/* Трекинг подписок (tgtrack), привязан к счётчику Яндекс.Метрики 110089691 */}
         <script src="https://api.tgtrack.ru/API/landing_script/v1/?linkID=91cff79432f29c&type=ya&counterID=110089691" type="text/javascript" defer></script>
+        <script src="https://max.tgtrack.ru/API/landing_script/v1/?linkID=6f86e856a9bfd&type=ya&counterID=110089691" type="text/javascript" defer></script>
         <script dangerouslySetInnerHTML={{ __html: `
           addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='https://cdn.callibri.ru/callibri.js';s.defer=true;document.body.appendChild(s);},1500);});
         ` }} />
