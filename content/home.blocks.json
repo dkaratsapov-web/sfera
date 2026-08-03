@@ -189,14 +189,14 @@
       ],
       "badges": [
         {
-          "label": "Свидетельство СРО",
-          "file": "",
-          "placeholder": true
+          "label": "Выписка СРО: проектирование",
+          "file": "/assets/docs/vypiska-sro-proektirovanie.pdf",
+          "preview": "/assets/docs/preview-sro-proektirovanie.webp"
         },
         {
-          "label": "Выписка из реестра",
-          "file": "",
-          "placeholder": true
+          "label": "Выписка СРО: инженерные изыскания",
+          "file": "/assets/docs/vypiska-sro-izyskaniya.pdf",
+          "preview": "/assets/docs/preview-sro-izyskaniya.webp"
         }
       ],
       "type": "about"
