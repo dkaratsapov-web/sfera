@@ -153,6 +153,36 @@
   document.querySelectorAll('[data-case-close]').forEach(function (b) { b.addEventListener('click', closeCase); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && caseModal && !caseModal.hidden) closeCase(); });
 
+  /* ---------- Документы (PDF) во всплывающем окне, а не в новой вкладке ---------- */
+  var docModal = document.getElementById('docModal');
+  var docImg = document.getElementById('docImg');
+  var docBody = docModal ? docModal.querySelector('.doc-modal__body') : null;
+  function openDoc(imgSrc, pdfSrc, title) {
+    if (!docModal || !docImg) return;
+    docImg.src = imgSrc || '';
+    docImg.alt = title || 'Документ';
+    var t = document.getElementById('docTitle');
+    if (t) t.textContent = title || 'Документ';
+    var ext = document.getElementById('docExt');
+    if (ext) ext.href = pdfSrc || imgSrc || '#';
+    if (docBody) docBody.scrollTop = 0;
+    docModal.hidden = false;
+    document.body.classList.add('modal-open');
+  }
+  function closeDoc() {
+    if (!docModal) return;
+    docModal.hidden = true;
+    document.body.classList.remove('modal-open');
+  }
+  document.querySelectorAll('[data-doc]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      openDoc(a.getAttribute('data-doc-img') || a.getAttribute('data-doc'), a.getAttribute('data-doc'), a.getAttribute('data-doc-title') || 'Документ');
+    });
+  });
+  document.querySelectorAll('[data-doc-close]').forEach(function (b) { b.addEventListener('click', closeDoc); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && docModal && !docModal.hidden) closeDoc(); });
+
   /* ---------- Projects map (Яндекс.Карты, ленивая загрузка для производительности) ---------- */
   var mapEl = document.getElementById('projectsMap');
   if (mapEl) {
