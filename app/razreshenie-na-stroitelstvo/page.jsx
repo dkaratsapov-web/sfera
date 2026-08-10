@@ -198,6 +198,7 @@ export default function RnsPage() {
       <div class="projects">
         ${renderCasesHTML()}
       </div>
+      <p class="projects-all"><a href="/proekty/">Все реализованные проекты и кейсы →</a></p>
     </div></section>
 
     ${renderTelegram()}

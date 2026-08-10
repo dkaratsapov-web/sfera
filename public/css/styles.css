@@ -525,7 +525,17 @@ a.project:hover .project__more { text-decoration: underline; }
 .why { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 .why-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 28px 24px; transition: transform .25s var(--ease), box-shadow .25s; display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; }
 .why-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
-.why-card__ico { width: 50px; height: 50px; border-radius: 13px; background: rgba(255,90,31,.12); color: var(--orange); display: grid; place-items: center; margin-bottom: 0; }
+.why-card__ico { width: 50px; height: 50px; border-radius: 13px; background: rgba(255,90,31,.12); color: var(--orange); display: grid; place-items: center; margin-bottom: 0; font-family: var(--display); font-size: 20px; font-weight: 800; }
+
+/* ---------- Страница «Реализованные проекты» ---------- */
+.seo-note { color: var(--muted); font-size: 15.5px; line-height: 1.7; max-width: 900px; margin-bottom: 16px; }
+.seo-note a { color: var(--indigo); font-weight: 600; text-decoration: underline; text-decoration-color: rgba(43,54,255,.4); text-underline-offset: 3px; transition: color .2s; }
+.seo-note a:hover { color: var(--orange); }
+.why-card p a { color: var(--indigo); font-weight: 600; text-decoration: underline; text-decoration-color: rgba(43,54,255,.35); text-underline-offset: 3px; }
+.why-card p a:hover { color: var(--orange); }
+.projects-all { margin-top: 26px; text-align: center; }
+.projects-all a { font-weight: 700; font-size: 15.5px; color: var(--indigo); text-decoration: underline; text-decoration-color: rgba(43,54,255,.35); text-underline-offset: 4px; transition: color .2s; }
+.projects-all a:hover { color: var(--orange); }
 .why-card h3 { font-family: var(--display); font-size: 18px; font-weight: 600; color: var(--ink); margin-bottom: 0; line-height: 1.25; }
 .why-card p { color: var(--muted); font-size: 14px; line-height: 1.5; grid-column: 1 / -1; margin-top: 14px; }
 
@@ -975,12 +985,14 @@ select:focus-visible,
   .hero__form-bar { grid-template-columns: 1fr; }
   .hero__mockup { max-width: 380px; }
   /* карточные блоки — горизонтальный скролл на мобайле */
-  .types, .services, .projects, .stages {
+  .types, .services, .projects:not(.projects--page), .stages {
     display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch; padding-bottom: 10px; margin-right: -18px; padding-right: 18px; scrollbar-width: none;
   }
   .types::-webkit-scrollbar, .services::-webkit-scrollbar, .projects::-webkit-scrollbar, .stages::-webkit-scrollbar { display: none; }
-  .types > *, .services > *, .projects > *, .stages > * { flex: 0 0 80%; scroll-snap-align: start; }
+  /* на странице проектов карточки идут сеткой, без горизонтальной ленты */
+  .projects--page { grid-template-columns: 1fr; }
+  .types > *, .services > *, .projects:not(.projects--page) > *, .stages > * { flex: 0 0 80%; scroll-snap-align: start; }
   .scroll-hint { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 13px; font-weight: 700; color: var(--indigo); transition: opacity .4s ease; }
   .scroll-hint.is-hidden { opacity: 0; pointer-events: none; }
   .scroll-hint i { width: 22px; height: 16px; position: relative; }

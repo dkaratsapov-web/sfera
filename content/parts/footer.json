@@ -14,6 +14,11 @@
       "quiz": false
     },
     {
+      "label": "Реализованные проекты",
+      "href": "/proekty/",
+      "quiz": false
+    },
+    {
       "label": "Проекты",
       "href": "#projects",
       "quiz": false
