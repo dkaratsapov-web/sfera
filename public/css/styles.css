@@ -100,6 +100,11 @@ ul { list-style: none; }
 .footer .logo__img { height: 30px; }
 @media (max-width: 600px) { .logo__img { height: 30px; } }
 
+/* Самые узкие экраны (320px): футер в одну колонку */
+@media (max-width: 400px) {
+  .footer__inner { grid-template-columns: 1fr; }
+}
+
 .nav { display: flex; align-items: center; gap: 18px; margin-left: 6px; margin-right: auto; }
 .nav a { font-size: 14.5px; font-weight: 600; color: var(--text); position: relative; padding: 4px 0; white-space: nowrap; }
 .nav a::after { content: ''; position: absolute; left: 0; bottom: -2px; width: 0; height: 2px; background: var(--orange); transition: width .25s var(--ease); }
@@ -962,6 +967,8 @@ select:focus-visible,
 
 @media (max-width: 640px) {
   .container { padding: 0 18px; }
+  /* в две колонки карточки «почему мы» не помещаются и распирают страницу */
+  .why { grid-template-columns: 1fr; }
   .stats, .stats--row { grid-template-columns: 1fr 1fr; }
   .stats--row .stat { padding: 16px 12px; }
   .stats--row .stat b { font-size: clamp(22px, 6.5vw, 30px); }
@@ -988,8 +995,10 @@ select:focus-visible,
   .header__cta { display: none; }
   .burger { margin-left: auto; }
   .header__inner { gap: 14px; }
-  .footer__inner { grid-template-columns: 1fr 1fr; }
+  .footer__inner { grid-template-columns: 1fr 1fr; gap: 18px 20px; }
   .footer__reqs { columns: 1; }
+  /* длинные реквизиты (счета, ИНН) не должны распирать страницу */
+  .footer__col a, .footer__col span { overflow-wrap: anywhere; }
   .case-modal, .quiz-modal { padding: 10px; }
   .case-modal__dialog, .quiz-modal__dialog { border-radius: 18px; max-height: 94vh; }
   .case-modal__content { padding: 22px 18px; }
