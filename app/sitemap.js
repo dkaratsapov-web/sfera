@@ -17,11 +17,12 @@ export default function sitemap() {
     { url: DOMAIN + '/articles/', lastModified: today, changeFrequency: 'weekly', priority: 0.8 },
     { url: DOMAIN + '/politika-konfidencialnosti/', lastModified: today, changeFrequency: 'yearly', priority: 0.2 },
     { url: DOMAIN + '/soglasie-na-obrabotku-personalnyh-dannyh/', lastModified: today, changeFrequency: 'yearly', priority: 0.2 },
+    // Опорные статьи (первые по порядку) получают больший приоритет
     ...arts.map((a) => ({
       url: DOMAIN + '/articles/' + a.slug + '/',
       lastModified: a.date || today,
       changeFrequency: 'monthly',
-      priority: 0.7
+      priority: (a.order || 99) <= 6 ? 0.7 : 0.6
     }))
   ];
 }

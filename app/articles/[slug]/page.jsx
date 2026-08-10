@@ -15,20 +15,33 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }) {
   const a = getArticle(params.slug);
+  // Для соцсетей и поиска отдаём обложку самой статьи, а не общий баннер сайта
+  const img = a.cover || '/og.png?v=2';
   return {
     title: (a.metaTitle || a.title) + ' — СФЕРА',
     description: a.description,
     keywords: a.keywords,
     alternates: { canonical: '/articles/' + a.slug + '/' },
-    openGraph: { type: 'article', locale: 'ru_RU', url: '/articles/' + a.slug + '/', siteName: 'СФЕРА', title: a.title, description: a.description, images: ['/og.png?v=2'] },
-    twitter: { card: 'summary_large_image', title: a.title, description: a.description, images: ['/og.png?v=2'] }
+    openGraph: {
+      type: 'article', locale: 'ru_RU', url: '/articles/' + a.slug + '/', siteName: 'СФЕРА',
+      title: a.title, description: a.description, images: [img],
+      publishedTime: a.date, modifiedTime: a.date, section: a.category
+    },
+    twitter: { card: 'summary_large_image', title: a.title, description: a.description, images: [img] }
   };
+}
+
+// «Читайте также»: сначала статьи той же категории, затем остальные по порядку.
+function relatedArticles(a, all, limit = 6) {
+  const rest = all.filter((x) => x.slug !== a.slug);
+  const same = rest.filter((x) => x.category === a.category);
+  const other = rest.filter((x) => x.category !== a.category);
+  return same.concat(other).slice(0, limit);
 }
 
 export default function ArticlePage({ params }) {
   const a = getArticle(params.slug);
   const cov = articleCover(a);
-  const others = getAllArticles().filter((x) => x.slug !== a.slug);
   const bodyHtml = marked.parse(a.body || '');
   const faq = Array.isArray(a.faq) ? a.faq : [];
   const faqHtml = faq.length
@@ -36,11 +49,19 @@ export default function ArticlePage({ params }) {
       faq.map((q) => '<details class="faq__item"><summary>' + esc(q.question) + '<i></i></summary><div class="faq__a">' + esc(q.answer) + '</div></details>').join('') +
       '</div>'
     : '';
-  const related = others.map((o) => '<a href="/articles/' + o.slug + '/">' + esc(o.title) + '</a>').join('');
+  const related = relatedArticles(a, getAllArticles()).map((o) => {
+    const oc = articleCover(o);
+    return '<a class="related-card" href="/articles/' + o.slug + '/">' +
+      '<span class="related-card__cover" style="--g1:' + oc.g1 + ';--g2:' + oc.g2 + '">' +
+      (oc.cover ? '<img src="' + oc.cover + '" alt="' + esc(o.title) + '" loading="lazy" decoding="async" width="160" height="90" />' : '') + '</span>' +
+      '<span class="related-card__text"><b>' + esc(o.title) + '</b><i>' + esc(o.category) + '</i></span>' +
+      '</a>';
+  }).join('');
 
+  const imgAbs = DOMAIN.replace(/\/$/, '') + (a.cover || '/og.png?v=2');
   const jsonld =
-    '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.description, image: DOMAIN + 'og.png?v=2', author: { '@type': 'Organization', name: 'СФЕРА', url: DOMAIN }, publisher: { '@type': 'Organization', name: 'СФЕРА', logo: { '@type': 'ImageObject', url: DOMAIN + 'favicon.png' } }, datePublished: a.date || '2026-02-01', dateModified: a.date || '2026-02-01', inLanguage: 'ru-RU', mainEntityOfPage: DOMAIN + 'articles/' + a.slug + '/' }) + '</script>' +
-    '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Главная', item: DOMAIN }, { '@type': 'ListItem', position: 2, name: 'Статьи', item: DOMAIN + 'articles/' }, { '@type': 'ListItem', position: 3, name: a.category, item: DOMAIN + 'articles/' + a.slug + '/' }] }) + '</script>' +
+    '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: a.metaTitle || a.title, name: a.title, description: a.description, image: imgAbs, keywords: a.keywords, articleSection: a.category, author: { '@type': 'Organization', name: 'СФЕРА', url: DOMAIN }, publisher: { '@type': 'Organization', name: 'СФЕРА', logo: { '@type': 'ImageObject', url: DOMAIN + 'favicon.png' } }, datePublished: a.date || '2026-02-01', dateModified: a.date || '2026-02-01', inLanguage: 'ru-RU', isPartOf: { '@type': 'Blog', name: 'Статьи о проектировании и получении РНС', url: DOMAIN + 'articles/' }, mainEntityOfPage: { '@type': 'WebPage', '@id': DOMAIN + 'articles/' + a.slug + '/' } }) + '</script>' +
+    '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Главная', item: DOMAIN }, { '@type': 'ListItem', position: 2, name: 'Статьи', item: DOMAIN + 'articles/' }, { '@type': 'ListItem', position: 3, name: a.metaTitle || a.title, item: DOMAIN + 'articles/' + a.slug + '/' }] }) + '</script>' +
     (faq.length ? '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((q) => ({ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: q.answer } })) }) + '</script>' : '');
 
   const main =
@@ -52,9 +73,10 @@ export default function ArticlePage({ params }) {
     '<div class="article-hero__overlay"><span class="article-hero__cat">' + esc(a.category) + '</span><h1 class="article-hero__title">' + esc(a.title) + '</h1></div></div>' +
     '<article class="article article--single">' +
     bodyHtml + faqHtml +
-    '<div class="article-cta"><div><b>Нужна консультация по вашему объекту?</b><span>Бесплатно проверим участок и подскажем по получению РНС.</span></div><button type="button" class="btn btn--orange" data-lead-open>Получить консультацию</button></div>' +
+    '<div class="article-cta"><div><b>Нужна консультация по вашему объекту?</b><span>Бесплатно проверим участок и подскажем по <a href="/razreshenie-na-stroitelstvo/">получению разрешения на строительство</a> под ключ.</span></div><button type="button" class="btn btn--orange" data-lead-open>Получить консультацию</button></div>' +
     '</article></div></section>' +
-    '<section class="section article-related"><div class="container"><h2>Читайте также</h2><div class="article-related__list">' + related + '</div></div></section>' +
+    '<section class="section article-related"><div class="container"><h2>Читайте также</h2><div class="article-related__list">' + related + '</div>' +
+    '<p class="article-related__more"><a href="/articles/">Все статьи о проектировании и РНС</a> · <a href="/razreshenie-na-stroitelstvo/">Получение разрешения на строительство под ключ</a></p></div></section>' +
     '</main>';
 
   const html = renderHeader(readJSON('header.json')) + main + part('_leadmodal.html') + renderFooter(readJSON('footer.json')) + '<div class="toast" id="toast"></div>' + jsonld;
