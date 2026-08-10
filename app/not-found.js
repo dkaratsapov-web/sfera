@@ -6,6 +6,7 @@ const part = (p) => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content
 
 export const metadata = {
   title: 'Страница не найдена — СФЕРА',
+  description: 'Такой страницы на сайте нет. Вернитесь на главную или посмотрите статьи о проектировании и получении разрешения на строительство.',
   robots: { index: false, follow: true }
 };
 

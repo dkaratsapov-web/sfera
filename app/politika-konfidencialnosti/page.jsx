@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { renderHeader, renderFooter } from '../../lib/getBlocks';
+import { renderHeader, renderFooter, breadcrumbJsonLd } from '../../lib/getBlocks';
 
 const part = (n) => fs.readFileSync(path.join(process.cwd(), 'content', n), 'utf8');
 const readJSON = (n) => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', 'parts', n), 'utf8'));
@@ -94,6 +94,6 @@ export default function PolicyPage() {
     </div></div></section>
   </main>`;
 
-  const html = header + main + part('_leadmodal.html') + footer + '<div class="toast" id="toast"></div>';
+  const html = header + main + part('_leadmodal.html') + footer + '<div class="toast" id="toast"></div>' + breadcrumbJsonLd([{ name: 'Главная', path: '/' }, { name: 'Политика конфиденциальности', path: '/politika-konfidencialnosti/' }]);
   return <div dangerouslySetInnerHTML={{ __html: html }} />;
 }

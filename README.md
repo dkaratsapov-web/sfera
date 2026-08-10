@@ -40,6 +40,29 @@ public/                    — статика: css/styles.css, js/main.js, asset
 Контент правится через Decap CMS по адресу `/admin/` (вход через GitHub),
 либо напрямую в файлах `content/`. Изображения — в `public/assets/`.
 
+## Индексация и SEO
+
+- `sitemap.xml` и `robots.txt` генерируются автоматически (`app/sitemap.js`,
+  `app/robots.js`), статьи попадают в карту сразу после добавления `.md`.
+- Разметка Schema.org: `Organization`/`ProfessionalService` и `FAQPage` на
+  главной, `Article` + `BreadcrumbList` на статьях, `Blog` + `ItemList` на
+  списке статей, хлебные крошки — на всех индексируемых страницах.
+- Обложки статей: `python3 scripts/gen-article-covers.py` (нужны
+  `pip install pillow cairosvg`). Файл обложки прописывается в `cover:`
+  во фронтматтере статьи и используется же как `og:image`.
+- **Ускорить переобход** после публикации — IndexNow (поддерживают Яндекс и
+  Bing). Ключ лежит в `public/41050cd4cfa2f470580c71150623813b.txt`:
+
+  ```bash
+  npm run build                 # обновит out/sitemap.xml
+  npm run indexnow -- --dry     # показать, что будет отправлено
+  npm run indexnow              # отправить все URL из sitemap
+  npm run indexnow -- /articles/inzhenernye-izyskaniya/   # только выбранные
+  ```
+
+  Запускать **после деплоя**: файл-ключ должен быть доступен по адресу
+  `https://проектирование-под-ключ.рф/<ключ>.txt`, иначе придёт 403.
+
 ## Производительность
 
 - WebP-изображения, `loading="lazy"` + `decoding="async"`, зарезервированные
