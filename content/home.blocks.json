@@ -260,6 +260,19 @@
       "type": "team"
     },
     {
+      "type": "articles",
+      "anchor": "articles",
+      "theme": "mist",
+      "heading": "Полезные статьи о проектировании и получении РНС",
+      "sub": "Разбираем процедуры простым языком: что проверить до старта, какие документы нужны и как пройти путь до разрешения без отказов.",
+      "link_label": "Все статьи о проектировании и РНС",
+      "slugs": [
+        "kak-poluchit-razreshenie-na-stroitelstvo",
+        "proektirovanie-kommercheskoy-nedvizhimosti",
+        "analiz-zemelnogo-uchastka"
+      ]
+    },
+    {
       "heading": "Часто задаваемые вопросы",
       "items": [
         {
