@@ -190,13 +190,13 @@
       "badges": [
         {
           "label": "Выписка СРО: проектирование",
-          "file": "/assets/docs/vypiska-sro-proektirovanie.pdf",
+          "file": "/assets/docs/doc-full-proektirovanie.webp",
           "preview": "/assets/docs/preview-sro-proektirovanie.webp",
           "full": "/assets/docs/doc-full-proektirovanie.webp"
         },
         {
           "label": "Выписка СРО: инженерные изыскания",
-          "file": "/assets/docs/vypiska-sro-izyskaniya.pdf",
+          "file": "/assets/docs/doc-full-izyskaniya.webp",
           "preview": "/assets/docs/preview-sro-izyskaniya.webp",
           "full": "/assets/docs/doc-full-izyskaniya.webp"
         }

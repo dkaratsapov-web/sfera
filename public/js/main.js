@@ -157,14 +157,12 @@
   var docModal = document.getElementById('docModal');
   var docImg = document.getElementById('docImg');
   var docBody = docModal ? docModal.querySelector('.doc-modal__body') : null;
-  function openDoc(imgSrc, pdfSrc, title) {
+  function openDoc(imgSrc, title) {
     if (!docModal || !docImg) return;
     docImg.src = imgSrc || '';
     docImg.alt = title || 'Документ';
     var t = document.getElementById('docTitle');
     if (t) t.textContent = title || 'Документ';
-    var ext = document.getElementById('docExt');
-    if (ext) ext.href = pdfSrc || imgSrc || '#';
     if (docBody) docBody.scrollTop = 0;
     docModal.hidden = false;
     document.body.classList.add('modal-open');
@@ -177,7 +175,7 @@
   document.querySelectorAll('[data-doc]').forEach(function (a) {
     a.addEventListener('click', function (e) {
       e.preventDefault();
-      openDoc(a.getAttribute('data-doc-img') || a.getAttribute('data-doc'), a.getAttribute('data-doc'), a.getAttribute('data-doc-title') || 'Документ');
+      openDoc(a.getAttribute('data-doc-img') || a.getAttribute('data-doc'), a.getAttribute('data-doc-title') || 'Документ');
     });
   });
   document.querySelectorAll('[data-doc-close]').forEach(function (b) { b.addEventListener('click', closeDoc); });
