@@ -2,6 +2,7 @@
 node_modules
 .next
 out
+build
 
 # секреты и окружение — НИКОГДА не коммитить
 .env
