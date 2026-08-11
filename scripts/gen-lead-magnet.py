@@ -4,10 +4,11 @@
 Сборка PDF-лид-магнита «Пошаговый план получения РНС».
 
 Исходник — content/lead-magnets/plan-rns.md (правится как обычный текст),
-на выходе — PDF в фирменном стиле сайта со встроенным шрифтом Manrope.
+на выходе — PDF в фирменном стиле: тёмная обложка с чертёжной сеткой,
+светлые развороты с карточками шагов и чек-листом, тёмная страница контактов.
 
 Запуск:  python3 scripts/gen-lead-magnet.py
-Зависимости: Chromium (печать в PDF), шрифт берётся из сборки Next.js
+Зависимости: Chromium (печать в PDF); шрифт Manrope берётся из сборки Next.js
              (out/_next/static/media/*.woff2), поэтому сначала `npm run build`.
 """
 
@@ -23,19 +24,21 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'content', 'lead-magnets', 'plan-rns.md')
 OUT_DIR = os.path.join(ROOT, 'build')
 CHROME = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'
-
-ORANGE = '#ff5a1f'
-ORANGE_D = '#e8480f'
-INK = '#11163a'
+LOGO = os.path.join(ROOT, 'public', 'assets', 'logo-mark.png')
 
 
-def font_data_uri():
-    """Manrope с кириллицей из сборки Next.js — чтобы PDF был в фирменной типографике."""
-    best, best_cyr = None, 0
+def data_uri(path, mime):
+    with open(path, 'rb') as fh:
+        return 'data:%s;base64,%s' % (mime, base64.b64encode(fh.read()).decode())
+
+
+def font_uri():
+    """Manrope с кириллицей из сборки Next.js — фирменная типографика в PDF."""
     try:
         from fontTools.ttLib import TTFont
     except ImportError:
         return ''
+    best, best_cyr = None, 0
     for f in glob.glob(os.path.join(ROOT, 'out', '_next', 'static', 'media', '*.woff2')):
         try:
             cmap = TTFont(f).getBestCmap()
@@ -44,14 +47,10 @@ def font_data_uri():
         cyr = sum(1 for c in cmap if 0x400 <= c <= 0x4FF)
         if cyr > best_cyr:
             best, best_cyr = f, cyr
-    if not best or best_cyr < 60:
-        return ''
-    with open(best, 'rb') as fh:
-        return 'data:font/woff2;base64,' + base64.b64encode(fh.read()).decode()
+    return data_uri(best, 'font/woff2') if best and best_cyr >= 60 else ''
 
 
 def parse(md):
-    """Разбирает исходник на мета-блок и секции: intro / step / checklist / outro."""
     meta = {}
     if md.startswith('---'):
         head, md = md.split('---', 2)[1], md.split('---', 2)[2]
@@ -68,169 +67,201 @@ def parse(md):
 
 
 def inline(t):
-    t = html.escape(t)
-    t = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', t)
-    return t
+    return re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', html.escape(t))
 
 
-def blocks(body, bullet_class=''):
-    """Абзацы и списки внутри секции."""
-    out, items = [], []
-    for line in body.split('\n'):
-        line = line.strip()
-        if line.startswith('- '):
-            items.append(inline(line[2:]))
-            continue
-        if items:
-            out.append('<ul class="%s">%s</ul>' % (bullet_class, ''.join('<li>%s</li>' % i for i in items)))
-            items = []
-        if line:
-            out.append('<p>%s</p>' % inline(line))
-    if items:
-        out.append('<ul class="%s">%s</ul>' % (bullet_class, ''.join('<li>%s</li>' % i for i in items)))
-    return ''.join(out)
+def text_of(body):
+    return ' '.join(l.strip() for l in body.split('\n') if l.strip())
 
 
-def build_html(meta, sections, font_uri):
+def build(meta, sections):
     steps = [s for s in sections if s['kind'] == 'step']
-    intro = next((s for s in sections if s['kind'] == 'intro'), None)
+    note = next((s for s in sections if s['kind'] == 'note'), None)
     check = next((s for s in sections if s['kind'] == 'checklist'), None)
-    outro = next((s for s in sections if s['kind'] == 'outro'), None)
+    checknote = next((s for s in sections if s['kind'] == 'checknote'), None)
 
-    font_face = ("@font-face{font-family:'Manrope';src:url('%s') format('woff2');"
-                 "font-weight:200 800;font-display:block}" % font_uri) if font_uri else ''
-    family = "'Manrope', 'DejaVu Sans', sans-serif" if font_uri else "'DejaVu Sans', sans-serif"
+    fu = font_uri()
+    face = ("@font-face{font-family:'Manrope';src:url('%s') format('woff2');"
+            "font-weight:200 800;font-display:block}" % fu) if fu else ''
+    family = "'Manrope','DejaVu Sans',sans-serif" if fu else "'DejaVu Sans',sans-serif"
+    logo = data_uri(LOGO, 'image/png')
 
-    steps_html = ''
-    for i, s in enumerate(steps, 1):
-        steps_html += ("""<section class="step">
-          <div class="step__head"><span class="step__num">%d</span><h2>%s</h2></div>
-          <div class="step__body">%s</div>
-        </section>""" % (i, html.escape(s['title']), blocks(s['body'])))
+    steps_html = ''.join(
+        """<div class="card">
+             <span class="card__num">%d</span>
+             <div class="card__text"><h3>%s</h3><p>%s</p></div>
+           </div>""" % (i, html.escape(s['title']), inline(text_of(s['body'])))
+        for i, s in enumerate(steps, 1))
 
-    check_html = ''
-    if check:
-        lead, _, rest = check['body'].partition('\n- ')
-        items = ['- ' + rest] if rest else []
-        body_items = re.findall(r'^- (.+)$', check['body'], flags=re.M)
-        check_html = """<section class="check">
-          <h2 class="check__title">Чек-лист готовности к подаче</h2>
-          <p class="check__lead">%s</p>
-          <ul class="check__list">%s</ul>
-        </section>""" % (inline(lead.strip()),
-                         ''.join('<li><span class="box"></span>%s</li>' % inline(x) for x in body_items))
+    note_html = '<div class="callout">%s</div>' % inline(text_of(note['body'])) if note else ''
+    items = re.findall(r'^- (.+)$', check['body'], flags=re.M) if check else []
+    check_html = ''.join('<li><span class="box"></span><span>%s</span></li>' % inline(x) for x in items)
+    checknote_html = '<div class="callout">%s</div>' % inline(text_of(checknote['body'])) if checknote else ''
 
-    outro_html = ''
-    if outro:
-        outro_html = '<section class="outro">%s</section>' % blocks(outro['body'])
+    brand = ('<div class="brand"><img src="%s" alt="" style="width:26px;height:26px">'
+             '<span>сфера</span></div>' % logo)
 
-    return """<!doctype html><html lang="ru"><head><meta charset="utf-8">
-<style>
-%s
-*{box-sizing:border-box}
-@page{size:A4;margin:16mm 14mm 18mm}
-body{margin:0;font-family:%s;color:#1c1e26;font-size:10.6pt;line-height:1.62;-webkit-font-smoothing:antialiased}
-h1,h2,h3{margin:0;font-weight:800;color:%s;line-height:1.15}
-p{margin:0 0 9px}
-ul{margin:0 0 10px;padding:0;list-style:none}
-li{position:relative;padding-left:17px;margin-bottom:6px}
-li:before{content:'';position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%%;background:%s}
-b{font-weight:800;color:%s}
+    def runfoot(section):
+        return ('<div class="runfoot"><span>%s</span><span>%s</span></div>'
+                % (html.escape(meta.get('running_title', '')), html.escape(section)))
 
-/* обложка */
-.cover{height:262mm;display:flex;flex-direction:column;justify-content:space-between;page-break-after:always}
-.cover__top{border-top:7px solid %s;padding-top:26px}
-.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:19pt;color:%s;letter-spacing:.02em}
-.brand__dot{width:30px;height:30px;border-radius:50%%;background:linear-gradient(135deg,%s,%s)}
-.cover h1{margin-top:74px;font-size:31pt;letter-spacing:-.01em}
-.cover__sub{margin-top:16px;font-size:14pt;color:#5c6374;font-weight:600;max-width:150mm}
-.cover__badges{margin-top:34px;display:flex;gap:9px;flex-wrap:wrap}
-.badge{border:1.6px solid %s;color:%s;border-radius:99px;padding:7px 16px;font-size:9.6pt;font-weight:800}
-.cover__meta{color:#8b91a1;font-size:9.4pt;margin-top:22px}
-.toc{margin-top:30px;border-top:1px solid #e3e6ef;padding-top:20px}
-.toc__cols{column-count:2;column-gap:34px}
-.toc__title{font-size:9.4pt;letter-spacing:.14em;text-transform:uppercase;color:%s;font-weight:800;margin:0 0 12px}
-.toc__list{margin:0;padding-left:20px;font-size:10pt;color:#3a4053}
-.toc__list li{margin-bottom:7px;padding-left:0;break-inside:avoid}
-.toc__list li:before{display:none}
-.toc__check{list-style:none;margin-left:-20px;font-weight:800;color:%s}
-.cover__foot{border-top:1px solid #e3e6ef;padding-top:16px;display:flex;justify-content:space-between;font-size:9.6pt;color:#5c6374}
-.cover__foot b{display:block;color:%s;font-size:10.4pt;margin-bottom:3px}
+    m = lambda k: html.escape(meta.get(k, ''))
 
-/* содержательная часть */
-.intro{background:#f7f6f3;border-left:4px solid %s;padding:16px 20px;border-radius:0 12px 12px 0;margin-bottom:24px}
-.intro p:last-child{margin-bottom:0}
-.sec-title{font-size:12pt;letter-spacing:.14em;text-transform:uppercase;color:%s;margin-bottom:16px;font-weight:800}
-.step{page-break-inside:avoid;margin-bottom:19px}
-.step__head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
-.step__num{flex:0 0 27px;height:27px;border-radius:9px;background:%s;color:#fff;font-weight:800;font-size:11.4pt;
-  display:flex;align-items:center;justify-content:center}
-.step h2{font-size:13pt}
-.step__body{padding-left:39px}
+    return """<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>
+%(face)s
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@page{size:A4;margin:0}
+html,body{margin:0;padding:0}
+body{font-family:%(family)s;color:#1c1e26;font-size:10.2pt;line-height:1.55;-webkit-font-smoothing:antialiased}
+.page{position:relative;width:210mm;height:297mm;overflow:hidden;page-break-after:always;padding:20mm 18mm 26mm}
+.page:last-child{page-break-after:auto}
+h1,h2,h3{margin:0;font-weight:800;line-height:1.14;color:#11163a}
+p{margin:0}
+b{font-weight:800}
 
-/* чек-лист */
-.check{page-break-before:always}
-.check__title{font-size:20pt;margin-bottom:10px}
-.check__lead{color:#5c6374;margin-bottom:18px}
-.check__list li{padding-left:26px;margin-bottom:9px;page-break-inside:avoid}
-.check__list li:before{display:none}
-.box{position:absolute;left:0;top:2px;width:15px;height:15px;border:2px solid %s;border-radius:4px}
+/* ——— тёмные страницы ——— */
+.dark{background:#131c40;color:#fff;padding-bottom:20mm}
+.dark:before{content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:26px 26px}
+.dark:after{content:'';position:absolute;right:-60mm;top:-40mm;width:150mm;height:150mm;border-radius:50%%;
+  background:radial-gradient(circle,rgba(255,90,31,.16),transparent 68%%)}
+.dark > *{position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:11px;font-size:21pt;font-weight:800;color:#ff5a1f;letter-spacing:.01em}
 
-.outro{margin-top:22px;background:%s;color:#fff;border-radius:14px;padding:20px 24px}
-.outro p{margin-bottom:8px}
-.outro b{color:#fff}
-.outro p:last-child{margin-bottom:0;color:#c6cbe4}
-.contacts{margin-top:16px;display:flex;gap:26px;flex-wrap:wrap;font-size:10pt}
-.contacts a{color:%s;font-weight:800;text-decoration:none}
+.badge{display:inline-block;margin-top:26mm;border:1.6px solid #ff5a1f;color:#ff5a1f;border-radius:99px;
+  padding:8px 18px;font-size:8.6pt;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.cover h1{margin-top:12mm;font-size:33pt;color:#fff;letter-spacing:-.015em}
+.cover h1 .acc{color:#ff5a1f;display:block}
+.cover__lead{margin-top:9mm;font-size:11.4pt;line-height:1.6;color:#c3cadf;max-width:118mm}
+
+/* декор обложки */
+.mock{position:absolute;left:18mm;bottom:34mm;width:74mm;background:#1b2450;border:1px solid #2c3768;
+  border-radius:14px;padding:14px 16px;z-index:3}
+.mock__t{display:flex;align-items:center;gap:9px;font-size:7.6pt;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:#c3cadf;margin-bottom:11px}
+.mock__t i{display:block;width:20px;height:4px;border-radius:99px;background:#ff5a1f}
+.mock__row{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.mock__box{width:12px;height:12px;border-radius:3px;border:1.6px solid #ff5a1f;flex:0 0 12px}
+.mock__box--on{background:#ff5a1f;position:relative}
+.mock__box--on:after{content:'';position:absolute;left:3.4px;top:1.2px;width:3.4px;height:6.4px;
+  border:solid #fff;border-width:0 1.7px 1.7px 0;transform:rotate(42deg)}
+.mock__line{height:5px;border-radius:99px;background:#39436f}
+.grid-deco{position:absolute;right:-16mm;bottom:46mm;width:96mm;height:72mm;z-index:2;
+  background-image:linear-gradient(rgba(255,90,31,.5) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,90,31,.5) 1px,transparent 1px);
+  background-size:24mm 12mm;border-top:1px solid rgba(255,90,31,.5);border-left:1px solid rgba(255,90,31,.5)}
+.grid-deco:after{content:'';position:absolute;left:24mm;top:12mm;width:12mm;height:6mm;background:rgba(255,90,31,.4)}
+.cover__foot{position:absolute;left:18mm;right:18mm;bottom:16mm;display:flex;justify-content:space-between;
+  border-top:1px solid rgba(255,255,255,.14);padding-top:12px;font-size:8.8pt;color:#9aa3c4;z-index:3}
+
+/* ——— светлые страницы ——— */
+.eyebrow{font-size:8.6pt;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#ff5a1f;margin-bottom:7px}
+.h-page{font-size:20pt;margin-bottom:6mm}
+.card{display:flex;gap:12px;background:#f6f7fb;border:1px solid #e9ebf2;border-radius:11px;
+  padding:8.5px 14px;margin-bottom:4px;page-break-inside:avoid}
+.card__num{flex:0 0 21px;height:21px;border-radius:6px;background:#ff5a1f;color:#fff;font-weight:800;
+  font-size:9.6pt;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.card h3{font-size:10.6pt;margin-bottom:2px}
+.card p{font-size:8.8pt;line-height:1.42;color:#3d4356}
+.callout{background:#f6f7fb;border-left:3px solid #ff5a1f;border-radius:0 10px 10px 0;padding:11px 15px;
+  font-size:8.9pt;line-height:1.5;color:#3d4356;margin-top:8px}
+.callout b{color:#11163a}
+
+.check{list-style:none;margin:0;padding:0}
+.check li{display:flex;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px dashed #e2e5ee;
+  font-size:10pt;page-break-inside:avoid}
+.check li:last-child{border-bottom:0}
+.box{flex:0 0 15px;width:15px;height:15px;border:1.8px solid #ff5a1f;border-radius:4px;margin-top:1px}
+
+.runfoot{position:absolute;left:18mm;right:18mm;bottom:14mm;display:flex;justify-content:space-between;
+  border-top:1px solid #e9ebf2;padding-top:10px;font-size:8.4pt;color:#9aa1b4}
+
+/* ——— финальная страница ——— */
+.final h1{margin-top:22mm;font-size:26pt;color:#fff;max-width:130mm}
+.final h1 span{display:block}
+.final__lead{margin-top:8mm;font-size:11pt;line-height:1.62;color:#c3cadf;max-width:118mm}
+.contact{margin-top:11mm;background:#1b2450;border:1px solid #2c3768;border-radius:16px;padding:20px 24px;max-width:150mm}
+.contact__row{display:flex;gap:10px;font-size:10.4pt;margin-bottom:7px;color:#e8ebf6}
+.contact__row b{color:#ff5a1f;font-weight:800;min-width:52px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{background:#ff5a1f;color:#fff;border-radius:99px;padding:11px 22px;font-size:10pt;font-weight:800;text-decoration:none}
+.btn--ghost{background:transparent;border:1.4px solid #ff5a1f;color:#ff5a1f;padding:10px 18px;font-size:9.4pt}
+.final__foot{position:absolute;left:18mm;right:18mm;bottom:16mm;border-top:1px solid rgba(255,255,255,.14);
+  padding-top:12px;font-size:8.4pt;color:#8d96b8;z-index:3}
 </style></head><body>
 
-<div class="cover">
-  <div>
-    <div class="cover__top"><div class="brand"><span class="brand__dot"></span>сфера</div></div>
-    <h1>%s</h1>
-    <p class="cover__sub">%s</p>
-    <div class="cover__badges"><span class="badge">%d шагов</span><span class="badge">Чек-лист из %d пунктов</span><span class="badge">Коммерческие объекты</span></div>
-    <p class="cover__meta">%s</p>
-    <div class="toc"><p class="toc__title">Что внутри</p><div class="toc__cols"><ol class="toc__list">%s</ol></div></div>
+<div class="page dark cover">
+  %(brand)s
+  <span class="badge">%(badge)s</span>
+  <h1>%(t1)s<span class="acc">%(t2)s</span><span class="acc">%(t3)s</span></h1>
+  <p class="cover__lead">%(lead)s</p>
+  <div class="grid-deco"></div>
+  <div class="mock">
+    <div class="mock__t"><i></i>План РНС</div>
+    <div class="mock__row"><span class="mock__box mock__box--on"></span><span class="mock__line" style="width:78%%"></span></div>
+    <div class="mock__row"><span class="mock__box mock__box--on"></span><span class="mock__line" style="width:66%%"></span></div>
+    <div class="mock__row"><span class="mock__box mock__box--on"></span><span class="mock__line" style="width:72%%"></span></div>
+    <div class="mock__row"><span class="mock__box"></span><span class="mock__line" style="width:58%%"></span></div>
+    <div class="mock__row"><span class="mock__box"></span><span class="mock__line" style="width:70%%"></span></div>
   </div>
-  <div class="cover__foot">
-    <div><b>Инженерно-проектное бюро «Сфера»</b>Проектирование коммерческой недвижимости и получение РНС под ключ</div>
-    <div><b>+7 (910) 531-95-08</b>проектирование-под-ключ.рф</div>
-  </div>
+  <div class="cover__foot"><span>Инженерно-проектное бюро «Сфера» · 1500+ проектов с 2014</span><span>%(site)s</span></div>
 </div>
 
-<div class="intro">%s</div>
-<div class="sec-title">Порядок получения РНС</div>
-%s
-%s
-%s
-<div class="contacts">
-  <span>+7 (910) 531-95-08</span><span>sfera.eng@yandex.ru</span>
-  <a href="https://проектирование-под-ключ.рф/">проектирование-под-ключ.рф</a>
+<div class="page">
+  <p class="eyebrow">%(steps_eyebrow)s</p>
+  <h2 class="h-page">%(steps_title)s</h2>
+  %(steps)s
+  %(note)s
+  %(foot_steps)s
 </div>
-</body></html>""" % (
-        font_face, family, INK, ORANGE, INK, ORANGE, INK, ORANGE, ORANGE_D, ORANGE, ORANGE_D, INK, ORANGE, ORANGE,
-        ORANGE, ORANGE, ORANGE, ORANGE, INK, ORANGE,
-        html.escape(meta.get('title', '')), html.escape(meta.get('subtitle', '')),
-        len(steps), len(re.findall(r'^- ', check['body'], flags=re.M)) if check else 0,
-        html.escape(meta.get('edition', '')),
-        ''.join('<li>%s</li>' % html.escape(x['title']) for x in steps) +
-        '<li class="toc__check">Чек-лист готовности к подаче</li>',
-        blocks(intro['body']) if intro else '', steps_html, check_html, outro_html)
+
+<div class="page">
+  <p class="eyebrow">%(check_eyebrow)s</p>
+  <h2 class="h-page">%(check_title)s</h2>
+  <ul class="check">%(check)s</ul>
+  %(checknote)s
+  %(foot_check)s
+</div>
+
+<div class="page dark final">
+  %(brand)s
+  <h1>%(f1)s<span>%(f2)s</span></h1>
+  <p class="final__lead">%(flead)s</p>
+  <div class="contact">
+    <div class="contact__row"><b>Тел:</b><span>%(phone)s</span></div>
+    <div class="contact__row"><b>Сайт:</b><span>%(site)s</span></div>
+    <div class="contact__row"><b>Почта:</b><span>%(email)s</span></div>
+    <div class="btns">
+      <a class="btn" href="https://%(site)s/">Бесплатно проверить ваш участок →</a>
+      <a class="btn btn--ghost" href="https://t.me/Sferaproekt">Написать в Telegram</a>
+    </div>
+  </div>
+  <div class="final__foot">%(disc)s</div>
+</div>
+</body></html>""" % {
+        'face': face, 'family': family, 'brand': brand,
+        'badge': m('badge'), 't1': m('title_1'), 't2': m('title_2'), 't3': m('title_3'),
+        'lead': m('lead'), 'site': m('site'), 'phone': m('phone'), 'email': m('email'),
+        'steps_eyebrow': m('steps_eyebrow'), 'steps_title': m('steps_title'), 'steps': steps_html,
+        'note': note_html, 'foot_steps': runfoot('Порядок'),
+        'check_eyebrow': m('check_eyebrow'), 'check_title': m('check_title'),
+        'check': check_html, 'checknote': checknote_html, 'foot_check': runfoot('Чек-лист'),
+        'f1': m('final_title_1'), 'f2': m('final_title_2'), 'flead': m('final_lead'),
+        'disc': m('disclaimer'),
+    }
 
 
 def main():
     if not os.path.exists(SRC):
         sys.exit('Нет исходника: ' + SRC)
     meta, sections = parse(open(SRC, encoding='utf-8').read())
-    page = build_html(meta, sections, font_data_uri())
-
     os.makedirs(OUT_DIR, exist_ok=True)
     html_path = os.path.join(OUT_DIR, 'plan-rns.html')
     pdf_path = os.path.join(OUT_DIR, 'plan-rns.pdf')
     with open(html_path, 'w', encoding='utf-8') as fh:
-        fh.write(page)
-
+        fh.write(build(meta, sections))
     subprocess.run([CHROME, '--headless', '--disable-gpu', '--no-sandbox',
                     '--no-pdf-header-footer', '--print-to-pdf=' + pdf_path,
                     '--virtual-time-budget=8000', 'file://' + html_path],
