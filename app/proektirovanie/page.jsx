@@ -1,0 +1,91 @@
+import fs from 'fs';
+import path from 'path';
+import { renderHeader, renderFooter, breadcrumbJsonLd, TYPES_CONTACT } from '../../lib/getBlocks';
+
+const DOMAIN = 'https://проектирование-под-ключ.рф/';
+const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const part = (n) => fs.readFileSync(path.join(process.cwd(), 'content', n), 'utf8');
+const readJSON = (n) => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', 'parts', n), 'utf8'));
+
+// Направления проектирования. У готовых страниц указан href, остальные пока
+// ведут на форму заявки — по мере готовности просто добавляем ссылку.
+const TYPES = [
+  { t: 'Магазин', href: '/proektirovanie/magazina/', img: '/assets/types/magazin.webp?v=3', g1: '#3a47ff', g2: '#7c4dff', d: 'Торговые здания и павильоны: планировка зала, зона разгрузки, витрины, пожарные и санитарные требования.' },
+  { t: 'Склад и логистика', img: '/assets/types/sklad.webp?v=3', g1: '#ff7a18', g2: '#ff5a1f', d: 'Складские и логистические комплексы: стеллажное хранение, пожаротушение, доки и подъездные пути.' },
+  { t: 'Производство', img: '/assets/types/proizvodstvo.webp?v=3', g1: '#11c2a7', g2: '#2b36ff', d: 'Производственные здания: технологический раздел, нагрузки от оборудования, санитарно-защитная зона.' },
+  { t: 'Автосервис', img: '/assets/types/avtoservis.webp?v=3', g1: '#e8480f', g2: '#7c4dff', d: 'Автосервисы, автосалоны и объекты дорожного сервиса: посты, подъёмники, очистные сооружения.' },
+  { t: 'Административное здание', img: '/assets/types/admin.webp?v=3', g1: '#2b36ff', g2: '#11163a', d: 'Офисно-административные центры: гибкие планировки, инженерия, входные группы и парковка.' },
+  { t: 'Отель', img: '/assets/types/otel.webp?v=3', g1: '#ff5a1f', g2: '#2b36ff', d: 'Гостиницы и отели: номерной фонд, зоны обслуживания, требования пожарной безопасности и доступности.' }
+];
+
+export const metadata = {
+  title: 'Проектирование коммерческих объектов под ключ — направления и цены · Сфера',
+  description: 'Проектирование коммерческой недвижимости под ключ по направлениям: магазины, склады, производственные здания, автосервисы, административные центры и отели. Полный цикл — от анализа участка до получения разрешения на строительство. Срок — от 15 дней.',
+  keywords: 'проектирование коммерческих объектов, проектирование под ключ, проектирование магазина, проектирование склада, проектирование производственного здания, проектирование автосервиса, проектирование административного здания, проектирование гостиницы',
+  alternates: { canonical: '/proektirovanie/' },
+  openGraph: {
+    type: 'website', locale: 'ru_RU', url: '/proektirovanie/', siteName: 'СФЕРА',
+    title: 'Проектирование коммерческих объектов под ключ — Сфера',
+    description: 'Направления проектирования: магазины, склады, производства, автосервисы, административные здания и отели. Полный цикл до получения РНС.',
+    images: ['/og.png?v=2']
+  },
+  twitter: { card: 'summary_large_image', images: ['/og.png?v=2'] }
+};
+
+export default function DesignHubPage() {
+  const cards = TYPES.map((x) => {
+    const media = `<div class="type-card__photo" style="--g1:${x.g1};--g2:${x.g2}"><img decoding="async" src="${x.img}" alt="Проектирование: ${esc(x.t)}" width="1280" height="720" loading="lazy" onerror="this.style.display='none'" /></div>
+        <div class="type-card__body"><h2>${esc(x.t)}</h2><p>${esc(x.d)}</p></div>
+        <span class="type-card__arrow">→</span>`;
+    return x.href
+      ? `<a class="type-card" href="${x.href}" aria-label="Проектирование: ${esc(x.t)}">${media}</a>`
+      : `<article class="type-card" data-lead-open data-lead-title="${esc(x.t)} — проектирование под ключ" data-lead-sub="Оставьте заявку — перезвоним за 15 минут и бесплатно проконсультируем" role="button" tabindex="0" aria-label="Оставить заявку: ${esc(x.t)}">${media}</article>`;
+  }).join('');
+
+  const main = `<main>
+    <section class="section page-head"><div class="container">
+      <nav class="breadcrumbs"><a href="/">Главная</a> — Проектирование</nav>
+      <h1 class="h2">Проектирование коммерческих объектов под ключ</h1>
+      <p class="section__desc">Полный цикл по каждому направлению: анализ участка и ГПЗУ, изыскания, технические условия, проектная и рабочая документация, согласования и <a href="/razreshenie-na-stroitelstvo/">получение разрешения на строительство</a>. Выберите тип объекта — расскажем, что входит в проект, сколько это занимает и от чего зависит стоимость.</p>
+    </div></section>
+
+    <section class="section" style="padding-top:0"><div class="container">
+      <div class="types">${cards}</div>
+      <div class="types__cta">
+        <div class="types__cta-main">
+          <p>Вашего объекта нет в списке? — <b>расскажите о нём, подберём решение</b></p>
+          <form class="types__form form" data-form="design-hub">
+            <label class="field"><input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required /></label>
+            <button type="submit" class="btn btn--orange">Получить консультацию</button>
+            <p class="form__note form__note--full">Нажимая кнопку, вы соглашаетесь с <a href="/politika-konfidencialnosti/" target="_blank" rel="noopener">политикой конфиденциальности</a> и <a href="/soglasie-na-obrabotku-personalnyh-dannyh/" target="_blank" rel="noopener">обработкой персональных данных</a>.</p>
+          </form>
+        </div>
+        ${TYPES_CONTACT}
+      </div>
+    </div></section>
+
+    <section class="section seo"><div class="container">
+      <h2 class="seo__title">Что входит в проектирование под ключ</h2>
+      <p>«Сфера» ведёт объект от идеи до ввода в эксплуатацию: проверяем участок и ВРИ, получаем <a href="/articles/gpzu-gradostroitelnyy-plan/">ГПЗУ</a>, организуем <a href="/articles/inzhenernye-izyskaniya/">инженерные изыскания</a> и <a href="/articles/tehnicheskie-usloviya-na-podklyuchenie/">технические условия</a>, разрабатываем проектную и рабочую документацию, проходим <a href="/articles/ekspertiza-proektnoy-dokumentacii/">экспертизу</a> и согласования, получаем разрешение и сопровождаем стройку до <a href="/articles/razreshenie-na-vvod-v-ekspluataciyu/">ввода объекта в эксплуатацию</a>.</p>
+      <p>Реализованные объекты — в разделе <a href="/proekty/">проекты и кейсы</a>. Как устроен процесс, разбираем в <a href="/articles/">полезных статьях</a>.</p>
+    </div></section>
+  </main>`;
+
+  const jsonld =
+    '<script type="application/ld+json">' + JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'CollectionPage', '@id': DOMAIN + 'proektirovanie/',
+      name: metadata.title, description: metadata.description, url: DOMAIN + 'proektirovanie/', inLanguage: 'ru-RU'
+    }) + '</script>' +
+    '<script type="application/ld+json">' + JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'ItemList', numberOfItems: TYPES.length,
+      itemListElement: TYPES.map((x, i) => ({
+        '@type': 'ListItem', position: i + 1, name: 'Проектирование: ' + x.t,
+        url: DOMAIN.replace(/\/$/, '') + (x.href || '/proektirovanie/')
+      }))
+    }) + '</script>' +
+    breadcrumbJsonLd([{ name: 'Главная', path: '/' }, { name: 'Проектирование', path: '/proektirovanie/' }]);
+
+  const html = renderHeader(readJSON('header.json')) + main + part('_leadmodal.html') +
+    renderFooter(readJSON('footer.json')) + '<div class="toast" id="toast"></div>' + jsonld;
+  return <div dangerouslySetInnerHTML={{ __html: html }} />;
+}
