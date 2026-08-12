@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Генератор креативов для Дзена: обложка статьи и иллюстрации внутрь текста.
+Генератор креативов для внешних площадок: обложка статьи и иллюстрации внутрь.
 
-Описание креативов — content/dzen/creatives.json, тексты статей рядом в .md.
-На выходе PNG в build/dzen/: обложки 1280×720, внутренние картинки 1200×675.
+Описание креативов — content/<площадка>/creatives.json, тексты рядом в .md.
+На выходе PNG в build/<площадка>/: обложки 1280×720, картинки 1200×675.
 
-Запуск:  python3 scripts/gen-dzen-creatives.py
+Запуск:  python3 scripts/gen-dzen-creatives.py [dzen|vc]
 Зависимости: playwright + Chromium; шрифт Manrope из сборки Next.js
              (out/_next/static/media/*.woff2), поэтому сначала `npm run build`.
 """
@@ -21,8 +21,9 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, 'content', 'dzen', 'creatives.json')
-OUT = os.path.join(ROOT, 'build', 'dzen')
+PLATFORM = sys.argv[1] if len(sys.argv) > 1 else 'dzen'
+SRC = os.path.join(ROOT, 'content', PLATFORM, 'creatives.json')
+OUT = os.path.join(ROOT, 'build', PLATFORM)
 CHROME = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'
 LOGO = os.path.join(ROOT, 'public', 'assets', 'logo-mark.png')
 
@@ -151,6 +152,14 @@ h2{font-size:38px;line-height:1.14;font-weight:800;color:#11163a;margin-bottom:2
   display:flex;align-items:center;justify-content:center}
 .step__t{font-size:20px;font-weight:700;color:#11163a;line-height:1.25}
 
+/* цифры */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;flex:1;align-content:center}
+.stat{background:#fff;border:1px solid #e6e9f2;border-radius:16px;padding:22px 26px}
+.stat b{display:block;font-size:38px;font-weight:800;color:#ff5a1f;line-height:1.05;letter-spacing:-.02em}
+.stat span{display:block;margin-top:6px;font-size:17px;color:#4a5064;line-height:1.3}
+.statnote{margin-top:16px;background:#fff;border-left:3px solid #ff5a1f;border-radius:0 12px 12px 0;
+  padding:14px 18px;font-size:17px;color:#3d4356;line-height:1.4}
+
 /* сравнение */
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;flex:1}
 .col{border-radius:16px;padding:22px 24px;border:1px solid #e6e9f2;background:#fff}
@@ -193,6 +202,12 @@ def inside_html(x):
             '<div class="step"><span class="step__n">%d</span><span class="step__t">%s</span></div>'
             % (i, E(t)) for i, t in enumerate(x['items'], 1))
         body = '<div class="slide">%s<div class="steps">%s</div>%s</div>' % (head, steps, mark)
+
+    elif x['type'] == 'stats':
+        cards = ''.join('<div class="stat"><b>%s</b><span>%s</span></div>' % (E(v), E(t))
+                        for v, t in x['items'])
+        note = ('<div class="statnote">%s</div>' % E(x['note'])) if x.get('note') else ''
+        body = '<div class="slide">%s<div class="stats">%s</div>%s%s</div>' % (head, cards, note, mark)
 
     elif x['type'] == 'compare':
         col = lambda c, cls, ico: (
