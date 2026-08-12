@@ -152,6 +152,48 @@ h2{font-size:38px;line-height:1.14;font-weight:800;color:#11163a;margin-bottom:2
   display:flex;align-items:center;justify-content:center}
 .step__t{font-size:20px;font-weight:700;color:#11163a;line-height:1.25}
 
+/* таймлайн: этапы со сроками */
+.tl{display:flex;flex-direction:column;gap:0;flex:1;justify-content:center;padding-left:8px}
+.tl__row{display:flex;gap:18px;align-items:flex-start;position:relative;padding:0 0 20px 34px}
+.tl__row:last-child{padding-bottom:0}
+.tl__row:before{content:'';position:absolute;left:11px;top:24px;bottom:0;width:2px;background:#e2e5ee}
+.tl__row:last-child:before{display:none}
+.tl__dot{position:absolute;left:0;top:4px;width:24px;height:24px;border-radius:50%;background:#ff5a1f;
+  color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.tl__t{font-size:20px;font-weight:800;color:#11163a;line-height:1.2}
+.tl__d{font-size:16px;color:#4a5064;line-height:1.4;margin-top:2px}
+.tl__when{margin-left:auto;flex:0 0 auto;background:#fff;border:1px solid #e6e9f2;border-radius:99px;
+  padding:5px 14px;font-size:14.5px;font-weight:800;color:#ff5a1f;white-space:nowrap}
+
+/* матрица: можно / нельзя */
+.mx{display:flex;flex-direction:column;gap:8px;flex:1;justify-content:center}
+.mx__row{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid #e6e9f2;
+  border-radius:13px;padding:13px 18px}
+.mx__t{font-size:19px;font-weight:700;color:#11163a;flex:1}
+.mx__v{flex:0 0 34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:800;color:#fff}
+.mx__v--no{background:#e8480f}
+.mx__v--yes{background:#177245}
+.mx__note{font-size:15px;color:#6b7280;flex:0 0 auto;max-width:280px;text-align:right;line-height:1.3}
+
+/* пропорции */
+.bars{display:flex;flex-direction:column;gap:26px;flex:1;justify-content:center}
+.bar__h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+.bar__t{font-size:20px;font-weight:800;color:#11163a}
+.bar__v{font-size:20px;font-weight:800;color:#ff5a1f}
+.bar__track{height:26px;background:#eceef4;border-radius:99px;overflow:hidden}
+.bar__fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff7a44,#ff5a1f)}
+.bar__fill--ink{background:linear-gradient(90deg,#39436f,#11163a)}
+.bar__d{font-size:15.5px;color:#5c6374;margin-top:7px;line-height:1.35}
+
+/* пары: где что смотреть */
+.pairs{display:flex;flex-direction:column;gap:9px;flex:1;justify-content:center}
+.pair{display:flex;align-items:center;gap:0;background:#fff;border:1px solid #e6e9f2;border-radius:13px;overflow:hidden}
+.pair__l{flex:0 0 40%;background:#11163a;color:#fff;padding:14px 18px;font-size:18px;font-weight:800;align-self:stretch;
+  display:flex;align-items:center}
+.pair__arr{flex:0 0 34px;text-align:center;color:#ff5a1f;font-size:20px;font-weight:800}
+.pair__r{padding:13px 18px;font-size:17px;color:#3d4356;line-height:1.35}
+
 /* цифры */
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;flex:1;align-content:center}
 .stat{background:#fff;border:1px solid #e6e9f2;border-radius:16px;padding:22px 26px}
@@ -202,6 +244,37 @@ def inside_html(x):
             '<div class="step"><span class="step__n">%d</span><span class="step__t">%s</span></div>'
             % (i, E(t)) for i, t in enumerate(x['items'], 1))
         body = '<div class="slide">%s<div class="steps">%s</div>%s</div>' % (head, steps, mark)
+
+    elif x['type'] == 'timeline':
+        rowsh = ''.join(
+            '<div class="tl__row"><span class="tl__dot">%d</span><div><div class="tl__t">%s</div>'
+            '<div class="tl__d">%s</div></div><span class="tl__when">%s</span></div>'
+            % (i, E(t), E(d), E(w)) for i, (t, d, w) in enumerate(x['items'], 1))
+        body = '<div class="slide">%s<div class="tl">%s</div>%s</div>' % (head, rowsh, mark)
+
+    elif x['type'] == 'matrix':
+        rowsh = ''.join(
+            '<div class="mx__row"><span class="mx__v mx__v--%s">%s</span><span class="mx__t">%s</span>'
+            '<span class="mx__note">%s</span></div>'
+            % ('yes' if ok else 'no', '✓' if ok else '✕', E(t), E(n))
+            for t, ok, n in x['items'])
+        body = '<div class="slide">%s<div class="mx">%s</div>%s</div>' % (head, rowsh, mark)
+
+    elif x['type'] == 'bars':
+        rowsh = ''.join(
+            '<div class="bar"><div class="bar__h"><span class="bar__t">%s</span>'
+            '<span class="bar__v">%s</span></div><div class="bar__track">'
+            '<span class="bar__fill%s" style="width:%s%%"></span></div>'
+            '<div class="bar__d">%s</div></div>'
+            % (E(t), E(v), '' if i == 0 else ' bar__fill--ink', w, E(d))
+            for i, (t, v, w, d) in enumerate(x['items']))
+        body = '<div class="slide">%s<div class="bars">%s</div>%s</div>' % (head, rowsh, mark)
+
+    elif x['type'] == 'pairs':
+        rowsh = ''.join(
+            '<div class="pair"><span class="pair__l">%s</span><span class="pair__arr">→</span>'
+            '<span class="pair__r">%s</span></div>' % (E(l), E(r)) for l, r in x['items'])
+        body = '<div class="slide">%s<div class="pairs">%s</div>%s</div>' % (head, rowsh, mark)
 
     elif x['type'] == 'stats':
         cards = ''.join('<div class="stat"><b>%s</b><span>%s</span></div>' % (E(v), E(t))
