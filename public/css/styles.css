@@ -19,7 +19,7 @@
 
   --radius: 18px;
   --radius-sm: 12px;
-  --container: 1600px;
+  --container: 1760px;
   --shadow: 0 20px 50px -22px rgba(20, 24, 60, .28);
   --shadow-sm: 0 8px 24px -12px rgba(20, 24, 60, .25);
   --ease: cubic-bezier(.22, .61, .36, 1);
@@ -84,7 +84,7 @@ ul { list-style: none; }
 }
 .header__inner {
   display: flex; align-items: center; gap: 16px;
-  max-width: 1380px; margin: 0 auto; height: 60px;
+  max-width: 1600px; margin: 0 auto; height: 60px;
   padding: 0 12px 0 24px;
   background: rgba(255,255,255,.85); backdrop-filter: blur(16px);
   border: 1px solid var(--line); border-radius: 18px;
@@ -1026,6 +1026,13 @@ select:focus-visible,
   .nav, .header__contacts { display: none; }
   .burger { display: flex; }
   .header__cta { margin-left: auto; }
+}
+
+/* Планшеты: четыре колонки подвала не помещаются и распирают страницу */
+@media (max-width: 900px) {
+  .footer__inner { grid-template-columns: 1fr 1fr; gap: 18px 24px; }
+  .footer__reqs { columns: 1; }
+  .footer__col a, .footer__col span { overflow-wrap: anywhere; }
 }
 
 @media (max-width: 860px) {
