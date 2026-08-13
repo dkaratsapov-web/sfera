@@ -63,7 +63,7 @@ const FAQ = [
 ];
 
 const TYPES = [
-  { t: 'Магазин', href: '/proektirovanie/magazina/', img: '/assets/types/magazin.webp?v=3', g1: '#3a47ff', g2: '#7c4dff', d: 'Получим РНС для торгового здания — от анализа участка до разрешения.' },
+  { t: 'Магазин', href: '/razreshenie-na-stroitelstvo/magazina/', img: '/assets/types/magazin.webp?v=3', g1: '#3a47ff', g2: '#7c4dff', d: 'Получим РНС для торгового здания — от анализа участка до разрешения.' },
   { t: 'Склад', href: '/razreshenie-na-stroitelstvo/sklada/', img: '/assets/types/sklad.webp?v=3', g1: '#ff7a18', g2: '#ff5a1f', d: 'РНС для складов и логистических комплексов с учётом норм хранения.' },
   { t: 'Производство', href: '/proektirovanie/proizvodstva/', img: '/assets/types/proizvodstvo.webp?v=3', g1: '#11c2a7', g2: '#2b36ff', d: 'Разрешение на строительство производственных объектов любой сложности.' },
   { t: 'Автосервис', href: '/proektirovanie/avtoservisa/', img: '/assets/types/avtoservis.webp?v=3', g1: '#e8480f', g2: '#7c4dff', d: 'РНС для автосервисов, автосалонов и объектов дорожного сервиса.' },
