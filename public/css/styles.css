@@ -465,7 +465,7 @@ a.project:hover .project__more { text-decoration: underline; }
 .case-check li { position: relative; padding-left: 26px; font-size: 14.8px; line-height: 1.5; color: var(--text); }
 .case-check li::before { content: '✓'; position: absolute; left: 0; top: 0; color: var(--orange); font-weight: 800; }
 .case-gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 20px; }
-.case-gallery img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
+.case-gallery img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
 
 /* ============ TELEGRAM / MAX ============ */
 .tg { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; }
