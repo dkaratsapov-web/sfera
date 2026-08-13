@@ -90,7 +90,7 @@ export default function KlinPage() {
     `<details class="faq__item"><summary>${q.q}<i></i></summary><div class="faq__a">${q.a}</div></details>`).join('');
 
   const main = `<main>
-    <section class="hero" id="lead">
+    <section class="hero hero--split" id="lead">
       <div class="hero__grid-bg" aria-hidden="true"></div>
       <div class="container">
         <nav class="breadcrumbs"><a href="/">Главная</a> — <a href="/razreshenie-na-stroitelstvo/">Разрешение на строительство</a> — в Клину</nav>
@@ -105,8 +105,8 @@ export default function KlinPage() {
               <li>Срок — от <b>15 дней</b>, сопровождение до получения РНС</li>
             </ul>
           </div>
+          ${leadForm('klin-hero', 'Бесплатная консультация по РНС в Клину', 'Перезвоним за 15 минут и оценим ваш участок')}
         </div>
-        ${leadForm('klin-hero', 'Бесплатная консультация по РНС в Клину', 'Перезвоним за 15 минут и оценим ваш участок')}
       </div>
     </section>
 
