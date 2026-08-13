@@ -36,8 +36,8 @@ const TYPES = [
   { t: 'Склад и логистика', href: '/proektirovanie/sklada/', img: '/assets/types/sklad.webp?v=3', g1: '#ff7a18', g2: '#ff5a1f', d: 'Разрешение на строительство складских и логистических комплексов.' },
   { t: 'Производство', href: '/proektirovanie/proizvodstva/', img: '/assets/types/proizvodstvo.webp?v=3', g1: '#11c2a7', g2: '#2b36ff', d: 'РНС для производственных объектов в округе Истра.' },
   { t: 'Автосервис', href: '/proektirovanie/avtoservisa/', img: '/assets/types/avtoservis.webp?v=3', g1: '#e8480f', g2: '#7c4dff', d: 'РНС для автосервисов и объектов дорожного сервиса.' },
-  { t: 'Административное здание', img: '/assets/types/admin.webp?v=3', g1: '#2b36ff', g2: '#11163a', d: 'Разрешение на строительство офисно-административных зданий.' },
-  { t: 'Отель', img: '/assets/types/otel.webp?v=3', g1: '#ff5a1f', g2: '#2b36ff', d: 'РНС для гостиниц и отелей — проект и согласования под ключ.' }
+  { t: 'Административное здание', href: '/proektirovanie/administrativnogo-zdaniya/', img: '/assets/types/admin.webp?v=3', g1: '#2b36ff', g2: '#11163a', d: 'Разрешение на строительство офисно-административных зданий.' },
+  { t: 'Отель', href: '/proektirovanie/otelya/', img: '/assets/types/otel.webp?v=3', g1: '#ff5a1f', g2: '#2b36ff', d: 'РНС для гостиниц и отелей — проект и согласования под ключ.' }
 ];
 
 function typesCards() {

@@ -22,6 +22,8 @@ export default function sitemap() {
     { url: DOMAIN + '/proektirovanie/sklada/', lastModified: today, changeFrequency: 'monthly', priority: 0.8 },
     { url: DOMAIN + '/proektirovanie/proizvodstva/', lastModified: today, changeFrequency: 'monthly', priority: 0.8 },
     { url: DOMAIN + '/proektirovanie/avtoservisa/', lastModified: today, changeFrequency: 'monthly', priority: 0.8 },
+    { url: DOMAIN + '/proektirovanie/administrativnogo-zdaniya/', lastModified: today, changeFrequency: 'monthly', priority: 0.8 },
+    { url: DOMAIN + '/proektirovanie/otelya/', lastModified: today, changeFrequency: 'monthly', priority: 0.8 },
     { url: DOMAIN + '/politika-konfidencialnosti/', lastModified: today, changeFrequency: 'yearly', priority: 0.2 },
     { url: DOMAIN + '/soglasie-na-obrabotku-personalnyh-dannyh/', lastModified: today, changeFrequency: 'yearly', priority: 0.2 },
     // Опорные статьи (первые по порядку) получают больший приоритет
