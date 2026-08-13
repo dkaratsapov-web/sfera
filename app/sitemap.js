@@ -14,6 +14,7 @@ export default function sitemap() {
     { url: DOMAIN + '/razreshenie-na-stroitelstvo/v-kolyubakino/', lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
     { url: DOMAIN + '/razreshenie-na-stroitelstvo/v-lyubertsah/', lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
     { url: DOMAIN + '/razreshenie-na-stroitelstvo/v-kashine/', lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
+    { url: DOMAIN + '/razreshenie-na-stroitelstvo/v-solnechnogorske/', lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
     { url: DOMAIN + '/articles/', lastModified: today, changeFrequency: 'weekly', priority: 0.8 },
     { url: DOMAIN + '/proekty/', lastModified: today, changeFrequency: 'monthly', priority: 0.8 },
     { url: DOMAIN + '/proektirovanie/', lastModified: today, changeFrequency: 'monthly', priority: 0.9 },

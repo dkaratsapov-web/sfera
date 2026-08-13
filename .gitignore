@@ -28,3 +28,4 @@ lead.config.php
 # Секреты ботов (лежат ВНЕ репозитория, на сервере)
 bot.config.php
 **/bot.config.php
+__pycache__/
