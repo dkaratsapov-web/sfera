@@ -105,7 +105,7 @@ ul { list-style: none; }
   .footer__inner { grid-template-columns: 1fr; }
 }
 
-.nav { display: flex; align-items: center; gap: 18px; margin-left: 6px; margin-right: auto; }
+.nav { display: flex; align-items: center; flex: 1 1 auto; justify-content: space-evenly; gap: clamp(14px, 1.6vw, 30px); margin-left: clamp(8px, 1.4vw, 26px); margin-right: clamp(8px, 1.4vw, 26px); }
 .nav a { font-size: 14.5px; font-weight: 600; color: var(--text); position: relative; padding: 4px 0; white-space: nowrap; }
 .nav a::after { content: ''; position: absolute; left: 0; bottom: -2px; width: 0; height: 2px; background: var(--orange); transition: width .25s var(--ease); }
 .nav a:hover { color: var(--indigo); }
@@ -854,6 +854,18 @@ select:focus-visible,
 .header__dzen i svg { width: 100%; height: 100%; display: block; }
 .header__dzen:hover { background: var(--indigo); color: #fff; transform: translateY(-1px); }
 .nav.is-open .nav__dzen { color: var(--indigo); }
+/* Ноутбуки: содержимое шапки перестаёт помещаться — ужимаем отступы и кегль */
+@media (max-width: 1400px) {
+  .header__inner { gap: 10px; padding: 0 10px 0 18px; }
+  .nav { gap: 12px; margin-left: 10px; margin-right: 10px; }
+  .nav a { font-size: 13.5px; }
+  .nav a.nav__cta { padding: 6px 11px; }
+  .header__articles { font-size: 13.5px; padding: 7px 13px; }
+  .header__phone { font-size: 15.5px; }
+  .header__hours { font-size: 11px; }
+  .header__cta { padding: 9px 15px; font-size: 13px; }
+}
+
 /* на средних экранах в шапке остаётся только знак Дзена */
 @media (max-width: 1330px) { .header__dzen span { display: none; } .header__dzen { padding: 0 10px; width: 36px; justify-content: center; } }
 
