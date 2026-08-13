@@ -51,5 +51,6 @@ jobs:
           set net:timeout 25;
           set net:persist-retries 5;
           open -u \"$FTP_USER\",\"$FTP_PASS\" \"$FTP_HOST\";
+          mirror -R --no-perms --parallel=1 --ignore-time --verbose ./out/css/ /css/;
           mirror -R --no-perms --parallel=1 --ignore-time --exclude '^cgi-bin/' --verbose ./out/ /;
           "
