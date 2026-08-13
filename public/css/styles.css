@@ -357,7 +357,7 @@ ul { list-style: none; }
 
 /* ============ SERVICES ============ */
 .services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-.service { display: block; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 30px 28px; transition: transform .25s var(--ease), box-shadow .25s, border-color .25s; position: relative; }
+.service { display: block; cursor: pointer; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 30px 28px; transition: transform .25s var(--ease), box-shadow .25s, border-color .25s; position: relative; }
 .service:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: transparent; }
 .service__num { font-family: var(--display); font-size: 14px; font-weight: 700; color: var(--orange); letter-spacing: .05em; }
 .service h3 { font-family: var(--display); font-size: 21px; font-weight: 600; margin: 14px 0 10px; }
