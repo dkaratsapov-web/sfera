@@ -81,7 +81,11 @@ export default function RootLayout({ children }) {
           })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=110089691', 'ym');
           ym(110089691, 'init', {webvisor:true, clickmap:true, ecommerce:"dataLayer", accurateTrackBounce:true, trackLinks:true});
         ` }} />
-        <noscript><div><img src="https://mc.yandex.ru/watch/110089691" style={{ position: 'absolute', left: '-9999px' }} alt="" /></div></noscript>
+        {/* Пиксель для посетителей без JS. Разметка вставляется строкой намеренно:
+            для <img> в JSX React добавляет в <head> <link rel="preload" as="image">,
+            браузер дёргает /watch/ ещё до загрузки счётчика — без referrer и меток,
+            и Метрика записывает такие визиты в источник «Не определено». */}
+        <noscript dangerouslySetInnerHTML={{ __html: '<div><img src="https://mc.yandex.ru/watch/110089691" style="position:absolute; left:-9999px;" alt="" /></div>' }} />
         {/* Трекинг подписок (tgtrack), привязан к счётчику Яндекс.Метрики 110089691 */}
         <script src="https://api.tgtrack.ru/API/landing_script/v1/?linkID=91cff79432f29c&type=ya&counterID=110089691" type="text/javascript" defer></script>
         <script src="https://max.tgtrack.ru/API/landing_script/v1/?linkID=6f86e856a9bfd&type=ya&counterID=110089691" type="text/javascript" defer></script>
