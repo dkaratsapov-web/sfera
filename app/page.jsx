@@ -29,7 +29,7 @@ function extraJsonLd() {
     image: DOMAIN + 'og.png?v=2',
     description: 'Проектирование объектов коммерческой недвижимости под ключ, получение разрешения на строительство (РНС), рабочая документация и сопровождение.',
     areaServed: ['Москва', 'Московская область', 'Россия'],
-    sameAs: ['https://t.me/proektsfera'],
+    sameAs: ['https://t.me/proektsfera', 'https://dzen.ru/sfera_tver'],
     knowsAbout: ['проектирование коммерческой недвижимости', 'разрешение на строительство', 'проектная документация', 'ГПЗУ', 'согласование строительства'],
     openingHoursSpecification: {
       '@type': 'OpeningHoursSpecification',
