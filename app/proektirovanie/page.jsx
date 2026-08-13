@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { renderHeader, renderFooter, breadcrumbJsonLd, TYPES_CONTACT } from '../../lib/getBlocks';
+import { renderHeader, renderFooter, breadcrumbJsonLd, orgJsonLd, TYPES_CONTACT } from '../../lib/getBlocks';
 
 const DOMAIN = 'https://проектирование-под-ключ.рф/';
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -83,6 +83,7 @@ export default function DesignHubPage() {
         url: DOMAIN.replace(/\/$/, '') + (x.href || '/proektirovanie/')
       }))
     }) + '</script>' +
+    orgJsonLd() +
     breadcrumbJsonLd([{ name: 'Главная', path: '/' }, { name: 'Проектирование', path: '/proektirovanie/' }]);
 
   const html = renderHeader(readJSON('header.json')) + main + part('_leadmodal.html') +

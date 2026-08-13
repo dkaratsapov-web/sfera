@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { renderHeader, renderFooter, breadcrumbJsonLd } from '../../lib/getBlocks';
+import { renderHeader, renderFooter, breadcrumbJsonLd, orgJsonLd } from '../../lib/getBlocks';
 import { renderCasesHTML, getAllCases } from '../../lib/getCases';
 
 const DOMAIN = 'https://проектирование-под-ключ.рф/';
@@ -70,6 +70,7 @@ export default function ProjectsPage() {
         url: DOMAIN.replace(/\/$/, '') + (c.page || '/proekty/')
       }))
     }) + '</script>' +
+    orgJsonLd() +
     breadcrumbJsonLd([{ name: 'Главная', path: '/' }, { name: 'Реализованные проекты', path: '/proekty/' }]);
 
   const html = renderHeader(readJSON('header.json')) + main + part('_leadmodal.html') +
