@@ -29,7 +29,18 @@ function extraJsonLd() {
     image: DOMAIN + 'og.png?v=2',
     description: 'Проектирование объектов коммерческой недвижимости под ключ, получение разрешения на строительство (РНС), рабочая документация и сопровождение.',
     areaServed: ['Москва', 'Московская область', 'Россия'],
-    sameAs: ['https://t.me/proektsfera', 'https://dzen.ru/sfera_tver'],
+    sameAs: ['https://t.me/ProektSfera', 'https://dzen.ru/sfera_tver', 'https://max.ru/join/j13ka_jgcGihHoYc5Y40kgrVJoskLXqreTKbJA2M5J4'],
+    telephone: '+7 (910) 531-95-08',
+    priceRange: '$$',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'ул. Лидии Базановой, д. 20, оф. 4',
+      addressLocality: 'Тверь',
+      addressRegion: 'Тверская область',
+      postalCode: '170100',
+      addressCountry: 'RU'
+    },
+    parentOrganization: { '@id': DOMAIN + '#organization' },
     knowsAbout: ['проектирование коммерческой недвижимости', 'разрешение на строительство', 'проектная документация', 'ГПЗУ', 'согласование строительства'],
     openingHoursSpecification: {
       '@type': 'OpeningHoursSpecification',
