@@ -3,7 +3,8 @@ import { objectTypeMeta, renderObjectTypePage } from '../../../lib/objectTypePag
 const CFG = {
   path: 'proektirovanie/administrativnogo-zdaniya/',
   formPrefix: 'office',
-  crumb: 'Административное здание',
+  crumb: 'Здания',
+  crumbFull: 'Проектирование административного здания',
   serviceType: 'Проектирование административных и офисных зданий',
 
   metaTitle: 'Проектирование административного здания под ключ — проект офисного центра с получением РНС · Сфера',
@@ -101,7 +102,7 @@ const CFG = {
   seoTitle: 'Проектирование административных и офисных зданий под ключ',
   seoText: [
     'Инженерно-проектное бюро «Сфера» проектирует административные объекты полного цикла: офисные здания и бизнес-центры, административно-бытовые корпуса при производстве, здания управления и обслуживания. Работаем по Москве, Московской, Тверской и другим областям — от анализа участка и <a href="/articles/gpzu-gradostroitelnyy-plan/">ГПЗУ</a> до <a href="/razreshenie-na-stroitelstvo/">получения разрешения на строительство</a> и ввода объекта в эксплуатацию.',
-    'Полезные материалы по теме: <a href="/articles/proektirovanie-kommercheskoy-nedvizhimosti/">этапы проектирования коммерческой недвижимости</a>, <a href="/articles/analiz-zemelnogo-uchastka/">анализ земельного участка перед строительством</a>, <a href="/articles/ekspertiza-proektnoy-dokumentacii/">экспертиза проектной документации</a> и <a href="/articles/kak-poluchit-razreshenie-na-stroitelstvo/">пошаговая инструкция по получению РНС</a>. Смотрите также <a href="/proektirovanie/">другие направления проектирования</a>.'
+    'Полезные материалы по теме: <a href="/articles/proektirovanie-kommercheskoy-nedvizhimosti/">этапы проектирования коммерческой недвижимости</a>, <a href="/articles/analiz-zemelnogo-uchastka/">анализ земельного участка перед строительством</a>, <a href="/articles/ekspertiza-proektnoy-dokumentacii/">экспертиза проектной документации</a> и <a href="/articles/kak-poluchit-razreshenie-na-stroitelstvo/">пошаговая инструкция по получению РНС</a>.'
   ],
   seoTags: [
     'проектирование административного здания', 'проект офисного здания', 'проектирование бизнес-центра',

@@ -3,7 +3,8 @@ import { objectTypeMeta, renderObjectTypePage } from '../../../lib/objectTypePag
 const CFG = {
   path: 'proektirovanie/sklada/',
   formPrefix: 'warehouse',
-  crumb: 'Склад',
+  crumb: 'Склада',
+  crumbFull: 'Проектирование склада',
   serviceType: 'Проектирование складов и логистических комплексов',
 
   metaTitle: 'Проектирование склада под ключ — проект складского здания с получением РНС · Сфера',
@@ -101,7 +102,7 @@ const CFG = {
   seoTitle: 'Проектирование складов и логистических комплексов под ключ',
   seoText: [
     'Инженерно-проектное бюро «Сфера» проектирует складские объекты полного цикла: отапливаемые и холодные склады, логистические комплексы, склады при производстве, ангары и здания с мезонином. Работаем по Москве, Московской, Тверской и другим областям — от анализа участка и <a href="/articles/gpzu-gradostroitelnyy-plan/">ГПЗУ</a> до <a href="/razreshenie-na-stroitelstvo/">получения разрешения на строительство</a> и ввода объекта в эксплуатацию.',
-    'Полезные материалы по теме: <a href="/articles/proektirovanie-kommercheskoy-nedvizhimosti/">этапы проектирования коммерческой недвижимости</a>, <a href="/articles/analiz-zemelnogo-uchastka/">анализ земельного участка перед строительством</a>, <a href="/articles/inzhenernye-izyskaniya/">инженерные изыскания</a> и <a href="/articles/kak-poluchit-razreshenie-na-stroitelstvo/">пошаговая инструкция по получению РНС</a>. Смотрите также <a href="/proektirovanie/proizvodstva/">проектирование производства</a> и <a href="/proektirovanie/">другие направления</a>.'
+    'Полезные материалы по теме: <a href="/articles/proektirovanie-kommercheskoy-nedvizhimosti/">этапы проектирования коммерческой недвижимости</a>, <a href="/articles/analiz-zemelnogo-uchastka/">анализ земельного участка перед строительством</a>, <a href="/articles/inzhenernye-izyskaniya/">инженерные изыскания</a> и <a href="/articles/kak-poluchit-razreshenie-na-stroitelstvo/">пошаговая инструкция по получению РНС</a>.'
   ],
   seoTags: [
     'проектирование склада', 'проект складского здания', 'проектирование логистического комплекса',

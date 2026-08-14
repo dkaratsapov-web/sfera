@@ -3,7 +3,8 @@ import { objectTypeMeta, renderObjectTypePage } from '../../../lib/objectTypePag
 const CFG = {
   path: 'proektirovanie/proizvodstva/',
   formPrefix: 'factory',
-  crumb: 'Производство',
+  crumb: 'Производства',
+  crumbFull: 'Проектирование производства',
   serviceType: 'Проектирование производственных зданий и цехов',
 
   metaTitle: 'Проектирование производственного здания под ключ — проект цеха с получением РНС · Сфера',
@@ -101,7 +102,7 @@ const CFG = {
   seoTitle: 'Проектирование производственных зданий и цехов под ключ',
   seoText: [
     'Инженерно-проектное бюро «Сфера» проектирует производственные объекты полного цикла: цеха и производственные корпуса, производственно-складские здания, пищевые и деревообрабатывающие производства, участки сборки и вспомогательные здания промплощадок. Работаем по Москве, Московской, Тверской и другим областям — от анализа участка и <a href="/articles/gpzu-gradostroitelnyy-plan/">ГПЗУ</a> до <a href="/razreshenie-na-stroitelstvo/">получения разрешения на строительство</a> и ввода объекта в эксплуатацию.',
-    'Полезные материалы по теме: <a href="/articles/proektirovanie-kommercheskoy-nedvizhimosti/">этапы проектирования коммерческой недвижимости</a>, <a href="/articles/analiz-zemelnogo-uchastka/">анализ земельного участка перед строительством</a>, <a href="/articles/tehnicheskie-usloviya-na-podklyuchenie/">технические условия на подключение</a> и <a href="/articles/kak-poluchit-razreshenie-na-stroitelstvo/">пошаговая инструкция по получению РНС</a>. Смотрите также <a href="/proektirovanie/sklada/">проектирование склада</a> и <a href="/proektirovanie/">другие направления</a>.'
+    'Полезные материалы по теме: <a href="/articles/proektirovanie-kommercheskoy-nedvizhimosti/">этапы проектирования коммерческой недвижимости</a>, <a href="/articles/analiz-zemelnogo-uchastka/">анализ земельного участка перед строительством</a>, <a href="/articles/tehnicheskie-usloviya-na-podklyuchenie/">технические условия на подключение</a> и <a href="/articles/kak-poluchit-razreshenie-na-stroitelstvo/">пошаговая инструкция по получению РНС</a>.'
   ],
   seoTags: [
     'проектирование производственного здания', 'проект цеха', 'проектирование производства',

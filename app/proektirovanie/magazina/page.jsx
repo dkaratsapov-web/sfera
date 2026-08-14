@@ -3,7 +3,8 @@ import { objectTypeMeta, renderObjectTypePage } from '../../../lib/objectTypePag
 const CFG = {
   path: 'proektirovanie/magazina/',
   formPrefix: 'shop',
-  crumb: 'Магазин',
+  crumb: 'Магазина',
+  crumbFull: 'Проектирование магазина',
   serviceType: 'Проектирование магазинов и торговых объектов',
 
   metaTitle: 'Проектирование магазина под ключ — проект торгового объекта с получением РНС · Сфера',

@@ -3,7 +3,8 @@ import { objectTypeMeta, renderObjectTypePage } from '../../../lib/objectTypePag
 const CFG = {
   path: 'proektirovanie/avtoservisa/',
   formPrefix: 'service-station',
-  crumb: 'Автосервис',
+  crumb: 'Автосервиса',
+  crumbFull: 'Проектирование автосервиса',
   serviceType: 'Проектирование автосервисов и объектов дорожного сервиса',
 
   metaTitle: 'Проектирование автосервиса под ключ — проект СТО и автомойки с получением РНС · Сфера',
@@ -101,7 +102,7 @@ const CFG = {
   seoTitle: 'Проектирование автосервисов, СТО и автомоек под ключ',
   seoText: [
     'Инженерно-проектное бюро «Сфера» проектирует объекты автомобильного сервиса полного цикла: СТО и автосервисы, автомойки, шиномонтаж, автосалоны и придорожные комплексы. Работаем по Москве, Московской, Тверской и другим областям — от анализа участка и <a href="/articles/gpzu-gradostroitelnyy-plan/">ГПЗУ</a> до <a href="/razreshenie-na-stroitelstvo/">получения разрешения на строительство</a> и ввода объекта в эксплуатацию.',
-    'Полезные материалы по теме: <a href="/articles/proektirovanie-kommercheskoy-nedvizhimosti/">этапы проектирования коммерческой недвижимости</a>, <a href="/articles/analiz-zemelnogo-uchastka/">анализ земельного участка перед строительством</a>, <a href="/articles/tehnicheskie-usloviya-na-podklyuchenie/">технические условия на подключение</a> и <a href="/articles/kak-poluchit-razreshenie-na-stroitelstvo/">пошаговая инструкция по получению РНС</a>. Смотрите также <a href="/proektirovanie/">другие направления проектирования</a>.'
+    'Полезные материалы по теме: <a href="/articles/proektirovanie-kommercheskoy-nedvizhimosti/">этапы проектирования коммерческой недвижимости</a>, <a href="/articles/analiz-zemelnogo-uchastka/">анализ земельного участка перед строительством</a>, <a href="/articles/tehnicheskie-usloviya-na-podklyuchenie/">технические условия на подключение</a> и <a href="/articles/kak-poluchit-razreshenie-na-stroitelstvo/">пошаговая инструкция по получению РНС</a>.'
   ],
   seoTags: [
     'проектирование автосервиса', 'проект СТО', 'проектирование автомойки',

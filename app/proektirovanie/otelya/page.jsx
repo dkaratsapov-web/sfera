@@ -3,7 +3,8 @@ import { objectTypeMeta, renderObjectTypePage } from '../../../lib/objectTypePag
 const CFG = {
   path: 'proektirovanie/otelya/',
   formPrefix: 'hotel',
-  crumb: 'Отель',
+  crumb: 'Отеля',
+  crumbFull: 'Проектирование отеля',
   serviceType: 'Проектирование гостиниц и отелей',
 
   metaTitle: 'Проектирование отеля под ключ — проект гостиницы с получением РНС · Сфера',
@@ -101,7 +102,7 @@ const CFG = {
   seoTitle: 'Проектирование гостиниц и отелей под ключ',
   seoText: [
     'Инженерно-проектное бюро «Сфера» проектирует объекты размещения полного цикла: городские и загородные отели, мини-гостиницы, апарт-форматы и гостиничные корпуса при базах отдыха. Работаем по Москве, Московской, Тверской и другим областям — от анализа участка и <a href="/articles/gpzu-gradostroitelnyy-plan/">ГПЗУ</a> до <a href="/razreshenie-na-stroitelstvo/">получения разрешения на строительство</a> и ввода объекта в эксплуатацию.',
-    'Полезные материалы по теме: <a href="/articles/proektirovanie-kommercheskoy-nedvizhimosti/">этапы проектирования коммерческой недвижимости</a>, <a href="/articles/analiz-zemelnogo-uchastka/">анализ земельного участка перед строительством</a>, <a href="/articles/razreshenie-na-vvod-v-ekspluataciyu/">разрешение на ввод в эксплуатацию</a> и <a href="/articles/kak-poluchit-razreshenie-na-stroitelstvo/">пошаговая инструкция по получению РНС</a>. Смотрите также <a href="/proektirovanie/">другие направления проектирования</a>.'
+    'Полезные материалы по теме: <a href="/articles/proektirovanie-kommercheskoy-nedvizhimosti/">этапы проектирования коммерческой недвижимости</a>, <a href="/articles/analiz-zemelnogo-uchastka/">анализ земельного участка перед строительством</a>, <a href="/articles/razreshenie-na-vvod-v-ekspluataciyu/">разрешение на ввод в эксплуатацию</a> и <a href="/articles/kak-poluchit-razreshenie-na-stroitelstvo/">пошаговая инструкция по получению РНС</a>.'
   ],
   seoTags: [
     'проектирование отеля', 'проект гостиницы', 'проектирование мини-отеля',

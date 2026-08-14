@@ -86,7 +86,7 @@ export default function ContactsPage() {
       <div class="section__head section__head--light"><h2 class="h2">С чем к нам обращаются</h2><p class="section__desc">Если не уверены, ваш ли это случай — позвоните, подскажем бесплатно.</p></div>
       <div class="stages">
         <div class="stage"><span class="stage__num">1</span><h3>Проверить участок до покупки</h3><p>Скажем, что на нём можно построить и какие ограничения всплывут. <a href="/articles/analiz-zemelnogo-uchastka/">Как это устроено</a>.</p></div>
-        <div class="stage"><span class="stage__num">2</span><h3>Спроектировать объект</h3><p>Полный цикл по <a href="/proektirovanie/">шести направлениям</a> — от эскиза до рабочей документации.</p></div>
+        <div class="stage"><span class="stage__num">2</span><h3>Спроектировать объект</h3><p>Полный цикл по шести направлениям — от эскиза до рабочей документации.</p></div>
         <div class="stage"><span class="stage__num">3</span><h3>Получить разрешение</h3><p>Соберём комплект, подадим и отработаем замечания — <a href="/razreshenie-na-stroitelstvo/">получение РНС</a>.</p></div>
         <div class="stage"><span class="stage__num">4</span><h3>Узаконить построенное</h3><p>Приведём документы в соответствие с фактом и доведём до <a href="/articles/razreshenie-na-vvod-v-ekspluataciyu/">разрешения на ввод</a>.</p></div>
       </div>
