@@ -123,7 +123,7 @@ export default function IstraPage() {
           <p class="section__desc" style="margin-top:6px"><b>Задача.</b> Участок был приобретён с готовой проектной документацией, которая не соответствовала фактически построенному зданию.</p>
           <p class="section__desc"><b>Что сделали.</b> Проанализировали исходную документацию, переработали проект под фактическое исполнение, привели параметры в соответствие с ГПЗУ и сопроводили взаимодействие с надзором. <b>Результат:</b> получены разрешение на строительство и разрешение на ввод, объект введён в эксплуатацию без замечаний — заказчик получил полностью легализованный коммерческий объект.</p>
         </div>
-        <div class="audit__media"><img decoding="async" src="/assets/cases/c1/g1.webp" alt="Магазин в Истре — реализованный проект бюро «Сфера»" width="1000" height="667" loading="lazy" style="width:100%;border-radius:18px" /></div>
+        <div class="audit__media"><img decoding="async" src="/assets/cases/c1/g1.webp" alt="Магазин в Истре — реализованный проект бюро «Сфера»" width="900" height="630" loading="lazy" style="width:100%;height:auto;border-radius:18px" /><div class="case-gallery"><img decoding="async" src="/assets/cases/c1/preview.webp" alt="Магазин в Истре — фото объекта 2" width="900" height="630" loading="lazy" /></div></div>
       </div>
     </div></section>
 
