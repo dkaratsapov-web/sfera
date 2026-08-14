@@ -101,19 +101,8 @@ function leadForm(name, head, sub) {
 }
 
 export default function RnsPage() {
-  const baseHeader = readJSON('header.json');
   // Якоря навигации ведут на секции этой же страницы, а не на главную
-  const header = renderHeader({
-    ...baseHeader,
-    nav: [
-      { label: 'Получение РНС', href: '/razreshenie-na-stroitelstvo/', cta: true },
-      { label: 'Объекты', href: '#types' },
-      { label: 'Проекты', href: '#projects' },
-      { label: 'Вопросы', href: '#faq' },
-      { label: 'Контакты', href: '#contact' },
-      { label: 'Статьи', href: '/articles/', more: true }
-    ]
-  });
+  const header = renderHeader(readJSON('header.json'));
   const footer = renderFooter(readJSON('footer.json'));
   let system = readFile('system.html');
   system = system.replace('<!-- QUIZ:AUTO -->', renderQuiz());

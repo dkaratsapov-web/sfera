@@ -70,18 +70,7 @@ function leadForm(name, head, sub) {
 }
 
 export default function KlinPage() {
-  const baseHeader = readJSON('header.json');
-  const header = renderHeader({
-    ...baseHeader,
-    nav: [
-      { label: 'Получение РНС', href: '/razreshenie-na-stroitelstvo/', cta: true },
-      { label: 'Объекты', href: '#types' },
-      { label: 'Как получить', href: '#howto' },
-      { label: 'Вопросы', href: '#faq' },
-      { label: 'Контакты', href: '#contact' },
-      { label: 'Статьи', href: '/articles/', more: true }
-    ]
-  });
+  const header = renderHeader(readJSON('header.json'));
   const footer = renderFooter(readJSON('footer.json'));
   let system = readFile('system.html');
   system = system.replace('<!-- QUIZ:AUTO -->', renderQuiz());
