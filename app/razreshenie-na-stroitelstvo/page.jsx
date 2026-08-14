@@ -65,10 +65,10 @@ const FAQ = [
 const TYPES = [
   { t: 'Магазин', href: '/razreshenie-na-stroitelstvo/magazina/', img: '/assets/types/magazin.webp?v=3', g1: '#3a47ff', g2: '#7c4dff', d: 'Получим РНС для торгового здания — от анализа участка до разрешения.' },
   { t: 'Склад', href: '/razreshenie-na-stroitelstvo/sklada/', img: '/assets/types/sklad.webp?v=3', g1: '#ff7a18', g2: '#ff5a1f', d: 'РНС для складов и логистических комплексов с учётом норм хранения.' },
-  { t: 'Производство', href: '/proektirovanie/proizvodstva/', img: '/assets/types/proizvodstvo.webp?v=3', g1: '#11c2a7', g2: '#2b36ff', d: 'Разрешение на строительство производственных объектов любой сложности.' },
-  { t: 'Автосервис', href: '/proektirovanie/avtoservisa/', img: '/assets/types/avtoservis.webp?v=3', g1: '#e8480f', g2: '#7c4dff', d: 'РНС для автосервисов, автосалонов и объектов дорожного сервиса.' },
-  { t: 'Административное здание', href: '/proektirovanie/administrativnogo-zdaniya/', img: '/assets/types/admin.webp?v=3', g1: '#2b36ff', g2: '#11163a', d: 'Разрешение на строительство офисно-административных центров.' },
-  { t: 'Отель', href: '/proektirovanie/otelya/', img: '/assets/types/otel.webp?v=3', g1: '#ff5a1f', g2: '#2b36ff', d: 'РНС для гостиниц и отелей — проект и согласования под ключ.' }
+  { t: 'Производство', href: '/razreshenie-na-stroitelstvo/proizvodstva/', img: '/assets/types/proizvodstvo.webp?v=3', g1: '#11c2a7', g2: '#2b36ff', d: 'Разрешение на строительство производственных объектов любой сложности.' },
+  { t: 'Автосервис', href: '/razreshenie-na-stroitelstvo/avtoservisa/', img: '/assets/types/avtoservis.webp?v=3', g1: '#e8480f', g2: '#7c4dff', d: 'РНС для автосервисов, автосалонов и объектов дорожного сервиса.' },
+  { t: 'Административное здание', href: '/razreshenie-na-stroitelstvo/administrativnogo-zdaniya/', img: '/assets/types/admin.webp?v=3', g1: '#2b36ff', g2: '#11163a', d: 'Разрешение на строительство офисно-административных центров.' },
+  { t: 'Отель', href: '/razreshenie-na-stroitelstvo/otelya/', img: '/assets/types/otel.webp?v=3', g1: '#ff5a1f', g2: '#2b36ff', d: 'РНС для гостиниц и отелей — проект и согласования под ключ.' }
 ];
 
 function typesCards() {
