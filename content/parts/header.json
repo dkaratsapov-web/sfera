@@ -8,8 +8,8 @@
       "more": false
     },
     {
-      "label": "Проектирование",
-      "href": "/proektirovanie/",
+      "label": "Услуги",
+      "href": "/#services",
       "more": false
     },
     {
@@ -24,7 +24,7 @@
     },
     {
       "label": "Контакты",
-      "href": "/#contact",
+      "href": "/kontakty/",
       "more": false
     },
     {
