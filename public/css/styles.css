@@ -484,12 +484,12 @@ a.project:hover .project__more { text-decoration: underline; }
 .tg__ico { width: 50px; height: 50px; border-radius: 13px; border: 1px solid var(--line); display: grid; place-items: center; color: var(--indigo); flex-shrink: 0; }
 .tg__item h3 { font-family: var(--display); font-size: 20px; font-weight: 700; margin-bottom: 8px; line-height: 1.2; }
 .tg__item p { color: var(--muted); font-size: 15px; max-width: 580px; }
-/* Мокапы телефонов с экраном канала. Размер экрана задаётся font-size карточки:
-   всё внутри в em, поэтому телефон масштабируется целиком одной строкой. */
-.tg__channels { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: stretch; container-type: inline-size; }
+/* Мокапы телефонов со скриншотами каналов. Размер задаётся font-size
+   карточки: внутри всё в em, поэтому телефон масштабируется целиком. */
+.tg__channels { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; container-type: inline-size; }
 .tg-ch {
   --acc: var(--indigo); --acc-d: #1c25cc;
-  display: grid; grid-template-rows: 1fr auto; gap: 14px; justify-items: center;
+  display: grid; gap: 14px; justify-items: center;
   text-decoration: none; color: inherit; font-size: 11px;
   transition: transform .25s var(--ease);
 }
@@ -498,38 +498,12 @@ a.project:hover .project__more { text-decoration: underline; }
 .tg-ch--max { --acc: #6e5bff; --acc-d: #5341e0; }
 .tg-ch:hover { transform: translateY(-5px); }
 .tg-ch__phone {
-  position: relative; display: block; width: 100%; max-width: 22em; height: 100%; min-height: 33em;
+  position: relative; display: block; width: 100%; max-width: 22em;
   padding: .5em; border-radius: 3.2em; background: linear-gradient(165deg, #2b3040, #0b0d14 55%);
   box-shadow: var(--shadow), inset 0 0 0 1px rgba(255, 255, 255, .1);
 }
-.tg-ch__screen {
-  position: relative; display: grid; grid-template-rows: auto auto 1fr auto; height: 100%;
-  border-radius: 2.8em; overflow: hidden; background: #10121a; color: #fff;
-}
-.tg-ch__notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 7.5em; height: 1.5em; background: #0b0d14; border-radius: 0 0 1.1em 1.1em; z-index: 2; }
-.tg-ch__bar { display: grid; grid-template-columns: auto 1fr; gap: .8em; align-items: center; padding: 2.4em 1em .9em; background: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03)); border-bottom: 1px solid rgba(255, 255, 255, .08); }
-.tg-ch__ava { width: 2.9em; height: 2.9em; border-radius: 50%; display: grid; place-items: center; background: var(--orange); color: #fff; }
-.tg-ch__ava svg { width: 1.9em; height: 1.9em; }
-.tg-ch__who { display: grid; gap: .15em; min-width: 0; }
-.tg-ch__who b { font-size: 1.12em; font-weight: 700; line-height: 1.2; }
-.tg-ch__who i { font-style: normal; font-size: .95em; color: rgba(255, 255, 255, .5); }
-.tg-ch__pinned { display: grid; grid-template-columns: 1fr auto; gap: .7em; align-items: center; padding: .7em .9em; background: rgba(255, 255, 255, .05); border-bottom: 1px solid rgba(255, 255, 255, .07); }
-.tg-ch__pintext { display: grid; gap: .05em; min-width: 0; border-left: 2px solid var(--acc); padding-left: .6em; }
-/* обе строки закрепа — в одну линию с многоточием, как в самом мессенджере */
-.tg-ch__pintext i, .tg-ch__pintext b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tg-ch__pintext i { font-style: normal; font-size: .85em; color: var(--acc); }
-.tg-ch__pintext b { font-size: .98em; font-weight: 500; color: rgba(255, 255, 255, .85); }
-.tg-ch__pinbtn { font-size: .88em; font-weight: 600; color: #fff; background: var(--acc); border-radius: 99px; padding: .42em .8em; white-space: nowrap; }
-/* Пост длиннее экрана — низ уводим в затухание, как в настоящей ленте */
-.tg-ch__feed { position: relative; overflow: hidden; padding: .9em .9em 0; -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent); mask-image: linear-gradient(180deg, #000 72%, transparent); }
-.tg-ch__msg { display: grid; align-content: start; gap: .6em; background: rgba(255, 255, 255, .07); border-radius: 1.1em 1.1em 1.1em .35em; padding: .9em 1em; font-size: 1em; line-height: 1.42; color: rgba(255, 255, 255, .82); }
-.tg-ch__msg b { font-size: 1.05em; font-weight: 700; line-height: 1.3; color: #fff; }
-.tg-ch__list { display: grid; gap: .38em; }
-.tg-ch__list i { font-style: normal; position: relative; padding-left: 1.1em; }
-.tg-ch__list i::before { content: ''; position: absolute; left: 0; top: .5em; width: .5em; height: .5em; border-radius: .12em; background: rgba(255, 255, 255, .45); }
-.tg-ch__quote { border-left: 2px solid var(--orange); border-radius: .35em; background: rgba(255, 255, 255, .05); padding: .6em .8em; font-size: .95em; color: rgba(255, 255, 255, .72); }
-.tg-ch__join { display: flex; align-items: center; justify-content: center; gap: .55em; margin: .6em .9em 1.2em; padding: .95em; border-radius: 1em; background: var(--acc); font-size: 1.1em; font-weight: 700; color: #fff; }
-.tg-ch__join svg { width: 1.3em; height: 1.3em; }
+.tg-ch__screen { display: block; border-radius: 2.8em; overflow: hidden; background: #10121a; }
+.tg-ch__shot { display: block; width: 100%; height: auto; }
 .tg-ch__foot { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
 .tg-ch__qr { width: 52px; height: 52px; border-radius: 10px; border: 1px solid var(--line); background: #fff; padding: 3px; opacity: .75; transition: opacity .2s; }
 .tg-ch:hover .tg-ch__qr { opacity: 1; }
