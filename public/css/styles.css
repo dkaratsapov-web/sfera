@@ -484,12 +484,51 @@ a.project:hover .project__more { text-decoration: underline; }
 .tg__ico { width: 50px; height: 50px; border-radius: 13px; border: 1px solid var(--line); display: grid; place-items: center; color: var(--indigo); flex-shrink: 0; }
 .tg__item h3 { font-family: var(--display); font-size: 20px; font-weight: 700; margin-bottom: 8px; line-height: 1.2; }
 .tg__item p { color: var(--muted); font-size: 15px; max-width: 580px; }
-.tg__qr { display: flex; flex-direction: row; gap: 18px; align-items: flex-start; }
-.tg__card { flex: 1 1 0; min-width: 0; display: grid; gap: 10px; justify-items: center; transition: transform .2s var(--ease); }
-.tg__card:hover { transform: translateY(-3px); }
-.tg__qrbox { width: 100%; max-width: 230px; aspect-ratio: 1; background: #0a0b12; border-radius: 18px; display: grid; place-items: center; overflow: hidden; box-shadow: var(--shadow-sm); }
-.tg__qrbox img { width: 100%; height: 100%; object-fit: contain; padding: 14px; }
-.tg__label { font-weight: 700; font-size: 13.5px; color: var(--text); }
+/* Мокапы телефонов с экраном канала. Размер экрана задаётся font-size карточки:
+   всё внутри в em, поэтому телефон масштабируется целиком одной строкой. */
+.tg__channels { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: stretch; container-type: inline-size; }
+.tg-ch {
+  --acc: var(--indigo); --acc-d: #1c25cc;
+  display: grid; grid-template-rows: 1fr auto; gap: 14px; justify-items: center;
+  text-decoration: none; color: inherit; font-size: 11px;
+  transition: transform .25s var(--ease);
+}
+@supports (width: 1cqw) { .tg-ch { font-size: clamp(9.6px, 2.05cqw, 12.5px); } }
+.tg-ch--tg { --acc: #29a9eb; --acc-d: #1f8ec8; }
+.tg-ch--max { --acc: #6e5bff; --acc-d: #5341e0; }
+.tg-ch:hover { transform: translateY(-5px); }
+.tg-ch__phone {
+  position: relative; display: block; width: 100%; max-width: 22em; height: 100%; min-height: 33em;
+  padding: .5em; border-radius: 3.2em; background: linear-gradient(165deg, #2b3040, #0b0d14 55%);
+  box-shadow: var(--shadow), inset 0 0 0 1px rgba(255, 255, 255, .1);
+}
+.tg-ch__screen {
+  position: relative; display: grid; grid-template-rows: auto 1fr auto; height: 100%;
+  border-radius: 2.8em; overflow: hidden; background: #10121a; color: #fff;
+}
+.tg-ch__notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 7.5em; height: 1.5em; background: #0b0d14; border-radius: 0 0 1.1em 1.1em; z-index: 2; }
+.tg-ch__bar { display: grid; grid-template-columns: auto 1fr; gap: .8em; align-items: center; padding: 2.4em 1em .9em; background: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03)); border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.tg-ch__ava { width: 2.9em; height: 2.9em; border-radius: 50%; display: grid; place-items: center; background: var(--acc); color: #fff; }
+.tg-ch__ava svg { width: 1.9em; height: 1.9em; }
+.tg-ch__who { display: grid; gap: .15em; min-width: 0; }
+.tg-ch__who b { font-size: 1.12em; font-weight: 700; line-height: 1.2; }
+.tg-ch__who i { font-style: normal; font-size: .95em; color: rgba(255, 255, 255, .5); }
+.tg-ch__feed { display: grid; align-content: start; gap: .75em; padding: 1.1em 1em; }
+.tg-ch__post { display: block; background: rgba(255, 255, 255, .07); border-radius: 1.1em 1.1em 1.1em .35em; padding: .85em 1em; font-size: 1.05em; line-height: 1.4; color: rgba(255, 255, 255, .88); }
+.tg-ch__post--pin { display: grid; gap: .5em; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .12); }
+.tg-ch__pin { justify-self: start; font-size: .85em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--orange); }
+.tg-ch__post--pin b { font-size: 1.08em; font-weight: 700; line-height: 1.25; }
+.tg-ch__file { display: grid; grid-template-columns: auto 1fr; gap: .6em; align-items: center; font-size: .92em; color: rgba(255, 255, 255, .62); line-height: 1.3; }
+.tg-ch__file i { font-style: normal; font-weight: 800; font-size: .82em; letter-spacing: .04em; color: #fff; background: var(--orange); border-radius: .45em; padding: .35em .5em; }
+.tg-ch__join { display: flex; align-items: center; justify-content: center; gap: .55em; margin: 0 1em 1.3em; padding: .95em; border-radius: 1em; background: var(--acc); font-size: 1.1em; font-weight: 700; color: #fff; }
+.tg-ch__join svg { width: 1.3em; height: 1.3em; }
+.tg-ch__foot { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+.tg-ch__qr { width: 52px; height: 52px; border-radius: 10px; border: 1px solid var(--line); background: #fff; padding: 3px; opacity: .75; transition: opacity .2s; }
+.tg-ch:hover .tg-ch__qr { opacity: 1; }
+.tg-ch__meta { display: grid; }
+.tg-ch__meta b { font-size: 15px; font-weight: 700; color: var(--text); }
+.tg-ch__meta i { font-style: normal; font-size: 13px; color: var(--muted); }
+.tg-ch__meta em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--acc-d); }
 
 /* открытая форма в поп-апе кейса */
 .case-form { border-top: 1px solid var(--line); padding-top: 22px; }
@@ -1059,7 +1098,7 @@ select:focus-visible,
 
 @media (max-width: 860px) {
   .audit, .about, .team, .final, .tg { grid-template-columns: 1fr; gap: 36px; }
-  .tg__qr { grid-template-columns: 1fr 1fr; }
+  .tg__channels { max-width: 620px; }
   .about__map { height: 300px; }
   .quiz__contacts, .quiz__options--grid { grid-template-columns: 1fr; }
   .hero__form-bar { grid-template-columns: 1fr 1fr; align-items: stretch; }
@@ -1109,6 +1148,9 @@ select:focus-visible,
   .quiz-modal__dialog { padding: 22px 18px; }
   .case-modal__media { aspect-ratio: 16 / 10; }
   .case-modal__close { width: 38px; height: 38px; top: 12px; right: 12px; font-size: 22px; }
+  /* два телефона в ряд на узком экране нечитаемы — ставим друг под другом */
+  .tg__channels { grid-template-columns: 1fr; gap: 28px; justify-items: center; }
+  .tg-ch { font-size: 12px; width: 100%; max-width: 300px; }
 }
 
 /* Mobile nav drawer */
