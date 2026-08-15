@@ -864,7 +864,7 @@ select:focus-visible,
 .toast.is-show { transform: translate(-50%, 0); opacity: 1; visibility: visible; pointer-events: auto; }
 
 /* ============ Reveal animation ============ */
-.reveal { opacity: 0; transform: translateY(36px); transition: opacity .85s var(--ease), transform .85s var(--ease); }
+.reveal { opacity: 0; transform: translateY(22px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
 .reveal.is-in { opacity: 1; transform: none; }
 
 /* staggered card reveal — карточки появляются каскадом */
@@ -1203,3 +1203,77 @@ select:focus-visible,
   .cookie-banner__btn{width:100%}}
 
 .about__reestr { margin-top: 22px; display: inline-flex; }
+
+/* ============================================================
+   ДВИЖЕНИЕ: переходы, скролл, микровзаимодействия
+   Анимируются только transform и opacity — их браузер считает
+   на композиторе, вёрстка не пересчитывается. Всё современное
+   завёрнуто в @supports: где не поддерживается, страница просто
+   остаётся статичной, разметка и содержимое те же.
+   ============================================================ */
+
+/* ---------- Переход между страницами ---------- */
+/* Кроссфейд вместо белой вспышки при клике по внутренней ссылке. */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: vtFade .16s var(--ease) reverse both; }
+::view-transition-new(root) { animation: vtRise .28s var(--ease) both; }
+@keyframes vtFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vtRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+/* шапка одинакова на всех страницах — переносим её как есть, без мигания */
+.header { view-transition-name: site-header; }
+
+/* ---------- Полоса прочитанного в статье ---------- */
+/* Ведётся прокруткой документа, без JS и без единого кадра на CPU. */
+@supports (animation-timeline: scroll()) {
+  .article--single::before {
+    content: ''; position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 120;
+    background: linear-gradient(90deg, var(--indigo), var(--orange));
+    transform: scaleX(0); transform-origin: 0 50%;
+    animation: readProgress linear both;
+    animation-timeline: scroll(root block);
+  }
+  @keyframes readProgress { to { transform: scaleX(1); } }
+}
+
+/* ---------- Плавное раскрытие вопросов ---------- */
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords; }
+}
+@supports selector(::details-content) {
+  .faq__item::details-content {
+    block-size: 0; overflow: hidden;
+    transition: block-size .32s var(--ease), content-visibility .32s allow-discrete;
+  }
+  .faq__item[open]::details-content { block-size: auto; }
+}
+
+/* ---------- Блик по главной кнопке ---------- */
+.btn--orange { position: relative; overflow: hidden; }
+.btn--orange::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .35), transparent);
+  transform: translateX(0); pointer-events: none;
+}
+.btn--orange:hover::after { animation: btnSheen .65s var(--ease); }
+@keyframes btnSheen { to { transform: translateX(420%); } }
+
+/* ---------- Ссылки в тексте статьи ---------- */
+.article p a, .article li a {
+  text-underline-offset: 3px; text-decoration-thickness: 1px;
+  transition: text-decoration-thickness .18s, color .18s;
+}
+.article p a:hover, .article li a:hover { text-decoration-thickness: 2px; }
+
+/* ---------- Параллакс чертежа в первом экране ---------- */
+/* Сдвиг задаёт JS через две переменные; сама анимация — на композиторе. */
+/* Двигаем только сам чертёж: у подписей-чипов уже крутятся свои анимации
+   transform, и вторая декларация до них всё равно не дошла бы. */
+.hero--tilt .mockup__svg { transform: translate3d(var(--px, 0px), var(--py, 0px), 0); transition: transform .45s var(--ease); }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  .article--single::before { display: none; }
+  .faq__item::details-content { transition: none; }
+  .btn--orange:hover::after { animation: none; }
+  .hero--tilt .mockup__svg { transform: none; }
+}

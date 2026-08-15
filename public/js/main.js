@@ -588,4 +588,32 @@ var points = [
     window.addEventListener('pagehide', confirmOpen);
   })();
 
+  /* ---------- Параллакс чертежа в первом экране ---------- */
+  /* Только мышь и только если человек не просил убрать анимации.
+     Значение пишем в CSS-переменную раз в кадр — перерасчёта вёрстки нет. */
+  (function () {
+    var hero = document.querySelector('.hero');
+    var mock = hero && hero.querySelector('.hero__mockup');
+    if (!mock) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    hero.classList.add('hero--tilt');
+    var raf = 0, mx = 0, my = 0;
+    function apply() {
+      raf = 0;
+      mock.style.setProperty('--px', mx.toFixed(1) + 'px');
+      mock.style.setProperty('--py', my.toFixed(1) + 'px');
+    }
+    hero.addEventListener('mousemove', function (e) {
+      var r = hero.getBoundingClientRect();
+      mx = ((e.clientX - r.left) / r.width - .5) * 18;
+      my = ((e.clientY - r.top) / r.height - .5) * 14;
+      if (!raf) raf = requestAnimationFrame(apply);
+    }, { passive: true });
+    hero.addEventListener('mouseleave', function () {
+      mx = my = 0;
+      if (!raf) raf = requestAnimationFrame(apply);
+    });
+  })();
+
 })();
