@@ -571,9 +571,11 @@ a.project:hover .project__more { text-decoration: underline; }
 .audit { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; }
 /* В кейсе колонки разной высоты: фото с галереей всегда выше текста.
    Центрирование роняло текст на середину и оставляло дыру сверху —
-   здесь колонки начинаются с одной линии. */
+   здесь колонки начинаются с одной линии. Заголовок кейса живёт внутри
+   левой колонки, иначе рядом с ним оставалась пустая полоса во всю ширину. */
 .audit--case { align-items: stretch; }
 .audit--case .audit__list { margin-top: 0; }
+.section__head--inline { max-width: none; margin-bottom: 26px; }
 .audit .section__desc { color: var(--muted); }
 .block-prose { max-width: 920px; }
 .block-prose p { color: var(--muted); font-size: 16px; line-height: 1.7; margin-bottom: 14px; }
