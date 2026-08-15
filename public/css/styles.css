@@ -1186,8 +1186,14 @@ select:focus-visible,
 .cookie-banner__btn{flex:0 0 auto;background:linear-gradient(135deg,#ff7a18,#ff5a1f);color:#fff;border:0;
   padding:11px 26px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
 .cookie-banner__btn:hover{filter:brightness(1.06)}
-@media(max-width:560px){.cookie-banner{flex-direction:column;align-items:stretch;text-align:left}
-  .cookie-banner__btn{width:100%}}
+/* На узком экране раскладка становится колоночной, и flex-basis 420px из
+   .cookie-banner__text начинает работать по вертикали — плашка раздувалась
+   до 506 px, почти во весь экран. Здесь basis сбрасывается на содержимое. */
+@media(max-width:560px){
+  .cookie-banner{flex-direction:column;align-items:stretch;text-align:left;
+    left:10px;right:10px;bottom:10px;gap:10px;padding:12px 14px;border-radius:12px}
+  .cookie-banner__text{flex:0 1 auto;font-size:12.5px;line-height:1.45}
+  .cookie-banner__btn{width:100%;padding:10px 20px;font-size:13.5px}}
 
 .about__reestr { margin-top: 22px; display: inline-flex; }
 
