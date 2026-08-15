@@ -101,7 +101,7 @@ export default function IstraPage() {
 
     <section class="section section--mist" id="case"><div class="container">
       <div class="section__head"><h2 class="h2">Наш реализованный проект в Истре</h2><p class="section__desc">Магазин в сельском поселении Ядроминское, округ Истра — от корректировки проекта до ввода в эксплуатацию.</p></div>
-      <div class="audit">
+      <div class="audit audit--case">
         <div class="audit__info">
           <ul class="audit__list">
             <li><span>01</span> Объект: магазин (ОКС), нежилое здание</li>
