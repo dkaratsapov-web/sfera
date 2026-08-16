@@ -118,6 +118,7 @@ collections:
       - { label: "Идея", field: status, pattern: "Идея" }
       - { label: "В работе", field: status, pattern: "В работе" }
       - { label: "Готово к выходу", field: status, pattern: "Готово к выходу" }
+      - { label: "Запланировано", field: status, pattern: "Запланировано" }
       - { label: "Опубликовано", field: status, pattern: "Опубликовано" }
       - { label: "Дзен", field: platform, pattern: "Дзен" }
       - { label: "VC", field: platform, pattern: "VC" }
@@ -136,7 +137,7 @@ collections:
         name: "status"
         widget: "select"
         default: "Идея"
-        options: ["Идея", "В работе", "На согласовании", "Готово к выходу", "Опубликовано", "Отложено"]
+        options: ["Идея", "В работе", "На согласовании", "Готово к выходу", "Запланировано", "Опубликовано", "Отложено"]
       - { label: "Угол подачи", name: "angle", widget: "string", required: false, hint: "О чём и с какой стороны заходим. Напр.: история клиента + разбор ошибки с ВРИ" }
       - { label: "Ссылка на сайт (куда ведём читателя)", name: "target", widget: "string", required: false, hint: "Напр.: /articles/gpzu-gradostroitelnyy-plan/" }
       - { label: "Ссылка на публикацию", name: "url", widget: "string", required: false, hint: "Заполняется после выхода" }
