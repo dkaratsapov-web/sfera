@@ -6,7 +6,10 @@ status: "Опубликовано"
 angle: "боль + пошаговый выход"
 target: "/articles/legalizaciya-samostroya/"
 url: ""
-creatives: []
+creatives: 
+  - "/content/plan/media/dzen/04-postroil-bez-razresheniya-cover.webp"
+  - "/content/plan/media/dzen/04-postroil-bez-razresheniya-1.webp"
+  - "/content/plan/media/dzen/04-postroil-bez-razresheniya-2.webp"
 notes: "День 4 по плану docs/content-plan/02-dzen.md. Обложка: Построили / без разрешения. Плашка на обложке: Что делать. Теги: строительство, самострой, недвижимость, право, бизнес. Вышла 16.08. На 16.08.2026: показы 3, открытия 4, дочитывания 1, лайк 1"
 ---
 Здание стоит. Оно построено качественно, в нём можно работать. Но с точки зрения закона его как бы нет — потому что разрешения на строительство не получали.

@@ -6,7 +6,10 @@ status: "Готово к выходу"
 angle: "мнение"
 target: "/articles/soprovozhdenie-stroitelstva/"
 url: ""
-creatives: []
+creatives: 
+  - "/content/plan/media/vc/04-sroki-sryvayutsya-na-bumagah-cover.webp"
+  - "/content/plan/media/vc/04-sroki-sryvayutsya-na-bumagah-1.webp"
+  - "/content/plan/media/vc/04-sroki-sryvayutsya-na-bumagah-2.webp"
 notes: "День 4 по плану docs/content-plan/03-vc.md. Обложка: Сроки срываются / не на стройке. Плашка на обложке: Мнение. Теги: строительство, бизнес, управление проектами, недвижимость"
 ---
 Когда объект выбивается из графика, первым делом смотрят на подрядчика. Иногда справедливо. Но в коммерческом строительстве небольшого и среднего масштаба основная часть потерянного времени возникает до того, как на площадку заходит техника, — и после, когда она уже ушла.

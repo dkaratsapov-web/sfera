@@ -6,6 +6,8 @@ status: "Опубликовано"
 angle: "Разрешение на строительство"
 target: "/articles/razreshenie-na-stroitelstvo/"
 url: "/articles/razreshenie-na-stroitelstvo/"
-creatives: []
+creatives: 
+  - "/assets/articles/razreshenie-na-stroitelstvo.webp"
 notes: "Статья сайта, рубрика «Разрешение на строительство». Текст — content/articles/razreshenie-na-stroitelstvo.md, обложка — public/assets/articles/razreshenie-na-stroitelstvo.webp"
+source: "content/articles/razreshenie-na-stroitelstvo.md"
 ---

@@ -6,6 +6,8 @@ status: "Опубликовано"
 angle: "Анализ участка"
 target: "/articles/gpzu-gradostroitelnyy-plan/"
 url: "/articles/gpzu-gradostroitelnyy-plan/"
-creatives: []
+creatives: 
+  - "/assets/articles/gpzu-gradostroitelnyy-plan.webp"
 notes: "Статья сайта, рубрика «Анализ участка». Текст — content/articles/gpzu-gradostroitelnyy-plan.md, обложка — public/assets/articles/gpzu-gradostroitelnyy-plan.webp"
+source: "content/articles/gpzu-gradostroitelnyy-plan.md"
 ---

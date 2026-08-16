@@ -6,6 +6,8 @@ status: "Опубликовано"
 angle: "Анализ участка"
 target: "/articles/analiz-zemelnogo-uchastka/"
 url: "/articles/analiz-zemelnogo-uchastka/"
-creatives: []
+creatives: 
+  - "/assets/articles/analiz-zemelnogo-uchastka.webp"
 notes: "Статья сайта, рубрика «Анализ участка». Текст — content/articles/analiz-zemelnogo-uchastka.md, обложка — public/assets/articles/analiz-zemelnogo-uchastka.webp"
+source: "content/articles/analiz-zemelnogo-uchastka.md"
 ---

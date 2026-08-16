@@ -6,7 +6,10 @@ status: "Готово к выходу"
 angle: "практика"
 target: "/articles/proektirovanie-kommercheskoy-nedvizhimosti/"
 url: ""
-creatives: []
+creatives: 
+  - "/content/plan/media/vc/05-kak-vybrat-proektirovshchika-cover.webp"
+  - "/content/plan/media/vc/05-kak-vybrat-proektirovshchika-1.webp"
+  - "/content/plan/media/vc/05-kak-vybrat-proektirovshchika-2.webp"
 notes: "День 5 по плану docs/content-plan/03-vc.md. Обложка: Как выбрать / проектировщика. Плашка на обложке: Практика · 12 пунктов. Теги: строительство, бизнес, недвижимость, закупки, управление проектами"
 ---
 Коммерческие предложения проектных организаций сравнивают по цене — просто потому, что это единственная цифра, которую легко сопоставить. В результате выбирают предложение, где та же сумма покрывает вдвое меньший объём работ, а разница всплывает через месяц отдельными счетами.

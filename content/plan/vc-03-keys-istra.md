@@ -6,7 +6,10 @@ status: "Готово к выходу"
 angle: "кейс"
 target: "/articles/legalizaciya-samostroya/"
 url: ""
-creatives: []
+creatives: 
+  - "/content/plan/media/vc/03-keys-istra-cover.webp"
+  - "/content/plan/media/vc/03-keys-istra-1.webp"
+  - "/content/plan/media/vc/03-keys-istra-2.webp"
 notes: "День 3 по плану docs/content-plan/03-vc.md. Обложка: Купили магазин / с чужим проектом. Плашка на обложке: Кейс · Истра. Теги: недвижимость, кейсы, строительство, право, бизнес"
 ---
 Покупка коммерческого объекта «с документами» кажется безопасной сделкой. Здание есть, проект есть, продавец показывает папку. На практике папка и здание могут описывать разные объекты — и выясняется это уже после сделки.

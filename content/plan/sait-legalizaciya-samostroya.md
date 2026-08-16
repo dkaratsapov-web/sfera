@@ -6,6 +6,8 @@ status: "Опубликовано"
 angle: "Легализация"
 target: "/articles/legalizaciya-samostroya/"
 url: "/articles/legalizaciya-samostroya/"
-creatives: []
+creatives: 
+  - "/assets/articles/legalizaciya-samostroya.webp"
 notes: "Статья сайта, рубрика «Легализация». Текст — content/articles/legalizaciya-samostroya.md, обложка — public/assets/articles/legalizaciya-samostroya.webp"
+source: "content/articles/legalizaciya-samostroya.md"
 ---

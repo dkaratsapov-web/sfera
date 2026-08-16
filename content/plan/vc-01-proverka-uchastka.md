@@ -6,7 +6,10 @@ status: "Готово к выходу"
 angle: "разбор"
 target: "/articles/analiz-zemelnogo-uchastka/"
 url: ""
-creatives: []
+creatives: 
+  - "/content/plan/media/vc/01-proverka-uchastka-cover.webp"
+  - "/content/plan/media/vc/01-proverka-uchastka-1.webp"
+  - "/content/plan/media/vc/01-proverka-uchastka-2.webp"
 notes: "День 1 по плану docs/content-plan/03-vc.md. Обложка: Как проверить участок / до сделки. Плашка на обложке: Разбор · 6 шагов. Теги: недвижимость, строительство, инвестиции, бизнес, право"
 ---
 В нашей практике есть повторяющийся сценарий. Приходит клиент: участок куплен, деньги вложены, нужен проект. Смотрим документы — и выясняется, что задуманный объект на этой земле построить нельзя. Не «сложно», а нельзя: разрешение не выдадут по формальному основанию.

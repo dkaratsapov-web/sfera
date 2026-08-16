@@ -6,6 +6,8 @@ status: "Опубликовано"
 angle: "Разрешение на строительство"
 target: "/articles/kak-poluchit-razreshenie-na-stroitelstvo/"
 url: "/articles/kak-poluchit-razreshenie-na-stroitelstvo/"
-creatives: []
+creatives: 
+  - "/assets/articles/kak-poluchit-razreshenie-na-stroitelstvo.webp"
 notes: "Статья сайта, рубрика «Разрешение на строительство». Текст — content/articles/kak-poluchit-razreshenie-na-stroitelstvo.md, обложка — public/assets/articles/kak-poluchit-razreshenie-na-stroitelstvo.webp"
+source: "content/articles/kak-poluchit-razreshenie-na-stroitelstvo.md"
 ---

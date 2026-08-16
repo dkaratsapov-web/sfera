@@ -6,7 +6,10 @@ status: "Опубликовано"
 angle: "список из практики"
 target: "/articles/kak-poluchit-razreshenie-na-stroitelstvo/"
 url: ""
-creatives: []
+creatives: 
+  - "/content/plan/media/dzen/02-prichiny-otkaza-cover.webp"
+  - "/content/plan/media/dzen/02-prichiny-otkaza-1.webp"
+  - "/content/plan/media/dzen/02-prichiny-otkaza-2.webp"
 notes: "День 2 по плану docs/content-plan/02-dzen.md. Обложка: 7 причин отказа / в разрешении. Плашка на обложке: Из практики. Теги: строительство, разрешение на строительство, бизнес, недвижимость, стройка. Вышла 14.08. На 16.08.2026: показы 18, открытия 3, дочитывания 1, лайки 2"
 ---
 Отказ в выдаче разрешения на строительство почти никогда не связан со сложностью объекта. Склад на 5000 квадратов проходит с первого раза, а магазин на 300 возвращают трижды. Разница — в подготовке.

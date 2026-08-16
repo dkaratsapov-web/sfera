@@ -6,7 +6,10 @@ status: "Запланировано"
 angle: "деньги через три сценария"
 target: "/articles/inzhenernye-izyskaniya/"
 url: ""
-creatives: []
+creatives: 
+  - "/content/plan/media/dzen/05-ekonomiya-na-geologii-cover.webp"
+  - "/content/plan/media/dzen/05-ekonomiya-na-geologii-1.webp"
+  - "/content/plan/media/dzen/05-ekonomiya-na-geologii-2.webp"
 notes: "День 5 по плану docs/content-plan/02-dzen.md. Обложка: Сэкономили / на геологии. Плашка на обложке: Считаем деньги. Теги: строительство, стройка, бизнес, недвижимость, ремонт. Стоит в отложенных в студии Дзена на 17.08, 11:00"
 ---
 Инженерные изыскания — самая невидимая статья в смете. Никакого результата, который можно показать: несколько пробуренных скважин и папка с отчётом. На фоне стоимости здания сумма кажется мелочью, которую хочется сократить.

@@ -6,7 +6,10 @@ status: "Запланировано"
 angle: "развенчание мифа: капитальное и некапитальное"
 target: "/articles/razreshenie-na-stroitelstvo/"
 url: ""
-creatives: []
+creatives: 
+  - "/content/plan/media/dzen/06-bez-razresheniya-zakonno-cover.webp"
+  - "/content/plan/media/dzen/06-bez-razresheniya-zakonno-1.webp"
+  - "/content/plan/media/dzen/06-bez-razresheniya-zakonno-2.webp"
 notes: "День 6 по плану docs/content-plan/02-dzen.md. Обложка: Строить / без разрешения. Плашка на обложке: Разбираем миф. Теги: строительство, стройка, бизнес, недвижимость, закон. Стоит в отложенных в студии Дзена на 18.08, 11:00"
 ---
 «Без разрешения строить нельзя» — так обычно и говорят. Формулировка удобная, но неточная: закон прямо перечисляет случаи, когда разрешение не нужно. И это не лазейка, а нормальный порядок.

@@ -6,7 +6,10 @@ status: "Запланировано"
 angle: "базовое объяснение с примерами видов использования"
 target: "/articles/analiz-zemelnogo-uchastka/"
 url: ""
-creatives: []
+creatives: 
+  - "/content/plan/media/dzen/07-vri-uchastka-cover.webp"
+  - "/content/plan/media/dzen/07-vri-uchastka-1.webp"
+  - "/content/plan/media/dzen/07-vri-uchastka-2.webp"
 notes: "День 7 по плану docs/content-plan/02-dzen.md. Обложка: Земля ваша, / а стройка — нет. Плашка на обложке: Объясняем просто. Теги: недвижимость, земля, строительство, бизнес, закон. Стоит в отложенных в студии Дзена на 19.08, 11:00"
 ---
 Участок в собственности. Документы на руках, налог платится. Логика подсказывает: что хочу, то и строю.

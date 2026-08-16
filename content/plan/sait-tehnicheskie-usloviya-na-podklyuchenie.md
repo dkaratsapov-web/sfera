@@ -6,6 +6,8 @@ status: "Опубликовано"
 angle: "Проектирование"
 target: "/articles/tehnicheskie-usloviya-na-podklyuchenie/"
 url: "/articles/tehnicheskie-usloviya-na-podklyuchenie/"
-creatives: []
+creatives: 
+  - "/assets/articles/tehnicheskie-usloviya-na-podklyuchenie.webp"
 notes: "Статья сайта, рубрика «Проектирование». Текст — content/articles/tehnicheskie-usloviya-na-podklyuchenie.md, обложка — public/assets/articles/tehnicheskie-usloviya-na-podklyuchenie.webp"
+source: "content/articles/tehnicheskie-usloviya-na-podklyuchenie.md"
 ---

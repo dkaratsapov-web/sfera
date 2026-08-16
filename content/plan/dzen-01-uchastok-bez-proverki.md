@@ -6,7 +6,10 @@ status: "Опубликовано"
 angle: "история клиента + разбор ошибки с ВРИ"
 target: "/articles/analiz-zemelnogo-uchastka/"
 url: ""
-creatives: []
+creatives: 
+  - "/content/plan/media/dzen/01-uchastok-bez-proverki-cover.webp"
+  - "/content/plan/media/dzen/01-uchastok-bez-proverki-1.webp"
+  - "/content/plan/media/dzen/01-uchastok-bez-proverki-2.webp"
 notes: "День 1 по плану docs/content-plan/02-dzen.md. Обложка: Купил участок, / а строить нельзя. Плашка на обложке: Разбор ошибки. Теги: строительство, недвижимость, бизнес, право, стройка. Вышла 13.08. На 16.08.2026: показы 36, открытия 2, дочитывания 1, лайки 2"
 ---
 Клиент приходит с готовым решением: «Участок купил, деньги есть, нужен проект магазина. Быстро». Смотрим документы — и выясняется, что магазин на этой земле построить нельзя. Ни быстро, ни медленно.

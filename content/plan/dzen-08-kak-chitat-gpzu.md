@@ -6,7 +6,10 @@ status: "Запланировано"
 angle: "практикум по документу"
 target: "/articles/gpzu-gradostroitelnyy-plan/"
 url: ""
-creatives: []
+creatives: 
+  - "/content/plan/media/dzen/08-kak-chitat-gpzu-cover.webp"
+  - "/content/plan/media/dzen/08-kak-chitat-gpzu-1.webp"
+  - "/content/plan/media/dzen/08-kak-chitat-gpzu-2.webp"
 notes: "День 8 по плану docs/content-plan/02-dzen.md. Обложка: Как читать / градплан. Плашка на обложке: Практикум. Теги: строительство, недвижимость, бизнес, документы, стройка. Стоит в отложенных в студии Дзена на 20.08, 11:00"
 ---
 Градостроительный план участка — документ страниц на двадцать, из которых большинство заказчиков открывает только первую. А там как раз ничего интересного: реквизиты и кадастровый номер.

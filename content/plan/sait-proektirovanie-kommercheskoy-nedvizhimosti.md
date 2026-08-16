@@ -6,6 +6,8 @@ status: "Опубликовано"
 angle: "Проектирование"
 target: "/articles/proektirovanie-kommercheskoy-nedvizhimosti/"
 url: "/articles/proektirovanie-kommercheskoy-nedvizhimosti/"
-creatives: []
+creatives: 
+  - "/assets/articles/proektirovanie-kommercheskoy-nedvizhimosti.webp"
 notes: "Статья сайта, рубрика «Проектирование». Текст — content/articles/proektirovanie-kommercheskoy-nedvizhimosti.md, обложка — public/assets/articles/proektirovanie-kommercheskoy-nedvizhimosti.webp"
+source: "content/articles/proektirovanie-kommercheskoy-nedvizhimosti.md"
 ---

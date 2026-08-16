@@ -6,7 +6,10 @@ status: "Запланировано"
 angle: "разбор ценообразования без конкретных сумм"
 target: "/articles/proektirovanie-kommercheskoy-nedvizhimosti/"
 url: ""
-creatives: []
+creatives: 
+  - "/content/plan/media/dzen/09-skolko-stoit-proekt-cover.webp"
+  - "/content/plan/media/dzen/09-skolko-stoit-proekt-1.webp"
+  - "/content/plan/media/dzen/09-skolko-stoit-proekt-2.webp"
 notes: "День 9 по плану docs/content-plan/02-dzen.md. Обложка: Сколько стоит / проект здания. Плашка на обложке: Разбираем цену. Теги: строительство, бизнес, недвижимость, деньги, стройка. Стоит в отложенных в студии Дзена на 21.08, 11:00"
 ---
 «Сколько стоит проект?» — вопрос, на который честный ответ звучит скучно: зависит от объекта. Но зависимость не мистическая, у неё есть конкретные составляющие. Разберём, из чего складывается цена и почему два похожих здания стоят по-разному.

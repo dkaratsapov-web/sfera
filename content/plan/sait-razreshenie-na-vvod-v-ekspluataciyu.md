@@ -6,6 +6,8 @@ status: "Опубликовано"
 angle: "Сопровождение"
 target: "/articles/razreshenie-na-vvod-v-ekspluataciyu/"
 url: "/articles/razreshenie-na-vvod-v-ekspluataciyu/"
-creatives: []
+creatives: 
+  - "/assets/articles/razreshenie-na-vvod-v-ekspluataciyu.webp"
 notes: "Статья сайта, рубрика «Сопровождение». Текст — content/articles/razreshenie-na-vvod-v-ekspluataciyu.md, обложка — public/assets/articles/razreshenie-na-vvod-v-ekspluataciyu.webp"
+source: "content/articles/razreshenie-na-vvod-v-ekspluataciyu.md"
 ---

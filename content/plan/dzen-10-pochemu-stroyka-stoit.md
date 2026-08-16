@@ -6,7 +6,10 @@ status: "Запланировано"
 angle: "про то, что срывает сроки не на площадке"
 target: "/articles/soprovozhdenie-stroitelstva/"
 url: ""
-creatives: []
+creatives: 
+  - "/content/plan/media/dzen/10-pochemu-stroyka-stoit-cover.webp"
+  - "/content/plan/media/dzen/10-pochemu-stroyka-stoit-1.webp"
+  - "/content/plan/media/dzen/10-pochemu-stroyka-stoit-2.webp"
 notes: "День 10 по плану docs/content-plan/02-dzen.md. Обложка: Стройка стоит, / а техника ждёт. Плашка на обложке: Из практики. Теги: строительство, стройка, бизнес, недвижимость, управление. Стоит в отложенных в студии Дзена на 22.08, 13:00"
 ---
 Когда стройка встаёт, первым делом смотрят на площадку: подрядчик, материалы, погода. А техника чаще всего простаивает не из-за них, а из-за бумаг, которых не хватило.

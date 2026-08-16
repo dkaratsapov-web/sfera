@@ -104,7 +104,7 @@
     .drawer{position:fixed;inset:0;z-index:50;display:none}
     .drawer[open]{display:block}
     .drawer__ov{position:absolute;inset:0;background:rgba(10,14,40,.45)}
-    .drawer__box{position:absolute;top:0;right:0;bottom:0;width:min(430px,100%);background:var(--paper);
+    .drawer__box{position:absolute;top:0;right:0;bottom:0;width:min(680px,100%);background:var(--paper);
       box-shadow:-20px 0 60px -30px rgba(10,14,40,.6);padding:22px 22px 30px;overflow-y:auto}
     .drawer__close{position:absolute;top:14px;right:14px;border:0;background:none;font-size:24px;cursor:pointer;color:var(--muted);line-height:1}
     .drawer h3{font-size:18px;font-weight:800;line-height:1.25;margin:6px 40px 8px 0}
@@ -119,6 +119,27 @@
     .msg{font-size:13px;font-weight:700;padding:9px 12px;border-radius:9px;margin-bottom:12px}
     .msg--ok{background:rgba(15,157,88,.12);color:#0b7a45}
     .msg--err{background:rgba(232,72,15,.12);color:#c23a08}
+
+    /* креативы и текст в панели */
+    .sect{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+    .sect h4{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+    .creatives{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+    .creatives figure{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--mist)}
+    .creatives img{display:block;width:100%;height:auto;cursor:zoom-in}
+    .creatives figcaption{font-size:10.5px;font-weight:700;color:var(--muted);padding:5px 7px;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .creatives .ph{aspect-ratio:16/9;display:grid;place-items:center;font-size:11.5px;color:var(--muted)}
+    .txt{max-height:46vh;overflow-y:auto;border:1px solid var(--line);border-radius:10px;
+      padding:14px 16px;background:#fff;font-size:14px;line-height:1.62}
+    .txt h2{font-size:16px;font-weight:800;margin:16px 0 7px}
+    .txt h3{font-size:14.5px;font-weight:800;margin:14px 0 6px}
+    .txt p{margin:0 0 10px}
+    .txt ul{margin:0 0 10px 18px}
+    .txt li{margin-bottom:5px}
+    .txt a{color:var(--indigo)}
+    .txt blockquote{border-left:3px solid var(--orange);padding-left:12px;color:var(--muted);margin:0 0 10px}
+    .lightbox{position:fixed;inset:0;z-index:60;background:rgba(8,10,25,.88);display:grid;place-items:center;padding:24px}
+    .lightbox img{max-width:100%;max-height:100%;border-radius:10px}
 
     .empty{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px 24px;font-size:14px;color:var(--muted)}
     .empty b{color:var(--ink)}
@@ -312,6 +333,15 @@
     return d < key(new Date());
   }
 
+  // creatives во фронтматтере — многострочный список, достаём его из исходника.
+  function creatives(it) {
+    var m = /^creatives:\s*(\[\]|)\s*$([\s\S]*?)^\w+:/m.exec(it.raw || '');
+    if (!m || m[1] === '[]') return [];
+    return (m[2].match(/^\s*-\s*["']?([^"'\n]+)["']?\s*$/gm) || []).map(function (l) {
+      return l.replace(/^\s*-\s*["']?/, '').replace(/["']?\s*$/, '');
+    });
+  }
+
   /* ---------- отрисовка ---------- */
 
   function renderTabs() {
@@ -438,6 +468,71 @@
     view.innerHTML = (mode === 'month' ? renderMonth() : renderLanes()) + renderBacklog();
   }
 
+
+  /* ---------- креативы и текст ---------- */
+
+  var mediaCache = {};
+
+  // Картинки статей лежат на сайте, креативы Дзена и VC — только в репозитории:
+  // их тянем через API и показываем как data-URL.
+  function loadImage(path) {
+    if (/^https?:|^\/assets\//.test(path)) return Promise.resolve(path);
+    if (mediaCache[path]) return Promise.resolve(mediaCache[path]);
+    var clean = path.replace(/^\//, '');
+    var ext = (clean.split('.').pop() || 'png').toLowerCase();
+    var mime = ext === 'webp' ? 'image/webp' : ext === 'png' ? 'image/png' : 'image/jpeg';
+    return gh(clean).then(function (j) {
+      var url = 'data:' + mime + ';base64,' + (j.content || '').replace(/\n/g, '');
+      mediaCache[path] = url;
+      return url;
+    });
+  }
+
+  // Текст: либо в самой записи, либо в файле статьи, на который она ссылается.
+  function loadText(it) {
+    if (it.body && it.body.trim()) return Promise.resolve(it.body.trim());
+    if (!it.source) return Promise.resolve('');
+    return gh(it.source, { raw: true }).then(function (t) {
+      var m = /^---\n[\s\S]*?\n---\n?([\s\S]*)$/.exec(t);
+      return (m ? m[1] : t).trim();
+    }).catch(function () { return ''; });
+  }
+
+  // Маленький разметчик markdown: заголовки, списки, цитаты, ссылки, выделение.
+  function md(src) {
+    var out = [], list = false;
+    esc(src).split('\n').forEach(function (line) {
+      var l = line.trim();
+      var closeList = function () { if (list) { out.push('</ul>'); list = false; } };
+      if (!l) { closeList(); return; }
+      if (/^## /.test(l)) { closeList(); out.push('<h2>' + inline(l.slice(3)) + '</h2>'); return; }
+      if (/^### /.test(l)) { closeList(); out.push('<h3>' + inline(l.slice(4)) + '</h3>'); return; }
+      if (/^&gt; /.test(l)) { closeList(); out.push('<blockquote>' + inline(l.slice(5)) + '</blockquote>'); return; }
+      if (/^[-*] /.test(l)) {
+        if (!list) { out.push('<ul>'); list = true; }
+        out.push('<li>' + inline(l.slice(2)) + '</li>');
+        return;
+      }
+      closeList();
+      out.push('<p>' + inline(l) + '</p>');
+    });
+    if (list) out.push('</ul>');
+    return out.join('');
+  }
+  function inline(t) {
+    return t
+      .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  }
+
+  function lightbox(src) {
+    var el = document.createElement('div');
+    el.className = 'lightbox';
+    el.innerHTML = '<img src="' + src + '" alt="" />';
+    el.addEventListener('click', function () { el.remove(); });
+    document.body.appendChild(el);
+  }
+
   /* ---------- панель записи ---------- */
 
   function openDrawer(file) {
@@ -464,8 +559,38 @@
       '<a class="btn" href="' + editUrl(it) + '" target="_blank" rel="noopener">Открыть текст в редакторе</a>' +
       (it.url ? '<a class="btn" href="' + esc(it.url) + '" target="_blank" rel="noopener">Перейти к публикации</a>' : '') +
       '</div>' +
-      '<div class="note" style="margin-top:14px">Изменения сохраняются коммитом в репозиторий. Сайт при этом не пересобирается — календарь на него не попадает.</div>';
+      '<div class="note" style="margin-top:14px">Изменения сохраняются коммитом в репозиторий. Сайт при этом не пересобирается — календарь на него не попадает.</div>' +
+      (creatives(it).length ? '<div class="sect"><h4>Креативы — ' + creatives(it).length + '</h4><div class="creatives" id="cr"></div></div>' : '') +
+      '<div class="sect"><h4>Текст публикации</h4><div class="txt" id="txt">Загружаю…</div></div>';
     drawer.setAttribute('open', '');
+
+    // креативы подгружаем по одному, чтобы панель открывалась сразу
+    var crBox = document.getElementById('cr');
+    if (crBox) {
+      creatives(it).forEach(function (path) {
+        var fig = document.createElement('figure');
+        fig.innerHTML = '<div class="ph">загружаю…</div><figcaption>' +
+          esc(path.split('/').pop()) + '</figcaption>';
+        crBox.appendChild(fig);
+        loadImage(path).then(function (src) {
+          var img = new Image();
+          img.src = src;
+          img.alt = '';
+          img.addEventListener('click', function () { lightbox(src); });
+          fig.replaceChild(img, fig.firstChild);
+        }).catch(function () {
+          fig.firstChild.textContent = 'не загрузилось';
+        });
+      });
+    }
+
+    var txtBox = document.getElementById('txt');
+    loadText(it).then(function (t) {
+      txtBox.innerHTML = t
+        ? md(t)
+        : '<p style="color:var(--muted);margin:0">Текста пока нет. Напишите его в редакторе — ' +
+          '<a href="' + editUrl(it) + '" target="_blank" rel="noopener">открыть запись</a>.</p>';
+    });
 
     document.getElementById('save').addEventListener('click', function () {
       save(it, {

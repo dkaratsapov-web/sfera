@@ -6,7 +6,10 @@ status: "Опубликовано"
 angle: "объяснялка, что решает документ"
 target: "/articles/gpzu-gradostroitelnyy-plan/"
 url: ""
-creatives: []
+creatives: 
+  - "/content/plan/media/dzen/03-gpzu-prostymi-slovami-cover.webp"
+  - "/content/plan/media/dzen/03-gpzu-prostymi-slovami-1.webp"
+  - "/content/plan/media/dzen/03-gpzu-prostymi-slovami-2.webp"
 notes: "День 3 по плану docs/content-plan/02-dzen.md. Обложка: ГПЗУ: / что решает этот документ. Плашка на обложке: Объясняем просто. Теги: строительство, недвижимость, документы, право, стройка. Вышла 15.08. На 16.08.2026: показы 11, открытия 3, дочитываний 0, лайки 1"
 ---
 Есть документ, который определяет судьбу вашей стройки сильнее, чем архитектор, бюджет и желание заказчика вместе взятые. Называется он градостроительный план земельного участка — ГПЗУ.

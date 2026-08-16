@@ -6,7 +6,10 @@ status: "Готово к выходу"
 angle: "разбор с цифрами"
 target: "/proektirovanie/magazina/"
 url: ""
-creatives: []
+creatives: 
+  - "/content/plan/media/vc/02-byudzhet-magazina-cover.webp"
+  - "/content/plan/media/vc/02-byudzhet-magazina-1.webp"
+  - "/content/plan/media/vc/02-byudzhet-magazina-2.webp"
 notes: "День 2 по плану docs/content-plan/03-vc.md. Обложка: Бюджет магазина / 700 м². Плашка на обложке: Разбор с цифрами. Теги: недвижимость, инвестиции, бизнес, строительство, ритейл"
 ---
 Когда предприниматель считает вложения в торговый объект, в смете обычно две строки: «участок» и «строительство». Между ними умещается всё остальное — и именно это «остальное» чаще всего ломает бюджет, потому что его не считали.
