@@ -507,6 +507,145 @@ def _dark(hex_color, k):
     return '#%02x%02x%02x' % (max(0, int(r * k)), max(0, int(g * k)), max(0, int(b * k)))
 
 
+def cover_rekonstrukciya():
+    """Реконструкция: существующее здание и надстройка с пристройкой пунктиром."""
+    ox, oy, s = 830, 372, 0.95
+    o = []
+    o.append(shadow(830, 706, 400, 54, 0.11))
+    o.append(plate(-230, -220, 0, 470, 440, '#eceef4', STROKE, 1.4, ox, oy, s))
+    # существующий корпус — сплошной
+    o.append(box(-170, -140, 0, 250, 200, 132, False, ox, oy, s))
+    for i in range(5):
+        o.append(box(-158 + i * 48, 58, 12, 32, 2, 48, True, ox, oy, s))
+    o.append(box(-60, 58, 0, 46, 2, 76, True, ox, oy, s))
+    # надстраиваемый этаж — оранжевый, «новое»
+    o.append(box(-170, -140, 132, 250, 200, 96, True, ox, oy, s))
+    # пристройка — пунктиром, её ещё нет
+    o.append(iso_dash_rect(84, -140, 0, 150, 200, ORANGE, 3.0, '13 10', ox, oy, s))
+    o.append(iso_dash_rect(84, -140, 108, 150, 200, ORANGE, 2.2, '9 8', ox, oy, s))
+    for xx in (84, 234):
+        for yy in (-140, 60):
+            a = proj(xx, yy, 0, ox, oy, s)
+            b = proj(xx, yy, 108, ox, oy, s)
+            o.append(line(a, b, ORANGE, 2.2, dash='9 8'))
+    # стрелка роста вверх
+    o.append('<g transform="translate(1218 208)">')
+    o.append(line((0, 96), (0, -18), ORANGE_D, 11))
+    o.append(path('M -34 8 L 0 -30 L 34 8', 'none', ORANGE_D, 11))
+    o.append('</g>')
+    # было / стало — два габарита
+    o.append('<g transform="translate(126 250)">')
+    o.append('<rect x="-5" y="9" width="214" height="212" rx="9" fill="#38405c" opacity="0.09"/>')
+    o.append('<rect x="0" y="0" width="214" height="212" rx="9" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="24" y="26" width="96" height="12" rx="6" fill="%s" opacity="0.5"/>' % MUTED)
+    o.append('<rect x="24" y="60" width="72" height="58" rx="4" fill="none" stroke="%s" stroke-width="3"/>' % MUTED)
+    o.append(path('M 112 92 L 146 92', 'none', MUTED, 3))
+    o.append(path('M 134 82 L 146 92 L 134 102', 'none', MUTED, 3))
+    o.append('<rect x="156" y="46" width="34" height="86" rx="4" fill="none" stroke="%s" stroke-width="3.4"/>' % ORANGE)
+    o.append('<rect x="24" y="150" width="166" height="9" rx="4" fill="%s" opacity="0.5"/>' % LINE)
+    o.append('<rect x="24" y="172" width="122" height="9" rx="4" fill="%s" opacity="0.5"/>' % LINE)
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_prodlenie():
+    """Продление: разрешение с датой и циферблат, показывающий, что срок идёт."""
+    ox, oy, s = 900, 396, 0.92
+    o = []
+    o.append(shadow(880, 706, 370, 50, 0.11))
+    o.append(plate(-200, -190, 0, 400, 380, '#eceef4', STROKE, 1.4, ox, oy, s))
+    # башенный кран — стройка идёт
+    o.append('<g>')
+    a = proj(-190, -150, 0, ox, oy, s)
+    b = proj(-190, -150, 195, ox, oy, s)
+    o.append(line(a, b, MUTED, 5))
+    top = proj(-190, -150, 195, ox, oy, s)
+    o.append(line(top, (top[0] + 210, top[1] - 34), MUTED, 5))
+    o.append(line(top, (top[0] - 72, top[1] + 12), MUTED, 5))
+    o.append(line((top[0] + 168, top[1] - 27), (top[0] + 168, top[1] + 74), ORANGE, 3.4))
+    o.append('</g>')
+    o.append(box(-150, -130, 0, 260, 190, 120, False, ox, oy, s))
+    for i in range(5):
+        o.append(box(-138 + i * 50, 58, 12, 34, 2, 44, True, ox, oy, s))
+    o.append(box(24, -130, 0, 34, 2, 120, True, ox, oy, s))
+    # разрешение со сроком
+    o.append('<g transform="translate(140 214) rotate(-6)">')
+    o.append('<rect x="-5" y="9" width="236" height="300" rx="9" fill="#38405c" opacity="0.09"/>')
+    o.append('<rect x="0" y="0" width="236" height="300" rx="9" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="26" y="28" width="126" height="13" rx="6" fill="%s"/>' % ORANGE)
+    for i, wd in enumerate([186, 150, 174]):
+        o.append('<rect x="26" y="%d" width="%d" height="8" rx="4" fill="%s" opacity="0.55"/>'
+                 % (64 + i * 23, wd, LINE))
+    # строка «действует до» с подчёркиванием
+    o.append('<rect x="26" y="152" width="104" height="10" rx="5" fill="%s" opacity="0.75"/>' % MUTED)
+    o.append('<rect x="26" y="178" width="150" height="16" rx="8" fill="%s" opacity="0.16"/>' % ORANGE)
+    o.append('<rect x="26" y="178" width="150" height="16" rx="8" fill="none" stroke="%s" stroke-width="2.4" stroke-dasharray="7 6"/>' % ORANGE)
+    for i, wd in enumerate([176, 128]):
+        o.append('<rect x="26" y="%d" width="%d" height="8" rx="4" fill="%s" opacity="0.55"/>'
+                 % (222 + i * 22, wd, LINE))
+    o.append('</g>')
+    # циферблат: срок идёт
+    cx, cy = 1200, 236
+    o.append(circle(cx, cy + 5, 74, '#38405c', opacity=0.10))
+    o.append(circle(cx, cy, 74, '#ffffff', MUTED, 5))
+    o.append(circle(cx, cy, 74, 'none', ORANGE, 9, dash='121 268'))
+    for ang in range(0, 360, 30):
+        import math as _m
+        r1, r2 = 58, 66
+        a1 = _m.radians(ang)
+        o.append(line((cx + r1 * _m.sin(a1), cy - r1 * _m.cos(a1)),
+                      (cx + r2 * _m.sin(a1), cy - r2 * _m.cos(a1)), MUTED, 3, opacity=0.6))
+    o.append(line((cx, cy), (cx, cy - 42), INK, 7))
+    o.append(line((cx, cy), (cx + 34, cy + 18), ORANGE_D, 7))
+    o.append(circle(cx, cy, 7, INK))
+    return ''.join(o)
+
+
+def cover_posle_rns():
+    """После получения РНС: площадка с вешками выноса в натуру и журналом работ."""
+    ox, oy, s = 860, 384, 0.95
+    o = []
+    o.append(shadow(860, 706, 390, 52, 0.11))
+    o.append(plate(-220, -200, 0, 440, 400, '#eceef4', STROKE, 1.4, ox, oy, s))
+    # пятно застройки размечено пунктиром
+    o.append(iso_dash_rect(-150, -140, 2, 300, 280, ORANGE, 3.0, '14 10', ox, oy, s))
+    # каркас будущего здания
+    for xx in (-150, -50, 50, 150):
+        for yy in (-140, 140):
+            a = proj(xx, yy, 2, ox, oy, s)
+            b = proj(xx, yy, 150, ox, oy, s)
+            o.append(line(a, b, MUTED, 3.4))
+    for z in (150, 78):
+        pp = [proj(-150, -140, z, ox, oy, s), proj(150, -140, z, ox, oy, s),
+              proj(150, 140, z, ox, oy, s), proj(-150, 140, z, ox, oy, s)]
+        o.append(poly(pp, 'none', MUTED, 3.4))
+    # фундаментная плита
+    o.append(box(-150, -140, 0, 300, 280, 12, False, ox, oy, s))
+    # геодезические вешки по углам
+    for xx, yy in ((-186, -176), (186, -176), (186, 176), (-186, 176)):
+        a = proj(xx, yy, 0, ox, oy, s)
+        o.append(line(a, (a[0], a[1] - 54), ORANGE_D, 4.5))
+        o.append('<rect x="%.1f" y="%.1f" width="20" height="14" fill="%s"/>' % (a[0], a[1] - 56, ORANGE))
+        o.append(circle(a[0], a[1], 5, ORANGE_D))
+    # журнал работ
+    o.append('<g transform="translate(120 250) rotate(-5)">')
+    o.append('<rect x="-5" y="9" width="226" height="286" rx="9" fill="#38405c" opacity="0.09"/>')
+    o.append('<rect x="0" y="0" width="226" height="286" rx="9" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="0" y="0" width="26" height="286" rx="9" fill="%s" opacity="0.85"/>' % ORANGE)
+    o.append('<rect x="48" y="26" width="120" height="12" rx="6" fill="%s" opacity="0.6"/>' % MUTED)
+    for i in range(6):
+        y = 66 + i * 34
+        o.append(circle(60, y + 4, 9, 'none', ORANGE if i < 3 else LINE, 3))
+        if i < 3:
+            o.append(path('M 55 %d L 59 %d L 66 %d' % (y + 4, y + 9, y - 2), 'none', ORANGE, 3))
+        o.append('<rect x="82" y="%d" width="%d" height="8" rx="4" fill="%s" opacity="0.55"/>'
+                 % (y, [116, 96, 124, 104, 88, 112][i], LINE))
+    o.append('</g>')
+    # печать «на учёте»
+    o.append(check_badge(1218, 214, 56))
+    return ''.join(o)
+
+
 SCENES = {
     'gpzu-gradostroitelnyy-plan': cover_gpzu,
     'razreshenie-na-vvod-v-ekspluataciyu': cover_vvod,
@@ -514,6 +653,9 @@ SCENES = {
     'inzhenernye-izyskaniya': cover_izyskaniya,
     'ekspertiza-proektnoy-dokumentacii': cover_ekspertiza,
     'tehnicheskie-usloviya-na-podklyuchenie': cover_tu,
+    'rekonstrukciya-ili-kapremont': cover_rekonstrukciya,
+    'prodlenie-razresheniya-na-stroitelstvo': cover_prodlenie,
+    'posle-polucheniya-rns': cover_posle_rns,
 }
 
 if __name__ == '__main__':
