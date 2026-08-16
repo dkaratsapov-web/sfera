@@ -17,6 +17,12 @@ on:
   workflow_dispatch:
   push:
     branches: ["claude/great-einstein-1a4gau"]
+    # Календарь публикаций и документация на сайт не попадают —
+    # правки в них не должны запускать сборку и заливку.
+    paths-ignore:
+      - 'content/plan/**'
+      - 'docs/**'
+      - '*.md'
 
 jobs:
   build-deploy:
