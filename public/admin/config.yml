@@ -93,6 +93,57 @@ collections:
         widget: "list"
         required: false
         field: { label: "Фото", name: "image", widget: "image" }
+  # Календарь публикаций. Лежит в content/plan/ — сборка сайта этот каталог
+  # не читает, поэтому ни темы, ни тексты, ни креативы на сайт не попадают.
+  # Картинки грузятся в content/plan/media, то есть тоже мимо public/.
+  - name: plan
+    label: "Календарь публикаций"
+    label_singular: "Публикация"
+    description: "Учёт публикаций: что, где и когда выходит. Тексты и креативы хранятся здесь же и на сайт не попадают."
+    folder: "content/plan"
+    media_folder: "media"
+    public_folder: "media"
+    create: true
+    delete: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    extension: md
+    format: yaml-frontmatter
+    summary: "{{date}} · {{platform}} · {{title}} — {{status}}"
+    sortable_fields: ["date", "platform", "status", "title"]
+    view_groups:
+      - { label: "По месяцам", field: date, pattern: "\\d{4}-\\d{2}" }
+      - { label: "По площадкам", field: platform }
+      - { label: "По статусу", field: status }
+    view_filters:
+      - { label: "Идея", field: status, pattern: "Идея" }
+      - { label: "В работе", field: status, pattern: "В работе" }
+      - { label: "Готово к выходу", field: status, pattern: "Готово к выходу" }
+      - { label: "Опубликовано", field: status, pattern: "Опубликовано" }
+      - { label: "Дзен", field: platform, pattern: "Дзен" }
+      - { label: "VC", field: platform, pattern: "VC" }
+      - { label: "Telegram", field: platform, pattern: "Telegram" }
+      - { label: "MAX", field: platform, pattern: "MAX" }
+      - { label: "Сайт", field: platform, pattern: "Сайт" }
+    fields:
+      - { label: "Дата выхода", name: "date", widget: "datetime", date_format: "DD.MM.YYYY", time_format: false, picker_utc: true, required: false, hint: "Планируемая или фактическая дата публикации. У перенесённых из контент-планов пока пусто — проставьте, когда определитесь с графиком" }
+      - { label: "Тема / заголовок", name: "title", widget: "string" }
+      - label: "Площадка"
+        name: "platform"
+        widget: "select"
+        default: "Дзен"
+        options: ["Дзен", "VC", "Telegram", "MAX", "Сайт", "Другое"]
+      - label: "Статус"
+        name: "status"
+        widget: "select"
+        default: "Идея"
+        options: ["Идея", "В работе", "На согласовании", "Готово к выходу", "Опубликовано", "Отложено"]
+      - { label: "Угол подачи", name: "angle", widget: "string", required: false, hint: "О чём и с какой стороны заходим. Напр.: история клиента + разбор ошибки с ВРИ" }
+      - { label: "Ссылка на сайт (куда ведём читателя)", name: "target", widget: "string", required: false, hint: "Напр.: /articles/gpzu-gradostroitelnyy-plan/" }
+      - { label: "Ссылка на публикацию", name: "url", widget: "string", required: false, hint: "Заполняется после выхода" }
+      - { label: "Креативы (обложка и иллюстрации)", name: "creatives", widget: "list", required: false, field: { label: "Картинка", name: "image", widget: "image" }, hint: "Хранятся в репозитории, на сайт не выкладываются" }
+      - { label: "Заметки", name: "notes", widget: "text", required: false, hint: "Что доработать, комментарии клиента, ссылки на источники" }
+      - { label: "Текст публикации", name: "body", widget: "markdown", required: false }
+
   - name: pages
     label: "Страница"
     description: "Содержимое и порядок блоков главной страницы, шапка и подвал."
