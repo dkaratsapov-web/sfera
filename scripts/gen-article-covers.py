@@ -646,6 +646,53 @@ def cover_posle_rns():
     return ''.join(o)
 
 
+def cover_pozhar():
+    """Пожарные требования: здание, разделённое противопожарной стеной,
+    эвакуационные направления и извещатель под потолком."""
+    ox, oy, s = 850, 372, 0.95
+    o = []
+    o.append(shadow(850, 706, 400, 52, 0.11))
+    o.append(plate(-230, -210, 0, 460, 420, '#eceef4', STROKE, 1.4, ox, oy, s))
+    # два пожарных отсека
+    o.append(box(-170, -150, 0, 160, 260, 130, False, ox, oy, s))
+    o.append(box(10, -150, 0, 160, 260, 130, False, ox, oy, s))
+    # противопожарная стена между ними — оранжевая
+    o.append(box(-12, -150, 0, 22, 260, 158, True, ox, oy, s))
+    # эвакуационные выходы
+    for xx in (-120, 60):
+        o.append(box(xx, 110, 0, 44, 2, 62, True, ox, oy, s))
+        a = proj(xx + 22, 150, 6, ox, oy, s)
+        o.append(line(a, (a[0], a[1] + 66), ORANGE_D, 5))
+        o.append(path('M %.1f %.1f L %.1f %.1f L %.1f %.1f' % (
+            a[0] - 16, a[1] + 48, a[0], a[1] + 70, a[0] + 16, a[1] + 48), 'none', ORANGE_D, 5))
+    # извещатели на кровле
+    for xx in (-110, -40, 60, 130):
+        c = proj(xx, -20, 130, ox, oy, s)
+        o.append(circle(c[0], c[1], 7, '#ffffff', ORANGE, 3))
+        o.append(circle(c[0], c[1], 15, 'none', ORANGE, 1.6, dash='4 5', opacity=0.7))
+    # карточка с классами
+    o.append('<g transform="translate(120 236) rotate(-5)">')
+    o.append('<rect x="-5" y="9" width="230" height="268" rx="9" fill="#38405c" opacity="0.09"/>')
+    o.append('<rect x="0" y="0" width="230" height="268" rx="9" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="24" y="26" width="122" height="13" rx="6" fill="%s"/>' % ORANGE)
+    labels = [58, 96, 134]
+    for i, y in enumerate(labels):
+        o.append('<rect x="24" y="%d" width="90" height="9" rx="4" fill="%s" opacity="0.5"/>' % (y, MUTED))
+        o.append('<rect x="132" y="%d" width="%d" height="20" rx="6" fill="%s" opacity="%.2f"/>'
+                 % (y - 6, [40, 56, 34][i], ORANGE, 0.16 + i * 0.12))
+    o.append('<rect x="24" y="186" width="182" height="8" rx="4" fill="%s" opacity="0.55"/>' % LINE)
+    o.append('<rect x="24" y="208" width="140" height="8" rx="4" fill="%s" opacity="0.55"/>' % LINE)
+    o.append('<rect x="24" y="230" width="164" height="8" rx="4" fill="%s" opacity="0.55"/>' % LINE)
+    o.append('</g>')
+    # знак пути эвакуации
+    o.append('<g transform="translate(1206 214)">')
+    o.append('<rect x="-52" y="-34" width="104" height="68" rx="12" fill="#0f9d58"/>')
+    o.append(path('M -22 0 L 18 0', 'none', '#ffffff', 7))
+    o.append(path('M 4 -14 L 20 0 L 4 14', 'none', '#ffffff', 7))
+    o.append('</g>')
+    return ''.join(o)
+
+
 SCENES = {
     'gpzu-gradostroitelnyy-plan': cover_gpzu,
     'razreshenie-na-vvod-v-ekspluataciyu': cover_vvod,
@@ -656,6 +703,7 @@ SCENES = {
     'rekonstrukciya-ili-kapremont': cover_rekonstrukciya,
     'prodlenie-razresheniya-na-stroitelstvo': cover_prodlenie,
     'posle-polucheniya-rns': cover_posle_rns,
+    'pozharnye-trebovaniya-k-zdaniyu': cover_pozhar,
 }
 
 if __name__ == '__main__':
