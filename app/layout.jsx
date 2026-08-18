@@ -36,7 +36,7 @@ export default function RootLayout({ children }) {
     <html lang="ru" className={`${manrope.variable}`}>
       <head>
         <meta name="yandex-verification" content="dd25e47bfaa20076" />
-        <link rel="stylesheet" href="/css/styles.css?v=81" />
+        <link rel="stylesheet" href="/css/styles.css?v=82" />
         <link rel="icon" type="image/png" href="/favicon.png?v=3" />
         <link rel="apple-touch-icon" href="/favicon.png?v=3" />
         <link rel="manifest" href="/site.webmanifest" />
@@ -91,6 +91,11 @@ export default function RootLayout({ children }) {
         <script src="https://max.tgtrack.ru/API/landing_script/v1/?linkID=6f86e856a9bfd&type=ya&counterID=110089691" type="text/javascript" defer></script>
         <script dangerouslySetInnerHTML={{ __html: `
           addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='https://cdn.callibri.ru/callibri.js';s.defer=true;document.body.appendChild(s);},1500);});
+        ` }} />
+        {/* Чат-ассистент. Грузится после полной загрузки страницы и сам строит
+            свою разметку, поэтому на скорость первого экрана не влияет. */}
+        <script dangerouslySetInnerHTML={{ __html: `
+          addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='/js/chat.js?v=1';s.defer=true;document.body.appendChild(s);},900);});
         ` }} />
       </body>
     </html>

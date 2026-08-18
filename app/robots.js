@@ -16,8 +16,8 @@ const AI_BOTS = [
 export default function robots() {
   return {
     rules: [
-      { userAgent: '*', allow: '/', disallow: '/admin/' },
-      { userAgent: AI_BOTS, allow: '/', disallow: '/admin/' }
+      { userAgent: '*', allow: '/', disallow: ['/admin/', '/chat.php', '/chat-kb.json'] },
+      { userAgent: AI_BOTS, allow: '/', disallow: ['/admin/', '/chat.php', '/chat-kb.json'] }
     ],
     sitemap: DOMAIN + '/sitemap.xml',
     host: DOMAIN

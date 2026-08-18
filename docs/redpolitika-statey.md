@@ -67,6 +67,7 @@ grep -rn "^## .*ключевое слово" content/articles/*.md   # есть 
 ## 6. Проверка перед выкладкой
 
 ```bash
+python3 scripts/gen-chat-kb.py   # база знаний чат-ассистента: статья и её FAQ
 npm run build
 ```
 

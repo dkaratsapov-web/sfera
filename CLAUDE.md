@@ -65,6 +65,13 @@ description, keywords, category, order, date, cover, faq), обложка сво
 сценой в генераторе, перелинковка в обе стороны и запись в календаре
 публикаций. Очередь тем сайта — `docs/content-plan/04-sait.md`.
 
+**Чат-ассистент отвечает только по базе.** Виджет в углу сайта работает через
+`public/chat.php` (YandexGPT, ключ в `lead.config.php` вне корня) и отвечает
+исключительно по `public/chat-kb.json`. После новой статьи или правки
+`content/voprosy.json` базу надо пересобрать: `python3 scripts/gen-chat-kb.py`.
+Тексты ассистента — в `content/chat-assistant.json`, подробности —
+в `docs/ai-assistant.md`.
+
 **Не выдумывать факты.** Номера разрешений, площади, даты и цены берутся
 только из документов клиента. Если данных нет — писать об этом прямо.
 
@@ -94,6 +101,7 @@ python3 scripts/gen-dzen-creatives.py  # креативы для Дзена
 python3 scripts/gen-dzen-pack.py       # пакет статей: Word, txt, картинки
 python3 scripts/gen-article-covers.py  # обложки статей сайта
 python3 scripts/gen-lead-magnet.py     # PDF-гид по получению РНС
+python3 scripts/gen-chat-kb.py         # база знаний чат-ассистента
 ```
 
 ## Ограничения окружения
