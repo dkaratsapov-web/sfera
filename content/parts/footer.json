@@ -30,7 +30,7 @@
     },
     {
       "label": "Вопросы",
-      "href": "#faq",
+      "href": "/voprosy/",
       "quiz": false
     }
   ],

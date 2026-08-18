@@ -241,6 +241,7 @@ export default function RnsPage() {
     <section class="section" id="faq"><div class="container">
       <div class="section__head"><h2 class="h2">Частые вопросы о РНС</h2></div>
       <div class="faq">${faqHtml}</div>
+      <p class="projects-all"><a href="/voprosy/">Все вопросы и ответы — о сроках, стоимости и порядке работы →</a></p>
     </div></section>
 
     <section class="section"><div class="container">

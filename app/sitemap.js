@@ -24,6 +24,7 @@ export default function sitemap() {
     { url: DOMAIN + '/razreshenie-na-stroitelstvo/otelya/', lastModified: today, changeFrequency: 'monthly', priority: 0.85 },
     { url: DOMAIN + '/articles/', lastModified: today, changeFrequency: 'weekly', priority: 0.8 },
     { url: DOMAIN + '/proekty/', lastModified: today, changeFrequency: 'monthly', priority: 0.8 },
+    { url: DOMAIN + '/voprosy/', lastModified: today, changeFrequency: 'monthly', priority: 0.75 },
     { url: DOMAIN + '/kontakty/', lastModified: today, changeFrequency: 'monthly', priority: 0.6 },
     { url: DOMAIN + '/proektirovanie/magazina/', lastModified: today, changeFrequency: 'monthly', priority: 0.8 },
     { url: DOMAIN + '/proektirovanie/sklada/', lastModified: today, changeFrequency: 'monthly', priority: 0.8 },
