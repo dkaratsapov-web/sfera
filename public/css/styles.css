@@ -811,8 +811,8 @@ select:focus-visible,
 .final__form { background: #fff; color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); padding: 32px; box-shadow: var(--shadow); }
 
 /* ============ FOOTER ============ */
-.footer { background: #fff; color: var(--text); padding: 32px 0 10px; border-top: 1px solid var(--line); }
-.footer__inner { display: grid; grid-template-columns: 1.4fr 0.9fr 1.1fr 1.9fr; gap: 18px 36px; padding-bottom: 12px; border-bottom: 1px solid var(--line); align-items: start; }
+.footer { background: #fff; color: var(--text); padding: 32px 0 8px; border-top: 1px solid var(--line); }
+.footer__inner { display: grid; grid-template-columns: 1.4fr 0.9fr 1.1fr 1.9fr; gap: 18px 36px; padding-bottom: 10px; border-bottom: 1px solid var(--line); align-items: start; }
 .footer__col-title { display: block; font-family: var(--display); font-size: 15px; font-weight: 700; margin: 0 0 10px; color: var(--ink); }
 .footer__col a, .footer__col span { display: block; color: var(--muted); font-size: 14.5px; margin-bottom: 6px; transition: color .2s; }
 /* Реквизиты — в два столбца, компактно (одна высота с остальными колонками) */
@@ -821,16 +821,16 @@ select:focus-visible,
 .footer__col a:hover { color: var(--indigo); }
 .footer__col--brand p { color: var(--muted); font-size: 14.5px; margin-top: 10px; max-width: 260px; }
 /* Кредит разработчика — по центру */
-.footer__credit { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 6px 0 0; }
-.footer__credit-label { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.footer__site-btn { display: inline-flex; align-items: center; gap: 9px; background: #0b0e15; color: #fff; border: 1px solid rgba(182,255,46,.4); font-family: var(--display); font-weight: 600; font-size: 13.5px; letter-spacing: .01em; padding: 9px 16px 9px 13px; border-radius: 999px; transition: transform .25s var(--ease), border-color .25s, box-shadow .25s; }
+.footer__credit { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; padding: 8px 0 0; }
+.footer__credit-label { font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.footer__site-btn { display: inline-flex; align-items: center; gap: 9px; background: #0b0e15; color: #fff; border: 1px solid rgba(182,255,46,.4); font-family: var(--display); font-weight: 600; font-size: 13.5px; letter-spacing: .01em; padding: 7px 14px 7px 11px; border-radius: 999px; transition: transform .25s var(--ease), border-color .25s, box-shadow .25s; }
 .footer__site-btn b { font-weight: 700; color: #b6ff2e; }
 .footer__site-btn-dot { width: 7px; height: 7px; border-radius: 50%; background: #b6ff2e; box-shadow: 0 0 0 0 rgba(182,255,46,.6); animation: creditPulse 2.4s ease-in-out infinite; }
 .footer__site-btn i { font-style: normal; font-size: 14px; line-height: 1; color: #b6ff2e; transition: transform .25s var(--ease); }
 .footer__site-btn:hover { transform: translateY(-2px); border-color: #b6ff2e; box-shadow: 0 10px 26px -8px rgba(182,255,46,.45); }
 .footer__site-btn:hover i { transform: translateX(3px); }
 @keyframes creditPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(182,255,46,.55); } 50% { box-shadow: 0 0 0 5px rgba(182,255,46,0); } }
-.footer__bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 6px; font-size: 13.5px; color: var(--muted); flex-wrap: wrap; gap: 12px; }
+.footer__bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); flex-wrap: wrap; gap: 12px; }
 .footer__bottom a { color: var(--muted); text-decoration: underline; }
 .footer__legal { display: flex; gap: 18px; flex-wrap: wrap; }
 
@@ -1135,6 +1135,10 @@ select:focus-visible,
   .header__inner { gap: 14px; }
   .footer__inner { grid-template-columns: 1fr 1fr; gap: 18px 20px; }
   .footer__reqs { columns: 1; }
+  /* нижняя часть подвала на телефоне: три строки вместо трёх абзацев */
+  .footer__bottom { flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 6px; padding-top: 8px; font-size: 12.5px; }
+  .footer__legal { gap: 6px 14px; }
+  .footer__credit { gap: 5px 10px; padding-top: 6px; }
   /* длинные реквизиты (счета, ИНН) не должны распирать страницу */
   .footer__col a, .footer__col span { overflow-wrap: anywhere; }
   .case-modal, .quiz-modal { padding: 10px; }
