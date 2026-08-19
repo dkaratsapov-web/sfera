@@ -2,7 +2,7 @@
 date: "17.08.2026"
 title: "Сэкономили на геологии — заплатили за фундамент вдвое"
 platform: "Дзен"
-status: "Запланировано"
+status: "Опубликовано"
 angle: "деньги через три сценария"
 target: "/articles/inzhenernye-izyskaniya/"
 url: ""
