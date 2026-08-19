@@ -64,18 +64,60 @@ if ($action === 'init') {
   exit;
 }
 
+/* ── Самопроверка подключения к YandexGPT ─────────────────────────────────
+   Открыть в браузере нельзя (нужен POST) — проверяется командой:
+   curl -X POST https://проектирование-под-ключ.рф/chat.php -d '{"action":"selftest"}'
+   Ключи в ответ не попадают: только статус и код ошибки от API.            */
+if ($action === 'selftest') {
+  $has = !empty($cfg['yagpt_key']) && !empty($cfg['yagpt_folder']);
+  $r = array('ok' => true, 'kb' => count($kb['items']), 'key' => !empty($cfg['yagpt_key']),
+             'folder' => !empty($cfg['yagpt_folder']),
+             'model' => !empty($cfg['yagpt_model']) ? $cfg['yagpt_model'] : 'yandexgpt-lite');
+  if (!$has) {
+    $r['mode'] = 'kb';
+    $r['hint'] = 'Ассистент отвечает по базе знаний. Чтобы включить ИИ, добавьте yagpt_key и yagpt_folder в lead.config.php вне корня сайта.';
+  } else {
+    $t = chat_yagpt($cfg, 'Ответь одним словом: тест.', array(array('role' => 'user', 'text' => 'Скажи «работает».')));
+    $r['mode'] = $t !== '' ? 'ai' : 'kb';
+    $r['answer'] = mb_substr($t, 0, 120);
+    if ($t === '') $r['hint'] = 'Ключ есть, но API не ответил. Причина записана в chat-errors.log рядом с lead.config.php.';
+  }
+  echo json_encode($r, JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
 /* ── Поиск по базе знаний ────────────────────────────────────────────────── */
-$STOP = array('и','в','во','не','что','он','на','я','с','со','как','а','то','все','она','так','его','но','да','ты','к','у','же','вы','за','бы','по','ее','мне','было','вот','от','меня','еще','нет','о','из','ему','теперь','когда','даже','ну','вдруг','ли','если','уже','или','ни','быть','был','него','до','вас','нибудь','опять','уж','вам','ведь','там','потом','себя','ничего','ей','может','они','тут','где','есть','надо','ней','для','мы','тебя','их','чем','была','сам','чтоб','без','будто','чего','раз','тоже','себе','под','будет','ж','тогда','кто','этот','того','потому','этого','какой','совсем','ним','здесь','этом','один','почти','мой','тем','чтобы','нее','были','куда','зачем','всех','никогда','можно','при','наконец','два','об','другой','хоть','после','над','больше','тот','через','эти','нас','про','всего','них','какая','много','разве','эту','моя','впрочем','хорошо','свою','этой','перед','иногда','лучше','чуть','том','нельзя','такой','им','более','всегда','конечно','всю','между');
+$STOP = array('и','в','во','не','он','на','я','с','со','а','то','все','она','так','его','но','да','ты','к','у','же','вы','за','бы','по','ее','мне','было','вот','от','меня','еще','нет','о','из','ему','теперь','даже','ну','вдруг','ли','если','уже','или','ни','быть','был','него','до','вас','нибудь','опять','уж','вам','ведь','там','потом','себя','ничего','ей','может','они','тут','есть','надо','ней','для','мы','тебя','их','была','сам','чтоб','без','будто','чего','раз','тоже','себе','под','будет','ж','тогда','этот','того','потому','этого','какой','совсем','ним','здесь','этом','один','почти','мой','тем','чтобы','нее','были','куда','всех','никогда','можно','при','наконец','два','об','другой','хоть','после','над','больше','тот','через','эти','нас','про','всего','них','какая','много','разве','эту','моя','впрочем','хорошо','свою','этой','перед','иногда','лучше','чуть','том','нельзя','такой','им','более','всегда','конечно','всю','между');
+
+/** Сокращения из отрасли: без них «как получить РНС» не находит нужный кусок. */
+$SYN = array(
+  'рнс' => array('разрешение', 'строительство'),
+  'гпзу' => array('градостроительный', 'план', 'участка'),
+  'ту' => array('технические', 'условия'),
+  'пд' => array('проектная', 'документация'),
+  'рд' => array('рабочая', 'документация'),
+  'окс' => array('объект', 'капитального', 'строительства'),
+  'ври' => array('вид', 'разрешенного', 'использования'),
+  'сзз' => array('санитарно', 'защитная', 'зона'),
+  'егрн' => array('выписка', 'реестра'),
+  'смр' => array('строительно', 'монтажные', 'работы'),
+  'кс' => array('капитальное', 'строительство'),
+);
 
 function chat_tokens($s) {
-  global $STOP;
+  global $STOP, $SYN;
   $s = mb_strtolower($s, 'UTF-8');
   $s = str_replace('ё', 'е', $s);
   $s = preg_replace('/[^a-zа-я0-9 ]+/u', ' ', $s);
   $out = array();
   foreach (preg_split('/\s+/u', $s, -1, PREG_SPLIT_NO_EMPTY) as $w) {
+    if (isset($SYN[$w])) {                       // аббревиатуру разворачиваем в слова
+      $out[] = $w;
+      foreach ($SYN[$w] as $x) $out[] = mb_substr($x, 0, 5, 'UTF-8');
+      continue;
+    }
     if (mb_strlen($w) < 3 || in_array($w, $STOP, true)) continue;
-    $out[] = mb_substr($w, 0, 5, 'UTF-8');   // грубая нормализация окончаний
+    $out[] = mb_substr($w, 0, 5, 'UTF-8');       // грубая нормализация окончаний
   }
   return array_values(array_unique($out));
 }
@@ -89,28 +131,74 @@ function chat_hit($w, $list) {
 }
 
 /**
+ * Разбор базы знаний один раз за запрос: токены каждого фрагмента и то, в
+ * скольких фрагментах встречается слово. Частые слова («проект», «получить»)
+ * весят меньше редких («экспертиза», «отказ») — иначе побеждает любой длинный
+ * фрагмент, где случайно совпало общее слово.
+ */
+function chat_index($kb) {
+  static $idx = null;
+  if ($idx !== null) return $idx;
+  $items = array();
+  $df = array();
+  foreach ($kb['items'] as $it) {
+    $tq = chat_tokens($it['q']);
+    $ta = chat_tokens($it['a']);
+    $items[] = array('tq' => $tq, 'ta' => $ta, 'it' => $it);
+    foreach (array_unique(array_merge($tq, $ta)) as $w) {
+      $df[$w] = isset($df[$w]) ? $df[$w] + 1 : 1;
+    }
+  }
+  $idx = array('items' => $items, 'df' => $df, 'n' => max(1, count($items)));
+  return $idx;
+}
+
+function chat_idf($idx, $w) {
+  $df = isset($idx['df'][$w]) ? $idx['df'][$w] : 0;
+  return log(1 + $idx['n'] / (1 + $df));
+}
+
+/**
  * Ищет фрагменты базы знаний под вопрос.
- * s   — вес совпадения (заголовок фрагмента весит втрое);
+ * s   — доля «веса» вопроса, которую фрагмент закрыл (0…1);
  * cov — какая доля слов вопроса вообще нашлась: защита от случайных попаданий.
  */
 function chat_search($kb, $query, $limit) {
   $q = chat_tokens($query);
   if (!$q) return array();
+  $idx = chat_index($kb);
+
+  $idf = array();
+  $total = 0;
+  foreach ($q as $w) {
+    $idf[$w] = chat_idf($idx, $w);
+    $total += 3 * $idf[$w];
+  }
+  if ($total <= 0) return array();
+
   $res = array();
-  foreach ($kb['items'] as $it) {
-    $tq = chat_tokens($it['q']);
-    $ta = chat_tokens($it['a']);
-    $s = 0; $hit = 0;
+  foreach ($idx['items'] as $row) {
+    $it = $row['it'];
+    $s = 0; $hit = 0; $matched = array();
     foreach ($q as $w) {
-      $h = chat_hit($w, $tq);
-      if ($h > 0) { $s += 3 * $h; $hit++; continue; }
-      $h = chat_hit($w, $ta);
-      if ($h > 0) { $s += $h; $hit++; }
+      $h = chat_hit($w, $row['tq']);
+      if ($h > 0) { $s += 3 * $h * $idf[$w]; $hit++; $matched[] = $w; continue; }
+      $h = chat_hit($w, $row['ta']);
+      if ($h > 0) { $s += $h * $idf[$w]; $hit++; $matched[] = $w; }
     }
     if ($s <= 0) continue;
+    // Соседние слова вопроса, попавшие в заголовок фрагмента, — сильный сигнал.
+    if (count($matched) >= 2) {
+      $line = ' ' . implode(' ', $row['tq']) . ' ';
+      for ($i = 0; $i + 1 < count($q); $i++) {
+        if (mb_strpos($line, ' ' . $q[$i] . ' ' . $q[$i + 1] . ' ') !== false) { $s *= 1.25; break; }
+      }
+    }
     // Факты о компании и вопросы отвечают точнее, чем описание статьи целиком.
-    $w = $it['src'] === 'О компании' ? 1.6 : ($it['src'] === 'Вопросы' ? 1.2 : 1.0);
-    $res[] = array('s' => $w * $s / max(3, count($q)), 'cov' => $hit / count($q), 'it' => $it);
+    $w = $it['src'] === 'О компании' ? 1.25 : ($it['src'] === 'Вопросы' ? 1.15 : 1.0);
+    $cov = $hit / count($q);
+    // Фрагмент, закрывший все слова вопроса, важнее того, где совпало два из трёх.
+    $res[] = array('s' => $w * (0.6 + 0.4 * $cov) * $s / $total, 'cov' => $cov, 'it' => $it);
   }
   usort($res, function ($a, $b) { return $b['s'] == $a['s'] ? 0 : ($b['s'] < $a['s'] ? -1 : 1); });
   return array_slice($res, 0, $limit);
@@ -156,7 +244,7 @@ if (mb_strlen($digits) >= 10 && preg_match('/[\d][\d\s\-()+]{9,}/u', $question))
 $found = chat_search($kb, $searchQ, 5);
 $links = array();
 foreach ($found as $f) {
-  if (!empty($f['it']['url']) && $f['s'] >= 1 && $f['cov'] >= 0.5 && count($links) < 3) {
+  if (!empty($f['it']['url']) && $f['s'] >= 0.22 && $f['cov'] >= 0.5 && count($links) < 3) {
     $u = $f['it']['url'];
     $dup = false;
     foreach ($links as $l) if ($l['url'] === $u) $dup = true;
@@ -169,6 +257,13 @@ foreach ($msgs as $m) if (isset($m['role']) && $m['role'] === 'user') $userCount
 $askContact = ($userCount >= 2);
 
 /* ── YandexGPT ───────────────────────────────────────────────────────────── */
+/** Короткая запись об ошибке рядом с конфигом — вне корня сайта. */
+function chat_log($msg) {
+  $msg = trim(preg_replace('/\s+/u', ' ', strip_tags((string)$msg)));
+  @file_put_contents(dirname($_SERVER['DOCUMENT_ROOT']) . '/chat-errors.log',
+    '[' . date('Y-m-d H:i:s') . '] ' . mb_substr($msg, 0, 300) . "\n", FILE_APPEND | LOCK_EX);
+}
+
 function chat_yagpt($cfg, $system, $msgs) {
   $url   = !empty($cfg['yagpt_url']) ? $cfg['yagpt_url'] : 'https://llm.api.cloud.yandex.net/foundationModels/v1/completion';
   $model = !empty($cfg['yagpt_model']) ? $cfg['yagpt_model'] : 'yandexgpt-lite';
@@ -194,7 +289,11 @@ function chat_yagpt($cfg, $system, $msgs) {
       CURLOPT_TIMEOUT => 25,
     ));
     $res = curl_exec($ch);
-    if (curl_getinfo($ch, CURLINFO_HTTP_CODE) != 200) $res = false;
+    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    if ($code != 200) {
+      chat_log('HTTP ' . $code . ' ' . mb_substr((string)$res, 0, 300));
+      $res = false;
+    }
     curl_close($ch);
   }
   if ($res === false && ini_get('allow_url_fopen')) {
@@ -203,8 +302,13 @@ function chat_yagpt($cfg, $system, $msgs) {
       'timeout' => 25, 'ignore_errors' => true,
     ))));
   }
-  if (!$res) return '';
+  if (!$res) { chat_log('нет ответа от API (сеть, таймаут или отказ по ключу)'); return ''; }
   $j = json_decode($res, true);
+  if (isset($j['error'])) {
+    $e = $j['error'];
+    chat_log('API: ' . (isset($e['message']) ? $e['message'] : json_encode($e, JSON_UNESCAPED_UNICODE)));
+    return '';
+  }
   $t = isset($j['result']['alternatives'][0]['message']['text']) ? $j['result']['alternatives'][0]['message']['text'] : '';
   return trim((string)$t);
 }
@@ -245,7 +349,7 @@ if ($answer === '') {
   // Без ИИ отвечаем самым близким готовым фрагментом базы знаний.
   $best = null;
   foreach ($found as $f) if ($f['cov'] >= 0.5) { $best = $f; break; }
-  if ($best !== null && $best['s'] >= 1.0) {
+  if ($best !== null && $best['s'] >= 0.30) {
     $answer = $best['it']['a'];
     if (mb_strlen($answer) > 700) $answer = mb_substr($answer, 0, 700) . '…';
   } else {
