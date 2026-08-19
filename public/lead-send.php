@@ -21,6 +21,55 @@ function sfera_lead_config() {
   return $cfg;
 }
 
+/**
+ * Человекочитаемое имя формы из её ключа: «rns-warehouse-final» →
+ * «РНС склада · заявка на расчёт». Нужно, чтобы в Telegram было видно,
+ * с какой страницы и с какого блока пришла заявка, а не сырой идентификатор.
+ */
+function sfera_form_title($key) {
+  if ($key === '') return 'Заявка';
+  $objects = array(
+    'warehouse' => 'склад', 'shop' => 'магазин', 'factory' => 'производство',
+    'service-station' => 'автосервис', 'service' => 'автосервис', 'office' => 'офис',
+    'hotel' => 'отель', 'design' => 'проектирование',
+  );
+  $cities = array(
+    'klin' => 'Клин', 'istra' => 'Истра', 'lyubertsy' => 'Люберцы', 'egorievsk' => 'Егорьевск',
+    'kashin' => 'Кашин', 'chehov' => 'Чехов', 'solnechnogorsk' => 'Солнечногорск',
+    'kolyubakino' => 'Колюбакино',
+  );
+  $spots = array(
+    'hero' => 'первый экран', 'price' => 'блок цен', 'stages' => 'этапы работы',
+    'final' => 'заявка на расчёт', 'types' => 'типы объектов', 'checks' => 'что проверяют',
+    'steps' => 'этапы получения', 'terms' => 'сроки', 'audit' => 'анализ участка',
+    'callback' => 'обратный звонок', 'hub' => 'хаб направлений',
+  );
+  $rns = false;
+  $k = $key;
+  if (strpos($k, 'rns-') === 0) { $rns = true; $k = substr($k, 4); }
+
+  $where = '';
+  foreach ($spots as $suffix => $ru) {
+    if (substr($k, -strlen($suffix) - 1) === '-' . $suffix || $k === $suffix) {
+      $where = $ru;
+      $k = ($k === $suffix) ? '' : substr($k, 0, -strlen($suffix) - 1);
+      break;
+    }
+  }
+
+  $what = '';
+  if ($k !== '') {
+    if (isset($cities[$k])) $what = $cities[$k];
+    elseif (isset($objects[$k])) $what = $objects[$k];
+    else $what = $k;
+  }
+
+  if ($rns) $what = $what === '' ? 'получение РНС' : 'РНС · ' . $what;
+  if ($what === '' && $where === '') return $key;
+  $out = $what === '' ? $where : $what . ($where ? ' · ' . $where : '');
+  return mb_strtoupper(mb_substr($out, 0, 1), 'UTF-8') . mb_substr($out, 1, null, 'UTF-8');
+}
+
 /** Собирает и рассылает уведомление о заявке. Ничего не выводит. */
 function sfera_lead_send($cfg, $data) {
   date_default_timezone_set('Europe/Moscow');
@@ -48,9 +97,13 @@ function sfera_lead_send($cfg, $data) {
     'klin-types' => 'Клин · Заявка из блока «Типы объектов»',
     'klin-final' => 'Клин · Заявка на расчёт',
     'chat'       => '💬 Чат-ассистент на сайте',
+    'voprosy'    => 'Вопросы и ответы · форма внизу страницы',
+    'contacts'   => 'Страница контактов',
+    'contacts-callback' => 'Контакты · обратный звонок',
+    'design-hub' => 'Хаб направлений проектирования',
   );
   $formKey  = isset($data['form']) ? (string)$data['form'] : '';
-  $formName = isset($formNames[$formKey]) ? $formNames[$formKey] : ($formKey ? $formKey : 'Заявка');
+  $formName = isset($formNames[$formKey]) ? $formNames[$formKey] : sfera_form_title($formKey);
 
   // Основные поля (иконка, подпись, значение)
   $fields = array();
@@ -135,7 +188,10 @@ function sfera_lead_send($cfg, $data) {
   // 3) Telegram (бот). Токен от @BotFather, chat_id — личный чат/группа/канал.
   // Отправка через curl, а если он недоступен/не сработал — через file_get_contents.
   if (!empty($cfg['tg_token']) && !empty($cfg['tg_chat_id'])) {
-    $url = 'https://api.telegram.org/bot' . $cfg['tg_token'] . '/sendMessage';
+    // Адрес API вынесен в конфиг: по умолчанию Telegram, но можно указать свой
+    // (прокси на стороне хостинга или заглушку для проверки отправки).
+    $tgApi = !empty($cfg['tg_api']) ? rtrim($cfg['tg_api'], '/') : 'https://api.telegram.org';
+    $url = $tgApi . '/bot' . $cfg['tg_token'] . '/sendMessage';
     $post = http_build_query(array(
       'chat_id' => $cfg['tg_chat_id'],
       'text' => $html,

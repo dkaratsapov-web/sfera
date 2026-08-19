@@ -24,9 +24,11 @@ if (empty($data['phone']) && empty($data['name'])) {
 }
 
 // Лёгкий антифлуд: не чаще 1 заявки в 15 сек с одного IP.
+// Порог настраивается в lead.config.php ('lead_throttle'), 0 — выключить.
+$throttle = isset($cfg['lead_throttle']) ? (int)$cfg['lead_throttle'] : 15;
 $ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '0';
 $flag = sys_get_temp_dir() . '/lead_' . md5($ip);
-if (file_exists($flag) && (time() - filemtime($flag)) < 15) {
+if ($throttle > 0 && file_exists($flag) && (time() - filemtime($flag)) < $throttle) {
   http_response_code(429); echo json_encode(array('ok' => false, 'error' => 'too_many')); exit;
 }
 @touch($flag);
