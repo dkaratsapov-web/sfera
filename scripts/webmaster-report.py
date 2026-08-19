@@ -353,6 +353,136 @@ def queries_section(recs, title='Поисковые запросы'):
 </div></section>"""
 
 
+# ── выводы, точки роста и план ──────────────────────────────────────────────
+
+def plural(n, one, few, many):
+    """«1 запрос, 2 запроса, 23 запроса, 5 запросов» — чтобы выводы читались."""
+    n = int(round(n or 0))
+    if 11 <= n % 100 <= 14:
+        w = many
+    elif n % 10 == 1:
+        w = one
+    elif 2 <= n % 10 <= 4:
+        w = few
+    else:
+        w = many
+    return '%s %s' % (fmt(n), w)
+
+
+def sitemap_paths():
+    """Пути из собранного sitemap — чтобы увидеть страницы, которых нет в выдаче."""
+    f = os.path.join(ROOT, 'out', 'sitemap.xml')
+    if not os.path.exists(f):
+        return []
+    xml = open(f, encoding='utf-8').read()
+    out = []
+    for loc in re.findall(r'<loc>([^<]+)</loc>', xml):
+        m = re.match(r'https?://[^/]+(/.*)$', loc.strip())
+        out.append(m.group(1) if m else '/')
+    return out
+
+
+def conclusions(pages, queries):
+    """Разбор выгрузки: только то, что считается из цифр этого же периода."""
+    facts, growth, plan = [], [], []
+
+    shows = sum(r.get('shows') or 0 for r in pages) or sum(r.get('shows') or 0 for r in queries)
+    clicks = sum(r.get('clicks') or 0 for r in pages) or sum(r.get('clicks') or 0 for r in queries)
+    ctr = 100.0 * clicks / shows if shows else 0
+    pos = (sum((r.get('pos') or 0) * (r.get('shows') or 0) for r in pages) / shows) if (pages and shows) else None
+    top10 = sum((r.get('shows_1') or 0) + (r.get('shows_23') or 0) + (r.get('shows_410') or 0) for r in pages)
+
+    if shows:
+        facts.append('%s, %s — CTR %.2f %%%s. Видимость есть, но объём поиска пока небольшой: '
+                     'выводы по конверсии на таких числах делать рано.'
+                     % (plural(shows, 'показ', 'показа', 'показов'),
+                        plural(clicks, 'клик', 'клика', 'кликов'),
+                        ctr, (', средняя позиция %s' % fmt(pos, 1)) if pos else ''))
+    if pages and shows:
+        facts.append('В топ-10 попадает %s из %s показов (%.0f %%) — сайт уже виден, вопрос не в индексации, '
+                     'а в том, по каким запросам эта видимость.' % (fmt(top10), fmt(shows), 100.0 * top10 / shows))
+
+    # структура спроса
+    if queries:
+        qshows = sum(r.get('shows') or 0 for r in queries)
+        g = {}
+        for r in queries:
+            d = g.setdefault(qgroup(r['name']), [0, 0, 0])
+            d[0] += 1
+            d[1] += r.get('shows') or 0
+            d[2] += r.get('clicks') or 0
+        for name, (n, sh, cl) in sorted(g.items(), key=lambda kv: -kv[1][1])[:2]:
+            share = 100.0 * sh / qshows if qshows else 0
+            if share >= 20:
+                facts.append('Группа «%s» — %.0f %% всех показов (%s, %s, %s).'
+                             % (name, share, plural(n, 'запрос', 'запроса', 'запросов'),
+                                plural(sh, 'показ', 'показа', 'показов'),
+                                plural(cl, 'клик', 'клика', 'кликов')))
+        spr = g.get('Что такое РНС (справочные)')
+        if spr and qshows and 100.0 * spr[1] / qshows >= 20 and spr[2] == 0:
+            facts.append('Справочные запросы дают показы, но не дают кликов: человек выясняет значение аббревиатуры, '
+                         'подрядчика он не ищет. Такой трафик не превращается в заявки, даже если поднять позиции.')
+            growth.append('Развести интенты: в статье о разрешении на строительство дать короткий ответ в первом экране '
+                          '(люди ищут определение) и рядом — переход на страницу услуги для тех, кто пришёл за работой.')
+        ком = [r for r in queries if qgroup(r['name']) in ('Разрешение на строительство', 'Проектирование и документация')]
+        ком_sh = sum(r.get('shows') or 0 for r in ком)
+        ком_cl = sum(r.get('clicks') or 0 for r in ком)
+        if ком:
+            facts.append('Коммерческие запросы (проектирование и получение РНС) — %s и %s: '
+                         'именно этот срез стоит растить, остальное фон.'
+                         % (plural(ком_sh, 'показ', 'показа', 'показов'),
+                            plural(ком_cl, 'клик', 'клика', 'кликов')))
+
+    # страницы: где потенциал
+    if pages:
+        нет_кликов_топ = sorted([r for r in pages if not (r.get('clicks') or 0) and (r.get('shows_410') or 0) >= 2],
+                                key=lambda r: -(r.get('shows') or 0))[:5]
+        граница = sorted([r for r in pages if (r.get('shows_1150') or 0) >= 2 and not (r.get('clicks') or 0)],
+                         key=lambda r: -(r.get('shows_1150') or 0))[:5]
+        if нет_кликов_топ:
+            growth.append('Показы в первой десятке без единого клика: %s. Позиции есть — не срабатывает сниппет: '
+                          'заголовок и описание не отвечают на запрос.'
+                          % ', '.join('<code>%s</code>' % E(r['name']) for r in нет_кликов_топ))
+        if граница:
+            growth.append('На границе первой страницы (показы в зоне 11–50): %s. Это ближайший резерв: '
+                          'дополнить текст, усилить перелинковку и внутренние ссылки на них.'
+                          % ', '.join('<code>%s</code>' % E(r['name']) for r in граница))
+
+        sm = sitemap_paths()
+        if sm:
+            seen = {r['name'].rstrip('/') + '/' for r in pages}
+            missing = [u for u in sm if u.rstrip('/') + '/' not in seen]
+            if missing:
+                growth.append('Ни разу не показывались за период %s из %s страниц карты сайта — среди них %s. '
+                              'Часть просто моложе периода выгрузки, остальные стоит отправить на переобход.'
+                              % (fmt(len(missing)), fmt(len(sm)),
+                                 ', '.join('<code>%s</code>' % E(u) for u in missing[:6]) + ('…' if len(missing) > 6 else '')))
+
+    # план — привязан к тому, что выше
+    plan = [
+        'Перевыгрузить статистику через две недели тем же составом отчётов и сравнить: '
+        'страницы кластеров выложены недавно, позиции ещё набираются.',
+        'Переписать title и description у страниц с показами в топ-10 без кликов — по одному запросу, '
+        'который их приводит, а не «под всё сразу».',
+        'Отправить на переобход страницы, которых нет в выдаче: <code>node scripts/indexnow.mjs &lt;пути&gt;</code> '
+        'плюс переобход в Вебмастере.',
+        'Держать в фокусе коммерческий срез: страницы направлений и получения РНС по типам объектов. '
+        'Справочный трафик наращивать только как источник переходов на услуги.',
+        'Следующие статьи брать из очереди <code>docs/content-plan/04-sait.md</code> — под запросы, '
+        'которые уже дают показы, а не под новые темы «с нуля».',
+    ]
+
+    def ul(items):
+        return '<ol class="concl">' + ''.join('<li>%s</li>' % i for i in items) + '</ol>'
+
+    out = '<section><h2>Выводы</h2>' + ul(facts) + '</section>'
+    if growth:
+        out += '<section><h2>Точки роста</h2>' + ul(growth) + '</section>'
+    out += ('<section><h2>Что делаем дальше</h2>' + ul(plan) +
+            '<p class="muted note-s">Выводы посчитаны по этой выгрузке — при следующей они пересобираются заново.</p></section>')
+    return out
+
+
 def card(label, value, note=''):
     return ('<div class="card"><div class="card__l">%s</div><div class="card__v">%s</div>'
             '<div class="card__n">%s</div></div>' % (E(label), E(value), E(note)))
@@ -394,7 +524,11 @@ tbody tr:hover{background:#fafbff}
 .lst__p{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lst__n{font-size:12px;color:var(--muted)}
 .muted{color:var(--muted)}
-.note-s{font-size:12.5px;margin:10px 0 0}
+.note-s{font-size:12.5px;margin:12px 0 0}
+.concl{margin:0;padding-left:22px;font-size:14.5px}
+.concl li{padding:7px 0;line-height:1.55}
+.concl li::marker{color:var(--indigo);font-weight:800}
+.concl code{background:var(--mist);border-radius:6px;padding:1px 6px;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace}
 tr.tail td{color:var(--muted);font-size:13px;background:var(--mist)}
 footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:22px}
 @media print{body{background:#fff;padding:0}section{break-inside:avoid}td.p span{max-width:none}}
@@ -435,6 +569,8 @@ def main():
         body += pages_section(pages)
     if queries:
         body += queries_section(queries)
+    if pages or queries:
+        body += conclusions(pages, queries)
     if empty:
         # Пустые файлы Вебмастера (заглушка empty.tsv) в отчёт не выносим —
         # это техническая деталь выгрузки, читателю отчёта она не нужна.
