@@ -1,8 +1,8 @@
 ---
-date: 18.08.2026
+date: "18.08.2026"
 title: "Когда можно строить без разрешения — и это законно"
 platform: "Дзен"
-status: "Запланировано"
+status: "Опубликовано"
 angle: "развенчание мифа: капитальное и некапитальное"
 target: "/articles/razreshenie-na-stroitelstvo/"
 url: ""
