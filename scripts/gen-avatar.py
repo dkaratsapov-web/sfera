@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Аватарки для внешних площадок (Дзен, VC, мессенджеры) из фирменного лого.
+"""Аватарка и обложка канала для внешних площадок (Дзен, VC) из фирменного лого.
 
 Дзен показывает аватар кругом и мелко — в ленте это 40–96 px. Поэтому знак
 берётся крупно, всё важное держится внутри безопасного круга, а мелкий текст
 добавляется только в вариантах, где он не разваливается.
 
+Обложка канала рисуется в браузере — ради фирменного шрифта Manrope из сборки
+Next.js, поэтому перед запуском нужен `npm run build`.
+
 Запуск:  python3 scripts/gen-avatar.py
-Результат: build/avatar/*.png (сами аватарки) и build/avatar/_preview.png —
-лист с кружками 320 / 96 / 40 px, чтобы выбрать вариант «как в ленте».
+Результат: build/avatar/*.png (аватарки), build/avatar/cover-dzen.png (обложка
+1920×480) и build/avatar/_preview.png — лист с кружками 320 / 96 / 40 px,
+чтобы выбрать вариант «как в ленте».
 """
 
 import os
@@ -181,5 +185,83 @@ def preview(made):
     print('\nПревью: build/avatar/_preview.png')
 
 
+# ── обложка канала ──────────────────────────────────────────────────────────
+
+COVER = (1920, 480)
+
+
+def fonts_css():
+    """Manrope из сборки Next.js. Какой файл с кириллицей — решает браузер:
+    объявляем каждый woff2 отдельным семейством и перечисляем их по порядку."""
+    import base64
+    import glob
+    faces, names = '', []
+    for i, f in enumerate(sorted(glob.glob(os.path.join(ROOT, 'out/_next/static/media/*.woff2')))):
+        with open(f, 'rb') as fh:
+            uri = 'data:font/woff2;base64,' + base64.b64encode(fh.read()).decode()
+        faces += "@font-face{font-family:'f%d';src:url('%s') format('woff2');font-weight:200 800;font-display:block}" % (i, uri)
+        names.append("'f%d'" % i)
+    return faces, ','.join(names) + (',' if names else '') + "'DejaVu Sans',sans-serif"
+
+
+def cover():
+    """Обложка канала: важное держим по центру — на телефоне края обрезаются."""
+    import base64
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        print('обложка пропущена: нет playwright')
+        return None
+    chrome = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'
+    if not os.path.exists(chrome):
+        print('обложка пропущена: нет Chromium')
+        return None
+
+    with open(os.path.join(ROOT, 'public/assets/logo-mark.png'), 'rb') as fh:
+        mark = 'data:image/png;base64,' + base64.b64encode(fh.read()).decode()
+    faces, family = fonts_css()
+
+    html = """<!doctype html><meta charset="utf-8"><style>
+    %s
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{width:%dpx;height:%dpx;font-family:%s;overflow:hidden}
+    .c{position:relative;width:100%%;height:100%%;display:flex;flex-direction:column;
+       align-items:center;justify-content:center;gap:18px;color:#fff;
+       background:linear-gradient(135deg,#0a0b12 0%%,#171c3f 100%%)}
+    .c::before{content:'';position:absolute;inset:0;
+       background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
+                        linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+       background-size:64px 64px}
+    .c::after{content:'';position:absolute;left:50%%;top:38%%;width:760px;height:760px;
+       transform:translate(-50%%,-50%%);border-radius:50%%;
+       background:radial-gradient(circle,rgba(255,90,31,.30) 0%%,rgba(255,90,31,0) 62%%)}
+    .row{position:relative;display:flex;align-items:center;gap:26px}
+    .row img{width:104px;height:104px}
+    .row b{font-size:104px;font-weight:800;letter-spacing:-.03em;line-height:1}
+    .kicker{position:relative;font-size:22px;font-weight:800;letter-spacing:.34em;
+       text-transform:uppercase;color:#ff5a1f}
+    .sub{position:relative;font-size:30px;font-weight:500;color:#c9cee6}
+    .meta{position:relative;font-size:20px;color:#8f99bd;letter-spacing:.01em}
+    </style><div class="c">
+      <div class="row"><img src="%s"><b>сфера</b></div>
+      <div class="kicker">проектная компания</div>
+      <div class="sub">Проектирование коммерческой недвижимости и получение РНС</div>
+      <div class="meta">Москва · Московская и Тверская области · с 2014 года · 1500+ проектов</div>
+    </div>""" % (faces, COVER[0], COVER[1], family, mark)
+
+    path = os.path.join(OUT, 'cover-dzen.png')
+    os.makedirs(OUT, exist_ok=True)
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=chrome, args=['--no-sandbox'])
+        pg = b.new_page(viewport={'width': COVER[0], 'height': COVER[1]}, device_scale_factor=1)
+        pg.set_content(html)
+        pg.wait_for_timeout(400)
+        pg.screenshot(path=path)
+        b.close()
+    print('%-14s %s' % ('cover-dzen', 'build/avatar/cover-dzen.png'))
+    return path
+
+
 if __name__ == '__main__':
     preview(build())
+    cover()
