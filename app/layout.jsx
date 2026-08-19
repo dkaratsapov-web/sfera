@@ -92,11 +92,13 @@ export default function RootLayout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: `
           addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='https://cdn.callibri.ru/callibri.js';s.defer=true;document.body.appendChild(s);},1500);});
         ` }} />
-        {/* Чат-ассистент. Грузится после полной загрузки страницы и сам строит
-            свою разметку, поэтому на скорость первого экрана не влияет. */}
+        {/* Чат-ассистент временно снят с сайта: без ключа YandexGPT он отвечал
+            по базе знаний и промахивался. Код на месте — public/js/chat.js,
+            public/chat.php, стили .chat* в styles.css. Чтобы вернуть, снять
+            комментарий ниже (порядок подключения ИИ — docs/ai-assistant.md).
         <script dangerouslySetInnerHTML={{ __html: `
           addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='/js/chat.js?v=1';s.defer=true;document.body.appendChild(s);},900);});
-        ` }} />
+        ` }} /> */}
       </body>
     </html>
   );
