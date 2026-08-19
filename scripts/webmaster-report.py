@@ -256,18 +256,100 @@ def pages_section(recs):
 </div></section>"""
 
 
-def queries_section(recs, title='Запросы'):
+QGROUPS = [
+    ('Брендовые', ['сфера', 'проектирование-под-ключ', 'под-ключ.рф']),
+    ('С городом или регионом', ['клин', 'истр', 'солнечногорск', 'люберц', 'егорьевск', 'колюбакино',
+                                'кашин', 'чехов', 'москв', 'подмосков', 'тверск', 'область']),
+    ('Что такое РНС (справочные)', ['что такое', 'расшифров', 'это ', ' это', 'аббревиатур', 'значит']),
+    ('Разрешение на строительство', ['разрешен', 'рнс', 'гпзу', 'градостроительн', 'уведомлен']),
+    ('Проектирование и документация', ['проект', 'документац', 'изыскан', 'экспертиз', 'смет']),
+]
+
+
+def qgroup(text):
+    t = ' ' + text.lower() + ' '
+    for name, keys in QGROUPS:
+        if any(k in t for k in keys):
+            return name
+    return 'Прочее'
+
+
+def queries_section(recs, title='Поисковые запросы'):
     recs = sorted(recs, key=lambda r: (r.get('shows') or 0), reverse=True)
-    rows = ''.join(
+    shows = sum(r.get('shows') or 0 for r in recs)
+    clicks = sum(r.get('clicks') or 0 for r in recs)
+    ctr = 100.0 * clicks / shows if shows else None
+    pos = (sum((r.get('pos') or 0) * (r.get('shows') or 0) for r in recs) / shows) if shows else None
+    top10 = sum((r.get('shows_1') or 0) + (r.get('shows_23') or 0) + (r.get('shows_410') or 0) for r in recs)
+
+    cards = ''.join([
+        card('Запросов показывалось', fmt(len(recs))),
+        card('Показов', fmt(shows)),
+        card('Кликов', fmt(clicks)),
+        card('CTR', fmt(ctr, 2) + ' %' if ctr is not None else '—'),
+        card('Средняя позиция', fmt(pos, 1)),
+        card('Показов в топ-10', fmt(top10), '%.0f%% от всех' % (100.0 * top10 / shows) if shows else ''),
+    ])
+
+    # группировка по вхождению слов — простая разбивка, чтобы видеть структуру спроса
+    groups = {}
+    for r in recs:
+        g = groups.setdefault(qgroup(r['name']), {'n': 0, 'shows': 0, 'clicks': 0})
+        g['n'] += 1
+        g['shows'] += r.get('shows') or 0
+        g['clicks'] += r.get('clicks') or 0
+    grows = ''.join(
         '<tr><td>%s</td><td class="r">%s</td><td class="r">%s</td><td class="r">%s</td><td class="r">%s</td></tr>'
+        % (E(name), fmt(g['n']), fmt(g['shows']),
+           '%.0f %%' % (100.0 * g['shows'] / shows) if shows else '—', fmt(g['clicks']))
+        for name, g in sorted(groups.items(), key=lambda kv: kv[1]['shows'], reverse=True))
+
+    main = [r for r in recs if (r.get('shows') or 0) >= 2]
+    tail = [r for r in recs if (r.get('shows') or 0) < 2]
+    rows = ''.join(
+        '<tr><td class="p"><span>%s</span></td><td class="r">%s</td><td class="r">%s</td>'
+        '<td class="r">%s</td><td class="r">%s</td><td class="b">%s</td></tr>'
         % (E(r['name']), fmt(r.get('shows')), fmt(r.get('clicks')),
-           fmt(r.get('ctr'), 1) + ' %' if r.get('ctr') is not None else '—', fmt(r.get('pos'), 1))
-        for r in recs)
+           fmt(r.get('ctr'), 1) + ' %' if r.get('ctr') is not None else '—',
+           fmt(r.get('pos'), 1), bar(r))
+        for r in main)
+    if tail:
+        rows += ('<tr class="tail"><td colspan="6">ещё %d запросов с одним показом — суммарно %s показов, %s кликов</td></tr>'
+                 % (len(tail), fmt(sum(r.get('shows') or 0 for r in tail)),
+                    fmt(sum(r.get('clicks') or 0 for r in tail))))
+
+    сработали = [r for r in recs if (r.get('clicks') or 0) > 0]
+    близко = [r for r in recs if not (r.get('clicks') or 0) and (r.get('shows_410') or 0) >= 2]
+
+    def lst(items, empty):
+        if not items:
+            return '<p class="muted">%s</p>' % empty
+        return '<ul class="lst">' + ''.join(
+            '<li><span class="lst__p">%s</span><span class="lst__n">%s показов · поз. %s</span></li>'
+            % (E(i['name']), fmt(i.get('shows')), fmt(i.get('pos'), 1)) for i in items[:12]) + '</ul>'
+
     return f"""
-<section><h2>{E(title)}</h2>
+<section><h2>{E(title)}: сводка за период</h2><div class="cards">{cards}</div></section>
+
+<section><h2>Структура спроса</h2>
 <div class="scroll"><table>
-<thead><tr><th>Запрос</th><th class="r">Показы</th><th class="r">Клики</th><th class="r">CTR</th><th class="r">Ср. позиция</th></tr></thead>
-<tbody>{rows}</tbody></table></div></section>"""
+<thead><tr><th>Группа запросов</th><th class="r">Запросов</th><th class="r">Показы</th><th class="r">Доля показов</th><th class="r">Клики</th></tr></thead>
+<tbody>{grows}</tbody></table></div>
+<p class="muted note-s">Разбивка простая — по вхождению слов в текст запроса. Нужна, чтобы видеть, за чем именно приходят.</p>
+</section>
+
+<section><h2>Запросы: от двух показов и выше</h2>
+<div class="scroll"><table>
+<thead><tr><th>Запрос</th><th class="r">Показы</th><th class="r">Клики</th><th class="r">CTR</th><th class="r">Ср. позиция</th><th>Позиции</th></tr></thead>
+<tbody>{rows}</tbody></table></div>
+<div class="legend"><span><i class="bar--t3"></i>топ-3</span><span><i class="bar--t10"></i>4–10</span><span><i class="bar--t50"></i>11–50</span></div>
+</section>
+
+<section><h2>Запросы: на что смотреть</h2>
+<div class="two">
+<div><h3>Дали клики</h3>{lst(сработали, 'кликов за период нет')}</div>
+<div><h3>Показы в топ-10, но без кликов</h3>{lst(близко, 'таких запросов нет')}</div>
+</div></section>"""
 
 
 def card(label, value, note=''):
@@ -311,6 +393,8 @@ tbody tr:hover{background:#fafbff}
 .lst__p{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lst__n{font-size:12px;color:var(--muted)}
 .muted{color:var(--muted)}
+.note-s{font-size:12.5px;margin:10px 0 0}
+tr.tail td{color:var(--muted);font-size:13px;background:var(--mist)}
 .note{background:#fff6f2;border-color:#ffd9c9}
 .note b{color:var(--orange)}
 .note code{background:#fff;border:1px solid #ffd9c9;border-radius:5px;padding:1px 5px;font-size:13px}
