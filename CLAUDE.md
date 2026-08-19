@@ -102,6 +102,7 @@ python3 scripts/gen-dzen-pack.py       # пакет статей: Word, txt, к�
 python3 scripts/gen-article-covers.py  # обложки статей сайта
 python3 scripts/gen-lead-magnet.py     # PDF-гид по получению РНС
 python3 scripts/gen-chat-kb.py         # база знаний чат-ассистента
+python3 scripts/gen-avatar.py          # аватарки каналов из фирменного лого
 ```
 
 ## Ограничения окружения
