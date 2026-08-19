@@ -423,7 +423,7 @@ ul { list-style: none; }
 #audit { padding-top: clamp(40px, 5vw, 60px); }
 
 /* ============ PROJECTS ============ */
-.projects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.projects { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .project { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; transition: transform .25s var(--ease), box-shadow .25s; cursor: pointer; text-align: left; display: flex; flex-direction: column; color: inherit; text-decoration: none; }
 a.project:hover .project__more { text-decoration: underline; }
 .project__body { display: flex; flex-direction: column; flex: 1; }
@@ -1375,25 +1375,30 @@ html.chat-open { overflow: hidden; }
 .faq-group__t { font-size: clamp(23px, 2.5vw, 32px); margin-bottom: 16px; }
 .page-head .geo-cities { margin-top: 16px !important; }
 
-/* ---------- Портфолио на отдельной странице: четыре в ряд ---------- */
+/* ---------- Портфолио: компактная карточка, четыре в ряд ---------- */
 /* Крупные карточки в три колонки давали один ряд на экран. Уплотняем так,
    чтобы в первый экран попадали два ряда: статус уезжает на фотографию,
-   типографика мельче, отступы короче. */
-.projects--page { grid-template-columns: repeat(4, 1fr); gap: 14px; }
-.projects--page .project__img { aspect-ratio: 21 / 10; }
-.projects--page .project__tag { position: absolute; top: 10px; left: 10px; z-index: 1; margin: 0;
+   типографика мельче, отступы короче. Одинаково на главной, на страницах
+   направлений и на /proekty/. */
+.projects .project { position: relative; }
+.projects .project__img { aspect-ratio: 21 / 10; }
+.projects .project__tag { position: absolute; top: 10px; left: 10px; z-index: 1; margin: 0;
   font-size: 11px; padding: 4px 10px; background: rgba(255,255,255,.94); backdrop-filter: blur(2px); }
-.projects--page .project { position: relative; }
-.projects--page .project__body { padding: 11px 14px 12px; }
-.projects--page .project__body h3 { font-size: 16px; line-height: 1.22; margin-bottom: 7px; }
-.projects--page .project__body ul { gap: 3px; }
-.projects--page .project__body li { font-size: 12.5px; padding-bottom: 3px; }
-.projects--page .project__more { font-size: 12.5px; padding-top: 7px; }
-.projects--page .project__img--soon span { font-size: 12px; padding: 6px 12px; }
+.projects .project__body { padding: 11px 14px 12px; }
+.projects .project__body h3 { font-size: 16px; line-height: 1.22; margin-bottom: 7px; }
+.projects .project__body ul { gap: 3px; }
+.projects .project__body li { font-size: 12.5px; padding-bottom: 3px; }
+.projects .project__more { font-size: 12.5px; padding-top: 7px; }
+.projects .project__img--soon span { font-size: 12px; padding: 6px 12px; }
 /* Шапка страницы портфолио короче — иначе второй ряд уходит за экран. */
 .projects-page-head { padding-top: clamp(12px, 1.6vw, 20px); padding-bottom: 10px; }
 .projects-page-head .h2 { font-size: clamp(25px, 2.7vw, 36px); }
 .projects-page-head .section__desc { max-width: 1180px; font-size: 14.5px; margin-top: 8px; }
-@media (max-width: 1280px) { .projects--page { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 900px)  { .projects--page { grid-template-columns: repeat(2, 1fr); } }
+/* Блок из трёх кейсов (страницы направлений) не растягиваем на четыре колонки
+   — иначе справа остаётся пустая ячейка. */
+@supports selector(:has(*)) {
+  .projects:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 1280px) { .projects { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 900px)  { .projects { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px)  { .projects--page { grid-template-columns: 1fr; } }
