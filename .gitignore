@@ -29,3 +29,6 @@ lead.config.php
 bot.config.php
 **/bot.config.php
 __pycache__/
+
+# токен Вебмастера (живёт вне репозитория)
+.webmaster-token

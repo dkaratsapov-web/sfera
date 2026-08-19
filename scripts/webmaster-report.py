@@ -1,0 +1,381 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Выгрузки Яндекс.Вебмастера → отчёт в фирменном стиле (один HTML-файл).
+
+Вебмастер отдаёт статистику файлами: страницы — .xlsx, запросы — .csv.gz.
+Читать их в таблице неудобно, поэтому скрипт приводит всё к одному отчёту:
+сводка, таблицы с распределением по позициям и списки «на что смотреть».
+Ничего не досчитывает и не додумывает — только то, что есть в выгрузке.
+
+Использование:
+    python3 scripts/webmaster-report.py <файлы…> [-o reports/webmaster/otchet.html]
+
+Понимает .xlsx, .csv, .tsv и .csv.gz, выгрузки и по страницам, и по запросам,
+с русскими и английскими заголовками. Пустые файлы (Вебмастер отдаёт их как
+empty.tsv, когда данных за период нет) отмечает отдельным блоком.
+"""
+
+import sys
+import os
+import re
+import io
+import gzip
+import csv
+import base64
+import zipfile
+import html
+from datetime import datetime
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# ── чтение файлов ───────────────────────────────────────────────────────────
+
+def read_xlsx(path):
+    z = zipfile.ZipFile(path)
+    shared = []
+    if 'xl/sharedStrings.xml' in z.namelist():
+        ss = z.read('xl/sharedStrings.xml').decode('utf-8')
+        shared = [re.sub(r'<[^>]+>', '', m) for m in re.findall(r'<si>(.*?)</si>', ss, re.S)]
+    sheet = z.read('xl/worksheets/sheet1.xml').decode('utf-8')
+    rows = []
+    for r in re.findall(r'<row[^>]*>(.*?)</row>', sheet, re.S):
+        cells = []
+        for c in re.findall(r'<c[^>]*>.*?</c>|<c[^>]*/>', r, re.S):
+            t = re.search(r't="([^"]+)"', c)
+            v = re.search(r'<v>(.*?)</v>', c, re.S)
+            if v is None:
+                inline = re.search(r'<is>.*?<t[^>]*>(.*?)</t>', c, re.S)
+                cells.append(html.unescape(inline.group(1)) if inline else '')
+                continue
+            val = v.group(1)
+            if t and t.group(1) == 's':
+                idx = int(val)
+                val = shared[idx] if idx < len(shared) else ''
+            cells.append(html.unescape(val))
+        rows.append(cells)
+    return rows
+
+
+def read_table(path):
+    """Возвращает список строк (list[list[str]]) для csv/tsv/csv.gz."""
+    raw = gzip.open(path, 'rb').read() if path.endswith('.gz') else open(path, 'rb').read()
+    if not raw.strip():
+        return []
+    for enc in ('utf-8-sig', 'utf-8', 'cp1251'):
+        try:
+            text = raw.decode(enc)
+            break
+        except UnicodeDecodeError:
+            continue
+    else:
+        return []
+    sample = text[:4000]
+    delim = '\t' if sample.count('\t') > sample.count(';') and sample.count('\t') > sample.count(',') \
+        else (';' if sample.count(';') >= sample.count(',') else ',')
+    return [r for r in csv.reader(io.StringIO(text), delimiter=delim) if any(x.strip() for x in r)]
+
+
+def load(path):
+    return read_xlsx(path) if path.lower().endswith(('.xlsx', '.xlsm')) else read_table(path)
+
+# ── разбор выгрузки ─────────────────────────────────────────────────────────
+
+COLS = {
+    'path':      ['path', 'страница', 'url', 'адрес страницы'],
+    'query':     ['query', 'запрос', 'поисковый запрос'],
+    'range':     ['dates range', 'период', 'диапазон дат'],
+    'shows':     ['impressions', 'показы', 'показов'],
+    'clicks':    ['clicks', 'клики', 'кликов'],
+    'ctr':       ['ctr %', 'ctr', 'ctr, %'],
+    'pos':       ['avg. position', 'средняя позиция', 'ср. позиция'],
+    'clickpos':  ['avg. click position', 'средняя позиция клика'],
+    'shows_1':   ['impressions for 1st position'],
+    'shows_23':  ['impressions for pos. 2-3'],
+    'shows_410': ['impressions for pos. 4-10'],
+    'shows_1150': ['impressions for pos. 11-50'],
+    'clicks_1':  ['clicks from pos. 1'],
+    'clicks_23': ['clicks from pos. 2-3'],
+    'clicks_410': ['clicks from pos. 4-10'],
+    'clicks_1150': ['clicks from pos. 11-50'],
+}
+
+
+def num(s):
+    if s is None:
+        return None
+    s = str(s).strip().replace('\xa0', '').replace(' ', '').replace(',', '.').replace('%', '')
+    if not s:
+        return None
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+def parse(rows):
+    """Строки выгрузки → (тип, записи). Тип: 'pages' | 'queries' | None."""
+    if not rows:
+        return None, []
+    head = [h.strip().lower() for h in rows[0]]
+    idx = {}
+    for key, names in COLS.items():
+        for n in names:
+            if n in head:
+                idx[key] = head.index(n)
+                break
+    kind = 'pages' if 'path' in idx else ('queries' if 'query' in idx else None)
+    if not kind:
+        return None, []
+    key = 'path' if kind == 'pages' else 'query'
+    out = []
+    for r in rows[1:]:
+        if len(r) <= idx[key] or not r[idx[key]].strip():
+            continue
+        rec = {'name': r[idx[key]].strip()}
+        for f in ('range', 'shows', 'clicks', 'ctr', 'pos', 'clickpos',
+                  'shows_1', 'shows_23', 'shows_410', 'shows_1150',
+                  'clicks_1', 'clicks_23', 'clicks_410', 'clicks_1150'):
+            if f in idx and len(r) > idx[f]:
+                rec[f] = r[idx[f]].strip() if f == 'range' else num(r[idx[f]])
+        out.append(rec)
+    return kind, out
+
+# ── отрисовка ───────────────────────────────────────────────────────────────
+
+E = lambda s: html.escape(str(s if s is not None else ''))
+
+MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+          'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря']
+
+
+def human_period(rng):
+    """«2026-08-10 - 2026-08-16» → «10–16 августа 2026»."""
+    m = re.findall(r'(\d{4})-(\d{2})-(\d{2})', rng or '')
+    if len(m) != 2:
+        return rng or ''
+    (y1, m1, d1), (y2, m2, d2) = m
+    a, b = int(d1), int(d2)
+    if y1 == y2 and m1 == m2:
+        return '%d–%d %s %s' % (a, b, MONTHS[int(m1) - 1], y1)
+    if y1 == y2:
+        return '%d %s – %d %s %s' % (a, MONTHS[int(m1) - 1], b, MONTHS[int(m2) - 1], y1)
+    return '%d %s %s – %d %s %s' % (a, MONTHS[int(m1) - 1], y1, b, MONTHS[int(m2) - 1], y2)
+
+
+def fmt(v, digits=0, dash='—'):
+    if v is None:
+        return dash
+    if digits:
+        return ('%.' + str(digits) + 'f') % v
+    return format(int(round(v)), ',d').replace(',', ' ')
+
+
+def logo_data_uri():
+    p = os.path.join(ROOT, 'public/assets/logo.png')
+    if not os.path.exists(p):
+        return ''
+    try:
+        from PIL import Image
+        im = Image.open(p).convert('RGBA')
+        im.thumbnail((360, 90))
+        buf = io.BytesIO()
+        im.save(buf, 'PNG', optimize=True)
+        data = buf.getvalue()
+    except Exception:
+        data = open(p, 'rb').read()
+    return 'data:image/png;base64,' + base64.b64encode(data).decode()
+
+
+def bar(rec):
+    """Полоса распределения показов по позициям: топ-3 / 4-10 / 11-50."""
+    a = (rec.get('shows_1') or 0) + (rec.get('shows_23') or 0)
+    b = rec.get('shows_410') or 0
+    c = rec.get('shows_1150') or 0
+    total = a + b + c
+    if not total:
+        return '<span class="muted">—</span>'
+    seg = lambda cls, v: ('<i class="%s" style="width:%.1f%%"></i>' % (cls, 100.0 * v / total)) if v else ''
+    return ('<span class="bar" title="топ-3: %d · 4–10: %d · 11–50: %d">%s%s%s</span>'
+            % (a, b, c, seg('bar--t3', a), seg('bar--t10', b), seg('bar--t50', c)))
+
+
+def pages_section(recs):
+    recs = sorted(recs, key=lambda r: (r.get('shows') or 0), reverse=True)
+    shows = sum(r.get('shows') or 0 for r in recs)
+    clicks = sum(r.get('clicks') or 0 for r in recs)
+    ctr = 100.0 * clicks / shows if shows else None
+    pos_w = sum((r.get('pos') or 0) * (r.get('shows') or 0) for r in recs)
+    pos = pos_w / shows if shows else None
+    top10 = sum((r.get('shows_1') or 0) + (r.get('shows_23') or 0) + (r.get('shows_410') or 0) for r in recs)
+
+    cards = ''.join([
+        card('Показов в выдаче', fmt(shows)),
+        card('Кликов', fmt(clicks)),
+        card('CTR', fmt(ctr, 2) + ' %' if ctr is not None else '—'),
+        card('Средняя позиция', fmt(pos, 1)),
+        card('Страниц показывалось', fmt(len(recs))),
+        card('Показов в топ-10', fmt(top10), '%.0f%% от всех' % (100.0 * top10 / shows) if shows else ''),
+    ])
+
+    rows = ''
+    for r in recs:
+        rows += ('<tr><td class="p"><span>%s</span></td><td class="r">%s</td><td class="r">%s</td>'
+                 '<td class="r">%s</td><td class="r">%s</td><td class="b">%s</td></tr>'
+                 % (E(r['name']), fmt(r.get('shows')), fmt(r.get('clicks')),
+                    fmt(r.get('ctr'), 1) + ' %' if r.get('ctr') is not None else '—',
+                    fmt(r.get('pos'), 1), bar(r)))
+
+    # списки «на что смотреть» — считаются из выгрузки, без домыслов
+    работают = [r for r in recs if (r.get('clicks') or 0) > 0]
+    близко = [r for r in recs if not (r.get('clicks') or 0) and (r.get('shows_410') or 0) > 0]
+    далеко = [r for r in recs if not (r.get('clicks') or 0) and not (r.get('shows_410') or 0)
+              and (r.get('shows_1150') or 0) > 0]
+
+    def lst(items, empty):
+        if not items:
+            return '<p class="muted">%s</p>' % empty
+        return '<ul class="lst">' + ''.join(
+            '<li><span class="lst__p">%s</span><span class="lst__n">%s показов · поз. %s</span></li>'
+            % (E(i['name']), fmt(i.get('shows')), fmt(i.get('pos'), 1)) for i in items) + '</ul>'
+
+    return f"""
+<section><h2>Страницы: сводка за период</h2><div class="cards">{cards}</div></section>
+
+<section><h2>Все страницы, что показывались в выдаче</h2>
+<div class="scroll"><table>
+<thead><tr><th>Страница</th><th class="r">Показы</th><th class="r">Клики</th><th class="r">CTR</th><th class="r">Ср. позиция</th><th>Позиции</th></tr></thead>
+<tbody>{rows}</tbody></table></div>
+<div class="legend"><span><i class="bar--t3"></i>топ-3</span><span><i class="bar--t10"></i>4–10</span><span><i class="bar--t50"></i>11–50</span></div>
+</section>
+
+<section><h2>На что смотреть</h2>
+<div class="two">
+<div><h3>Уже приносят клики</h3>{lst(работают, 'кликов за период нет')}</div>
+<div><h3>Показы в топ-10, но без кликов</h3>{lst(близко, 'таких страниц нет')}</div>
+<div><h3>Показы за пределами топ-10</h3>{lst(далеко, 'таких страниц нет')}</div>
+</div></section>"""
+
+
+def queries_section(recs, title='Запросы'):
+    recs = sorted(recs, key=lambda r: (r.get('shows') or 0), reverse=True)
+    rows = ''.join(
+        '<tr><td>%s</td><td class="r">%s</td><td class="r">%s</td><td class="r">%s</td><td class="r">%s</td></tr>'
+        % (E(r['name']), fmt(r.get('shows')), fmt(r.get('clicks')),
+           fmt(r.get('ctr'), 1) + ' %' if r.get('ctr') is not None else '—', fmt(r.get('pos'), 1))
+        for r in recs)
+    return f"""
+<section><h2>{E(title)}</h2>
+<div class="scroll"><table>
+<thead><tr><th>Запрос</th><th class="r">Показы</th><th class="r">Клики</th><th class="r">CTR</th><th class="r">Ср. позиция</th></tr></thead>
+<tbody>{rows}</tbody></table></div></section>"""
+
+
+def card(label, value, note=''):
+    return ('<div class="card"><div class="card__l">%s</div><div class="card__v">%s</div>'
+            '<div class="card__n">%s</div></div>' % (E(label), E(value), E(note)))
+
+
+CSS = """
+:root{--ink:#0a0b12;--indigo:#2b36ff;--indigo2:#5b6cff;--orange:#ff5a1f;--line:#e3e6ef;--mist:#f4f5f9;--muted:#5c6374;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;padding:34px 20px 64px;background:var(--mist);color:#15171f;
+ font:400 15px/1.55 'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}
+.wrap{max-width:1000px;margin:0 auto}
+.head{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:22px;flex-wrap:wrap}
+.head img{height:38px;width:auto}
+h1{font-size:27px;line-height:1.2;letter-spacing:-.02em;margin:0 0 4px}
+.sub{color:var(--muted);font-size:14px}
+section{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:24px 26px;margin-bottom:18px}
+h2{font-size:18px;margin:0 0 16px;letter-spacing:-.01em}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.card{background:var(--mist);border-radius:14px;padding:14px 16px}
+.card__l{font-size:12.5px;color:var(--muted)}
+.card__v{font-size:27px;font-weight:800;letter-spacing:-.03em;margin:3px 0 2px}
+.card__n{font-size:12px;color:var(--muted)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+td.r,th.r{text-align:right}
+td.p span{display:inline-block;max-width:360px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;white-space:nowrap}
+tbody tr:hover{background:#fafbff}
+.bar{display:inline-flex;width:120px;height:8px;border-radius:99px;overflow:hidden;background:var(--mist)}
+.bar i{display:block;height:100%}
+.bar--t3{background:var(--indigo)}.bar--t10{background:var(--indigo2)}.bar--t50{background:#c9cee6}
+.legend{display:flex;gap:18px;margin-top:12px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:8px;border-radius:99px;margin-right:6px;vertical-align:middle}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
+.lst{list-style:none;margin:0;padding:0;font-size:14px}
+.lst li{padding:7px 0;border-bottom:1px solid var(--line)}
+.lst__p{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lst__n{font-size:12px;color:var(--muted)}
+.muted{color:var(--muted)}
+.note{background:#fff6f2;border-color:#ffd9c9}
+.note b{color:var(--orange)}
+.note code{background:#fff;border:1px solid #ffd9c9;border-radius:5px;padding:1px 5px;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:22px}
+@media print{body{background:#fff;padding:0}section{break-inside:avoid}td.p span{max-width:none}}
+"""
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith('-')]
+    out = None
+    if '-o' in sys.argv:
+        out = sys.argv[sys.argv.index('-o') + 1]
+    if not args:
+        print(__doc__)
+        sys.exit(1)
+
+    pages, queries, empty = [], [], []
+    period = ''
+    for p in args:
+        rows = load(p)
+        kind, recs = parse(rows)
+        base = os.path.basename(p)
+        if not recs:
+            empty.append(base)
+            continue
+        for r in recs:
+            if r.get('range'):
+                period = r['range']
+        (pages if kind == 'pages' else queries).extend(recs)
+        print('%-28s %s, записей: %d' % (base[:28], 'страницы' if kind == 'pages' else 'запросы', len(recs)))
+
+    if not out:
+        out = os.path.join(ROOT, 'reports', 'webmaster',
+                           'otchet-' + (re.sub(r'[^0-9]+', '-', period).strip('-') or datetime.now().strftime('%Y-%m-%d')) + '.html')
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+
+    body = ''
+    if pages:
+        body += pages_section(pages)
+    if queries:
+        body += queries_section(queries)
+    if empty:
+        body += ('<section class="note"><h2>Выгрузки без данных</h2><p>Пустых файлов: <b>%d</b> — Вебмастер отдал их '
+                 'заглушкой <code>empty.tsv</code>, внутри ноль строк. Так бывает, когда за выбранный период по этому '
+                 'срезу статистики нет либо в отчёте стоял фильтр. Перевыгрузить: Вебмастер → Поисковые запросы → '
+                 'нужный отчёт → период с запасом → «Скачать».</p></section>' % len(empty))
+
+    logo = logo_data_uri()
+    doc = f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Поисковая статистика — {E(human_period(period))}</title>
+<style>{CSS}</style></head><body><div class="wrap">
+<div class="head">
+  <div><h1>Поисковая статистика</h1>
+  <div class="sub">проектирование-под-ключ.рф · {E(human_period(period)) or '—'} · выгрузка от {datetime.now().strftime('%d.%m.%Y')}</div></div>
+  {'<img src="' + logo + '" alt="Сфера">' if logo else ''}
+</div>
+{body}
+<footer>Источник — выгрузки Яндекс.Вебмастера. Собрано скриптом scripts/webmaster-report.py</footer>
+</div></body></html>"""
+
+    open(out, 'w', encoding='utf-8').write(doc)
+    print('\nОтчёт: %s (%.0f КБ)' % (os.path.relpath(out, ROOT), os.path.getsize(out) / 1024))
+
+
+if __name__ == '__main__':
+    main()
