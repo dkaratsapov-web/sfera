@@ -1364,3 +1364,36 @@ html.chat-open .chat-fab, body.modal-open .chat-fab { display: none; }
 html.chat-open { overflow: hidden; }
 @media (min-width: 701px) { html.chat-open { overflow: auto; } }
 @media (prefers-reduced-motion: reduce) { .chat, .chat-fab { animation: none; } .chat__body { scroll-behavior: auto; } }
+
+/* ---------- Страница «Вопросы»: группы без двойных отступов ---------- */
+/* Каждая группа была отдельной секцией — между ними складывались два padding
+   и получалась дыра в экран высотой. Теперь один блок с шагом между группами. */
+.faq-page-head { padding-bottom: 6px; }
+.faq-groups { padding-top: clamp(10px, 1.2vw, 16px); }
+.faq-group + .faq-group { margin-top: clamp(30px, 3.4vw, 44px); }
+.faq-group { scroll-margin-top: 96px; }
+.faq-group__t { font-size: clamp(23px, 2.5vw, 32px); margin-bottom: 16px; }
+.page-head .geo-cities { margin-top: 16px !important; }
+
+/* ---------- Портфолио на отдельной странице: четыре в ряд ---------- */
+/* Крупные карточки в три колонки давали один ряд на экран. Уплотняем так,
+   чтобы в первый экран попадали два ряда: статус уезжает на фотографию,
+   типографика мельче, отступы короче. */
+.projects--page { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.projects--page .project__img { aspect-ratio: 21 / 10; }
+.projects--page .project__tag { position: absolute; top: 10px; left: 10px; z-index: 1; margin: 0;
+  font-size: 11px; padding: 4px 10px; background: rgba(255,255,255,.94); backdrop-filter: blur(2px); }
+.projects--page .project { position: relative; }
+.projects--page .project__body { padding: 11px 14px 12px; }
+.projects--page .project__body h3 { font-size: 16px; line-height: 1.22; margin-bottom: 7px; }
+.projects--page .project__body ul { gap: 3px; }
+.projects--page .project__body li { font-size: 12.5px; padding-bottom: 3px; }
+.projects--page .project__more { font-size: 12.5px; padding-top: 7px; }
+.projects--page .project__img--soon span { font-size: 12px; padding: 6px 12px; }
+/* Шапка страницы портфолио короче — иначе второй ряд уходит за экран. */
+.projects-page-head { padding-top: clamp(12px, 1.6vw, 20px); padding-bottom: 10px; }
+.projects-page-head .h2 { font-size: clamp(25px, 2.7vw, 36px); }
+.projects-page-head .section__desc { max-width: 1180px; font-size: 14.5px; margin-top: 8px; }
+@media (max-width: 1280px) { .projects--page { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 900px)  { .projects--page { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px)  { .projects--page { grid-template-columns: 1fr; } }

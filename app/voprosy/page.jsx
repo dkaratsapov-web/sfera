@@ -34,21 +34,21 @@ export default function VoprosyPage() {
     `<a class="geo-city" href="#${esc(g.id)}">${esc(g.title)}<b style="margin-left:9px;opacity:.5">${g.items.length}</b></a>`).join('');
 
   const groups = d.groups.map((g) => `
-      <section class="section" id="${esc(g.id)}"><div class="container">
-        <div class="section__head section__head--inline"><h2 class="h2">${esc(g.title)}</h2></div>
+      <div class="faq-group" id="${esc(g.id)}">
+        <h2 class="h2 faq-group__t">${esc(g.title)}</h2>
         <div class="faq">${g.items.map((i) =>
           `<details class="faq__item"><summary>${esc(i.q)}<i></i></summary><div class="faq__a">${i.a}</div></details>`).join('')}</div>
-      </div></section>`).join('');
+      </div>`).join('');
 
   const main = `<main>
-    <section class="section page-head"><div class="container">
+    <section class="section page-head faq-page-head"><div class="container">
       <nav class="breadcrumbs"><a href="/">Главная</a> — Вопросы и ответы</nav>
       <h1 class="h2">${esc(d.title)}</h1>
       <p class="section__desc">${esc(d.lead)}</p>
       <div class="geo-cities" style="margin-top:22px">${nav}</div>
     </div></section>
 
-    ${groups}
+    <section class="section faq-groups"><div class="container">${groups}</div></section>
 
     <section class="section section--dark"><div class="container">
       <div class="section__head section__head--light"><h2 class="h2">Не нашли свой вопрос?</h2><p class="section__desc">Опишите объект и участок — ответим по вашей ситуации, а не общими словами. Консультация бесплатная.</p></div>

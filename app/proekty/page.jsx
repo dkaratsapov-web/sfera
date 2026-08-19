@@ -26,7 +26,7 @@ export default function ProjectsPage() {
   const cases = getAllCases();
 
   const main = `<main>
-    <section class="section page-head"><div class="container">
+    <section class="section page-head projects-page-head"><div class="container">
       <nav class="breadcrumbs"><a href="/">Главная</a> — Реализованные проекты</nav>
       <h1 class="h2">Реализованные проекты и кейсы</h1>
       <p class="section__desc">Объекты, по которым «Сфера» прошла весь путь: анализ участка, проектная документация, согласования, <a href="/razreshenie-na-stroitelstvo/">получение разрешения на строительство</a> и сопровождение до ввода в эксплуатацию. По каждому проекту — состав работ, параметры здания и результат.</p>
