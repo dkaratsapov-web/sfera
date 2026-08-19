@@ -6,13 +6,14 @@
 Читать их в таблице неудобно, поэтому скрипт приводит всё к одному отчёту:
 сводка, таблицы с распределением по позициям и списки «на что смотреть».
 Ничего не досчитывает и не додумывает — только то, что есть в выгрузке.
+Пустые выгрузки (Вебмастер отдаёт их заглушкой empty.tsv) пропускаются молча,
+о них сообщается только в консоли.
 
 Использование:
     python3 scripts/webmaster-report.py <файлы…> [-o reports/webmaster/otchet.html]
 
 Понимает .xlsx, .csv, .tsv и .csv.gz, выгрузки и по страницам, и по запросам,
-с русскими и английскими заголовками. Пустые файлы (Вебмастер отдаёт их как
-empty.tsv, когда данных за период нет) отмечает отдельным блоком.
+с русскими и английскими заголовками.
 """
 
 import sys
@@ -395,9 +396,6 @@ tbody tr:hover{background:#fafbff}
 .muted{color:var(--muted)}
 .note-s{font-size:12.5px;margin:10px 0 0}
 tr.tail td{color:var(--muted);font-size:13px;background:var(--mist)}
-.note{background:#fff6f2;border-color:#ffd9c9}
-.note b{color:var(--orange)}
-.note code{background:#fff;border:1px solid #ffd9c9;border-radius:5px;padding:1px 5px;font-size:13px}
 footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:22px}
 @media print{body{background:#fff;padding:0}section{break-inside:avoid}td.p span{max-width:none}}
 """
@@ -438,10 +436,9 @@ def main():
     if queries:
         body += queries_section(queries)
     if empty:
-        body += ('<section class="note"><h2>Выгрузки без данных</h2><p>Пустых файлов: <b>%d</b> — Вебмастер отдал их '
-                 'заглушкой <code>empty.tsv</code>, внутри ноль строк. Так бывает, когда за выбранный период по этому '
-                 'срезу статистики нет либо в отчёте стоял фильтр. Перевыгрузить: Вебмастер → Поисковые запросы → '
-                 'нужный отчёт → период с запасом → «Скачать».</p></section>' % len(empty))
+        # Пустые файлы Вебмастера (заглушка empty.tsv) в отчёт не выносим —
+        # это техническая деталь выгрузки, читателю отчёта она не нужна.
+        print('Пропущено пустых файлов: %d' % len(empty))
 
     logo = logo_data_uri()
     doc = f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">
