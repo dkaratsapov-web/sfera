@@ -10,7 +10,10 @@
 о них сообщается только в консоли.
 
 Использование:
-    python3 scripts/webmaster-report.py <файлы…> [-o reports/webmaster/otchet.html]
+    python3 scripts/webmaster-report.py <файлы…> [-o reports/webmaster/otchet.html] [--plan]
+
+Ключ --plan добавляет в конец разделы «Точки роста» и «Что делаем дальше»
+(посчитанные из той же выгрузки). Без него отчёт заканчивается выводами.
 
 Понимает .xlsx, .csv, .tsv и .csv.gz, выгрузки и по страницам, и по запросам,
 с русскими и английскими заголовками.
@@ -382,8 +385,12 @@ def sitemap_paths():
     return out
 
 
-def conclusions(pages, queries):
-    """Разбор выгрузки: только то, что считается из цифр этого же периода."""
+def conclusions(pages, queries, with_plan=False):
+    """Разбор выгрузки: только то, что считается из цифр этого же периода.
+
+    По умолчанию в отчёт идут одни выводы. Точки роста и план — по ключу --plan:
+    они живут в docs/seo-tochki-rosta.md и в отчёте для клиента обычно лишние.
+    """
     facts, growth, plan = [], [], []
 
     shows = sum(r.get('shows') or 0 for r in pages) or sum(r.get('shows') or 0 for r in queries)
@@ -475,11 +482,12 @@ def conclusions(pages, queries):
     def ul(items):
         return '<ol class="concl">' + ''.join('<li>%s</li>' % i for i in items) + '</ol>'
 
-    out = '<section><h2>Выводы</h2>' + ul(facts) + '</section>'
-    if growth:
-        out += '<section><h2>Точки роста</h2>' + ul(growth) + '</section>'
-    out += ('<section><h2>Что делаем дальше</h2>' + ul(plan) +
-            '<p class="muted note-s">Выводы посчитаны по этой выгрузке — при следующей они пересобираются заново.</p></section>')
+    out = ('<section><h2>Выводы</h2>' + ul(facts) +
+           '<p class="muted note-s">Посчитано по этой выгрузке — при следующей пересобирается заново.</p></section>')
+    if with_plan:
+        if growth:
+            out += '<section><h2>Точки роста</h2>' + ul(growth) + '</section>'
+        out += '<section><h2>Что делаем дальше</h2>' + ul(plan) + '</section>'
     return out
 
 
@@ -536,10 +544,13 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:22px}
 
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith('-')]
+    argv = sys.argv[1:]
     out = None
-    if '-o' in sys.argv:
-        out = sys.argv[sys.argv.index('-o') + 1]
+    if '-o' in argv:
+        i = argv.index('-o')
+        out = argv[i + 1] if len(argv) > i + 1 else None
+        del argv[i:i + 2]
+    args = [a for a in argv if not a.startswith('-')]
     if not args:
         print(__doc__)
         sys.exit(1)
@@ -570,7 +581,7 @@ def main():
     if queries:
         body += queries_section(queries)
     if pages or queries:
-        body += conclusions(pages, queries)
+        body += conclusions(pages, queries, with_plan='--plan' in sys.argv)
     if empty:
         # Пустые файлы Вебмастера (заглушка empty.tsv) в отчёт не выносим —
         # это техническая деталь выгрузки, читателю отчёта она не нужна.
