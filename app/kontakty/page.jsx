@@ -12,14 +12,14 @@ const LEGAL = '170100, Тверская обл., г. Тверь, ул. Лиди�
 const MAP_LINK = 'https://yandex.ru/maps/?text=' + encodeURIComponent('Тверь, бульвар Цанова, 1');
 
 export const metadata = {
-  title: 'Контакты — инженерно-проектное бюро «Сфера»: телефон, почта, офис в Твери',
-  description: 'Контакты бюро «Сфера»: телефон +7 (910) 531-95-08, почта sfera.eng@yandex.ru, офис в Твери, режим работы Пн–Пт 9:00–19:00. Реквизиты ООО «СФЕРА», мессенджеры и форма для заявки. Работаем по Москве, Московской и Тверской областям.',
-  keywords: 'контакты Сфера, проектное бюро контакты, телефон проектной организации, проектирование Тверь контакты, реквизиты ООО Сфера, заказать проект связаться',
+  title: 'Контакты — проектная компания «Сфера»: телефон, почта, офис в Твери',
+  description: 'Контакты проектной компании «Сфера»: телефон +7 (910) 531-95-08, почта sfera.eng@yandex.ru, офис в Твери, режим работы Пн–Пт 9:00–19:00. Реквизиты ООО «СФЕРА», мессенджеры и форма для заявки. Работаем по Москве, Московской и Тверской областям.',
+  keywords: 'контакты Сфера, проектная компания контакты, телефон проектной организации, проектирование Тверь контакты, реквизиты ООО Сфера, заказать проект связаться',
   alternates: { canonical: '/kontakty/' },
   openGraph: {
     type: 'website', locale: 'ru_RU', url: '/kontakty/', siteName: 'СФЕРА',
-    title: 'Контакты бюро «Сфера»',
-    description: 'Телефон, почта, офис и реквизиты инженерно-проектного бюро «Сфера». Работаем по Москве, Московской и Тверской областям.',
+    title: 'Контакты проектной компании «Сфера»',
+    description: 'Телефон, почта, офис и реквизиты проектной компании «Сфера». Работаем по Москве, Московской и Тверской областям.',
     images: ['/og.png?v=2']
   },
   twitter: { card: 'summary_large_image', images: ['/og.png?v=2'] }
@@ -33,7 +33,7 @@ export default function ContactsPage() {
     <section class="section page-head"><div class="container">
       <nav class="breadcrumbs"><a href="/">Главная</a> — Контакты</nav>
       <h1 class="h2">Контакты</h1>
-      <p class="section__desc">Инженерно-проектное бюро «Сфера»: проектирование коммерческой недвижимости и <a href="/razreshenie-na-stroitelstvo/">получение разрешения на строительство</a>. Работаем по Москве, Московской и Тверской областям, офис — в Твери. Ответим в рабочее время, а на заявку с сайта перезваниваем в течение 15 минут.</p>
+      <p class="section__desc">Проектная компания «Сфера»: проектирование коммерческой недвижимости и <a href="/razreshenie-na-stroitelstvo/">получение разрешения на строительство</a>. Работаем по Москве, Московской и Тверской областям, офис — в Твери. Ответим в рабочее время, а на заявку с сайта перезваниваем в течение 15 минут.</p>
     </div></section>
 
     <section class="section" style="padding-top:0"><div class="container">
@@ -113,11 +113,11 @@ export default function ContactsPage() {
     '<script type="application/ld+json">' + JSON.stringify({
       '@context': 'https://schema.org', '@type': 'ContactPage',
       '@id': DOMAIN + 'kontakty/', url: DOMAIN + 'kontakty/',
-      name: 'Контакты — инженерно-проектное бюро «Сфера»', inLanguage: 'ru-RU',
+      name: 'Контакты — проектная компания «Сфера»', inLanguage: 'ru-RU',
       isPartOf: { '@type': 'WebSite', name: 'СФЕРА', url: DOMAIN },
       about: { '@id': DOMAIN + '#organization' },
       mainEntity: {
-        '@type': 'Organization', name: 'СФЕРА', url: DOMAIN,
+        '@type': 'Organization', name: 'Проектная компания «Сфера»', url: DOMAIN,
         telephone: '+7 (910) 531-95-08', email: 'sfera.eng@yandex.ru',
         address: {
           '@type': 'PostalAddress', streetAddress: 'бульвар Цанова, д. 1, пом. 43',

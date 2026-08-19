@@ -206,7 +206,7 @@ b{font-weight:800}
     <div class="mock__row"><span class="mock__box"></span><span class="mock__line" style="width:58%%"></span></div>
     <div class="mock__row"><span class="mock__box"></span><span class="mock__line" style="width:70%%"></span></div>
   </div>
-  <div class="cover__foot"><span>Инженерно-проектное бюро «Сфера» · 1500+ проектов с 2014</span><span>%(site)s</span></div>
+  <div class="cover__foot"><span>Проектная компания «Сфера» · 1500+ проектов с 2014</span><span>%(site)s</span></div>
 </div>
 
 <div class="page">

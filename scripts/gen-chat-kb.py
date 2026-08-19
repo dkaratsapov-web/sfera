@@ -3,7 +3,7 @@
 """Сборка базы знаний для чат-ассистента: public/chat-kb.json.
 
 Источники (контент, не вёрстка):
-  content/chat-assistant.json  — приветствие, быстрые вопросы, факты о бюро;
+  content/chat-assistant.json  — приветствие, быстрые вопросы, факты о компании;
   content/voprosy.json         — 30 вопросов страницы /voprosy/;
   content/articles/*.md        — заголовок, описание и блок faq каждой статьи.
 
@@ -49,7 +49,7 @@ def main():
 
     cfg = json.load(open(os.path.join(ROOT, 'content/chat-assistant.json'), encoding='utf-8'))
     for f in cfg.get('facts', []):
-        items.append({'q': f['t'], 'a': plain(f['a']), 'url': '', 'src': 'О бюро'})
+        items.append({'q': f['t'], 'a': plain(f['a']), 'url': '', 'src': 'О компании'})
 
     vop = json.load(open(os.path.join(ROOT, 'content/voprosy.json'), encoding='utf-8'))
     for g in vop.get('groups', []):

@@ -168,7 +168,7 @@
     var p = make('div', 'chat');
     p.id = 'sfera-chat';
     p.setAttribute('role', 'dialog');
-    p.setAttribute('aria-label', 'Чат с ассистентом бюро «Сфера»');
+    p.setAttribute('aria-label', 'Чат с ассистентом проектной компании «Сфера»');
     p.hidden = true;
 
     var head = make('div', 'chat__head');

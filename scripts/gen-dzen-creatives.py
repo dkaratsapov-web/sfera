@@ -111,7 +111,7 @@ h1 .acc{color:#ff5a1f}
         <h1>%s</h1>
         <p class="sub">%s</p>
       </div>
-      <div class="foot"><span>Инженерно-проектное бюро «Сфера»</span><span>проектирование-под-ключ.рф</span></div>
+      <div class="foot"><span>Проектная компания «Сфера»</span><span>проектирование-под-ключ.рф</span></div>
     </div>""" % (LOGO_URI, E(c['badge']), lines, E(c.get('sub', '')))
     return page(COVER, body, css)
 
@@ -225,7 +225,7 @@ def inside_html(x):
             % (E(x.get('eyebrow', '')),
                ' style="font-size:33px;margin-bottom:18px"' if dense else '',
                E(x['title'])))
-    mark = ('<div class="mark"><span>Инженерно-проектное бюро «Сфера»</span>'
+    mark = ('<div class="mark"><span>Проектная компания «Сфера»</span>'
             '<b>проектирование-под-ключ.рф</b></div>')
 
     if x['type'] == 'list':

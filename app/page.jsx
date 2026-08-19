@@ -24,7 +24,8 @@ function extraJsonLd() {
   const ps = {
     '@context': 'https://schema.org',
     '@type': 'ProfessionalService',
-    name: 'СФЕРА',
+    name: 'Проектная компания «Сфера»',
+    alternateName: 'СФЕРА',
     url: DOMAIN,
     image: DOMAIN + 'og.png?v=2',
     description: 'Проектирование объектов коммерческой недвижимости под ключ, получение разрешения на строительство (РНС), рабочая документация и сопровождение.',
