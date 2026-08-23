@@ -75,10 +75,16 @@ def write_txt(path, meta, bl, notes):
         else:
             lines += [plain(text), '']
         if kind == 'h2' and n in IMG_AFTER:
-            lines += ['[ КАРТИНКА %d — файл img-%d.png ]' % (IMG_AFTER.index(n) + 1, IMG_AFTER.index(n) + 1), '']
-    lines += ['-' * 60, '', 'ПОДПИСИ К КАРТИНКАМ', '']
-    for i, cap in enumerate(notes, 1):
-        lines += ['img-%d.png — %s' % (i, cap), '']
+            i = IMG_AFTER.index(n) + 1
+            lines += ['[ КАРТИНКА %d — файл img-%d.png ]' % (i, i)]
+            if len(notes) > i:
+                lines += ['[ подпись под картинкой: %s ]' % notes[i]]
+            lines += ['']
+    lines += ['-' * 60, '', 'ПОДПИСИ К КАРТИНКАМ', '',
+              'Каждая вставляется в Дзене в поле «Добавьте описание» под картинкой.', '']
+    names = ['cover.png'] + ['img-%d.png' % i for i in range(1, len(notes))]
+    for name, cap in zip(names, notes):
+        lines += ['%s — %s' % (name, cap), '']
     io.open(path, 'w', encoding='utf-8-sig', newline='\r\n').write('\n'.join(lines))
 
 
@@ -103,35 +109,45 @@ def write_docx(path, meta, bl, notes):
         if kind == 'h2' and n in IMG_AFTER:
             i = IMG_AFTER.index(n) + 1
             mark = doc.add_paragraph('[ КАРТИНКА %d — файл img-%d.png ]' % (i, i))
+            if len(notes) > i:
+                cap = doc.add_paragraph('[ подпись под картинкой: %s ]' % notes[i])
+                cap.runs[0].italic = True
+                cap.runs[0].font.color.rgb = RGBColor(0x5C, 0x63, 0x74)
             mark.runs[0].bold = True
             mark.runs[0].font.color.rgb = RGBColor(0xE8, 0x48, 0x0F)
 
     doc.add_page_break()
     doc.add_heading('Подписи к картинкам', level=2)
-    for i, cap in enumerate(notes, 1):
-        doc.add_paragraph('img-%d.png — %s' % (i, cap))
+    names = ['cover.png'] + ['img-%d.png' % i for i in range(1, len(notes))]
+    for name, cap in zip(names, notes):
+        doc.add_paragraph('%s — %s' % (name, cap))
     doc.save(path)
 
 
 # Подписи к картинкам: слаг -> [подпись к img-1, подпись к img-2]
 CAPTIONS = {
     '11-kogda-ekspertiza-ne-nuzhna': [
+        'Экспертиза нужна не всем объектам, но решают это не по площади: условий пять, и работают они только вместе.',
         'Пять условий проверяют вместе: достаточно, чтобы не выполнилось одно, и объект идёт на экспертизу.',
         'Два здания одинаковой площади: разница не в метрах, а в назначении, технологии и ограничениях участка.'
     ],
     '12-tehprisoedinenie': [
+        'Подключение к сетям — отдельная процедура со своими сроками: она не ускоряется от того, что стройка торопится.',
         'Присоединение идёт по своему графику, поэтому заявку подают параллельно проектированию, а не после него.',
         'Мощность считают по нагрузкам и режиму работы: «с запасом» и «впритык» одинаково дорого обходятся.'
     ],
     '13-zdanie-eshche-ne-vashe': [
+        'Между «мы достроили» и «объект наш» лежит этап, который занимает больше времени, чем ожидают.',
         'Четыре шага между последним гвоздём и выпиской из реестра — только после них здание становится вашим.',
         'Пока объекта нет в реестре, не работает ни аренда сетевому арендатору, ни залог, ни продажа.'
     ],
     '14-szz': [
+        'Санитарно-защитную зону не видно ни на кадастровой карте, ни на местности — она появляется вместе с объектом.',
         'Санитарно-защитная зона образуется не только у заводов: склады, автосервисы и пищевые производства тоже в списке.',
         'Если зона вышла за границы участка, вариантов четыре — от переноса источника до смены назначения объекта.'
     ],
     '15-kak-prinyat-proekt': [
+        'Папка с чертежами выглядит одинаково внушительно и когда всё в порядке, и когда половину придётся переделывать.',
         'Пять пунктов, которые заказчик сверяет сам: участок, площадь, отступы, назначение помещений и технические условия.',
         'Красные флаги: типовые решения, формальная пожарная часть, сети «до забора» и противоречия между разделами.'
     ],
@@ -209,9 +225,10 @@ def main(only):
              'В тексте отмечено, после какого блока ставить каждую картинку.', '', '=' * 62, '']
     for slug, title, tags, chars, notes in index:
         lines += [title, 'Папка: %s · знаков: ~%d' % (slug, chars), 'Теги: ' + tags, '',
-                  'Подписи к картинкам:']
-        for i, cap in enumerate(notes, 1):
-            lines += ['  img-%d.png — %s' % (i, cap)]
+                  'Подписи к картинкам (каждая вставляется в поле «Добавьте описание»):']
+        names = ['cover.png'] + ['img-%d.png' % i for i in range(1, len(notes))]
+        for name, cap in zip(names, notes):
+            lines += ['  %s — %s' % (name, cap)]
         lines += ['', '-' * 62, '']
     io.open(os.path.join(OUT, 'ЧИТАТЬ-ПЕРВЫМ.txt'), 'w', encoding='utf-8-sig',
             newline='\r\n').write('\n'.join(lines))
