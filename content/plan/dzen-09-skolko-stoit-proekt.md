@@ -1,8 +1,8 @@
 ---
-date: 21.08.2026
+date: "21.08.2026"
 title: "Сколько стоит проект здания и из чего складывается цена"
 platform: "Дзен"
-status: "Запланировано"
+status: "Опубликовано"
 angle: "разбор ценообразования без конкретных сумм"
 target: "/articles/proektirovanie-kommercheskoy-nedvizhimosti/"
 url: ""
