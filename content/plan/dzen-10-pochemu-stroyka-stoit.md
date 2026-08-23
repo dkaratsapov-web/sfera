@@ -1,8 +1,8 @@
 ---
-date: 22.08.2026
+date: "22.08.2026"
 title: "Почему стройка стоит: 5 бумажных причин простоя"
 platform: "Дзен"
-status: "Запланировано"
+status: "Опубликовано"
 angle: "про то, что срывает сроки не на площадке"
 target: "/articles/soprovozhdenie-stroitelstva/"
 url: ""
