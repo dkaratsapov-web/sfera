@@ -1,8 +1,8 @@
 ---
-date: 20.08.2026
+date: "20.08.2026"
 title: "Как читать ГПЗУ: 5 пунктов, на которые смотрят первыми"
 platform: "Дзен"
-status: "Запланировано"
+status: "Опубликовано"
 angle: "практикум по документу"
 target: "/articles/gpzu-gradostroitelnyy-plan/"
 url: ""
