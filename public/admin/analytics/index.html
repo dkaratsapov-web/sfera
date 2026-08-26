@@ -285,8 +285,78 @@
     });
   });
 
-  try { key = localStorage.getItem(KEY); } catch (e) {}
-  if (key) start(); else $('gate').hidden = false;
+  // Демо: /admin/analytics/?demo=1 — интерфейс на выдуманных данных,
+  // чтобы посмотреть, как всё выглядит, пока не прописаны токены.
+  if (/[?&]demo=1/.test(location.search)) {
+    $('gate').hidden = true;
+    $('main').hidden = false;
+    $('refresh').disabled = true;
+    $('forget').textContent = 'Выйти из демо';
+    $('forget').addEventListener('click', function () { location.href = location.pathname; });
+    var demoNote = document.createElement('div');
+    demoNote.className = 'card';
+    demoNote.style.cssText = 'background:#fff6f2;border-color:#ffd9c9';
+    demoNote.innerHTML = '<b>Демо-режим.</b> Цифры выдуманы — так интерфейс выглядит с данными. ' +
+      'Чтобы увидеть свои, пропишите ключ и токены в lead.config.php (порядок — в docs/analytics.md) ' +
+      'и откройте страницу без <code>?demo=1</code>.';
+    $('main').insertBefore(demoNote, $('body'));
+    render(demoData());
+  } else {
+    try { key = localStorage.getItem(KEY); } catch (e) {}
+    if (key) start(); else $('gate').hidden = false;
+  }
+
+  function demoData() {
+    var days = ['2026-08-17','2026-08-18','2026-08-19','2026-08-20','2026-08-21','2026-08-22','2026-08-23'];
+    var clicks = [18, 24, 21, 29, 33, 26, 19], visits = [22, 30, 27, 36, 41, 31, 24], leads = [0, 1, 0, 2, 1, 1, 0];
+    var mk = function (shift) {
+      return {
+        from: days[0], to: days[6], collected: new Date().toISOString(), errors: [],
+        direct: {
+          total: { impressions: 7860 + shift * 400, clicks: 170 + shift * 12, cost: 21400 + shift * 1800, conversions: 5 },
+          days: days.map(function (d, i) { return { date: d, impressions: 900 + i * 40, clicks: clicks[i] + shift, cost: 2600 + i * 90 }; }),
+          campaigns: [
+            { campaign: 'Поиск · Проектирование по типам', impressions: 2140, clicks: 78, cost: 9800, conversions: 3, leads: 3, cpl: 3267, ctr: 3.64 },
+            { campaign: 'Поиск · РНС по типам', impressions: 1620, clicks: 41, cost: 5200, conversions: 2, leads: 2, cpl: 2600, ctr: 2.53 },
+            { campaign: 'Поиск · РНС по городам', impressions: 980, clicks: 22, cost: 2600, conversions: 0, leads: 0, cpl: null, ctr: 2.24 },
+            { campaign: 'РСЯ · Интересы и ключи', impressions: 3120, clicks: 29, cost: 3800, conversions: 0, leads: 0, cpl: null, ctr: 0.93 }
+          ]
+        },
+        metrika: {
+          total: { visits: 211 + shift * 10, users: 168, bounce: 34.2 },
+          days: days.map(function (d, i) { return { date: d, visits: visits[i], users: visits[i] - 4, bounce: 33 + i, duration: 95 + i * 4 }; }),
+          sources: [
+            { source: 'Переходы по рекламе', visits: 138, bounce: 36.1 },
+            { source: 'Переходы из поисковых систем', visits: 47, bounce: 28.4 },
+            { source: 'Прямые заходы', visits: 19, bounce: 41.0 },
+            { source: 'Внутренние переходы', visits: 7, bounce: 12.0 }
+          ],
+          pages: [
+            { page: '/proektirovanie/sklada/', views: 96, users: 61 },
+            { page: '/', views: 88, users: 70 },
+            { page: '/razreshenie-na-stroitelstvo/sklada/', views: 41, users: 29 },
+            { page: '/voprosy/', views: 33, users: 27 },
+            { page: '/proekty/', views: 24, users: 20 }
+          ]
+        },
+        leads: {
+          total: 5, days: days.map(function (d, i) { return { date: d, leads: leads[i] }; }),
+          forms: { 'Склад · первый экран': 2, 'Заявка после квиза': 1, 'РНС · склад · заявка на расчёт': 1, 'Быстрая заявка (главный экран)': 1 },
+          campaigns: { 'Поиск · Проектирование по типам': 3, 'Поиск · РНС по типам': 2 }
+        },
+        rules: [
+          { level: 'bad', title: 'Кампания без заявок: РСЯ · Интересы и ключи', text: 'Потрачено 3800 ₽, кликов 29, заявок нет.' },
+          { level: 'warn', title: 'Низкий CTR: РСЯ · Интересы и ключи', text: 'CTR 0.93 % — объявления не отвечают запросу.' },
+          { level: 'good', title: 'Заявка подешевела', text: 'Стоимость заявки 4280 ₽ против 5900 ₽ в прошлом периоде.' },
+          { level: 'good', title: 'Заявок больше', text: 'Прирост на 2 по сравнению с прошлым периодом.' }
+        ]
+      };
+    };
+    var prev = mk(-1);
+    prev.from = '2026-08-10'; prev.to = '2026-08-16';
+    prev.leads.total = 3;
+    return { history: [prev, mk(0)], latest: mk(0) };
+  }
 })();
 </script>
 </body>
