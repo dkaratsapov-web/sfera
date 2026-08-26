@@ -289,9 +289,24 @@
   }
 
   /* ── загрузка ────────────────────────────────────────────────────── */
-  function load() {
-    post({ action: 'data' }, function (d) { state = d; render(d); },
-      function () { $('body').innerHTML = '<div class="card"><p class="err">Не удалось получить данные.</p></div>'; });
+  function load(afterCollect) {
+    post({ action: 'data' }, function (d) {
+      state = d; render(d);
+      // Если данные старше 12 часов — обновляем сами, чтобы не зависеть от
+      // того, отработало расписание или нет. Один раз за заход.
+      if (afterCollect) return;
+      var cur = d.latest || (d.history && d.history.length ? d.history[d.history.length - 1] : null);
+      var stale = !cur || !cur.collected || (Date.now() - new Date(cur.collected).getTime()) > 12 * 3600 * 1000;
+      if (stale) {
+        var note = document.createElement('div');
+        note.className = 'card';
+        note.style.cssText = 'background:#f4f5f9';
+        note.textContent = 'Данные устарели — собираю свежие…';
+        $('main').insertBefore(note, $('body'));
+        post({ action: 'collect', days: 7 }, function () { note.remove(); load(true); },
+             function () { note.textContent = 'Свежие данные собрать не удалось — показаны последние сохранённые.'; });
+      }
+    }, function () { $('body').innerHTML = '<div class="card"><p class="err">Не удалось получить данные.</p></div>'; });
   }
 
   function start() {

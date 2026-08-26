@@ -1,0 +1,41 @@
+name: Сбор аналитики
+
+# Полная автоматизация: расписание живёт здесь, а не в панели хостинга.
+# Раз в сутки дёргаем analytics.php на сайте — он сам ходит в Директ, Метрику
+# и Вебмастер и складывает снапшот. Ключ лежит в секретах репозитория.
+on:
+  schedule:
+    - cron: '0 4 * * *'      # 07:00 по Москве
+  workflow_dispatch:          # и кнопка «запустить сейчас» в Actions
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Собрать данные за неделю
+        env:
+          KEY: ${{ secrets.ANALYTICS_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "Секрет ANALYTICS_KEY не задан — добавьте его в настройках репозитория."
+            exit 1
+          fi
+          code=$(curl -sS -o /tmp/out.json -w '%{http_code}' --max-time 180 \
+            -X POST -H 'Content-Type: application/json' \
+            -d "{\"action\":\"collect\",\"key\":\"$KEY\",\"days\":7}" \
+            https://xn-----6kchmccvcqimtidgflhe4b3i2g.xn--p1ai/analytics.php)
+          echo "HTTP $code"
+          if [ "$code" != "200" ]; then
+            echo "Сбор не прошёл:"; head -c 500 /tmp/out.json; exit 1
+          fi
+          python3 - <<'PY'
+          import json
+          d = json.load(open('/tmp/out.json'))
+          s = d.get('snapshot', {})
+          print('период:', s.get('from'), '—', s.get('to'))
+          for k in ('direct', 'metrika', 'search', 'leads'):
+              print(k + ':', 'есть' if s.get(k) else 'нет')
+          if s.get('errors'):
+              print('не собралось:', '; '.join(s['errors']))
+          print('правил сработало:', len(s.get('rules', [])))
+          PY
