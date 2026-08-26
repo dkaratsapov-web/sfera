@@ -162,13 +162,16 @@
 
   <!-- Ссылка на календарь публикаций: Decap рисует свой интерфейс сам,
        поэтому добавляем её отдельным элементом поверх. -->
-  <a id="admin-plan-link" href="/admin/plan/">📅 Календарь публикаций</a>
+  <div id="admin-links">
+    <a href="/admin/analytics/">📈 Аналитика рекламы</a>
+    <a href="/admin/plan/">📅 Календарь публикаций</a>
+  </div>
   <style>
-    #admin-plan-link{position:fixed;right:16px;bottom:16px;z-index:9999;
-      font:700 13.5px/1 Manrope,system-ui,sans-serif;color:#fff;background:#15171f;
+    #admin-links{position:fixed;right:16px;bottom:16px;z-index:9999;display:flex;gap:8px}
+    #admin-links a{font:700 13.5px/1 Manrope,system-ui,sans-serif;color:#fff;background:#15171f;
       border-radius:10px;padding:11px 16px;text-decoration:none;
       box-shadow:0 10px 30px -12px rgba(20,24,60,.6)}
-    #admin-plan-link:hover{background:#2b36ff}
+    #admin-links a:hover{background:#2b36ff}
   </style>
 </body>
 </html>

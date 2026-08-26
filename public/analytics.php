@@ -1,0 +1,385 @@
+<?php
+// Сбор аналитики: Яндекс.Директ, Метрика и заявки сайта → снапшоты вне корня.
+// На публичные страницы сайта не влияет никак: сюда ходит только cron и админка.
+//
+// Режимы (POST, JSON):
+//   {"action":"collect","key":"..."}  — забрать свежие данные (запускает cron)
+//   {"action":"data","key":"..."}     — отдать сводку для страницы /admin/analytics/
+//   {"action":"status","key":"..."}   — что настроено, что нет
+//
+// Ключи и токены — в <домашняя папка>/lead.config.php ВНЕ корня сайта:
+//   'analytics_key'    => '...'   пароль для доступа к этим данным
+//   'metrika_token'    => '...'   OAuth Яндекса с правом чтения Метрики
+//   'metrika_counter'  => '110089691'
+//   'direct_token'     => '...'   OAuth Яндекса с доступом к API Директа
+//   'direct_login'     => '...'   логин рекламодателя (для агентского доступа)
+// Данные складываются в <домашняя папка>/analytics/*.json — наружу не отдаются.
+
+header('Content-Type: application/json; charset=utf-8');
+header('X-Robots-Tag: noindex');
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(array('ok'=>false)); exit; }
+
+require_once __DIR__ . '/lead-send.php';
+$cfg = sfera_lead_config();
+
+$raw  = file_get_contents('php://input', false, null, 0, 20000);
+$data = json_decode($raw, true);
+if (!is_array($data)) $data = $_POST;
+$action = isset($data['action']) ? (string)$data['action'] : '';
+
+$HOME = dirname($_SERVER['DOCUMENT_ROOT']);
+$DIR  = $HOME . '/analytics';
+
+/* ── доступ ──────────────────────────────────────────────────────────────── */
+$key = isset($cfg['analytics_key']) ? (string)$cfg['analytics_key'] : '';
+if ($key === '' || !isset($data['key']) || !hash_equals($key, (string)$data['key'])) {
+  http_response_code(403);
+  echo json_encode(array('ok'=>false,'error'=>'forbidden'), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+/* ── вспомогательное ─────────────────────────────────────────────────────── */
+function a_log($msg) {
+  global $HOME;
+  $msg = trim(preg_replace('/\s+/u', ' ', strip_tags((string)$msg)));
+  @file_put_contents($HOME . '/analytics-errors.log',
+    '[' . date('Y-m-d H:i:s') . '] ' . mb_substr($msg, 0, 400) . "\n", FILE_APPEND | LOCK_EX);
+}
+
+function a_read($name, $def = array()) {
+  global $DIR;
+  $f = $DIR . '/' . $name . '.json';
+  if (!file_exists($f)) return $def;
+  $d = json_decode(file_get_contents($f), true);
+  return is_array($d) ? $d : $def;
+}
+
+function a_write($name, $data) {
+  global $DIR;
+  if (!is_dir($DIR)) @mkdir($DIR, 0750, true);
+  @file_put_contents($DIR . '/' . $name . '.json',
+    json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
+}
+
+/** HTTP-запрос с таймаутом. Возвращает array(код, тело). */
+function a_http($url, $opts = array()) {
+  $method  = isset($opts['method']) ? $opts['method'] : 'GET';
+  $headers = isset($opts['headers']) ? $opts['headers'] : array();
+  $body    = isset($opts['body']) ? $opts['body'] : null;
+  if (function_exists('curl_init')) {
+    $ch = curl_init($url);
+    curl_setopt_array($ch, array(
+      CURLOPT_CUSTOMREQUEST => $method,
+      CURLOPT_HTTPHEADER => $headers,
+      CURLOPT_RETURNTRANSFER => true,
+      CURLOPT_TIMEOUT => 60,
+      CURLOPT_ENCODING => '',
+    ));
+    if ($body !== null) curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
+    $res = curl_exec($ch);
+    $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    if ($res === false) a_log('curl: ' . curl_error($ch));
+    curl_close($ch);
+    return array($code, $res === false ? '' : $res);
+  }
+  $ctx = stream_context_create(array('http' => array(
+    'method' => $method, 'header' => implode("\r\n", $headers),
+    'content' => $body, 'timeout' => 60, 'ignore_errors' => true,
+  )));
+  $res = @file_get_contents($url, false, $ctx);
+  $code = 0;
+  if (isset($http_response_header[0]) && preg_match('/\s(\d{3})\s/', $http_response_header[0], $m)) $code = (int)$m[1];
+  return array($code, $res === false ? '' : $res);
+}
+
+function a_days($n) {
+  $out = array();
+  for ($i = $n; $i >= 1; $i--) $out[] = date('Y-m-d', strtotime('-' . $i . ' day'));
+  return $out;
+}
+
+/* ── Яндекс.Директ: расход и клики по кампаниям и дням ───────────────────── */
+function a_direct($cfg, $from, $to) {
+  if (empty($cfg['direct_token'])) return array('ok' => false, 'error' => 'нет direct_token');
+  $url = !empty($cfg['direct_api']) ? $cfg['direct_api'] : 'https://api.direct.yandex.com/json/v5/reports';
+  $req = array('params' => array(
+    'SelectionCriteria' => array('DateFrom' => $from, 'DateTo' => $to),
+    'FieldNames' => array('Date', 'CampaignId', 'CampaignName', 'Impressions', 'Clicks', 'Cost', 'Conversions'),
+    'ReportName' => 'sfera-' . $from . '-' . $to . '-' . substr(md5($from . $to . microtime()), 0, 6),
+    'ReportType' => 'CAMPAIGN_PERFORMANCE_REPORT',
+    'DateRangeType' => 'CUSTOM_DATE',
+    'Format' => 'TSV',
+    'IncludeVAT' => 'YES',
+    'IncludeDiscount' => 'NO',
+  ));
+  $headers = array(
+    'Authorization: Bearer ' . $cfg['direct_token'],
+    'Accept-Language: ru',
+    'processingMode: auto',
+    'returnMoneyInMicros: false',
+    'skipReportHeader: true',
+    'skipColumnHeader: false',
+    'skipReportSummary: true',
+    'Content-Type: application/json; charset=utf-8',
+  );
+  if (!empty($cfg['direct_login'])) $headers[] = 'Client-Login: ' . $cfg['direct_login'];
+
+  list($code, $body) = a_http($url, array('method' => 'POST', 'headers' => $headers,
+                                          'body' => json_encode($req, JSON_UNESCAPED_UNICODE)));
+  if ($code === 201 || $code === 202) return array('ok' => false, 'error' => 'отчёт ставится в очередь, повторить позже');
+  if ($code !== 200) { a_log('Директ HTTP ' . $code . ' ' . mb_substr($body, 0, 200)); return array('ok' => false, 'error' => 'HTTP ' . $code); }
+
+  $rows = array();
+  $lines = preg_split('/\r?\n/', trim($body));
+  $head = array_map('trim', explode("\t", array_shift($lines)));
+  $idx = array_flip($head);
+  foreach ($lines as $l) {
+    if ($l === '') continue;
+    $c = explode("\t", $l);
+    $g = function ($k) use ($c, $idx) { return isset($idx[$k], $c[$idx[$k]]) ? $c[$idx[$k]] : ''; };
+    $rows[] = array(
+      'date' => $g('Date'),
+      'campaign_id' => $g('CampaignId'),
+      'campaign' => $g('CampaignName'),
+      'impressions' => (int)$g('Impressions'),
+      'clicks' => (int)$g('Clicks'),
+      'cost' => (float)str_replace(',', '.', $g('Cost')),
+      'conversions' => (int)$g('Conversions'),
+    );
+  }
+  return array('ok' => true, 'rows' => $rows);
+}
+
+/* ── Яндекс.Метрика: визиты, отказы и цели по дням ───────────────────────── */
+function a_metrika($cfg, $from, $to) {
+  if (empty($cfg['metrika_token'])) return array('ok' => false, 'error' => 'нет metrika_token');
+  $counter = !empty($cfg['metrika_counter']) ? $cfg['metrika_counter'] : '110089691';
+  $base = !empty($cfg['metrika_api']) ? $cfg['metrika_api'] : 'https://api-metrika.yandex.net/stat/v1/data';
+  $out = array();
+
+  $ask = function ($params) use ($base, $cfg, $counter) {
+    $q = array_merge(array('ids' => $counter, 'date1' => '', 'date2' => '', 'limit' => 500), $params);
+    list($code, $body) = a_http($base . '?' . http_build_query($q),
+      array('headers' => array('Authorization: OAuth ' . $cfg['metrika_token'])));
+    if ($code !== 200) { a_log('Метрика HTTP ' . $code . ' ' . mb_substr($body, 0, 200)); return null; }
+    $j = json_decode($body, true);
+    return is_array($j) ? $j : null;
+  };
+
+  $byDay = $ask(array('date1' => $from, 'date2' => $to, 'dimensions' => 'ym:s:date',
+                      'metrics' => 'ym:s:visits,ym:s:users,ym:s:bounceRate,ym:s:avgVisitDurationSeconds',
+                      'sort' => 'ym:s:date'));
+  if ($byDay === null) return array('ok' => false, 'error' => 'запрос не прошёл');
+  foreach ($byDay['data'] as $r) {
+    $out['days'][] = array('date' => $r['dimensions'][0]['name'],
+                           'visits' => (int)$r['metrics'][0], 'users' => (int)$r['metrics'][1],
+                           'bounce' => round($r['metrics'][2], 1), 'duration' => (int)$r['metrics'][3]);
+  }
+
+  $bySource = $ask(array('date1' => $from, 'date2' => $to, 'dimensions' => 'ym:s:lastsignTrafficSource',
+                         'metrics' => 'ym:s:visits,ym:s:bounceRate', 'sort' => '-ym:s:visits'));
+  if ($bySource) foreach ($bySource['data'] as $r) {
+    $out['sources'][] = array('source' => $r['dimensions'][0]['name'],
+                              'visits' => (int)$r['metrics'][0], 'bounce' => round($r['metrics'][1], 1));
+  }
+
+  $byPage = $ask(array('date1' => $from, 'date2' => $to, 'dimensions' => 'ym:pv:URLPathFull',
+                       'metrics' => 'ym:pv:pageviews,ym:pv:users', 'sort' => '-ym:pv:pageviews', 'limit' => 40));
+  if ($byPage) foreach ($byPage['data'] as $r) {
+    $out['pages'][] = array('page' => $r['dimensions'][0]['name'],
+                            'views' => (int)$r['metrics'][0], 'users' => (int)$r['metrics'][1]);
+  }
+  return array('ok' => true, 'data' => $out);
+}
+
+/* ── Заявки сайта: разбираем лог, который пишет lead-send.php ────────────── */
+function a_leads($from, $to) {
+  global $HOME;
+  $f = $HOME . '/leads.log';
+  if (!file_exists($f)) return array('ok' => false, 'error' => 'нет leads.log');
+  $rows = array();
+  $fh = fopen($f, 'r');
+  while (($line = fgets($fh)) !== false) {
+    if (!preg_match('/^\[(\d{4}-\d{2}-\d{2}) [\d:]+\]\s*(.*)$/u', trim($line), $m)) continue;
+    $date = $m[1];
+    if ($date < $from || $date > $to) continue;
+    $rec = array('date' => $date, 'form' => '', 'page' => '', 'utm_campaign' => '', 'utm_source' => '', 'phone' => '');
+    foreach (explode('|', $m[2]) as $part) {
+      $part = trim($part);
+      if (strpos($part, ':') === false) continue;
+      list($k, $v) = array_map('trim', explode(':', $part, 2));
+      if ($k === 'Форма') $rec['form'] = $v;
+      elseif ($k === 'Страница') $rec['page'] = $v;
+      elseif ($k === 'Телефон') $rec['phone'] = $v;
+      elseif ($k === 'utm_campaign') $rec['utm_campaign'] = $v;
+      elseif ($k === 'utm_source') $rec['utm_source'] = $v;
+    }
+    $rows[] = $rec;
+  }
+  fclose($fh);
+  return array('ok' => true, 'rows' => $rows);
+}
+
+/* ── правила: то, что должно бросаться в глаза ───────────────────────────── */
+function a_rules($snap, $prev) {
+  $out = array();
+  $add = function ($level, $title, $text) use (&$out) {
+    $out[] = array('level' => $level, 'title' => $title, 'text' => $text);
+  };
+
+  $d = isset($snap['direct']['total']) ? $snap['direct']['total'] : null;
+  $l = isset($snap['leads']['total']) ? (int)$snap['leads']['total'] : 0;
+
+  if ($d && $d['cost'] > 0 && $l === 0) {
+    $add('bad', 'Расход есть, заявок нет',
+      'За период потрачено ' . round($d['cost']) . ' ₽ и получено ' . $d['clicks'] .
+      ' кликов, но ни одной заявки в логе. Проверьте формы и цели в Метрике.');
+  }
+  if ($d && $l > 0) {
+    $cpl = $d['cost'] / $l;
+    $prevCpl = ($prev && !empty($prev['direct']['total']['cost']) && !empty($prev['leads']['total']))
+      ? $prev['direct']['total']['cost'] / $prev['leads']['total'] : null;
+    if ($prevCpl && $cpl > $prevCpl * 1.4) {
+      $add('bad', 'Заявка подорожала',
+        'Стоимость заявки ' . round($cpl) . ' ₽ против ' . round($prevCpl) . ' ₽ в прошлом периоде.');
+    } elseif ($prevCpl && $cpl < $prevCpl * 0.75) {
+      $add('good', 'Заявка подешевела',
+        'Стоимость заявки ' . round($cpl) . ' ₽ против ' . round($prevCpl) . ' ₽ в прошлом периоде.');
+    }
+  }
+  if (!empty($snap['direct']['campaigns'])) {
+    foreach ($snap['direct']['campaigns'] as $c) {
+      if ($c['cost'] >= 3000 && $c['leads'] === 0) {
+        $add('bad', 'Кампания без заявок: ' . $c['campaign'],
+          'Потрачено ' . round($c['cost']) . ' ₽, кликов ' . $c['clicks'] . ', заявок нет.');
+      }
+      if ($c['clicks'] >= 50 && $c['impressions'] > 0 && ($c['clicks'] / $c['impressions']) < 0.02) {
+        $add('warn', 'Низкий CTR: ' . $c['campaign'],
+          'CTR ' . round(100 * $c['clicks'] / $c['impressions'], 2) . ' % — объявления не отвечают запросу.');
+      }
+    }
+  }
+  if (!empty($snap['metrika']['total']['bounce']) && $snap['metrika']['total']['bounce'] > 40) {
+    $add('warn', 'Высокий отказ',
+      'Отказы ' . $snap['metrika']['total']['bounce'] . ' % — стоит посмотреть, с каких кампаний идёт трафик.');
+  }
+  if ($prev && isset($snap['leads']['total'], $prev['leads']['total'])) {
+    $dl = $snap['leads']['total'] - $prev['leads']['total'];
+    if ($dl > 0) $add('good', 'Заявок больше', 'Прирост на ' . $dl . ' по сравнению с прошлым периодом.');
+    elseif ($dl < 0) $add('warn', 'Заявок меньше', 'Минус ' . abs($dl) . ' к прошлому периоду.');
+  }
+  return $out;
+}
+
+/* ── сборка снапшота ─────────────────────────────────────────────────────── */
+function a_collect($cfg, $days) {
+  $to = date('Y-m-d', strtotime('-1 day'));
+  $from = date('Y-m-d', strtotime('-' . $days . ' day'));
+
+  $direct = a_direct($cfg, $from, $to);
+  $metrika = a_metrika($cfg, $from, $to);
+  $leads = a_leads($from, $to);
+
+  $snap = array('from' => $from, 'to' => $to, 'collected' => date('c'), 'errors' => array());
+
+  // Директ: сворачиваем по кампаниям и по дням
+  if (!empty($direct['ok'])) {
+    $camp = array(); $byDay = array(); $tot = array('impressions'=>0,'clicks'=>0,'cost'=>0.0,'conversions'=>0);
+    foreach ($direct['rows'] as $r) {
+      $k = $r['campaign'];
+      if (!isset($camp[$k])) $camp[$k] = array('campaign'=>$k,'impressions'=>0,'clicks'=>0,'cost'=>0.0,'conversions'=>0,'leads'=>0);
+      $camp[$k]['impressions'] += $r['impressions'];
+      $camp[$k]['clicks'] += $r['clicks'];
+      $camp[$k]['cost'] += $r['cost'];
+      $camp[$k]['conversions'] += $r['conversions'];
+      $d = $r['date'];
+      if (!isset($byDay[$d])) $byDay[$d] = array('date'=>$d,'impressions'=>0,'clicks'=>0,'cost'=>0.0);
+      $byDay[$d]['impressions'] += $r['impressions'];
+      $byDay[$d]['clicks'] += $r['clicks'];
+      $byDay[$d]['cost'] += $r['cost'];
+      $tot['impressions'] += $r['impressions']; $tot['clicks'] += $r['clicks'];
+      $tot['cost'] += $r['cost']; $tot['conversions'] += $r['conversions'];
+    }
+    ksort($byDay);
+    $snap['direct'] = array('campaigns'=>array_values($camp),'days'=>array_values($byDay),'total'=>$tot);
+  } else {
+    $snap['errors'][] = 'Директ: ' . (isset($direct['error']) ? $direct['error'] : 'нет данных');
+  }
+
+  if (!empty($metrika['ok'])) {
+    $m = $metrika['data'];
+    $tv = 0; $tu = 0; $bsum = 0; $bn = 0;
+    foreach ((isset($m['days']) ? $m['days'] : array()) as $d) {
+      $tv += $d['visits']; $tu += $d['users']; $bsum += $d['bounce'] * $d['visits']; $bn += $d['visits'];
+    }
+    $m['total'] = array('visits'=>$tv,'users'=>$tu,'bounce'=> $bn ? round($bsum/$bn,1) : null);
+    $snap['metrika'] = $m;
+  } else {
+    $snap['errors'][] = 'Метрика: ' . (isset($metrika['error']) ? $metrika['error'] : 'нет данных');
+  }
+
+  if (!empty($leads['ok'])) {
+    $byDay = array(); $byForm = array(); $byCamp = array();
+    foreach ($leads['rows'] as $r) {
+      $byDay[$r['date']] = (isset($byDay[$r['date']]) ? $byDay[$r['date']] : 0) + 1;
+      $f = $r['form'] !== '' ? $r['form'] : 'без пометки';
+      $byForm[$f] = (isset($byForm[$f]) ? $byForm[$f] : 0) + 1;
+      if ($r['utm_campaign'] !== '') $byCamp[$r['utm_campaign']] = (isset($byCamp[$r['utm_campaign']]) ? $byCamp[$r['utm_campaign']] : 0) + 1;
+    }
+    ksort($byDay);
+    $snap['leads'] = array('total'=>count($leads['rows']),
+      'days'=>array_map(function($d,$n){return array('date'=>$d,'leads'=>$n);}, array_keys($byDay), array_values($byDay)),
+      'forms'=>$byForm, 'campaigns'=>$byCamp);
+    // заявки к кампаниям Директа — по utm_campaign
+    if (!empty($snap['direct']['campaigns'])) {
+      foreach ($snap['direct']['campaigns'] as &$c) {
+        foreach ($byCamp as $name => $n) {
+          if ($name === $c['campaign'] || mb_stripos($c['campaign'], $name) !== false) $c['leads'] += $n;
+        }
+        $c['cpl'] = $c['leads'] ? round($c['cost'] / $c['leads']) : null;
+        $c['ctr'] = $c['impressions'] ? round(100 * $c['clicks'] / $c['impressions'], 2) : null;
+      }
+      unset($c);
+    }
+  } else {
+    $snap['errors'][] = 'Заявки: ' . (isset($leads['error']) ? $leads['error'] : 'нет данных');
+  }
+
+  // история: снапшот за период кладём рядом с предыдущими
+  $hist = a_read('history', array());
+  $prev = count($hist) ? $hist[count($hist) - 1] : null;
+  $snap['rules'] = a_rules($snap, $prev);
+  $hist = array_values(array_filter($hist, function ($h) use ($snap) { return $h['from'] !== $snap['from'] || $h['to'] !== $snap['to']; }));
+  $hist[] = $snap;
+  if (count($hist) > 60) $hist = array_slice($hist, -60);
+  a_write('history', $hist);
+  a_write('latest', $snap);
+  return $snap;
+}
+
+/* ── маршруты ────────────────────────────────────────────────────────────── */
+if ($action === 'collect') {
+  $days = isset($data['days']) ? max(1, min(90, (int)$data['days'])) : 7;
+  $snap = a_collect($cfg, $days);
+  echo json_encode(array('ok' => true, 'snapshot' => $snap), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+if ($action === 'data') {
+  $hist = a_read('history', array());
+  echo json_encode(array('ok' => true, 'history' => $hist, 'latest' => a_read('latest', null)), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+if ($action === 'status') {
+  echo json_encode(array('ok' => true,
+    'direct' => !empty($cfg['direct_token']),
+    'metrika' => !empty($cfg['metrika_token']),
+    'leads_log' => file_exists($HOME . '/leads.log'),
+    'snapshots' => count(a_read('history', array())),
+  ), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+http_response_code(400);
+echo json_encode(array('ok' => false, 'error' => 'unknown action'), JSON_UNESCAPED_UNICODE);
