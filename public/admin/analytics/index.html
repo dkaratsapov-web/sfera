@@ -227,6 +227,48 @@
       return '<tr><td>' + esc(f) + '</td><td class="r">' + fmt(cur.leads.forms[f]) + '</td></tr>';
     }).join('') || '<tr><td colspan="2" class="muted">заявок за период нет</td></tr>';
 
+    // Поиск: данные Вебмастера
+    var se = cur.search || null, pse = (prev && prev.search) || null;
+    var searchBlock = '';
+    if (se) {
+      var st = se.total || {}, pst = (pse && pse.total) || {};
+      var sm = se.summary || {}, psm = (pse && pse.summary) || {};
+      var sKpi = [
+        ['ИКС', fmt(sm.sqi), delta(sm.sqi, psm.sqi)],
+        ['Страниц в поиске', fmt(sm.searchable), delta(sm.searchable, psm.searchable)],
+        ['Исключено', fmt(sm.excluded), delta(sm.excluded, psm.excluded, true)],
+        ['Показы в поиске', fmt(st.shows), delta(st.shows, pst.shows)],
+        ['Клики из поиска', fmt(st.clicks), delta(st.clicks, pst.clicks)],
+        ['Средняя позиция', st.pos == null ? '—' : fmt(st.pos, 1), delta(st.pos, pst.pos, true, 1)]
+      ].map(function (k) {
+        return '<div class="kpi"><div class="kpi__l">' + k[0] + '</div><div class="kpi__v">' + k[1] +
+               '</div><div class="kpi__d">' + k[2] + '</div></div>';
+      }).join('');
+
+      var sDays = (se.days || []).filter(function (d) { return d.shows != null; });
+      var sChart = sDays.length > 1 ? chart([
+        { name: 'Показы в поиске', color: '#2b36ff', values: sDays.map(function (d) { return d.shows || 0; }) },
+        { name: 'Клики из поиска', color: '#ff5a1f', values: sDays.map(function (d) { return d.clicks || 0; }) }
+      ], sDays.map(function (d) { return d.date; })) : '';
+
+      var qRows = (se.queries || []).slice(0, 15).map(function (q) {
+        return '<tr><td>' + esc(q.query) + '</td><td class="r">' + fmt(q.shows) + '</td><td class="r">' +
+          fmt(q.clicks) + '</td><td class="r">' + (q.ctr == null ? '—' : fmt(q.ctr, 2) + ' %') +
+          '</td><td class="r">' + (q.pos == null ? '—' : fmt(q.pos, 1)) + '</td></tr>';
+      }).join('') || '<tr><td colspan="5" class="muted">нет данных</td></tr>';
+
+      var probs = (se.problems || []).length
+        ? '<p class="muted" style="margin-top:10px">Диагностика Вебмастера: ' +
+          esc(se.problems.map(function (p) { return p.type; }).join(', ')) + '</p>' : '';
+
+      searchBlock =
+        '<div class="card"><h2>Поиск: Яндекс.Вебмастер</h2>' +
+        '<div class="cards" style="margin-bottom:14px">' + sKpi + '</div>' + sChart + probs + '</div>' +
+        '<div class="card"><h2>Запросы из Вебмастера</h2><div class="scroll"><table><thead><tr><th>Запрос</th>' +
+        '<th class="r">Показы</th><th class="r">Клики</th><th class="r">CTR</th><th class="r">Ср. позиция</th>' +
+        '</tr></thead><tbody>' + qRows + '</tbody></table></div></div>';
+    }
+
     var errors = (cur.errors || []).length
       ? '<div class="card"><h2>Что не собралось</h2><p class="muted">' + esc(cur.errors.join(' · ')) + '</p></div>' : '';
 
@@ -241,6 +283,7 @@
         '<div class="card"><h2>Источники визитов</h2><table><thead><tr><th>Источник</th><th class="r">Визиты</th><th class="r">Отказы</th></tr></thead><tbody>' + sources + '</tbody></table></div>' +
         '<div class="card"><h2>Заявки по формам</h2><table><thead><tr><th>Форма</th><th class="r">Заявок</th></tr></thead><tbody>' + forms + '</tbody></table></div>' +
       '</div>' +
+      searchBlock +
       '<div class="card"><h2>Популярные страницы</h2><table><thead><tr><th>Страница</th><th class="r">Просмотры</th><th class="r">Посетители</th></tr></thead><tbody>' + pages + '</tbody></table></div>' +
       errors;
   }
@@ -343,6 +386,20 @@
           total: 5, days: days.map(function (d, i) { return { date: d, leads: leads[i] }; }),
           forms: { 'Склад · первый экран': 2, 'Заявка после квиза': 1, 'РНС · склад · заявка на расчёт': 1, 'Быстрая заявка (главный экран)': 1 },
           campaigns: { 'Поиск · Проектирование по типам': 3, 'Поиск · РНС по типам': 2 }
+        },
+        search: {
+          host: 'https://проектирование-под-ключ.рф',
+          summary: { sqi: 140 + shift * 8, searchable: 41 + shift * 3, excluded: 12, problems: { FATAL: 0, CRITICAL: 1, POSSIBLE_PROBLEM: 3 } },
+          total: { shows: 163 + shift * 30, clicks: 6 + shift, ctr: 3.68, pos: 9.4 },
+          days: days.map(function (d, i) { return { date: d, shows: 18 + i * 3, clicks: i % 3 === 0 ? 1 : 0, pos: 10.2 - i * 0.1 }; }),
+          queries: [
+            { query: 'проектирование склада под ключ', shows: 24, clicks: 2, ctr: 8.33, pos: 6.1 },
+            { query: 'разрешение на строительство магазина', shows: 18, clicks: 1, ctr: 5.56, pos: 5.4 },
+            { query: 'что такое рнс в строительстве', shows: 15, clicks: 0, ctr: 0, pos: 11.2 },
+            { query: 'проектная компания тверь', shows: 9, clicks: 1, ctr: 11.1, pos: 4.8 },
+            { query: 'гпзу как получить', shows: 7, clicks: 0, ctr: 0, pos: 12.4 }
+          ],
+          problems: [{ severity: 'CRITICAL', type: 'Отсутствуют цены на страницах услуг' }]
         },
         rules: [
           { level: 'bad', title: 'Кампания без заявок: РСЯ · Интересы и ключи', text: 'Потрачено 3800 ₽, кликов 29, заявок нет.' },

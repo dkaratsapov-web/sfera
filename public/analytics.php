@@ -1,5 +1,5 @@
 <?php
-// Сбор аналитики: Яндекс.Директ, Метрика и заявки сайта → снапшоты вне корня.
+// Сбор аналитики: Яндекс.Директ, Метрика, Вебмастер и заявки сайта → снапшоты вне корня.
 // На публичные страницы сайта не влияет никак: сюда ходит только cron и админка.
 //
 // Режимы (POST, JSON):
@@ -13,6 +13,7 @@
 //   'metrika_counter'  => '110089691'
 //   'direct_token'     => '...'   OAuth Яндекса с доступом к API Директа
 //   'direct_login'     => '...'   логин рекламодателя (для агентского доступа)
+//   'webmaster_token'  => '...'   OAuth Яндекса с правом чтения Вебмастера
 // Данные складываются в <домашняя папка>/analytics/*.json — наружу не отдаются.
 
 header('Content-Type: application/json; charset=utf-8');
@@ -192,6 +193,110 @@ function a_metrika($cfg, $from, $to) {
   return array('ok' => true, 'data' => $out);
 }
 
+
+/* ── Яндекс.Вебмастер: показы, клики, позиции и состояние индексации ─────── */
+function a_webmaster($cfg, $from, $to) {
+  if (empty($cfg['webmaster_token'])) return array('ok' => false, 'error' => 'нет webmaster_token');
+  $base = !empty($cfg['webmaster_api']) ? rtrim($cfg['webmaster_api'], '/') : 'https://api.webmaster.yandex.net/v4';
+  $h = array('Authorization: OAuth ' . $cfg['webmaster_token'], 'Accept: application/json');
+
+  $get = function ($url) use ($h) {
+    list($code, $body) = a_http($url, array('headers' => $h));
+    if ($code !== 200) { a_log('Вебмастер HTTP ' . $code . ' ' . mb_substr($body, 0, 200)); return null; }
+    $j = json_decode($body, true);
+    return is_array($j) ? $j : null;
+  };
+
+  $me = $get($base . '/user/');
+  if (!$me || empty($me['user_id'])) return array('ok' => false, 'error' => 'не получил user_id');
+  $uid = $me['user_id'];
+
+  $hosts = $get($base . '/user/' . $uid . '/hosts/');
+  $list = isset($hosts['hosts']) ? $hosts['hosts'] : (is_array($hosts) ? $hosts : array());
+  $want = !empty($cfg['webmaster_host']) ? $cfg['webmaster_host'] : 'проектирование-под-ключ.рф';
+  $host = null;
+  foreach ($list as $x) {
+    $u = (isset($x['unicode_host_url']) ? $x['unicode_host_url'] : '') . (isset($x['ascii_host_url']) ? $x['ascii_host_url'] : '');
+    if (mb_strpos($u, $want) !== false) { $host = $x; break; }
+  }
+  if (!$host && count($list)) $host = $list[0];
+  if (!$host) return array('ok' => false, 'error' => 'в аккаунте нет подтверждённых сайтов');
+  $H = $base . '/user/' . $uid . '/hosts/' . $host['host_id'];
+  $range = 'date_from=' . $from . '&date_to=' . $to;
+
+  $out = array('host' => isset($host['unicode_host_url']) ? $host['unicode_host_url'] : $host['host_id']);
+
+  $sum = $get($H . '/summary/');
+  if ($sum) $out['summary'] = array(
+    'sqi' => isset($sum['sqi']) ? (int)$sum['sqi'] : null,
+    'searchable' => isset($sum['searchable_pages_count']) ? (int)$sum['searchable_pages_count'] : null,
+    'excluded' => isset($sum['excluded_pages_count']) ? (int)$sum['excluded_pages_count'] : null,
+    'problems' => isset($sum['site_problems']) ? $sum['site_problems'] : array(),
+  );
+
+  $qi = 'query_indicator=TOTAL_SHOWS&query_indicator=TOTAL_CLICKS&query_indicator=AVG_SHOW_POSITION';
+  $hist = $get($H . '/search-queries/all/history/?' . $range . '&' . $qi);
+  if ($hist && isset($hist['indicators'])) {
+    $days = array();
+    foreach ($hist['indicators'] as $name => $points) {
+      foreach ($points as $pt) {
+        $d = substr($pt['date'], 0, 10);
+        if (!isset($days[$d])) $days[$d] = array('date' => $d);
+        $key = $name === 'TOTAL_SHOWS' ? 'shows' : ($name === 'TOTAL_CLICKS' ? 'clicks' : 'pos');
+        $days[$d][$key] = $name === 'AVG_SHOW_POSITION' ? round((float)$pt['value'], 1) : (int)$pt['value'];
+      }
+    }
+    ksort($days);
+    $out['days'] = array_values($days);
+  }
+
+  $pop = $get($H . '/search-queries/popular/?' . $range . '&order_by=TOTAL_SHOWS&' . $qi . '&limit=30');
+  if ($pop && isset($pop['queries'])) {
+    $out['queries'] = array();
+    foreach ($pop['queries'] as $q) {
+      $i = isset($q['indicators']) ? $q['indicators'] : array();
+      $shows = isset($i['TOTAL_SHOWS']) ? (int)$i['TOTAL_SHOWS'] : 0;
+      $clicks = isset($i['TOTAL_CLICKS']) ? (int)$i['TOTAL_CLICKS'] : 0;
+      $out['queries'][] = array(
+        'query' => isset($q['query_text']) ? $q['query_text'] : '',
+        'shows' => $shows, 'clicks' => $clicks,
+        'ctr' => $shows ? round(100 * $clicks / $shows, 2) : null,
+        'pos' => isset($i['AVG_SHOW_POSITION']) ? round((float)$i['AVG_SHOW_POSITION'], 1) : null,
+      );
+    }
+  }
+
+  $ins = $get($H . '/search-urls/in-search/history/?' . $range);
+  if ($ins && isset($ins['history'])) {
+    $out['in_search'] = array();
+    foreach ($ins['history'] as $pt) {
+      $out['in_search'][] = array('date' => substr($pt['date'], 0, 10), 'value' => (int)$pt['value']);
+    }
+  }
+
+  $diag = $get($H . '/diagnostics/');
+  if ($diag && isset($diag['problems'])) {
+    $out['problems'] = array();
+    foreach ($diag['problems'] as $pr) {
+      if (isset($pr['state']) && $pr['state'] !== 'PRESENT') continue;
+      $out['problems'][] = array('severity' => isset($pr['severity']) ? $pr['severity'] : '',
+                                 'type' => isset($pr['problem_type']) ? $pr['problem_type'] : '');
+    }
+  }
+
+  // итоги периода
+  $sh = 0; $cl = 0; $pw = 0;
+  foreach ((isset($out['days']) ? $out['days'] : array()) as $d) {
+    $sh += isset($d['shows']) ? $d['shows'] : 0;
+    $cl += isset($d['clicks']) ? $d['clicks'] : 0;
+    if (isset($d['pos'], $d['shows'])) $pw += $d['pos'] * $d['shows'];
+  }
+  $out['total'] = array('shows' => $sh, 'clicks' => $cl,
+                        'ctr' => $sh ? round(100 * $cl / $sh, 2) : null,
+                        'pos' => $sh ? round($pw / $sh, 1) : null);
+  return array('ok' => true, 'data' => $out);
+}
+
 /* ── Заявки сайта: разбираем лог, который пишет lead-send.php ────────────── */
 function a_leads($from, $to) {
   global $HOME;
@@ -263,6 +368,26 @@ function a_rules($snap, $prev) {
     $add('warn', 'Высокий отказ',
       'Отказы ' . $snap['metrika']['total']['bounce'] . ' % — стоит посмотреть, с каких кампаний идёт трафик.');
   }
+  if (!empty($snap['search']['summary'])) {
+    $sm = $snap['search']['summary'];
+    $psm = isset($prev['search']['summary']) ? $prev['search']['summary'] : null;
+    if ($psm && isset($sm['searchable'], $psm['searchable'])) {
+      $d = $sm['searchable'] - $psm['searchable'];
+      if ($d <= -3) $add('bad', 'Страниц в поиске стало меньше',
+        'Было ' . $psm['searchable'] . ', стало ' . $sm['searchable'] . '. Стоит посмотреть, что выпало.');
+      elseif ($d >= 3) $add('good', 'Страниц в поиске больше',
+        'Было ' . $psm['searchable'] . ', стало ' . $sm['searchable'] . '.');
+    }
+    $pr = isset($sm['problems']) ? $sm['problems'] : array();
+    $fatal = (isset($pr['FATAL']) ? (int)$pr['FATAL'] : 0) + (isset($pr['CRITICAL']) ? (int)$pr['CRITICAL'] : 0);
+    if ($fatal > 0) $add('bad', 'Вебмастер видит критичные проблемы',
+      'Фатальных и критичных: ' . $fatal . '. Раздел «Диагностика» в Вебмастере.');
+  }
+  if (!empty($snap['search']['total']['shows']) && isset($prev['search']['total']['shows'])) {
+    $now = $snap['search']['total']['shows']; $was = $prev['search']['total']['shows'];
+    if ($was > 0 && $now < $was * 0.7) $add('warn', 'Показы в поиске просели',
+      'Было ' . $was . ', стало ' . $now . ' за сопоставимый период.');
+  }
   if ($prev && isset($snap['leads']['total'], $prev['leads']['total'])) {
     $dl = $snap['leads']['total'] - $prev['leads']['total'];
     if ($dl > 0) $add('good', 'Заявок больше', 'Прирост на ' . $dl . ' по сравнению с прошлым периодом.');
@@ -279,6 +404,8 @@ function a_collect($cfg, $days) {
   $direct = a_direct($cfg, $from, $to);
   $metrika = a_metrika($cfg, $from, $to);
   $leads = a_leads($from, $to);
+  // Вебмастер отдаёт данные с задержкой в пару дней — берём период с запасом
+  $search = a_webmaster($cfg, date('Y-m-d', strtotime($from . ' -3 day')), $to);
 
   $snap = array('from' => $from, 'to' => $to, 'collected' => date('c'), 'errors' => array());
 
@@ -345,6 +472,12 @@ function a_collect($cfg, $days) {
     $snap['errors'][] = 'Заявки: ' . (isset($leads['error']) ? $leads['error'] : 'нет данных');
   }
 
+  if (!empty($search['ok'])) {
+    $snap['search'] = $search['data'];
+  } else {
+    $snap['errors'][] = 'Вебмастер: ' . (isset($search['error']) ? $search['error'] : 'нет данных');
+  }
+
   // история: снапшот за период кладём рядом с предыдущими
   $hist = a_read('history', array());
   $prev = count($hist) ? $hist[count($hist) - 1] : null;
@@ -375,6 +508,7 @@ if ($action === 'status') {
   echo json_encode(array('ok' => true,
     'direct' => !empty($cfg['direct_token']),
     'metrika' => !empty($cfg['metrika_token']),
+    'webmaster' => !empty($cfg['webmaster_token']),
     'leads_log' => file_exists($HOME . '/leads.log'),
     'snapshots' => count(a_read('history', array())),
   ), JSON_UNESCAPED_UNICODE);
