@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Выгрузки Яндекс.Вебмастера → отчёт в фирменном стиле (один HTML-файл).
+"""Выгрузки Яндекс.Вебмастера → накопительный отчёт в фирменном стиле.
 
 Вебмастер отдаёт статистику файлами: страницы — .xlsx, запросы — .csv.gz.
-Читать их в таблице неудобно, поэтому скрипт приводит всё к одному отчёту:
-сводка, таблицы с распределением по позициям и списки «на что смотреть».
-Ничего не досчитывает и не додумывает — только то, что есть в выгрузке.
+Каждая новая выгрузка добавляется в историю (reports/webmaster/history.json),
+старые недели сохраняются. Отчёт собирается по всей истории: сводка последней
+недели с динамикой к предыдущей, графики по неделям, что выросло и что упало,
+новые и выпавшие страницы и запросы, выводы по цифрам.
+Ничего не досчитывает и не додумывает — только то, что есть в выгрузках.
 Пустые выгрузки (Вебмастер отдаёт их заглушкой empty.tsv) пропускаются молча,
 о них сообщается только в консоли.
 
@@ -23,6 +25,7 @@ import sys
 import os
 import re
 import io
+import json
 import gzip
 import csv
 import base64
@@ -143,6 +146,91 @@ def parse(rows):
                 rec[f] = r[idx[f]].strip() if f == 'range' else num(r[idx[f]])
         out.append(rec)
     return kind, out
+
+
+# ── история недель ──────────────────────────────────────────────────────────
+
+HISTORY = os.path.join(ROOT, 'reports', 'webmaster', 'history.json')
+
+
+def history_load():
+    if not os.path.exists(HISTORY):
+        return []
+    with open(HISTORY, encoding='utf-8') as fh:
+        return json.load(fh)
+
+
+def history_save(weeks):
+    os.makedirs(os.path.dirname(HISTORY), exist_ok=True)
+    with open(HISTORY, 'w', encoding='utf-8') as fh:
+        json.dump(weeks, fh, ensure_ascii=False, indent=1)
+
+
+def history_add(weeks, period, pages, queries):
+    """Добавляет неделю в историю. Повторная выгрузка того же периода заменяет
+    прежнюю: свежие данные Вебмастера точнее, дублей быть не должно."""
+    week = {'period': period, 'pages': pages, 'queries': queries}
+    weeks = [w for w in weeks if w['period'] != period] + [week]
+    weeks.sort(key=lambda w: w['period'])
+    return weeks
+
+
+def totals(recs):
+    shows = sum(r.get('shows') or 0 for r in recs)
+    clicks = sum(r.get('clicks') or 0 for r in recs)
+    pos = (sum((r.get('pos') or 0) * (r.get('shows') or 0) for r in recs) / shows) if shows else None
+    top10 = sum((r.get('shows_1') or 0) + (r.get('shows_23') or 0) + (r.get('shows_410') or 0) for r in recs)
+    return {'shows': shows, 'clicks': clicks, 'ctr': (100.0 * clicks / shows) if shows else None,
+            'pos': pos, 'top10': top10, 'n': len(recs)}
+
+
+def by_name(recs):
+    return {r['name']: r for r in recs}
+
+
+def delta_html(now, was, digits=0, invert=False, suffix=''):
+    """Стрелка изменения. invert=True — когда рост это плохо (позиция)."""
+    if now is None or was is None:
+        return '<span class="d d--new">новое</span>' if was is None and now is not None else ''
+    d = now - was
+    if abs(d) < (0.05 if digits else 0.5):
+        return '<span class="d d--0">=</span>'
+    good = (d < 0) if invert else (d > 0)
+    sign = '+' if d > 0 else '−'
+    val = ('%.*f' % (digits, abs(d))) if digits else fmt(abs(d))
+    return '<span class="d d--%s">%s%s%s</span>' % ('up' if good else 'down', sign, val, suffix)
+
+
+def spark_weeks(weeks, key, label, color='#2b36ff', digits=0, invert=False):
+    """График по неделям: значение key из сводки страниц каждой недели."""
+    vals = []
+    for w in weeks:
+        t = totals(w['pages'] or w['queries'])
+        v = t.get(key)
+        vals.append(0 if v is None else v)
+    if len(vals) < 2:
+        return ''
+    w_, h_ = 640, 150
+    lo, hi = min(vals), max(vals)
+    if invert:
+        lo, hi = hi, lo
+    span = (hi - lo) or 1
+    step = w_ / (len(vals) - 1)
+    y = lambda v: 14 + (1 - (v - lo) / span) * (h_ - 40)
+    pts = [(i * step, y(v)) for i, v in enumerate(vals)]
+    d = ' '.join(('%s %.1f %.1f' % ('M' if i == 0 else 'L', x, yy)) for i, (x, yy) in enumerate(pts))
+    dots = ''.join('<circle cx="%.1f" cy="%.1f" r="4" fill="%s"/>' % (x, yy, color) for x, yy in pts)
+    labels = ''.join('<text x="%.1f" y="%.1f" text-anchor="middle" font-size="11" fill="#5c6374">%s</text>'
+                     % (x, yy - 10, ('%.*f' % (digits, vals[i])) if digits else fmt(vals[i]))
+                     for i, (x, yy) in enumerate(pts))
+    axis = ''.join('<text x="%.1f" y="%d" text-anchor="middle" font-size="10.5" fill="#8f99bd">%s</text>'
+                   % (i * step, h_ - 4, E(human_period(weeks[i]['period']).replace(' 2026', '')))
+                   for i in range(len(weeks)))
+    return ('<div class="chart"><div class="chart__t">%s</div>'
+            '<svg viewBox="0 0 %d %d" preserveAspectRatio="none" role="img" aria-label="%s">'
+            '<path d="%s" fill="none" stroke="%s" stroke-width="2.5" stroke-linejoin="round"/>%s%s%s</svg></div>'
+            % (E(label), w_, h_, E(label), d, color, dots, labels, axis))
+
 
 # ── отрисовка ───────────────────────────────────────────────────────────────
 
