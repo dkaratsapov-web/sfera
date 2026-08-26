@@ -202,7 +202,8 @@ def delta_html(now, was, digits=0, invert=False, suffix=''):
 
 
 def spark_weeks(weeks, key, label, color='#2b36ff', digits=0, invert=False):
-    """График по неделям: значение key из сводки страниц каждой недели."""
+    """График по неделям: значение key из сводки каждой недели.
+    Поля по краям — иначе крайние подписи упираются в границу картинки."""
     vals = []
     for w in weeks:
         t = totals(w['pages'] or w['queries'])
@@ -210,26 +211,32 @@ def spark_weeks(weeks, key, label, color='#2b36ff', digits=0, invert=False):
         vals.append(0 if v is None else v)
     if len(vals) < 2:
         return ''
-    w_, h_ = 640, 150
+    W, H, PAD_X, TOP, BOT = 640, 132, 46, 30, 26
     lo, hi = min(vals), max(vals)
     if invert:
         lo, hi = hi, lo
     span = (hi - lo) or 1
-    step = w_ / (len(vals) - 1)
-    y = lambda v: 14 + (1 - (v - lo) / span) * (h_ - 40)
-    pts = [(i * step, y(v)) for i, v in enumerate(vals)]
+    inner = W - PAD_X * 2
+    step = inner / (len(vals) - 1)
+    y = lambda v: TOP + (1 - (v - lo) / span) * (H - TOP - BOT)
+    pts = [(PAD_X + i * step, y(v)) for i, v in enumerate(vals)]
     d = ' '.join(('%s %.1f %.1f' % ('M' if i == 0 else 'L', x, yy)) for i, (x, yy) in enumerate(pts))
     dots = ''.join('<circle cx="%.1f" cy="%.1f" r="4" fill="%s"/>' % (x, yy, color) for x, yy in pts)
-    labels = ''.join('<text x="%.1f" y="%.1f" text-anchor="middle" font-size="11" fill="#5c6374">%s</text>'
-                     % (x, yy - 10, ('%.*f' % (digits, vals[i])) if digits else fmt(vals[i]))
-                     for i, (x, yy) in enumerate(pts))
-    axis = ''.join('<text x="%.1f" y="%d" text-anchor="middle" font-size="10.5" fill="#8f99bd">%s</text>'
-                   % (i * step, h_ - 4, E(human_period(weeks[i]['period']).replace(' 2026', '')))
-                   for i in range(len(weeks)))
+    labels = ''
+    for i, (x, yy) in enumerate(pts):
+        anchor = 'start' if i == 0 else ('end' if i == len(pts) - 1 else 'middle')
+        val = ('%.*f' % (digits, vals[i])) if digits else fmt(vals[i])
+        labels += ('<text x="%.1f" y="%.1f" text-anchor="%s" font-size="12" font-weight="700" fill="%s">%s</text>'
+                   % (x, max(14, yy - 11), anchor, color, E(val)))
+    axis = ''
+    for i, (x, _) in enumerate(pts):
+        anchor = 'start' if i == 0 else ('end' if i == len(pts) - 1 else 'middle')
+        axis += ('<text x="%.1f" y="%d" text-anchor="%s" font-size="10.5" fill="#8f99bd">%s</text>'
+                 % (x, H - 6, anchor, E(human_period(weeks[i]['period']).replace(' 2026', ''))))
     return ('<div class="chart"><div class="chart__t">%s</div>'
-            '<svg viewBox="0 0 %d %d" preserveAspectRatio="none" role="img" aria-label="%s">'
+            '<svg viewBox="0 0 %d %d" role="img" aria-label="%s">'
             '<path d="%s" fill="none" stroke="%s" stroke-width="2.5" stroke-linejoin="round"/>%s%s%s</svg></div>'
-            % (E(label), w_, h_, E(label), d, color, dots, labels, axis))
+            % (E(label), W, H, E(label), d, color, dots, labels, axis))
 
 
 # ── отрисовка ───────────────────────────────────────────────────────────────
@@ -579,6 +586,189 @@ def conclusions(pages, queries, with_plan=False):
     return out
 
 
+
+def dynamics_section(weeks):
+    """Как менялись цифры от недели к неделе."""
+    cur = totals(weeks[-1]['pages'] or weeks[-1]['queries'])
+    prev = totals(weeks[-2]['pages'] or weeks[-2]['queries']) if len(weeks) > 1 else None
+
+    def c(label, value, was, digits=0, invert=False, suffix=''):
+        v = '—' if value is None else (('%.*f' % (digits, value)) if digits else fmt(value))
+        return ('<div class="card"><div class="card__l">%s</div><div class="card__v">%s%s</div>'
+                '<div class="card__n">%s</div></div>'
+                % (E(label), E(v), E(suffix),
+                   delta_html(value, was.get(label_key(label)) if was else None, digits, invert)))
+
+    keys = [('Показов', 'shows', 0, False, ''), ('Кликов', 'clicks', 0, False, ''),
+            ('CTR', 'ctr', 2, False, ' %'), ('Средняя позиция', 'pos', 1, True, ''),
+            ('Страниц в выдаче', 'n', 0, False, '')]
+    cards = ''
+    for label, key, digits, invert, suffix in keys:
+        v = cur.get(key)
+        w = prev.get(key) if prev else None
+        vs = '—' if v is None else (('%.*f' % (digits, v)) if digits else fmt(v))
+        cards += ('<div class="card"><div class="card__l">%s</div><div class="card__v">%s%s</div>'
+                  '<div class="card__n">%s</div></div>'
+                  % (E(label), E(vs), E(suffix), delta_html(v, w, digits, invert)))
+
+    rows = ''
+    for i, wk in enumerate(weeks):
+        t = totals(wk['pages'] or wk['queries'])
+        tq = totals(wk['queries']) if wk['queries'] else None
+        prevt = totals(weeks[i - 1]['pages'] or weeks[i - 1]['queries']) if i else None
+        rows += ('<tr><td>%s</td><td class="r">%s %s</td><td class="r">%s %s</td><td class="r">%s</td>'
+                 '<td class="r">%s %s</td><td class="r">%s</td><td class="r">%s</td></tr>'
+                 % (E(human_period(wk['period'])),
+                    fmt(t['shows']), delta_html(t['shows'], prevt['shows'] if prevt else None),
+                    fmt(t['clicks']), delta_html(t['clicks'], prevt['clicks'] if prevt else None),
+                    (fmt(t['ctr'], 2) + ' %') if t['ctr'] is not None else '—',
+                    fmt(t['pos'], 1), delta_html(t['pos'], prevt['pos'] if prevt else None, 1, True),
+                    fmt(t['n']), fmt(tq['n']) if tq else '—'))
+
+    charts = (spark_weeks(weeks, 'shows', 'Показы по неделям')
+              + spark_weeks(weeks, 'clicks', 'Клики по неделям', color='#ff5a1f')
+              + spark_weeks(weeks, 'pos', 'Средняя позиция (линия вверх — позиции лучше)', color='#5b6cff', digits=1, invert=True))
+
+    return f"""
+<section><h2>Неделя {E(human_period(weeks[-1]['period']))}</h2>
+<p class="lead">Цифры последней выгрузки и изменение к предыдущей неделе.</p>
+<div class="cards">{cards}</div></section>
+
+<section><h2>Динамика по неделям</h2>
+{charts}
+<div class="scroll"><table>
+<thead><tr><th>Неделя</th><th class="r">Показы</th><th class="r">Клики</th><th class="r">CTR</th>
+<th class="r">Ср. позиция</th><th class="r">Страниц</th><th class="r">Запросов</th></tr></thead>
+<tbody>{rows}</tbody></table></div>
+</section>"""
+
+
+def label_key(label):
+    return {'Показов': 'shows', 'Кликов': 'clicks', 'CTR': 'ctr',
+            'Средняя позиция': 'pos', 'Страниц в выдаче': 'n'}.get(label, label)
+
+
+def movers_section(weeks, field, title, limit=10):
+    """Что выросло, что упало, что появилось и что пропало."""
+    cur = by_name(weeks[-1][field])
+    prev = by_name(weeks[-2][field]) if len(weeks) > 1 else {}
+    grew, fell, new, gone = [], [], [], []
+    for name, r in cur.items():
+        p = prev.get(name)
+        if not p:
+            new.append(r)
+            continue
+        d = (r.get('shows') or 0) - (p.get('shows') or 0)
+        if d > 0: grew.append((d, r, p))
+        elif d < 0: fell.append((d, r, p))
+    for name, p in prev.items():
+        if name not in cur:
+            gone.append(p)
+    grew.sort(key=lambda x: -x[0]); fell.sort(key=lambda x: x[0])
+    new.sort(key=lambda r: -(r.get('shows') or 0)); gone.sort(key=lambda r: -(r.get('shows') or 0))
+
+    def rows(items, with_delta=True):
+        if not items:
+            return '<tr><td colspan="4" class="muted">нет</td></tr>'
+        out = ''
+        for it in items[:limit]:
+            if with_delta:
+                d, r, p = it
+                out += ('<tr><td class="p"><span>%s</span></td><td class="r">%s %s</td>'
+                        '<td class="r">%s</td><td class="r">%s %s</td></tr>'
+                        % (E(r['name']), fmt(r.get('shows')), delta_html(r.get('shows'), p.get('shows')),
+                           fmt(r.get('clicks')), fmt(r.get('pos'), 1),
+                           delta_html(r.get('pos'), p.get('pos'), 1, True)))
+            else:
+                r = it
+                out += ('<tr><td class="p"><span>%s</span></td><td class="r">%s</td>'
+                        '<td class="r">%s</td><td class="r">%s</td></tr>'
+                        % (E(r['name']), fmt(r.get('shows')), fmt(r.get('clicks')), fmt(r.get('pos'), 1)))
+        return out
+
+    head = '<thead><tr><th>%s</th><th class="r">Показы</th><th class="r">Клики</th><th class="r">Ср. позиция</th></tr></thead>' % E(title)
+    return f"""
+<section><h2>{E(title)}: что изменилось за неделю</h2>
+<div class="two two--wide">
+  <div><h3>Выросли по показам</h3><div class="scroll"><table>{head}<tbody>{rows(grew)}</tbody></table></div></div>
+  <div><h3>Просели</h3><div class="scroll"><table>{head}<tbody>{rows(fell)}</tbody></table></div></div>
+</div>
+<div class="two two--wide" style="margin-top:18px">
+  <div><h3>Появились впервые</h3><div class="scroll"><table>{head}<tbody>{rows(new, False)}</tbody></table></div></div>
+  <div><h3>Пропали из выдачи</h3><div class="scroll"><table>{head}<tbody>{rows(gone, False)}</tbody></table></div></div>
+</div></section>"""
+
+
+def week_conclusions(weeks):
+    """Выводы по динамике — считаются, а не пишутся руками."""
+    facts = []
+    cur, prev = weeks[-1], (weeks[-2] if len(weeks) > 1 else None)
+    t = totals(cur['pages'] or cur['queries'])
+    p = totals(prev['pages'] or prev['queries']) if prev else None
+
+    facts.append('Неделя %s: %s, %s, CTR %s, средняя позиция %s.'
+                 % (human_period(cur['period']),
+                    plural(t['shows'], 'показ', 'показа', 'показов'),
+                    plural(t['clicks'], 'клик', 'клика', 'кликов'),
+                    (fmt(t['ctr'], 2) + ' %') if t['ctr'] is not None else '—', fmt(t['pos'], 1)))
+
+    if p:
+        ds = t['shows'] - p['shows']
+        dc = t['clicks'] - p['clicks']
+        facts.append('К прошлой неделе показы %s на %s, клики %s на %s.'
+                     % ('выросли' if ds > 0 else ('упали' if ds < 0 else 'не изменились'),
+                        plural(abs(ds), 'показ', 'показа', 'показов'),
+                        'выросли' if dc > 0 else ('упали' if dc < 0 else 'не изменились'),
+                        plural(abs(dc), 'клик', 'клика', 'кликов')))
+        if t['pos'] and p['pos']:
+            dp = t['pos'] - p['pos']
+            if abs(dp) >= 0.3:
+                facts.append('Средняя позиция %s с %s до %s — %s.'
+                             % ('улучшилась' if dp < 0 else 'ухудшилась', fmt(p['pos'], 1), fmt(t['pos'], 1),
+                                'сайт показывается выше' if dp < 0 else 'сайт показывается ниже'))
+
+        curn, prevn = by_name(cur['pages']), by_name(prev['pages'])
+        new = [n for n in curn if n not in prevn]
+        gone = [n for n in prevn if n not in curn]
+        if new:
+            facts.append('Впервые показались %s: %s.'
+                         % (plural(len(new), 'страница', 'страницы', 'страниц'),
+                            ', '.join(sorted(new, key=lambda n: -(curn[n].get('shows') or 0))[:4])))
+        if gone:
+            facts.append('Перестали показываться %s: %s. На таких объёмах это чаще колебание выдачи, чем потеря позиций.'
+                         % (plural(len(gone), 'страница', 'страницы', 'страниц'),
+                            ', '.join(sorted(gone, key=lambda n: -(prevn[n].get('shows') or 0))[:4])))
+
+    if cur['queries']:
+        qt = totals(cur['queries'])
+        g = {}
+        for r in cur['queries']:
+            d = g.setdefault(qgroup(r['name']), [0, 0])
+            d[0] += r.get('shows') or 0
+            d[1] += r.get('clicks') or 0
+        top = sorted(g.items(), key=lambda kv: -kv[1][0])[:1]
+        if top and qt['shows']:
+            name, (sh, cl) = top[0]
+            facts.append('Больше всего показов даёт группа «%s» — %.0f %% (%s, %s).'
+                         % (name, 100.0 * sh / qt['shows'],
+                            plural(sh, 'показ', 'показа', 'показов'),
+                            plural(cl, 'клик', 'клика', 'кликов')))
+
+    total_weeks = len(weeks)
+    if total_weeks >= 2:
+        first, last = totals(weeks[0]['pages']), totals(weeks[-1]['pages'])
+        if first['shows']:
+            facts.append('За %s наблюдений показы изменились с %s до %s.'
+                         % (plural(total_weeks, 'неделю', 'недели', 'недель'),
+                            fmt(first['shows']), fmt(last['shows'])))
+
+    items = ''.join('<li>%s</li>' % E(f) for f in facts)
+    return ('<section><h2>Выводы</h2><ol class="concl">%s</ol>'
+            '<p class="muted note-s">Посчитано по истории выгрузок: %s. '
+            'Каждая новая выгрузка добавляется к предыдущим, старые данные сохраняются.</p></section>'
+            % (items, ', '.join(human_period(w['period']) for w in weeks)))
+
+
 def card(label, value, note=''):
     return ('<div class="card"><div class="card__l">%s</div><div class="card__v">%s</div>'
             '<div class="card__n">%s</div></div>' % (E(label), E(value), E(note)))
@@ -615,6 +805,13 @@ tbody tr:hover{background:#fafbff}
 .legend{display:flex;gap:18px;margin-top:12px;font-size:12.5px;color:var(--muted)}
 .legend i{display:inline-block;width:14px;height:8px;border-radius:99px;margin-right:6px;vertical-align:middle}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
+.two--wide{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.d{font-size:12px;font-weight:700}
+.d--up{color:#0a8f4c}.d--down{color:#c02626}.d--0{color:var(--muted);font-weight:600}
+.d--new{color:var(--indigo)}
+.chart{margin-bottom:14px;background:var(--mist);border-radius:12px;padding:12px 14px 6px}
+.chart__t{font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
 .lst{list-style:none;margin:0;padding:0;font-size:14px}
 .lst li{padding:7px 0;border-bottom:1px solid var(--line)}
 .lst__p{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -639,9 +836,8 @@ def main():
         out = argv[i + 1] if len(argv) > i + 1 else None
         del argv[i:i + 2]
     args = [a for a in argv if not a.startswith('-')]
-    if not args:
-        print(__doc__)
-        sys.exit(1)
+
+    weeks = history_load()
 
     pages, queries, empty = [], [], []
     period = ''
@@ -658,31 +854,50 @@ def main():
         (pages if kind == 'pages' else queries).extend(recs)
         print('%-28s %s, записей: %d' % (base[:28], 'страницы' if kind == 'pages' else 'запросы', len(recs)))
 
-    if not out:
-        out = os.path.join(ROOT, 'reports', 'webmaster',
-                           'otchet-' + (re.sub(r'[^0-9]+', '-', period).strip('-') or datetime.now().strftime('%Y-%m-%d')) + '.html')
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-
-    body = ''
-    if pages:
-        body += pages_section(pages)
-    if queries:
-        body += queries_section(queries)
-    if pages or queries:
-        body += conclusions(pages, queries, with_plan='--plan' in sys.argv)
     if empty:
         # Пустые файлы Вебмастера (заглушка empty.tsv) в отчёт не выносим —
         # это техническая деталь выгрузки, читателю отчёта она не нужна.
         print('Пропущено пустых файлов: %d' % len(empty))
 
+    if args:
+        if not period:
+            print('В выгрузках нет периода — не могу понять, за какую неделю данные.')
+            sys.exit(1)
+        known = [w['period'] for w in weeks]
+        weeks = history_add(weeks, period, pages, queries)
+        history_save(weeks)
+        print('%s неделя %s. Всего недель в истории: %d'
+              % ('Обновлена' if period in known else 'Добавлена', human_period(period), len(weeks)))
+    elif not weeks:
+        print(__doc__)
+        sys.exit(1)
+
+    if not out:
+        out = os.path.join(ROOT, 'reports', 'webmaster', 'otchet-poiskovaya-statistika.html')
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+
+    last = weeks[-1]
+    body = dynamics_section(weeks)
+    if last['pages']:
+        body += pages_section(last['pages'])
+        if len(weeks) > 1:
+            body += movers_section(weeks, 'pages', 'Страницы')
+    if last['queries']:
+        body += queries_section(last['queries'])
+        if len(weeks) > 1:
+            body += movers_section(weeks, 'queries', 'Запросы')
+    body += week_conclusions(weeks)
+    if '--plan' in sys.argv:
+        body += conclusions(last['pages'], last['queries'], with_plan=True)
+
     logo = logo_data_uri()
     doc = f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Поисковая статистика — {E(human_period(period))}</title>
+<title>Поисковая статистика — {E(human_period(last['period']))}</title>
 <style>{CSS}</style></head><body><div class="wrap">
 <div class="head">
   <div><h1>Поисковая статистика</h1>
-  <div class="sub">проектирование-под-ключ.рф · {E(human_period(period)) or '—'} · выгрузка от {datetime.now().strftime('%d.%m.%Y')}</div></div>
+  <div class="sub">проектирование-под-ключ.рф · {E(human_period(last['period']))} · {E(plural(len(weeks), 'неделя', 'недели', 'недель'))} в истории · обновлено {datetime.now().strftime('%d.%m.%Y')}</div></div>
   {'<img src="' + logo + '" alt="Сфера">' if logo else ''}
 </div>
 {body}
@@ -690,7 +905,7 @@ def main():
 </div></body></html>"""
 
     open(out, 'w', encoding='utf-8').write(doc)
-    print('\nОтчёт: %s (%.0f КБ)' % (os.path.relpath(out, ROOT), os.path.getsize(out) / 1024))
+    print('Отчёт: %s (%.0f КБ)' % (os.path.relpath(out, ROOT), os.path.getsize(out) / 1024))
 
 
 if __name__ == '__main__':
