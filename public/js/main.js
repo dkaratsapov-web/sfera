@@ -380,6 +380,48 @@ var points = [
     });
   });
 
+  /* ---------- Фильтры статей по направлениям ---------- */
+  /* Карточки уже в разметке — фильтр только прячет лишние, поэтому поисковикам
+     страница отдаётся целиком, а переключение не грузит сервер. */
+  (function () {
+    var filters = document.querySelectorAll('.art-filter');
+    var grid = document.getElementById('articlesGrid');
+    if (!filters.length || !grid) return;
+    var cards = grid.querySelectorAll('.article-card');
+    var empty = document.querySelector('.art-empty');
+
+    function apply(cat) {
+      var shown = 0;
+      cards.forEach(function (c) {
+        var ok = cat === 'all' || c.getAttribute('data-cat') === cat;
+        c.hidden = !ok;
+        if (ok) shown++;
+      });
+      if (empty) empty.hidden = shown > 0;
+    }
+
+    filters.forEach(function (b) {
+      b.addEventListener('click', function () {
+        filters.forEach(function (x) {
+          var on = x === b;
+          x.classList.toggle('is-active', on);
+          x.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        apply(b.getAttribute('data-cat'));
+        var url = b.getAttribute('data-cat') === 'all' ? location.pathname
+          : location.pathname + '?cat=' + encodeURIComponent(b.getAttribute('data-cat'));
+        history.replaceState(null, '', url);
+      });
+    });
+
+    // Открыли ссылку с фильтром — сразу применяем его
+    var q = new URLSearchParams(location.search).get('cat');
+    if (q) {
+      var btn = [].slice.call(filters).filter(function (x) { return x.getAttribute('data-cat') === q; })[0];
+      if (btn) btn.click();
+    }
+  })();
+
   /* ---------- Мобильная кнопка связи (FAB) ---------- */
   var mfab = document.getElementById('mfab');
   if (mfab) {
