@@ -693,6 +693,266 @@ def cover_pozhar():
     return ''.join(o)
 
 
+def cover_stadii_dokumentacii():
+    """Проектная и рабочая документация: две стопки альбомов —
+    утверждённый комплект и рабочие чертежи с узлами."""
+    ox, oy, s = 690, 372, 1.0
+    o = []
+    o.append(shadow(690, 700, 400, 52, 0.11))
+    o.append(plate(-240, -200, 0, 480, 400, '#eceef4', STROKE, 1.4, ox, oy, s))
+    # левая стопка — проектная документация (тома)
+    for i in range(5):
+        orange = (i == 4)
+        o.append(box(-190, -110, i * 26, 150, 200, 24, orange, ox, oy, s))
+    # правая стопка — рабочая документация, выше и тоньше листами
+    for i in range(8):
+        orange = (i == 7)
+        o.append(box(30, -110, i * 17, 150, 200, 15, orange, ox, oy, s))
+    # подписи-плашки на верхних томах
+    a = proj(-115, -10, 5 * 26 + 4, ox, oy, s)
+    b = proj(105, -10, 8 * 17 + 4, ox, oy, s)
+    for c, w in ((a, 96), (b, 96)):
+        o.append('<rect x="%.1f" y="%.1f" width="%d" height="14" rx="7" fill="#ffffff" opacity="0.92"/>'
+                 % (c[0] - w / 2, c[1] - 7, w))
+    # карточка «состав разделов»
+    o.append('<g transform="translate(94 132) rotate(-4)">')
+    o.append('<rect x="-5" y="9" width="252" height="196" rx="10" fill="#38405c" opacity="0.09"/>')
+    o.append('<rect x="0" y="0" width="252" height="196" rx="10" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="24" y="24" width="104" height="13" rx="6" fill="%s"/>' % ORANGE)
+    for i, y in enumerate((58, 88, 118, 148)):
+        o.append('<rect x="24" y="%d" width="18" height="12" rx="4" fill="%s" opacity="%.2f"/>'
+                 % (y, ORANGE, 0.22 + i * 0.14))
+        o.append('<rect x="52" y="%d" width="%d" height="9" rx="4" fill="%s" opacity="0.5"/>'
+                 % (y + 2, [166, 138, 176, 122][i], MUTED))
+    o.append('</g>')
+    # карточка «узел» — деталь рабочей стадии
+    o.append('<g transform="translate(1046 138) rotate(4)">')
+    o.append('<rect x="-5" y="9" width="248" height="224" rx="10" fill="#38405c" opacity="0.09"/>')
+    o.append('<rect x="0" y="0" width="248" height="224" rx="10" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append(circle(124, 112, 74, 'none', LINE, 2, dash='7 7'))
+    o.append('<rect x="76" y="86" width="96" height="20" rx="3" fill="%s" opacity="0.18"/>' % MUTED)
+    o.append('<rect x="76" y="118" width="96" height="20" rx="3" fill="%s" opacity="0.18"/>' % MUTED)
+    o.append(line((72, 112), (176, 112), ORANGE, 5))
+    for x0 in (92, 124, 156):
+        o.append(circle(x0, 112, 7, '#ffffff', ORANGE_D, 3.4))
+    o.append(line((40, 196), (208, 196), MUTED, 2, dash='6 6', opacity=0.55))
+    o.append('</g>')
+    # стрелка «П → Р»
+    o.append(path('M 618 640 L 762 640', 'none', ORANGE, 7))
+    o.append(path('M 736 618 L 764 640 L 736 662', 'none', ORANGE, 7))
+    return ''.join(o)
+
+
+def cover_tehzakazchik():
+    """Технический заказчик: фигура в центре, вокруг — участники стройки,
+    связанные с ней линиями."""
+    ox, oy, s = 690, 400, 1.0
+    o = []
+    o.append(shadow(690, 690, 380, 50, 0.11))
+    o.append(plate(-200, -200, 0, 400, 400, '#eceef4', STROKE, 1.4, ox, oy, s))
+    o.append(iso_dash_rect(-200, -200, 1, 400, 400, ORANGE_L, 2.2, '10 9', ox, oy, s))
+    # центральный «пост» — стол с планшетом
+    o.append(box(-52, -52, 0, 104, 104, 74, True, ox, oy, s))
+    top = proj(0, 0, 74, ox, oy, s)
+    o.append('<rect x="%.1f" y="%.1f" width="86" height="60" rx="8" fill="#ffffff" stroke="%s" stroke-width="2.4"/>'
+             % (top[0] - 43, top[1] - 46, LINE))
+    for i, y in enumerate((-32, -18, -4)):
+        o.append('<rect x="%.1f" y="%.1f" width="%d" height="7" rx="3.5" fill="%s" opacity="%.2f"/>'
+                 % (top[0] - 30, top[1] + y, [60, 44, 52][i], ORANGE, 0.75 - i * 0.2))
+    # четыре участника по углам площадки
+    corners = [(-150, -150), (150, -150), (150, 150), (-150, 150)]
+    for (cx, cy) in corners:
+        o.append(box(cx - 34, cy - 34, 0, 68, 68, 46, False, ox, oy, s))
+        c = proj(cx, cy, 46, ox, oy, s)
+        o.append(circle(c[0], c[1] - 14, 15, '#ffffff', ORANGE, 4))
+        # связь с центром
+        a = proj(0, 0, 40, ox, oy, s)
+        o.append(line((a[0], a[1]), (c[0], c[1] - 4), ORANGE_D, 3, dash='9 8', opacity=0.75))
+    # печать-галочка
+    o.append(check_badge(1212, 190, 56))
+    # карточка «функции»
+    o.append('<g transform="translate(84 452) rotate(-3)">')
+    o.append('<rect x="-5" y="9" width="236" height="182" rx="10" fill="#38405c" opacity="0.09"/>')
+    o.append('<rect x="0" y="0" width="236" height="182" rx="10" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="22" y="22" width="112" height="13" rx="6" fill="%s"/>' % ORANGE)
+    for i, y in enumerate((56, 88, 120, 148)):
+        o.append(circle(31, y + 5, 8, '#ffffff', ORANGE, 3))
+        o.append(path('M 27 %d L 30 %d L 36 %d' % (y + 5, y + 9, y), 'none', ORANGE, 2.6))
+        o.append('<rect x="50" y="%d" width="%d" height="9" rx="4" fill="%s" opacity="0.5"/>'
+                 % (y + 1, [154, 126, 162, 110][i], MUTED))
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_stu():
+    """СТУ: здание, выходящее за нормативную рамку, и согласованный
+    документ с печатью."""
+    ox, oy, s = 640, 388, 0.98
+    o = []
+    o.append(shadow(640, 706, 400, 52, 0.11))
+    o.append(plate(-240, -220, 0, 480, 440, '#eceef4', STROKE, 1.4, ox, oy, s))
+    # нормативная рамка — пунктир
+    o.append(plate(-160, -140, 0.5, 260, 300, ORANGE, None, 0, ox, oy, s, opacity=0.10))
+    o.append(iso_dash_rect(-160, -140, 0.7, 260, 300, MUTED, 3.0, '13 10', ox, oy, s))
+    # здание, выходящее за рамку
+    o.append(box(-150, -140, 0, 320, 250, 128, False, ox, oy, s))
+    o.append(box(-150, -140, 128, 320, 250, 12, False, ox, oy, s,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    # выступающая часть подсвечена оранжевым
+    o.append(box(100, -140, 0, 70, 250, 128, True, ox, oy, s))
+    # компенсирующие мероприятия — форсунки на кровле
+    for xx in (-110, -40, 30, 100, 150):
+        c = proj(xx, -20, 140, ox, oy, s)
+        o.append(circle(c[0], c[1], 7, '#ffffff', ORANGE, 3))
+        o.append(circle(c[0], c[1], 16, 'none', ORANGE, 1.6, dash='4 5', opacity=0.7))
+    # размерная линия превышения
+    a = proj(100, 160, 4, ox, oy, s)
+    b = proj(170, 160, 4, ox, oy, s)
+    o.append(line((a[0], a[1] + 52), (b[0], b[1] + 52), ORANGE_D, 3.4))
+    for pnt in (a, b):
+        o.append(line((pnt[0], pnt[1] + 40), (pnt[0], pnt[1] + 64), ORANGE_D, 3.4))
+    # документ СТУ с печатью
+    o.append('<g transform="translate(1010 122) rotate(4)">')
+    o.append('<rect x="-6" y="10" width="286" height="356" rx="12" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="286" height="356" rx="12" fill="#ffffff" stroke="%s" stroke-width="2.4"/>' % LINE)
+    o.append('<rect x="28" y="30" width="134" height="15" rx="7" fill="%s"/>' % ORANGE)
+    o.append('<rect x="28" y="60" width="96" height="9" rx="4" fill="%s" opacity="0.45"/>' % MUTED)
+    for i, y in enumerate((104, 138, 172, 206)):
+        o.append('<rect x="28" y="%d" width="20" height="12" rx="4" fill="%s" opacity="%.2f"/>'
+                 % (y, ORANGE, 0.2 + i * 0.13))
+        o.append('<rect x="58" y="%d" width="%d" height="9" rx="4" fill="%s" opacity="0.5"/>'
+                 % (y + 2, [196, 164, 204, 148][i], MUTED))
+    o.append(line((28, 250), (258, 250), LINE, 2, dash='8 7'))
+    o.append('<rect x="28" y="272" width="120" height="9" rx="4" fill="%s" opacity="0.4"/>' % MUTED)
+    o.append('<rect x="28" y="296" width="86" height="9" rx="4" fill="%s" opacity="0.4"/>' % MUTED)
+    o.append('</g>')
+    o.append(check_badge(1256, 428, 52))
+    return ''.join(o)
+
+
+def cover_obsledovanie():
+    """Обследование перед реконструкцией: каркас старого здания,
+    точки замеров, шурф у фундамента и заключение."""
+    ox, oy, s = 630, 380, 1.0
+    o = []
+    o.append(shadow(630, 706, 400, 52, 0.11))
+    o.append(plate(-230, -200, 0, 460, 400, '#eceef4', STROKE, 1.4, ox, oy, s))
+    # существующее здание — приглушённое
+    o.append(box(-150, -130, 0, 300, 260, 136, False, ox, oy, s,
+                 top='#f0f1f6', left='#dfe3ec', right='#cbd1de'))
+    # каркас: колонны и ригели поверх объёма
+    for xx in (-90, -10, 70):
+        p1 = proj(xx, 130, 4, ox, oy, s)
+        p2 = proj(xx, 130, 132, ox, oy, s)
+        o.append(line(p1, p2, MUTED, 3.4, opacity=0.5))
+    p1 = proj(-150, 130, 96, ox, oy, s)
+    p2 = proj(150, 130, 96, ox, oy, s)
+    o.append(line(p1, p2, MUTED, 3.4, opacity=0.5))
+    # точки инструментальных замеров
+    marks = [(-110, 130, 108), (-50, 130, 52), (30, 130, 116), (150, -40, 96), (150, 60, 44)]
+    for (mx, my, mz) in marks:
+        c = proj(mx, my, mz, ox, oy, s)
+        o.append(circle(c[0], c[1], 15, 'none', ORANGE, 2, dash='4 5', opacity=0.8))
+        o.append(circle(c[0], c[1], 7, '#ffffff', ORANGE, 3.4))
+    # трещина на фасаде
+    f = proj(20, 130, 24, ox, oy, s)
+    o.append(path('M %.1f %.1f l 10 -26 l -8 -22 l 12 -28' % (f[0], f[1]),
+                  'none', ORANGE_D, 3.6))
+    # шурф у фундамента
+    o.append(plate(-206, 110, 0.5, 62, 62, '#dfe3ec', STROKE, 1.4, ox, oy, s))
+    o.append(iso_dash_rect(-206, 110, 1.2, 62, 62, ORANGE, 3, '11 9', ox, oy, s))
+    sh = proj(-175, 141, 2, ox, oy, s)
+    o.append(circle(sh[0], sh[1], 9, ORANGE, '#ffffff', 3))
+    # заключение с категорией состояния
+    o.append('<g transform="translate(1020 152) rotate(-4)">')
+    o.append('<rect x="-6" y="10" width="272" height="322" rx="12" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="272" height="322" rx="12" fill="#ffffff" stroke="%s" stroke-width="2.4"/>' % LINE)
+    o.append('<rect x="26" y="28" width="150" height="15" rx="7" fill="%s"/>' % ORANGE)
+    o.append('<rect x="26" y="58" width="104" height="9" rx="4" fill="%s" opacity="0.45"/>' % MUTED)
+    cats = [(104, 0.16), (140, 0.30), (176, 0.72), (212, 0.20)]
+    for i, (y, op) in enumerate(cats):
+        o.append('<rect x="26" y="%d" width="220" height="26" rx="7" fill="%s" opacity="%.2f"/>'
+                 % (y, ORANGE, op))
+        o.append('<rect x="40" y="%d" width="%d" height="8" rx="4" fill="#ffffff" opacity="0.85"/>'
+                 % (y + 9, [120, 148, 132, 104][i]))
+    o.append('<rect x="26" y="262" width="180" height="8" rx="4" fill="%s" opacity="0.45"/>' % MUTED)
+    o.append('<rect x="26" y="284" width="140" height="8" rx="4" fill="%s" opacity="0.45"/>' % MUTED)
+    o.append('</g>')
+    # лупа
+    o.append('<g transform="translate(214 178)">')
+    o.append(circle(0, 0, 46, '#ffffff', ORANGE, 8, opacity=0.96))
+    o.append(line((32, 32), (66, 66), ORANGE_D, 11))
+    o.append(line((-18, -6), (18, -6), MUTED, 4, opacity=0.6))
+    o.append(line((-18, 10), (6, 10), MUTED, 4, opacity=0.6))
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_zouit():
+    """ЗОУИТ: участок, срезанный охранными зонами, и оставшееся
+    пятно застройки."""
+    ox, oy, s = 700, 340, 1.12
+    o = []
+    o.append(shadow(700, 690, 400, 54, 0.11))
+    # плита участка
+    o.append(plate(-180, -180, 0, 360, 360, '#f2f3f7', STROKE, 1.5, ox, oy, s))
+    for i in range(-180, 181, 36):
+        o.append(line(proj(i, -180, 0, ox, oy, s), proj(i, 180, 0, ox, oy, s),
+                      '#d4d9e6', 1, opacity=0.9))
+        o.append(line(proj(-180, i, 0, ox, oy, s), proj(180, i, 0, ox, oy, s),
+                      '#d4d9e6', 1, opacity=0.9))
+    o.append(iso_dash_rect(-180, -180, 0.4, 360, 360, ORANGE, 3.4, '15 11', ox, oy, s))
+    # охранная зона ЛЭП — дальняя полоса
+    o.append(plate(-180, -180, 0.8, 360, 96, ORANGE, None, 0, ox, oy, s, opacity=0.26))
+    o.append(iso_dash_rect(-180, -180, 1.0, 360, 96, ORANGE_D, 2.4, '10 8', ox, oy, s))
+    # охранная зона подземной сети — левая полоса
+    o.append(plate(96, -84, 0.8, 84, 264, ORANGE, None, 0, ox, oy, s, opacity=0.30))
+    o.append(iso_dash_rect(96, -84, 1.0, 84, 264, ORANGE_D, 2.4, '10 8', ox, oy, s))
+    p1 = proj(138, -84, 2.4, ox, oy, s)
+    p2 = proj(138, 180, 2.4, ox, oy, s)
+    o.append(line(p1, p2, '#ffffff', 9, opacity=0.75))
+    o.append(line(p1, p2, ORANGE_D, 4.4, dash='15 11'))
+    for yy in (-30, 60, 150):
+        c = proj(138, yy, 3, ox, oy, s)
+        o.append(circle(c[0], c[1], 10, '#ffffff', ORANGE_D, 3.4))
+    # опора ЛЭП в дальней полосе
+    tower = proj(30, -134, 0, ox, oy, s)
+    o.append('<g transform="translate(%.1f %.1f)">' % (tower[0], tower[1]))
+    o.append(line((0, 4), (0, -132), MUTED, 7))
+    o.append(line((-40, -100), (40, -100), MUTED, 6))
+    o.append(line((-31, -70), (31, -70), MUTED, 6))
+    for (x0, y0) in ((-40, -100), (40, -100), (-31, -70), (31, -70)):
+        o.append(circle(x0, y0, 6, ORANGE))
+    o.append('</g>')
+    # оставшееся пятно застройки
+    o.append(iso_dash_rect(-180, -84, 1.2, 276, 264, '#3f9f6a', 3.2, '13 9', ox, oy, s))
+    # здание внутри разрешённого пятна
+    o.append(box(-124, -34, 0, 184, 164, 72, False, ox, oy, s))
+    o.append(box(-124, -34, 72, 184, 164, 10, False, ox, oy, s,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    o.append(box(-124, -34, 82, 40, 106, 9, True, ox, oy, s))
+    # легенда
+    o.append('<g transform="translate(70 402)">')
+    o.append('<rect x="-5" y="9" width="252" height="222" rx="10" fill="#38405c" opacity="0.09"/>')
+    o.append('<rect x="0" y="0" width="252" height="222" rx="10" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="22" y="24" width="126" height="13" rx="6" fill="%s"/>' % ORANGE)
+    rows = [(62, ORANGE, 0.55), (104, ORANGE, 0.28), (146, '#3f9f6a', 0.75)]
+    for i, (y, col, op) in enumerate(rows):
+        o.append('<rect x="22" y="%d" width="26" height="18" rx="5" fill="%s" opacity="%.2f"/>'
+                 % (y, col, op))
+        o.append('<rect x="58" y="%d" width="%d" height="9" rx="4" fill="%s" opacity="0.5"/>'
+                 % (y + 5, [162, 134, 172][i], MUTED))
+    o.append('<rect x="22" y="190" width="196" height="8" rx="4" fill="%s" opacity="0.4"/>' % MUTED)
+    o.append('</g>')
+    # знак запрета застройки в охранной зоне
+    o.append('<g transform="translate(1246 158)">')
+    o.append(circle(0, 4, 52, '#38405c', opacity=0.10))
+    o.append(circle(0, 0, 52, '#ffffff', ORANGE_D, 9))
+    o.append(line((-26, 26), (26, -26), ORANGE_D, 9))
+    o.append('</g>')
+    return ''.join(o)
+
+
 SCENES = {
     'gpzu-gradostroitelnyy-plan': cover_gpzu,
     'razreshenie-na-vvod-v-ekspluataciyu': cover_vvod,
@@ -704,6 +964,11 @@ SCENES = {
     'prodlenie-razresheniya-na-stroitelstvo': cover_prodlenie,
     'posle-polucheniya-rns': cover_posle_rns,
     'pozharnye-trebovaniya-k-zdaniyu': cover_pozhar,
+    'proektnaya-i-rabochaya-dokumentaciya': cover_stadii_dokumentacii,
+    'tehnicheskiy-zakazchik': cover_tehzakazchik,
+    'specialnye-tehnicheskie-usloviya': cover_stu,
+    'obsledovanie-pered-rekonstrukciey': cover_obsledovanie,
+    'zouit-na-uchastke': cover_zouit,
 }
 
 if __name__ == '__main__':
