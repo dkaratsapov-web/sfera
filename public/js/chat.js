@@ -11,9 +11,22 @@
   var TTL = 12 * 60 * 60 * 1000;   // историю храним полсуток
 
   var cfg = null;          // приветствие, быстрые вопросы, дисклеймер — с сервера
-  var msgs = [];           // [{role:'user'|'bot', text, links}]
+  var msgs = [];           // [{role:'user'|'bot'|'manager', text, links}]
   var opened = false, busy = false, leadSent = false, wantContact = false;
   var el = {};
+
+  // Диалог живёт на сервере под этим номером: по нему менеджер подключается
+  // из Telegram, а итог уходит заявкой, даже если человек ушёл молча.
+  var sid = null, mgrCalled = false, mgrJoined = false, pollTimer = null, lastMgrTs = 0;
+  function sid_get() {
+    try {
+      var v = sessionStorage.getItem('sfera_chat_sid');
+      if (v && /^[a-z0-9]{8,40}$/.test(v)) return v;
+    } catch (e) {}
+    var n = (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)).replace(/[^a-z0-9]/g, '');
+    try { sessionStorage.setItem('sfera_chat_sid', n); } catch (e) {}
+    return n;
+  }
 
   function goal(name) { try { if (window.ym) ym(YM_ID, 'reachGoal', name); } catch (e) {} }
 
@@ -27,13 +40,18 @@
   /* ---------- хранение истории между страницами ---------- */
   function save() {
     try {
-      sessionStorage.setItem(STORE, JSON.stringify({ t: Date.now(), msgs: msgs.slice(-14), lead: leadSent }));
+      sessionStorage.setItem(STORE, JSON.stringify({ t: Date.now(), msgs: msgs.slice(-14),
+        lead: leadSent, mgr: mgrCalled, mts: lastMgrTs }));
     } catch (e) {}
   }
   function restore() {
     try {
       var s = JSON.parse(sessionStorage.getItem(STORE) || 'null');
-      if (s && Date.now() - s.t < TTL && s.msgs && s.msgs.length) { msgs = s.msgs; leadSent = !!s.lead; }
+      if (s && Date.now() - s.t < TTL && s.msgs && s.msgs.length) {
+        msgs = s.msgs; leadSent = !!s.lead;
+        mgrCalled = !!s.mgr; lastMgrTs = s.mts || 0;
+        if (mgrCalled) pollStart();
+      }
     } catch (e) {}
   }
 
@@ -54,6 +72,7 @@
 
   function ctx() {
     return {
+      sid: sid,
       page: location.pathname,
       referrer: document.referrer || '',
       dialog: msgs.map(function (m) { return (m.role === 'user' ? 'Клиент: ' : 'Ассистент: ') + m.text; }).join('\n')
@@ -63,6 +82,10 @@
   /* ---------- отрисовка ---------- */
   function bubble(m) {
     var wrap = make('div', 'chat__msg chat__msg--' + (m.role === 'user' ? 'me' : 'bot'));
+    if (m.role === 'manager') {
+      wrap.className += ' chat__msg--mgr';
+      wrap.appendChild(make('span', 'chat__who', 'Менеджер'));
+    }
     wrap.appendChild(make('div', 'chat__bubble', m.text));
     if (m.links && m.links.length) {
       var ls = make('div', 'chat__links');
@@ -101,6 +124,74 @@
     }
     if (wantContact && !leadSent) el.body.appendChild(form());
     scroll();
+  }
+
+  /* ---------- менеджер в диалоге ---------- */
+  // Опрашиваем сервер, пока вкладка открыта: ответ из Telegram появляется
+  // здесь через несколько секунд. Скрытая вкладка опрос не ведёт.
+  // Состояние кнопки: вызван — ждём, ответил — на связи.
+  function mgrState() {
+    if (!el.mgr) return;
+    if (mgrJoined) { el.mgr.textContent = 'Менеджер на связи'; el.mgr.disabled = true; el.mgr.classList.add('chat__mgr--on'); }
+    else if (mgrCalled) { el.mgr.textContent = 'Менеджер вызван'; el.mgr.disabled = true; }
+    else { el.mgr.textContent = 'Позвать менеджера'; el.mgr.disabled = false; }
+  }
+
+  function pollStart() {
+    if (pollTimer) return;
+    pollTimer = setInterval(function () {
+      if (document.hidden || !opened) return;
+      post({ action: 'poll', sid: sid, since: lastMgrTs }, function (d) {
+        if (d.joined) mgrJoined = true;
+        if (d.messages && d.messages.length) {
+          d.messages.forEach(function (m) {
+            lastMgrTs = Math.max(lastMgrTs, m.ts || 0);
+            msgs.push({ role: 'manager', text: m.text });
+          });
+          goal('chat_manager_reply');
+          save(); render();
+        }
+        mgrState();
+      }, function () {});
+    }, 5000);
+  }
+
+  function callManager(btn) {
+    if (mgrCalled) return;
+    mgrCalled = true;
+    if (btn) { btn.disabled = true; btn.textContent = 'Зовём…'; }
+    var b = ctx();
+    b.action = 'manager';
+    post(b, function (d) {
+      msgs.push({ role: 'bot', text: d.text || 'Менеджер приглашён в диалог.' });
+      goal('chat_manager_call');
+      save(); render();
+      pollStart();
+      mgrState();
+    }, function () {
+      mgrCalled = false;
+      msgs.push({ role: 'bot', text: 'Не получилось позвать менеджера. Оставьте телефон — перезвоним, или напишите в мессенджер.' });
+      wantContact = !leadSent;
+      save(); render();
+    });
+  }
+
+  // Уход со страницы: сервер закрывает диалог и отправляет его как заявку.
+  function closeBeacon() {
+    if (!sid || !msgs.length) return;
+    var body = JSON.stringify({ action: 'close', sid: sid });
+    try {
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(API, new Blob([body], { type: 'application/json' }));
+        return;
+      }
+    } catch (e) {}
+    try {
+      var x = new XMLHttpRequest();
+      x.open('POST', API, false);
+      x.setRequestHeader('Content-Type', 'application/json');
+      x.send(body);
+    } catch (e) {}
   }
 
   /* ---------- мини-форма контакта ---------- */
@@ -178,7 +269,11 @@
     var close = make('button', 'chat__x'); close.type = 'button'; close.setAttribute('aria-label', 'Закрыть чат');
     close.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
     close.addEventListener('click', toggle);
-    head.appendChild(ttl); head.appendChild(close);
+    el.mgr = make('button', 'chat__mgr', 'Позвать менеджера');
+    el.mgr.type = 'button';
+    el.mgr.title = 'Ответит живой человек прямо здесь';
+    el.mgr.addEventListener('click', function () { callManager(el.mgr); });
+    head.appendChild(ttl); head.appendChild(el.mgr); head.appendChild(close);
 
     el.body = make('div', 'chat__body');
 
@@ -208,6 +303,7 @@
     if (opened) {
       goal('chat_open');
       render();
+      mgrState();
       if (window.matchMedia('(min-width:700px)').matches) el.input.focus();
     }
   }
@@ -248,11 +344,18 @@
 
   /* ---------- старт ---------- */
   function init() {
+    sid = sid_get();
     restore();
     post({ action: 'init' }, function (d) {
       cfg = d;
       launcher();
     }, function () { /* сервер не отвечает — кнопку не показываем, формы на сайте работают как обычно */ });
+
+    // Итог диалога уходит менеджеру, даже если человек просто закрыл вкладку.
+    window.addEventListener('pagehide', closeBeacon);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) closeBeacon();
+    });
   }
 
   if (document.readyState === 'complete') init();

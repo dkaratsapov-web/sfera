@@ -38,6 +38,219 @@ function chat_limit($ip, $maxDay) {
   return '';
 }
 
+/* ── Диалоги: хранение, вызов менеджера, отправка итога ──────────────────── */
+// Живой чат без базы данных: каждый диалог — файл вне корня сайта. Менеджер
+// подключается из Telegram (отвечает reply на карточку диалога), его реплики
+// попадают сюда вебхуком и забираются виджетом опросом раз в несколько секунд.
+function chat_dir() {
+  $d = dirname($_SERVER['DOCUMENT_ROOT']) . '/chat-dialogs';
+  if (!is_dir($d)) @mkdir($d, 0700, true);
+  return $d;
+}
+function chat_sid_ok($sid) { return is_string($sid) && preg_match('/^[a-z0-9]{8,40}$/', $sid); }
+function chat_load($sid) {
+  if (!chat_sid_ok($sid)) return null;
+  $f = chat_dir() . '/' . $sid . '.json';
+  if (!file_exists($f)) return null;
+  $d = json_decode((string)@file_get_contents($f), true);
+  return is_array($d) ? $d : null;
+}
+function chat_save($d) {
+  if (empty($d['sid']) || !chat_sid_ok($d['sid'])) return;
+  @file_put_contents(chat_dir() . '/' . $d['sid'] . '.json', json_encode($d, JSON_UNESCAPED_UNICODE), LOCK_EX);
+}
+function chat_new($sid, $data) {
+  return array(
+    'sid' => $sid, 'started' => time(), 'last' => time(),
+    'page' => isset($data['page']) ? mb_substr((string)$data['page'], 0, 200) : '',
+    'utm' => isset($data['utm']) && is_array($data['utm']) ? array_map('strval', array_slice($data['utm'], 0, 6)) : array(),
+    'messages' => array(), 'contact' => array(),
+    'manager' => array('requested' => 0, 'joined' => 0, 'msg_id' => 0),
+    'sent' => 0,
+  );
+}
+function chat_add($sid, $role, $text, $data) {
+  if (!chat_sid_ok($sid)) return null;
+  $d = chat_load($sid);
+  if (!$d) $d = chat_new($sid, $data);
+  $d['messages'][] = array('role' => $role, 'text' => mb_substr((string)$text, 0, 2000), 'ts' => time());
+  if (count($d['messages']) > 60) $d['messages'] = array_slice($d['messages'], -60);
+  $d['last'] = time();
+  chat_save($d);
+  return $d;
+}
+
+// Расшифровка диалога для Telegram и для заявки
+function chat_transcript($d, $limit = 24) {
+  $names = array('user' => 'Клиент', 'bot' => 'Ассистент', 'manager' => 'Менеджер');
+  $out = array();
+  foreach (array_slice($d['messages'], -$limit) as $m) {
+    $who = isset($names[$m['role']]) ? $names[$m['role']] : $m['role'];
+    $out[] = $who . ': ' . preg_replace('/\s+/u', ' ', $m['text']);
+  }
+  return implode("\n", $out);
+}
+
+// Индекс «сообщение в Telegram → диалог»: по нему вебхук понимает, кому
+// адресован ответ менеджера.
+function chat_index_set($msgId, $sid) {
+  $f = chat_dir() . '/_index.json';
+  $ix = file_exists($f) ? json_decode((string)@file_get_contents($f), true) : array();
+  if (!is_array($ix)) $ix = array();
+  $ix[(string)$msgId] = $sid;
+  if (count($ix) > 500) $ix = array_slice($ix, -500, null, true);
+  @file_put_contents($f, json_encode($ix), LOCK_EX);
+}
+function chat_index_get($msgId) {
+  $f = chat_dir() . '/_index.json';
+  $ix = file_exists($f) ? json_decode((string)@file_get_contents($f), true) : array();
+  return is_array($ix) && isset($ix[(string)$msgId]) ? $ix[(string)$msgId] : null;
+}
+
+// Отправка в Telegram с возвратом id сообщения — он нужен, чтобы связать
+// ответ менеджера с диалогом.
+function chat_tg_send($cfg, $text) {
+  if (empty($cfg['tg_token']) || empty($cfg['tg_chat_id'])) return 0;
+  $api = !empty($cfg['tg_api']) ? rtrim($cfg['tg_api'], '/') : 'https://api.telegram.org';
+  $url = $api . '/bot' . $cfg['tg_token'] . '/sendMessage';
+  $post = http_build_query(array(
+    'chat_id' => $cfg['tg_chat_id'], 'text' => $text,
+    'parse_mode' => 'HTML', 'disable_web_page_preview' => 'true',
+  ));
+  $res = false;
+  if (function_exists('curl_init')) {
+    $ch = curl_init($url);
+    curl_setopt_array($ch, array(CURLOPT_POST => true, CURLOPT_POSTFIELDS => $post,
+                                 CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 12));
+    $res = curl_exec($ch);
+    curl_close($ch);
+  }
+  if ($res === false && ini_get('allow_url_fopen')) {
+    $res = @file_get_contents($url, false, stream_context_create(array('http' => array(
+      'method' => 'POST', 'header' => "Content-Type: application/x-www-form-urlencoded\r\n",
+      'content' => $post, 'timeout' => 12, 'ignore_errors' => true))));
+  }
+  $j = json_decode((string)$res, true);
+  return isset($j['result']['message_id']) ? (int)$j['result']['message_id'] : 0;
+}
+
+// Итог диалога уходит как обычная заявка — даже если контакт не оставили:
+// в переписке видно, что человек искал и на чём остановился.
+function chat_finish($cfg, $d, $reason) {
+  if (!empty($d['sent'])) return;
+  $userMsgs = 0;
+  foreach ($d['messages'] as $m) if ($m['role'] === 'user') $userMsgs++;
+  if ($userMsgs < 1) { $d['sent'] = 1; chat_save($d); return; }   // молчаливые открытия не шлём
+
+  $c = isset($d['contact']) ? $d['contact'] : array();
+  $lead = array(
+    'form' => 'chat-dialog',
+    'name' => isset($c['name']) ? $c['name'] : '',
+    'phone' => isset($c['phone']) ? $c['phone'] : '',
+    'page' => isset($d['page']) ? $d['page'] : '',
+    'dialog' => "Итог диалога (" . $reason . "), вопросов: " . $userMsgs
+              . (empty($c['phone']) ? ", контакт не оставлен" : "") . "\n\n" . chat_transcript($d, 30),
+  );
+  foreach ((isset($d['utm']) ? $d['utm'] : array()) as $k => $v) $lead[$k] = $v;
+  sfera_lead_send($cfg, $lead);
+  $d['sent'] = 1;
+  chat_save($d);
+}
+
+// Ленивая уборка: диалоги, в которых 20 минут тишины, закрываем и отправляем.
+// Отдельного крона не нужно — проверка идёт на обычных запросах.
+function chat_sweep($cfg) {
+  $dir = chat_dir();
+  $files = @glob($dir . '/*.json');
+  if (!$files) return;
+  $now = time();
+  $n = 0;
+  foreach ($files as $f) {
+    if (basename($f) === '_index.json') continue;
+    if ($now - (int)@filemtime($f) < 1200) continue;              // ещё живой
+    if ($now - (int)@filemtime($f) > 86400 * 7) { @unlink($f); continue; }
+    $d = json_decode((string)@file_get_contents($f), true);
+    if (!is_array($d)) { @unlink($f); continue; }
+    if (empty($d['sent'])) { chat_finish($cfg, $d, 'посетитель ушёл'); }
+    if (++$n >= 5) break;                                          // не больше пяти за запрос
+  }
+}
+
+/* ── Вебхук Telegram: ответ менеджера возвращается в виджет ──────────────── */
+if ($action === 'tg' || isset($_GET['tg'])) {
+  $secret = isset($cfg['tg_hook_secret']) ? (string)$cfg['tg_hook_secret'] : '';
+  $got = isset($_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN']) ? $_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN'] : '';
+  if ($secret === '' || !hash_equals($secret, $got)) { http_response_code(403); echo json_encode(array('ok'=>false)); exit; }
+
+  $msg = isset($data['message']) ? $data['message'] : null;
+  $text = $msg && isset($msg['text']) ? trim((string)$msg['text']) : '';
+  $replyTo = $msg && isset($msg['reply_to_message']['message_id']) ? (int)$msg['reply_to_message']['message_id'] : 0;
+  if ($text === '' || !$replyTo) { echo json_encode(array('ok'=>true)); exit; }
+
+  $sid = chat_index_get($replyTo);
+  if (!$sid) { echo json_encode(array('ok'=>true)); exit; }
+  $d = chat_load($sid);
+  if (!$d) { echo json_encode(array('ok'=>true)); exit; }
+  $d['manager']['joined'] = 1;
+  $d['messages'][] = array('role' => 'manager', 'text' => mb_substr($text, 0, 2000), 'ts' => time());
+  $d['last'] = time();
+  chat_save($d);
+  echo json_encode(array('ok'=>true));
+  exit;
+}
+
+/* ── Позвать менеджера ───────────────────────────────────────────────────── */
+if ($action === 'manager') {
+  $sid = isset($data['sid']) ? (string)$data['sid'] : '';
+  if (!chat_sid_ok($sid)) { http_response_code(400); echo json_encode(array('ok'=>false,'error'=>'sid')); exit; }
+  $d = chat_load($sid);
+  if (!$d) $d = chat_new($sid, $data);
+  if (!empty($d['manager']['requested']) && time() - $d['manager']['requested'] < 300) {
+    echo json_encode(array('ok'=>true, 'text'=>'Менеджер уже вызван — он ответит здесь же.'));
+    exit;
+  }
+  $esc = function ($x) { return htmlspecialchars((string)$x, ENT_QUOTES, 'UTF-8'); };
+  $c = isset($d['contact']) ? $d['contact'] : array();
+  $head = "💬 <b>Клиент зовёт менеджера в чат</b>\n"
+        . "🔗 Страница: https://проектирование-под-ключ.рф" . $esc(isset($d['page']) ? $d['page'] : '/') . "\n"
+        . (!empty($c['phone']) ? "📞 Телефон: " . $esc($c['phone']) . "\n" : "📞 Контакт не оставлен\n")
+        . "\n<b>Переписка:</b>\n" . $esc(chat_transcript($d, 20))
+        . "\n\n<i>Ответьте на это сообщение (reply) — текст уйдёт клиенту в чат на сайте.</i>";
+  $msgId = chat_tg_send($cfg, $head);
+  if ($msgId) chat_index_set($msgId, $sid);
+  $d['manager']['requested'] = time();
+  $d['manager']['msg_id'] = $msgId;
+  chat_save($d);
+  echo json_encode(array('ok'=>true, 'sent'=>(bool)$msgId,
+    'text'=>$msgId ? 'Позвали менеджера — он ответит прямо здесь, обычно в течение нескольких минут. Можно продолжать спрашивать ассистента.'
+                   : 'Не удалось позвать менеджера. Оставьте телефон — перезвоним.'));
+  exit;
+}
+
+/* ── Опрос: пришёл ли ответ менеджера ────────────────────────────────────── */
+if ($action === 'poll') {
+  $sid = isset($data['sid']) ? (string)$data['sid'] : '';
+  $since = isset($data['since']) ? (int)$data['since'] : 0;
+  $d = chat_load($sid);
+  if (!$d) { echo json_encode(array('ok'=>true, 'messages'=>array())); exit; }
+  $out = array();
+  foreach ($d['messages'] as $m) {
+    if ($m['role'] === 'manager' && (int)$m['ts'] > $since) $out[] = array('text'=>$m['text'], 'ts'=>(int)$m['ts']);
+  }
+  echo json_encode(array('ok'=>true, 'messages'=>$out,
+                         'joined'=>!empty($d['manager']['joined'])), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+/* ── Закрытие диалога: виджет сообщает об уходе ──────────────────────────── */
+if ($action === 'close') {
+  $sid = isset($data['sid']) ? (string)$data['sid'] : '';
+  $d = chat_load($sid);
+  if ($d) chat_finish($cfg, $d, 'диалог закрыт');
+  echo json_encode(array('ok'=>true));
+  exit;
+}
+
 /* ── Приём контакта ──────────────────────────────────────────────────────── */
 if ($action === 'lead') {
   if (!empty($data['website'])) { echo json_encode(array('ok'=>true)); exit; }   // honeypot
@@ -46,6 +259,15 @@ if ($action === 'lead') {
   if (file_exists($flag) && (time() - filemtime($flag)) < 15) { http_response_code(429); echo json_encode(array('ok'=>false,'error'=>'too_many')); exit; }
   @touch($flag);
   $data['form'] = 'chat';
+  $sid = isset($data['sid']) ? (string)$data['sid'] : '';
+  if (chat_sid_ok($sid)) {
+    $d = chat_load($sid);
+    if (!$d) $d = chat_new($sid, $data);
+    $d['contact'] = array('name' => isset($data['name']) ? (string)$data['name'] : '',
+                          'phone' => isset($data['phone']) ? (string)$data['phone'] : '');
+    $d['last'] = time();
+    chat_save($d);
+  }
   sfera_lead_send($cfg, $data);
   echo json_encode(array('ok'=>true, 'text'=>$kb['leadDone']));
   exit;
@@ -219,6 +441,10 @@ $question = mb_substr(trim(preg_replace('/\s+/u', ' ', $question)), 0, 600);
 $searchQ = trim($question . ' ' . mb_substr(trim(preg_replace('/\s+/u', ' ', $prevQ)), 0, 300));
 if ($question === '') { http_response_code(400); echo json_encode(array('ok'=>false,'error'=>'empty')); exit; }
 
+$sid = isset($data['sid']) ? (string)$data['sid'] : '';
+if (chat_sid_ok($sid)) chat_add($sid, 'user', $question, $data);
+if (mt_rand(1, 6) === 1) chat_sweep($cfg);   // уборка изредка, чтобы не тормозить ответ
+
 $limitErr = chat_limit($ip, isset($cfg['chat_daily_limit']) ? (int)$cfg['chat_daily_limit'] : 25);
 if ($limitErr === 'fast') { http_response_code(429); echo json_encode(array('ok'=>false,'error'=>'fast'), JSON_UNESCAPED_UNICODE); exit; }
 if ($limitErr === 'day')  { echo json_encode(array('ok'=>true,'mode'=>'limit','ask_contact'=>true,
@@ -248,7 +474,18 @@ foreach ($found as $f) {
     $u = $f['it']['url'];
     $dup = false;
     foreach ($links as $l) if ($l['url'] === $u) $dup = true;
-    if (!$dup) $links[] = array('url' => $u, 'title' => mb_substr($f['it']['q'], 0, 80));
+    // Заголовок режем по границе слова: обрыв на середине («…и не п»)
+    // выглядит как ошибка вёрстки.
+    if (!$dup) {
+      $t = trim((string)$f['it']['q']);
+      if (mb_strlen($t) > 64) {
+        $cut = mb_substr($t, 0, 64);
+        $sp = mb_strrpos($cut, ' ');
+        if ($sp !== false && $sp > 30) $cut = mb_substr($cut, 0, $sp);
+        $t = rtrim($cut, " ,.;:—-") . '…';
+      }
+      $links[] = array('url' => $u, 'title' => $t);
+    }
   }
 }
 
@@ -358,6 +595,8 @@ if ($answer === '') {
     $links = array();
   }
 }
+
+if (chat_sid_ok($sid)) chat_add($sid, 'bot', $answer, $data);
 
 echo json_encode(array(
   'ok' => true,

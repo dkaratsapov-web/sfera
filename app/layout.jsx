@@ -36,7 +36,7 @@ export default function RootLayout({ children }) {
     <html lang="ru" className={`${manrope.variable}`}>
       <head>
         <meta name="yandex-verification" content="dd25e47bfaa20076" />
-        <link rel="stylesheet" href="/css/styles.css?v=87" />
+        <link rel="stylesheet" href="/css/styles.css?v=88" />
         <link rel="icon" type="image/png" href="/favicon.png?v=3" />
         <link rel="apple-touch-icon" href="/favicon.png?v=3" />
         <link rel="manifest" href="/site.webmanifest" />
@@ -97,7 +97,7 @@ export default function RootLayout({ children }) {
             задержкой, чтобы не мешать первому экрану. Подробности —
             docs/ai-assistant.md. */}
         <script dangerouslySetInnerHTML={{ __html: `
-          addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='/js/chat.js?v=2';s.defer=true;document.body.appendChild(s);},900);});
+          addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='/js/chat.js?v=3';s.defer=true;document.body.appendChild(s);},900);});
         ` }} />
       </body>
     </html>
