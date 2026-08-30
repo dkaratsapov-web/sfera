@@ -1429,3 +1429,12 @@ html.chat-open { overflow: hidden; }
 @media (max-width: 1280px) { .projects { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 900px)  { .projects { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px)  { .projects--page { grid-template-columns: 1fr; } }
+
+/* Кластер услуг: список связанных страниц */
+.svc-links{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 26px;list-style:none;margin:0;padding:0}
+.svc-links li{position:relative;padding:14px 16px 14px 44px;background:#fff;border:1px solid var(--line, #e3e6ef);
+  border-radius:12px;font-size:14.5px;line-height:1.5;color:var(--muted, #5c6374)}
+.svc-links li::before{content:"→";position:absolute;left:16px;top:14px;color:#ff5a1f;font-weight:800}
+.svc-links li a{font-weight:700;color:#15171f;text-decoration:none;border-bottom:1px solid rgba(255,90,31,.35)}
+.svc-links li a:hover{color:#ff5a1f}
+@media (max-width:760px){.svc-links{grid-template-columns:1fr}}

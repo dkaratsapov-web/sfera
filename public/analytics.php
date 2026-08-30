@@ -99,6 +99,25 @@ function a_days($n) {
   return $out;
 }
 
+/* ── Расшифровка ответа с ошибкой: код + что именно сказал Яндекс ────────── */
+// Без этого в логе оставалось «запрос не прошёл», и приходилось лезть на
+// сервер за analytics-errors.log. Токены сюда не попадают: разбирается только
+// тело ответа API.
+function a_why($prefix, $body) {
+  $j = json_decode((string)$body, true);
+  $msg = '';
+  if (is_array($j)) {
+    foreach (array('message', 'error_message', 'error_description', 'error') as $k) {
+      if (!empty($j[$k]) && is_string($j[$k])) { $msg = $j[$k]; break; }
+    }
+    if ($msg === '' && !empty($j['error']['error_string'])) $msg = $j['error']['error_string'];
+    if ($msg === '' && !empty($j['error']['error_detail'])) $msg = $j['error']['error_detail'];
+  }
+  if ($msg === '') $msg = trim(preg_replace('/\s+/u', ' ', strip_tags((string)$body)));
+  $msg = mb_substr($msg, 0, 160);
+  return $msg === '' ? $prefix : $prefix . ' — ' . $msg;
+}
+
 /* ── Яндекс.Директ: расход и клики по кампаниям и дням ───────────────────── */
 function a_direct($cfg, $from, $to) {
   if (empty($cfg['direct_token'])) return array('ok' => false, 'error' => 'нет direct_token');
@@ -128,7 +147,7 @@ function a_direct($cfg, $from, $to) {
   list($code, $body) = a_http($url, array('method' => 'POST', 'headers' => $headers,
                                           'body' => json_encode($req, JSON_UNESCAPED_UNICODE)));
   if ($code === 201 || $code === 202) return array('ok' => false, 'error' => 'отчёт ставится в очередь, повторить позже');
-  if ($code !== 200) { a_log('Директ HTTP ' . $code . ' ' . mb_substr($body, 0, 200)); return array('ok' => false, 'error' => 'HTTP ' . $code); }
+  if ($code !== 200) { a_log('Директ HTTP ' . $code . ' ' . mb_substr($body, 0, 200)); return array('ok' => false, 'error' => a_why('HTTP ' . $code, $body)); }
 
   $rows = array();
   $lines = preg_split('/\r?\n/', trim($body));
@@ -158,11 +177,12 @@ function a_metrika($cfg, $from, $to) {
   $base = !empty($cfg['metrika_api']) ? $cfg['metrika_api'] : 'https://api-metrika.yandex.net/stat/v1/data';
   $out = array();
 
-  $ask = function ($params) use ($base, $cfg, $counter) {
+  $last = '';
+  $ask = function ($params) use ($base, $cfg, $counter, &$last) {
     $q = array_merge(array('ids' => $counter, 'date1' => '', 'date2' => '', 'limit' => 500), $params);
     list($code, $body) = a_http($base . '?' . http_build_query($q),
       array('headers' => array('Authorization: OAuth ' . $cfg['metrika_token'])));
-    if ($code !== 200) { a_log('Метрика HTTP ' . $code . ' ' . mb_substr($body, 0, 200)); return null; }
+    if ($code !== 200) { a_log('Метрика HTTP ' . $code . ' ' . mb_substr($body, 0, 200)); $last = a_why('HTTP ' . $code, $body); return null; }
     $j = json_decode($body, true);
     return is_array($j) ? $j : null;
   };
@@ -170,7 +190,7 @@ function a_metrika($cfg, $from, $to) {
   $byDay = $ask(array('date1' => $from, 'date2' => $to, 'dimensions' => 'ym:s:date',
                       'metrics' => 'ym:s:visits,ym:s:users,ym:s:bounceRate,ym:s:avgVisitDurationSeconds',
                       'sort' => 'ym:s:date'));
-  if ($byDay === null) return array('ok' => false, 'error' => 'запрос не прошёл');
+  if ($byDay === null) return array('ok' => false, 'error' => $last !== '' ? $last : 'запрос не прошёл');
   foreach ($byDay['data'] as $r) {
     $out['days'][] = array('date' => $r['dimensions'][0]['name'],
                            'visits' => (int)$r['metrics'][0], 'users' => (int)$r['metrics'][1],
@@ -200,15 +220,16 @@ function a_webmaster($cfg, $from, $to) {
   $base = !empty($cfg['webmaster_api']) ? rtrim($cfg['webmaster_api'], '/') : 'https://api.webmaster.yandex.net/v4';
   $h = array('Authorization: OAuth ' . $cfg['webmaster_token'], 'Accept: application/json');
 
-  $get = function ($url) use ($h) {
+  $last = '';
+  $get = function ($url) use ($h, &$last) {
     list($code, $body) = a_http($url, array('headers' => $h));
-    if ($code !== 200) { a_log('Вебмастер HTTP ' . $code . ' ' . mb_substr($body, 0, 200)); return null; }
+    if ($code !== 200) { a_log('Вебмастер HTTP ' . $code . ' ' . mb_substr($body, 0, 200)); $last = a_why('HTTP ' . $code, $body); return null; }
     $j = json_decode($body, true);
     return is_array($j) ? $j : null;
   };
 
   $me = $get($base . '/user/');
-  if (!$me || empty($me['user_id'])) return array('ok' => false, 'error' => 'не получил user_id');
+  if (!$me || empty($me['user_id'])) return array('ok' => false, 'error' => $last !== '' ? $last : 'не получил user_id');
   $uid = $me['user_id'];
 
   $hosts = $get($base . '/user/' . $uid . '/hosts/');
