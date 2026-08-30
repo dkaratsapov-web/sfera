@@ -692,7 +692,7 @@
   }
 
   /* ── вкладка «ИИ-аналитик» ────────────────────────────────────── */
-  var AI = { text: null, made: null, err: null, busy: false, chat: [], asking: false };
+  var AI = { text: null, made: null, err: null, busy: false, chat: [], asking: false, spent: null, last: 0 };
 
   // Модель отвечает markdown-подобным текстом: заголовки, списки, **жирный**.
   // Полноценный парсер тут не нужен — достаточно этих трёх правил.
@@ -730,14 +730,17 @@
     var out = '<div class="card"><div class="card__hd"><h2>Разбор за период</h2>'
       + '<div class="card__tools">'
       + (AI.made ? '<span class="muted" style="font-size:12.5px">обновлён ' + esc(new Date(AI.made).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + '</span>' : '')
-      + '<button class="btn" id="aiRefresh"' + (AI.busy ? ' disabled' : '') + '>'
-      + (AI.busy ? '<span class="load"></span> Думает' : 'Пересобрать') + '</button></div></div>'
-      + '<p class="card__sub">Модель видит только цифры за выбранный период и предыдущий — те же, что в таблицах выше.</p>';
+      + '<button class="btn btn--primary" id="aiRefresh"' + (AI.busy ? ' disabled' : '') + '>'
+      + (AI.busy ? '<span class="load"></span> Думает' : (AI.text ? 'Пересобрать' : 'Сделать разбор')) + '</button></div></div>'
+      + '<p class="card__sub">Модель видит только цифры за выбранный период и предыдущий — те же, что в таблицах выше. '
+      + 'Запрос уходит в модель только по кнопке: сам по себе разбор не обновляется.'
+      + (AI.spent ? ' За ' + esc(AI.spent.month) + ' израсходовано ' + fmt(AI.spent.tokens) + ' токенов за ' + fmt(AI.spent.calls) + ' обращений.' : '')
+      + '</p>';
 
     if (AI.busy && !AI.text) out += '<p class="empty"><span class="load"></span> Разбираем цифры, это занимает несколько секунд…</p>';
     else if (AI.err) out += '<div class="notice">Не получилось получить разбор: ' + esc(AI.err) + '</div>';
     else if (AI.text) out += '<div class="ai">' + aiHtml(AI.text) + '</div>';
-    else out += '<p class="empty">Разбор ещё не запрашивался.</p>';
+    else out += '<p class="empty">Разбора за этот период ещё нет. Нажмите «Сделать разбор» — займёт несколько секунд.</p>';
     out += '</div>';
 
     out += '<div class="card"><div class="card__hd"><h2>Спросить по цифрам</h2></div>'
@@ -759,12 +762,17 @@
     return out;
   }
 
-  function aiLoad(force) {
+  // cacheOnly: при открытии вкладки показываем готовый разбор, если он есть,
+  // но нового запроса в модель не делаем — токены тратятся только по кнопке.
+  function aiLoad(force, cacheOnly) {
     if (AI.busy) return;
     AI.busy = true; AI.err = null;
     render();
-    post({ action: 'insight', from: state.from, to: state.to, force: force ? 1 : 0 }, function (d) {
-      AI.busy = false; AI.text = d.text; AI.made = d.made;
+    post({ action: 'insight', from: state.from, to: state.to,
+           force: force ? 1 : 0, cache_only: cacheOnly ? 1 : 0 }, function (d) {
+      AI.busy = false; AI.text = d.text || null; AI.made = d.made || null;
+      AI.spent = d.spent || AI.spent;
+      if (d.tokens) AI.last = d.tokens;
       render();
     }, function (d) {
       AI.busy = false; AI.err = (d && d.error) || 'сервер не ответил';
@@ -781,6 +789,7 @@
            history: AI.chat.slice(0, -1).slice(-6) }, function (d) {
       AI.asking = false;
       AI.chat.push({ role: 'assistant', text: d.text });
+      AI.spent = d.spent || AI.spent;
       render();
     }, function (d) {
       AI.asking = false;
@@ -862,10 +871,10 @@
     if (el.dataset.tab) {
       tab = el.dataset.tab;
       render();
-      if (tab === 'ai' && D.ai !== false && !AI.text && !AI.busy) aiLoad(false);
+      if (tab === 'ai' && D.ai !== false && !AI.text && !AI.busy) aiLoad(false, true);
       return;
     }
-    if (el.id === 'aiRefresh') { aiLoad(true); return; }
+    if (el.id === 'aiRefresh') { aiLoad(true, false); return; }
     if (el.id === 'aiSend') { var f = $('aiQ'); var v = f ? f.value.trim() : ''; if (v) { f.value = ''; aiAsk(v); } return; }
     if (el.dataset.hint) { aiAsk(el.dataset.hint); return; }
     if (el.dataset.days) { setPreset(el.dataset.days === 'all' ? 'all' : +el.dataset.days); return; }

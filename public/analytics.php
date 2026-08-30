@@ -899,6 +899,25 @@ function a_collect($cfg, $days) {
   return $snap;
 }
 
+/* ── учёт токенов: сколько ИИ уже потратил ───────────────────────────────── */
+function a_tokens_add($n) {
+  if ($n <= 0) return;
+  $st = a_read('tokens', array());
+  $m = date('Y-m');
+  if (!isset($st[$m])) $st[$m] = array('tokens' => 0, 'calls' => 0);
+  $st[$m]['tokens'] += $n;
+  $st[$m]['calls']++;
+  if (count($st) > 24) { ksort($st); $st = array_slice($st, -24, null, true); }
+  a_write('tokens', $st);
+}
+function a_tokens_stat() {
+  $st = a_read('tokens', array());
+  $m = date('Y-m');
+  return array('month' => $m,
+               'tokens' => isset($st[$m]['tokens']) ? $st[$m]['tokens'] : 0,
+               'calls' => isset($st[$m]['calls']) ? $st[$m]['calls'] : 0);
+}
+
 /* ── ИИ-аналитик: разбор цифр и ответы на вопросы ────────────────────────── */
 // Модель получает только те цифры, что собраны в снапшот, и работает строго
 // по ним. Своя копия вызова, а не общая с chat.php: виджет на сайте — рабочий
@@ -935,69 +954,88 @@ function a_yagpt($cfg, $system, $msgs, $maxTokens) {
 // по токенам и меньше шансов, что модель начнёт домысливать.
 function a_ai_facts($r, $p, $seo) {
   $t = $r['total']; $pt = $p['total'];
-  $n = function ($v, $suf) { return $v === null || $v === '' ? 'нет данных' : (is_float($v) ? round($v, 2) : $v) . $suf; };
+  // Короткая запись: «было → стало». Слова вроде «руб» и «нет данных»
+  // повторялись в каждой строке и стоили токенов на пустом месте.
+  $v = function ($x) { return $x === null || $x === '' ? '—' : (is_float($x) ? round($x, 1) : $x); };
+  $d = function ($now, $was) use ($v) { return $v($now) . ($was === null || $was === '' || $was == 0 ? '' : ' (было ' . $v($was) . ')'); };
   $L = array();
-  $L[] = 'Период: ' . $r['from'] . ' — ' . $r['to'] . '. Предыдущий отрезок для сравнения: ' . $p['from'] . ' — ' . $p['to'] . '.';
-  $L[] = 'Реклама (Яндекс.Директ): расход ' . $n($t['cost'], ' руб') . ' (было ' . $n($pt['cost'], ' руб') . '), '
-       . 'показы ' . $n($t['impressions'], '') . ' (было ' . $n($pt['impressions'], '') . '), '
-       . 'клики ' . $n($t['clicks'], '') . ' (было ' . $n($pt['clicks'], '') . '), '
-       . 'CTR ' . $n($t['ctr'], '%') . ', цена клика ' . $n($t['cpc'], ' руб') . '.';
-  $L[] = 'Заявки с сайта: ' . $n($t['leads'], '') . ' (было ' . $n($pt['leads'], '') . '), '
-       . 'цена заявки ' . $n($t['cpl'], ' руб') . ' (было ' . $n($pt['cpl'], ' руб') . ').';
-  $L[] = 'Сайт (Метрика): визиты ' . $n($t['visits'], '') . ' (было ' . $n($pt['visits'], '') . '), '
-       . 'посетители ' . $n($t['users'], '') . ', отказы ' . $n($t['bounce'], '%') . ', '
-       . 'конверсия в заявку ' . $n($t['cr'], '%') . '.';
-  $L[] = 'Поиск (Вебмастер): показы ' . $n($t['shows'], '') . ' (было ' . $n($pt['shows'], '') . '), '
-       . 'клики ' . $n($t['search_clicks'], '') . ', средняя позиция ' . $n($t['pos'], '') . '.';
+  $L[] = 'Период ' . $r['from'] . '..' . $r['to'] . ', сравнение с ' . $p['from'] . '..' . $p['to'] . '. Деньги в рублях.';
+  $L[] = 'Директ: расход ' . $d($t['cost'], $pt['cost']) . '; показы ' . $d($t['impressions'], $pt['impressions'])
+       . '; клики ' . $d($t['clicks'], $pt['clicks']) . '; CTR ' . $v($t['ctr']) . '%; цена клика ' . $v($t['cpc'])
+       . '; визиты из рекламы ' . $d($t['visits_ads'], $pt['visits_ads']) . '.';
+  $L[] = 'Заявки: всего ' . $d($t['leads'], $pt['leads']) . '; с меткой кампании ' . $v($t['leads_ads'])
+       . '; без метки ' . $v($t['leads_other']) . '; цена заявки ' . $d($t['cpl'], $pt['cpl']) . '.';
+  $L[] = 'Сайт: визиты ' . $d($t['visits'], $pt['visits']) . '; отказы ' . $v($t['bounce']) . '%; конверсия ' . $v($t['cr']) . '%.';
+  $L[] = 'Поиск: показы ' . $d($t['shows'], $pt['shows']) . '; клики ' . $v($t['search_clicks'])
+       . '; позиция ' . $v($t['pos']) . '; визиты из поиска ' . $v($t['visits_search']) . '.';
 
+  // Топы урезаны: дальше первых строк модель всё равно не делает выводов,
+  // а токены тратятся на каждую.
+  $line = function ($rows, $fn, $n) { $o = array(); foreach (array_slice($rows, 0, $n) as $x) $o[] = $fn($x); return implode('; ', $o); };
   if (!empty($r['campaigns'])) {
-    $rows = array();
-    foreach (array_slice($r['campaigns'], 0, 8) as $c) {
-      $rows[] = '«' . $c['campaign'] . '»: расход ' . round($c['cost']) . ' руб, клики ' . $c['clicks']
-              . ', CTR ' . $n($c['ctr'], '%') . ', заявки ' . (int)$c['leads']
-              . ($c['cpl'] ? ', цена заявки ' . round($c['cpl']) . ' руб' : ', заявок нет');
-    }
-    $L[] = 'Кампании: ' . implode('; ', $rows) . '.';
+    $L[] = 'Кампании (расход/клики/CTR/заявки): ' . $line($r['campaigns'], function ($c) {
+      return $c['campaign'] . ' ' . round($c['cost']) . '/' . $c['clicks'] . '/'
+           . ($c['ctr'] === null ? '—' : $c['ctr']) . '%/' . (int)$c['leads']; }, 6) . '.';
   }
   if (!empty($r['phrases'])) {
-    $rows = array();
-    foreach (array_slice($r['phrases'], 0, 10) as $c) {
-      $rows[] = '«' . $c['phrase'] . '»: расход ' . round($c['cost']) . ' руб, показы ' . $c['impressions']
-              . ', клики ' . $c['clicks'] . ', CTR ' . $n($c['ctr'], '%');
-    }
-    $L[] = 'Ключевые фразы по расходу: ' . implode('; ', $rows) . '.';
+    $L[] = 'Фразы (расход/показы/клики/CTR): ' . $line($r['phrases'], function ($c) {
+      return $c['phrase'] . ' ' . round($c['cost']) . '/' . $c['impressions'] . '/' . $c['clicks'] . '/'
+           . ($c['ctr'] === null ? '—' : $c['ctr']) . '%'; }, 8) . '.';
   }
   if (!empty($r['sources'])) {
-    $rows = array();
-    foreach (array_slice($r['sources'], 0, 6) as $c) $rows[] = $c['source'] . ' — ' . $c['visits'] . ' визитов, отказы ' . $n($c['bounce'], '%');
-    $L[] = 'Источники трафика: ' . implode('; ', $rows) . '.';
+    $L[] = 'Источники (визиты/отказы): ' . $line($r['sources'], function ($c) {
+      return $c['source'] . ' ' . $c['visits'] . '/' . ($c['bounce'] === null ? '—' : $c['bounce']) . '%'; }, 5) . '.';
   }
   if (!empty($r['pages'])) {
-    $rows = array();
-    foreach (array_slice($r['pages'], 0, 8) as $c) $rows[] = $c['page'] . ' — ' . $c['views'] . ' просмотров, заявок ' . (int)$c['leads'];
-    $L[] = 'Страницы сайта: ' . implode('; ', $rows) . '.';
+    $L[] = 'Страницы (просмотры/заявки): ' . $line($r['pages'], function ($c) {
+      return $c['page'] . ' ' . $c['views'] . '/' . (int)$c['leads']; }, 6) . '.';
   }
   if (!empty($r['forms'])) {
-    $rows = array();
-    foreach ($r['forms'] as $k => $v) $rows[] = $k . ' — ' . $v;
-    $L[] = 'Заявки по формам: ' . implode('; ', array_slice($rows, 0, 10)) . '.';
+    $o = array(); $i = 0;
+    foreach ($r['forms'] as $k => $n) { if ($i++ >= 6) break; $o[] = $k . ' ' . $n; }
+    $L[] = 'Формы: ' . implode('; ', $o) . '.';
   }
   if (!empty($seo['queries'])) {
-    $rows = array();
-    foreach (array_slice($seo['queries'], 0, 10) as $q) {
-      $rows[] = '«' . (isset($q['query']) ? $q['query'] : '') . '»: показы ' . (isset($q['shows']) ? $q['shows'] : 0)
-              . ', клики ' . (isset($q['clicks']) ? $q['clicks'] : 0) . ', позиция ' . $n(isset($q['pos']) ? $q['pos'] : null, '');
-    }
-    $L[] = 'Поисковые запросы (за период сбора Вебмастера): ' . implode('; ', $rows) . '.';
+    $L[] = 'Запросы (показы/клики/позиция): ' . $line($seo['queries'], function ($q) {
+      return (isset($q['query']) ? $q['query'] : '') . ' ' . (isset($q['shows']) ? $q['shows'] : 0) . '/'
+           . (isset($q['clicks']) ? $q['clicks'] : 0) . '/' . (isset($q['pos']) ? round($q['pos'], 1) : '—'); }, 6) . '.';
   }
-  $L[] = 'По дням: ' . implode(', ', array_map(function ($d) {
-      return $d['date'] . ' — расход ' . $d['cost'] . ' руб, клики ' . $d['clicks'] . ', визиты ' . $d['visits'] . ', заявки ' . $d['leads'];
-    }, array_slice($r['days'], -14))) . '.';
+
+  // Дни: при длинном периоде посуточный список раздувается, поэтому
+  // недели сворачиваем в одну строку каждая.
+  $days = $r['days'];
+  if (count($days) > 16) {
+    $weeks = array(); $i = 0;
+    foreach ($days as $x) {
+      $k = intdiv($i++, 7);
+      if (!isset($weeks[$k])) $weeks[$k] = array('from' => $x['date'], 'to' => $x['date'], 'cost' => 0, 'clicks' => 0, 'visits' => 0, 'leads' => 0);
+      $weeks[$k]['to'] = $x['date'];
+      $weeks[$k]['cost'] += $x['cost']; $weeks[$k]['clicks'] += $x['clicks'];
+      $weeks[$k]['visits'] += $x['visits']; $weeks[$k]['leads'] += $x['leads'];
+    }
+    $L[] = 'По неделям (расход/клики/визиты/заявки): ' . implode('; ', array_map(function ($w) {
+      return $w['from'] . '..' . $w['to'] . ' ' . $w['cost'] . '/' . $w['clicks'] . '/' . $w['visits'] . '/' . $w['leads'];
+    }, $weeks)) . '.';
+  } else {
+    $L[] = 'По дням (расход/клики/визиты/заявки): ' . implode('; ', array_map(function ($x) {
+      return substr($x['date'], 5) . ' ' . $x['cost'] . '/' . $x['clicks'] . '/' . $x['visits'] . '/' . $x['leads'];
+    }, $days)) . '.';
+  }
   return implode("\n", $L);
 }
 
 function a_ai_system() {
-  return 'Ты — аналитик рекламы и поискового продвижения проектной компании «Сфера». '
+  // Файл ai-context.txt лежит рядом с этим скриптом и хранит то, чего нет
+  // в цифрах: экономику, цикл сделки, что уже пробовали. Без него модель
+  // рассуждает общими словами. Файла может не быть — это нормально.
+  $extra = '';
+  $f = __DIR__ . '/ai-context.txt';
+  if (is_readable($f)) {
+    $txt = trim((string)file_get_contents($f));
+    if ($txt !== '') $extra = ' Вот что нужно знать о бизнесе и о том, как ведётся реклама — '
+      . 'учитывай это в каждом выводе: ' . mb_substr($txt, 0, 4000);
+  }
+  return $extra . ' Ты — аналитик рекламы и поискового продвижения проектной компании «Сфера». '
     . 'Компания проектирует коммерческую недвижимость и получает разрешения на строительство в Москве, '
     . 'Московской и Тверской областях. Средний чек высокий, заявок мало по своей природе — '
     . 'это нормально для такого бизнеса, не считай единичные заявки статистикой. '
@@ -1072,7 +1110,15 @@ if ($action === 'insight') {
 
   $cache = a_read('insight', array());
   if (empty($data['force']) && isset($cache['key']) && $cache['key'] === $cacheKey) {
-    echo json_encode(array('ok' => true, 'text' => $cache['text'], 'made' => $cache['made'], 'cached' => true), JSON_UNESCAPED_UNICODE);
+    echo json_encode(array('ok' => true, 'text' => $cache['text'], 'made' => $cache['made'],
+                           'cached' => true, 'spent' => a_tokens_stat()), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
+  // Открытие вкладки не должно стоить денег: без явной кнопки в модель не идём
+  if (!empty($data['cache_only'])) {
+    echo json_encode(array('ok' => true, 'text' => null, 'made' => null,
+                           'cached' => true, 'spent' => a_tokens_stat()), JSON_UNESCAPED_UNICODE);
     exit;
   }
 
@@ -1090,14 +1136,17 @@ if ($action === 'insight') {
     . "4) Что сделать на неделе — 3-4 конкретных действия, каждое со ссылкой на цифру.\n"
     . "Если данных для какой-то части не хватает, напиши об этом одной строкой вместо выдуманных выводов.";
 
-  $res = a_yagpt($cfg, a_ai_system(), array(array('role' => 'user', 'text' => $ask)), 1200);
+  $res = a_yagpt($cfg, a_ai_system(), array(array('role' => 'user', 'text' => $ask)), 800);
   if (empty($res['ok'])) {
     echo json_encode(array('ok' => false, 'error' => $res['error']), JSON_UNESCAPED_UNICODE);
     exit;
   }
-  $out = array('key' => $cacheKey, 'text' => $res['text'], 'made' => date('c'));
+  $used = isset($res['usage']['totalTokens']) ? (int)$res['usage']['totalTokens'] : 0;
+  $out = array('key' => $cacheKey, 'text' => $res['text'], 'made' => date('c'), 'tokens' => $used);
   a_write('insight', $out);
-  echo json_encode(array('ok' => true, 'text' => $out['text'], 'made' => $out['made'], 'cached' => false), JSON_UNESCAPED_UNICODE);
+  a_tokens_add($used);
+  echo json_encode(array('ok' => true, 'text' => $out['text'], 'made' => $out['made'],
+                         'cached' => false, 'tokens' => $used, 'spent' => a_tokens_stat()), JSON_UNESCAPED_UNICODE);
   exit;
 }
 
@@ -1121,17 +1170,19 @@ if ($action === 'ask') {
   $facts = a_ai_facts(a_range($daily, $from, $to), a_range($daily, $prevFrom, $prevTo), $seo);
 
   $msgs = array();
-  foreach ((isset($data['history']) && is_array($data['history']) ? array_slice($data['history'], -6) : array()) as $h) {
+  foreach ((isset($data['history']) && is_array($data['history']) ? array_slice($data['history'], -4) : array()) as $h) {
     if (!isset($h['role'], $h['text'])) continue;
     $msgs[] = array('role' => $h['role'] === 'assistant' ? 'assistant' : 'user',
-                    'text' => mb_substr((string)$h['text'], 0, 1500));
+                    'text' => mb_substr((string)$h['text'], 0, 800));
   }
   $msgs[] = array('role' => 'user', 'text' => "Данные за период:\n\n" . $facts . "\n\nВопрос: " . $q
     . "\n\nОтветь коротко и только по этим цифрам. Если в данных нет нужного, скажи, чего именно не хватает.");
 
-  $res = a_yagpt($cfg, a_ai_system(), $msgs, 800);
+  $res = a_yagpt($cfg, a_ai_system(), $msgs, 600);
   if (empty($res['ok'])) { echo json_encode(array('ok' => false, 'error' => $res['error']), JSON_UNESCAPED_UNICODE); exit; }
-  echo json_encode(array('ok' => true, 'text' => $res['text']), JSON_UNESCAPED_UNICODE);
+  $used = isset($res['usage']['totalTokens']) ? (int)$res['usage']['totalTokens'] : 0;
+  a_tokens_add($used);
+  echo json_encode(array('ok' => true, 'text' => $res['text'], 'tokens' => $used, 'spent' => a_tokens_stat()), JSON_UNESCAPED_UNICODE);
   exit;
 }
 
@@ -1144,6 +1195,7 @@ if ($action === 'status') {
     'snapshots' => count(a_read('history', array())),
     'daily_days' => count(a_read('daily', array())),
     'ai' => !empty($cfg['yagpt_key']) && !empty($cfg['yagpt_folder']),
+    'spent' => a_tokens_stat(),
   ), JSON_UNESCAPED_UNICODE);
   exit;
 }

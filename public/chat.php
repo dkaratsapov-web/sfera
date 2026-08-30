@@ -219,7 +219,7 @@ $question = mb_substr(trim(preg_replace('/\s+/u', ' ', $question)), 0, 600);
 $searchQ = trim($question . ' ' . mb_substr(trim(preg_replace('/\s+/u', ' ', $prevQ)), 0, 300));
 if ($question === '') { http_response_code(400); echo json_encode(array('ok'=>false,'error'=>'empty')); exit; }
 
-$limitErr = chat_limit($ip, isset($cfg['chat_daily_limit']) ? (int)$cfg['chat_daily_limit'] : 60);
+$limitErr = chat_limit($ip, isset($cfg['chat_daily_limit']) ? (int)$cfg['chat_daily_limit'] : 25);
 if ($limitErr === 'fast') { http_response_code(429); echo json_encode(array('ok'=>false,'error'=>'fast'), JSON_UNESCAPED_UNICODE); exit; }
 if ($limitErr === 'day')  { echo json_encode(array('ok'=>true,'mode'=>'limit','ask_contact'=>true,
   'text'=>'На сегодня лимит ответов в чате исчерпан. Оставьте телефон — инженер ответит на все вопросы голосом, это быстрее.'), JSON_UNESCAPED_UNICODE); exit; }
@@ -269,7 +269,7 @@ function chat_yagpt($cfg, $system, $msgs) {
   $model = !empty($cfg['yagpt_model']) ? $cfg['yagpt_model'] : 'yandexgpt-lite';
   $body = array(
     'modelUri' => 'gpt://' . $cfg['yagpt_folder'] . '/' . $model . '/latest',
-    'completionOptions' => array('stream' => false, 'temperature' => 0.2, 'maxTokens' => '450'),
+    'completionOptions' => array('stream' => false, 'temperature' => 0.2, 'maxTokens' => '350'),
     'messages' => array_merge(array(array('role' => 'system', 'text' => $system)), $msgs),
   );
   $payload = json_encode($body, JSON_UNESCAPED_UNICODE);
