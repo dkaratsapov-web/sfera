@@ -39,3 +39,35 @@ jobs:
               print('не собралось:', '; '.join(s['errors']))
           print('правил сработало:', len(s.get('rules', [])))
           PY
+
+      # Что подключено и работает ли ИИ-аналитик. Отдельным шагом, чтобы
+      # сбор данных не падал из-за проблем с ключом YandexGPT.
+      - name: Проверить, что подключено
+        if: always()
+        env:
+          KEY: ${{ secrets.ANALYTICS_KEY }}
+        run: |
+          curl -sS -o /tmp/st.json --max-time 60 -X POST -H 'Content-Type: application/json' \
+            -d "{\"action\":\"status\",\"key\":\"$KEY\"}" \
+            https://xn-----6kchmccvcqimtidgflhe4b3i2g.xn--p1ai/analytics.php
+          python3 -c "
+          import json
+          d = json.load(open('/tmp/st.json'))
+          for k, t in (('direct','Директ'),('metrika','Метрика'),('webmaster','Вебмастер'),
+                       ('leads_log','Лог заявок'),('ai','ИИ-аналитик')):
+              print(t + ':', 'подключён' if d.get(k) else 'не подключён')
+          print('дней в базе:', d.get('daily_days'))
+          "
+          if grep -q '"ai":true' /tmp/st.json; then
+            echo '--- пробный разбор ИИ ---'
+            curl -sS -o /tmp/ai.json --max-time 120 -X POST -H 'Content-Type: application/json' \
+              -d "{\"action\":\"insight\",\"key\":\"$KEY\",\"force\":1}" \
+              https://xn-----6kchmccvcqimtidgflhe4b3i2g.xn--p1ai/analytics.php
+            python3 -c "
+          import json
+          d = json.load(open('/tmp/ai.json'))
+          print(d.get('text','')[:1500] if d.get('ok') else 'ИИ не ответил: ' + str(d.get('error')))
+          "
+          else
+            echo 'ИИ-аналитик выключен: в lead.config.php нет yagpt_key или yagpt_folder.'
+          fi
