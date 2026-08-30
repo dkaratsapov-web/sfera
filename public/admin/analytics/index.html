@@ -414,6 +414,26 @@
   }
 
   var name = function (v) { return '<span title="' + esc(v) + '">' + esc(v) + '</span>'; };
+
+  // Метрика отвечает то по-русски, то по-английски — приводим к одному виду.
+  var SRC_RU = {
+    'ad traffic': 'Переходы по рекламе',
+    'search engine traffic': 'Переходы из поисковых систем',
+    'direct traffic': 'Прямые заходы',
+    'link traffic': 'Переходы по ссылкам на сайтах',
+    'internal traffic': 'Внутренние переходы',
+    'recommendation system traffic': 'Рекомендательные системы',
+    'social network traffic': 'Переходы из социальных сетей',
+    'saved page traffic': 'Переходы с сохранённых страниц',
+    'cached page traffic': 'Переходы из сохранённых копий',
+    'messenger traffic': 'Переходы из мессенджеров'
+  };
+  function srcRu(v) {
+    var k = String(v == null ? '' : v).trim();
+    if (!k) return 'Источник не определён';
+    return SRC_RU[k.toLowerCase()] || k;
+  }
+  var srcName = function (v) { return '<span title="' + esc(v) + '">' + esc(srcRu(v)) + '</span>'; };
   var cplCell = function (v, r) {
     if (!r.leads) return r.cost > 0 ? '<span class="pill pill--bad">нет заявок</span>' : '—';
     return money(v);
@@ -430,7 +450,7 @@
       + kpi('Визиты', fmt(t.visits), t.visits, pt.visits, false, null, '#2b36ff')
       + kpi('Клики (Директ)', fmt(t.clicks), t.clicks, pt.clicks, false, 'CTR ' + pct(t.ctr))
       + kpi('Показы в поиске', fmt(t.shows), t.shows, pt.shows, false, t.pos ? 'позиция ' + fmt(t.pos, 1) : null)
-      + kpi('Конверсия сайта', pct(t.cr), t.cr, pt.cr, false, 'заявки к визитам')
+      + kpi('Конверсия сайта', pct(t.cr), t.cr, pt.cr, false, 'все заявки к визитам')
       + kpi('Отказы', pct(t.bounce), t.bounce, pt.bounce, true)
       + '</div>';
 
@@ -464,7 +484,7 @@
         ], { sort: 'cost', limit: 8, empty: 'Директ за период не отработал.' }) + '</div>'
       + '<div class="card"><div class="card__hd"><h2>Откуда приходят</h2></div>'
       + table('ovSrc', r.sources, [
-          { t: 'Источник', k: 'source', f: name },
+          { t: 'Источник', k: 'source', f: srcName },
           { t: 'Визиты', k: 'visits', bar: true },
           { t: 'Отказы', k: 'bounce', pct: true }
         ], { sort: 'visits', limit: 8, empty: 'Метрика за период данных не дала.' }) + '</div>'
@@ -485,17 +505,26 @@
       + kpi('Клики', fmt(t.clicks), t.clicks, pt.clicks, false)
       + kpi('CTR', pct(t.ctr), t.ctr, pt.ctr, false)
       + kpi('Цена клика', money(t.cpc), t.cpc, pt.cpc, true)
-      + kpi('Заявки', fmt(t.leads), t.leads, pt.leads, false, null, '#0f9d58')
-      + kpi('Цена заявки', money(t.cpl), t.cpl, pt.cpl, true, null, '#d92d20')
+      + kpi('Визиты из рекламы', fmt(t.visits_ads), t.visits_ads, pt.visits_ads, false, 'по атрибуции Метрики')
+      + kpi('Заявки с меткой', fmt(t.leads_ads), t.leads_ads, pt.leads_ads, false, 'из ' + fmt(t.leads) + ' всего', '#0f9d58')
+      + kpi('Цена заявки', money(t.cpl_ads), t.cpl_ads, pt.cpl_ads, true, 'расход на заявку с меткой', '#d92d20')
       + '</div>';
+
+    if (t.cost > 0 && !t.leads_ads && t.leads > 0) {
+      out += '<div class="notice">За период есть ' + fmt(t.leads) + ' заявок, но ни одной с меткой кампании — '
+        + 'значит связать их с Директом нельзя. Проверьте, что в объявлениях включена разметка ссылок '
+        + '(utm_campaign), иначе заявки не привяжутся ни к одной кампании.</div>';
+    }
 
     var labels = r.days.map(function (d) { return d.date; });
     out += '<div class="card"><div class="card__hd"><h2>Расход, клики и заявки по дням</h2></div>'
+      + '<p class="card__sub">Визиты — только из рекламы по атрибуции Метрики. Клики Директа и визиты почти всегда расходятся: часть кликов не доезжает до сайта.</p>'
       + chart('dr', [
         { k: 'cost', n: 'Расход', c: '#ff5a1f', money: true, v: r.days.map(function (d) { return d.cost; }), fill: true },
         { k: 'imp', n: 'Показы', c: '#a3aabf', v: r.days.map(function (d) { return d.impressions; }) },
         { k: 'clicks', n: 'Клики', c: '#2b36ff', v: r.days.map(function (d) { return d.clicks; }) },
-        { k: 'leads', n: 'Заявки', c: '#0f9d58', v: r.days.map(function (d) { return d.leads; }) }
+        { k: 'vads', n: 'Визиты из рекламы', c: '#5b6cff', v: r.days.map(function (d) { return d.visits_ads || 0; }) },
+        { k: 'leads', n: 'Заявки с меткой', c: '#0f9d58', v: r.days.map(function (d) { return d.leads_ads || 0; }) }
       ], labels) + '</div>';
 
     out += '<div class="card"><div class="card__hd"><h2>Кампании</h2>'
@@ -550,6 +579,8 @@
             t.shows ? 100 * t.search_clicks / t.shows : null,
             pt.shows ? 100 * pt.search_clicks / pt.shows : null, false)
       + kpi('Средняя позиция', t.pos ? fmt(t.pos, 1) : '—', t.pos, pt.pos, true)
+      + kpi('Визиты из поиска', fmt(t.visits_search), t.visits_search, pt.visits_search, false, 'без рекламы и прямых заходов', '#0f9d58')
+      + kpi('Заявки не из рекламы', fmt(t.leads_other), t.leads_other, pt.leads_other, false, 'заявки без метки кампании')
       + kpi('Страниц в поиске', fmt(sum.searchable), null, null, false, sum.excluded ? 'исключено ' + fmt(sum.excluded) : null)
       + kpi('ИКС', fmt(sum.sqi), null, null, false)
       + '</div>';
@@ -561,10 +592,11 @@
 
     var labels = r.days.map(function (d) { return d.date; });
     out += '<div class="card"><div class="card__hd"><h2>Показы в поиске по дням</h2></div>'
+      + '<p class="card__sub">Визиты — только из поисковых систем по автоматической атрибуции Метрики (последний значимый переход). Реклама и прямые заходы сюда не входят.</p>'
       + chart('seo', [
-        { k: 'shows', n: 'Показы', c: '#d98a00', v: r.days.map(function (d) { return d.shows; }), fill: true },
-        { k: 'visits', n: 'Визиты сайта', c: '#5b6cff', v: r.days.map(function (d) { return d.visits; }) },
-        { k: 'leads', n: 'Заявки', c: '#0f9d58', v: r.days.map(function (d) { return d.leads; }) }
+        { k: 'shows', n: 'Показы в поиске', c: '#d98a00', v: r.days.map(function (d) { return d.shows; }), fill: true },
+        { k: 'visits', n: 'Визиты из поиска', c: '#5b6cff', v: r.days.map(function (d) { return d.visits_search || 0; }) },
+        { k: 'leads', n: 'Заявки не из рекламы', c: '#0f9d58', v: r.days.map(function (d) { return d.leads_other || 0; }) }
       ], labels) + '</div>';
 
     var per = seo.period ? ' за ' + esc(seo.period.from) + ' — ' + esc(seo.period.to) : '';
@@ -617,7 +649,9 @@
     var out = '<div class="kpis">'
       + kpi('Заявки', fmt(t.leads), t.leads, pt.leads, false, null, '#0f9d58')
       + kpi('Цена заявки', money(t.cpl), t.cpl, pt.cpl, true, 'расход Директа на заявку', '#d92d20')
-      + kpi('Конверсия сайта', pct(t.cr), t.cr, pt.cr, false, 'заявки к визитам')
+      + kpi('Конверсия сайта', pct(t.cr), t.cr, pt.cr, false, 'все заявки к визитам')
+      + kpi('Из рекламы', fmt(t.leads_ads), t.leads_ads, pt.leads_ads, false, 'с меткой кампании')
+      + kpi('Не из рекламы', fmt(t.leads_other), t.leads_other, pt.leads_other, false, 'поиск, прямые, ссылки')
       + kpi('Дней с заявками', fmt(days.length) + ' из ' + fmt(r.days.length), null, null, false)
       + kpi('Форм задействовано', fmt(forms.length), null, null, false)
       + '</div>';

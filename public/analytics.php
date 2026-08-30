@@ -127,7 +127,7 @@ function a_direct_report($cfg, $from, $to, $type, $fields) {
   $req = array('params' => array(
     'SelectionCriteria' => array('DateFrom' => $from, 'DateTo' => $to),
     'FieldNames' => $fields,
-    'ReportName' => 'sfera-' . strtolower($type) . '-' . $from . '-' . $to . '-' . substr(md5($from . $to . $type . microtime()), 0, 6),
+    'ReportName' => 'sfera-' . strtolower($type) . '-' . $from . '-' . $to,
     'ReportType' => $type,
     'DateRangeType' => 'CUSTOM_DATE',
     'Format' => 'TSV',
@@ -146,9 +146,21 @@ function a_direct_report($cfg, $from, $to, $type, $fields) {
   );
   if (!empty($cfg['direct_login'])) $headers[] = 'Client-Login: ' . $cfg['direct_login'];
 
-  list($code, $body) = a_http($url, array('method' => 'POST', 'headers' => $headers,
-                                          'body' => json_encode($req, JSON_UNESCAPED_UNICODE)));
-  if ($code === 201 || $code === 202) return array('ok' => false, 'error' => 'отчёт ставится в очередь, повторить позже');
+  // Директ на тяжёлые отчёты отвечает 201/202 «встал в очередь» и просит
+  // повторить тот же запрос. Имя отчёта постоянное, поэтому повтор забирает
+  // уже готовый результат, а не плодит новые задания.
+  $payload = json_encode($req, JSON_UNESCAPED_UNICODE);
+  $tries = 0; $code = 0; $body = '';
+  while ($tries < 6) {
+    list($code, $body) = a_http($url, array('method' => 'POST', 'headers' => $headers, 'body' => $payload));
+    if ($code !== 201 && $code !== 202) break;
+    $tries++;
+    sleep($tries < 3 ? 3 : 6);
+  }
+  if ($code === 201 || $code === 202) {
+    a_log('Директ ' . $type . ': отчёт всё ещё в очереди после ' . $tries . ' попыток');
+    return array('ok' => false, 'error' => 'отчёт готовится на стороне Директа, придёт со следующим сбором');
+  }
   if ($code !== 200) { a_log('Директ ' . $type . ' HTTP ' . $code . ' ' . mb_substr($body, 0, 200)); return array('ok' => false, 'error' => a_why('HTTP ' . $code, $body)); }
 
   $rows = array();
@@ -214,7 +226,7 @@ function a_metrika($cfg, $from, $to) {
 
   $last = '';
   $ask = function ($params) use ($base, $cfg, $counter, &$last) {
-    $q = array_merge(array('ids' => $counter, 'date1' => '', 'date2' => '', 'limit' => 500), $params);
+    $q = array_merge(array('ids' => $counter, 'date1' => '', 'date2' => '', 'limit' => 500, 'lang' => 'ru'), $params);
     list($code, $body) = a_http($base . '?' . http_build_query($q),
       array('headers' => array('Authorization: OAuth ' . $cfg['metrika_token'])));
     if ($code !== 200) { a_log('Метрика HTTP ' . $code . ' ' . mb_substr($body, 0, 200)); $last = a_why('HTTP ' . $code, $body); return null; }
@@ -472,6 +484,34 @@ function a_rules($snap, $prev) {
   return $out;
 }
 
+/* ── каналы: к какому источнику отнести визит и заявку ───────────────────── */
+// Метрика отдаёт последний значимый переход (автоматическая атрибуция).
+// Названия приходят по-русски и меняются от версии к версии, поэтому
+// сопоставляем по подстроке, а не по точному совпадению.
+function a_channel($name) {
+  $n = mb_strtolower(trim((string)$name));
+  if ($n === '') return 'unknown';
+  if (mb_strpos($n, 'реклам') !== false || mb_strpos($n, 'ad traffic') !== false) return 'ads';
+  if (mb_strpos($n, 'поисков') !== false || mb_strpos($n, 'search engine') !== false) return 'search';
+  if (mb_strpos($n, 'прямые') !== false || mb_strpos($n, 'прямой') !== false
+      || mb_strpos($n, 'direct traffic') !== false) return 'direct';
+  if (mb_strpos($n, 'внутренн') !== false || mb_strpos($n, 'internal') !== false) return 'internal';
+  return 'other';
+}
+
+// Заявка относится к рекламе, если на ней есть метка кампании или источник
+// указывает на Директ. Всё остальное — не реклама: органика, прямые заходы,
+// переходы по ссылкам. Точнее по логу заявок сказать нельзя.
+function a_lead_channel($lead) {
+  $c = isset($lead['utm_campaign']) ? trim((string)$lead['utm_campaign']) : '';
+  $src = mb_strtolower(isset($lead['utm_source']) ? trim((string)$lead['utm_source']) : '');
+  if ($c !== '') return 'ads';
+  if ($src !== '' && (mb_strpos($src, 'yandex') !== false || mb_strpos($src, 'direct') !== false
+      || mb_strpos($src, 'google') !== false || mb_strpos($src, 'ads') !== false)) return 'ads';
+  if ($src !== '') return 'other';
+  return 'unknown';
+}
+
 /* ── дневное хранилище: из него собирается любой период ──────────────────── */
 // Снапшот отвечает на вопрос «что было за неделю сбора». Чтобы страница могла
 // показать произвольные даты и сравнить с предыдущим отрезком, те же данные
@@ -481,7 +521,7 @@ function a_daily_merge($cfg, $from, $to, $direct, $criteria, $metrika, $leads, $
   $touch = function (&$d, $date) {
     if (!isset($d[$date])) $d[$date] = array(
       'direct' => array('impressions' => 0, 'clicks' => 0, 'cost' => 0.0, 'conversions' => 0,
-                        'campaigns' => array(), 'groups' => array(), 'phrases' => array()),
+                        'campaigns' => array(), 'campaign_ids' => array(), 'groups' => array(), 'phrases' => array()),
       'metrika' => array('visits' => 0, 'users' => 0, 'bounce' => null, 'duration' => 0,
                          'sources' => array(), 'pages' => array()),
       'leads' => array(),
@@ -509,6 +549,7 @@ function a_daily_merge($cfg, $from, $to, $direct, $criteria, $metrika, $leads, $
         $daily[$r['date']]['direct']['cost'] = 0.0;
         $daily[$r['date']]['direct']['conversions'] = 0;
         $daily[$r['date']]['direct']['campaigns'] = array();
+        $daily[$r['date']]['direct']['campaign_ids'] = array();
         $reset[$r['date']] = true;
       }
       $n = array('impressions' => $r['impressions'], 'clicks' => $r['clicks'],
@@ -518,6 +559,7 @@ function a_daily_merge($cfg, $from, $to, $direct, $criteria, $metrika, $leads, $
       $daily[$r['date']]['direct']['cost'] += $n['cost'];
       $daily[$r['date']]['direct']['conversions'] += $n['conversions'];
       $add($daily[$r['date']]['direct']['campaigns'], $r['campaign'], $n);
+      if (!empty($r['campaign_id'])) $daily[$r['date']]['direct']['campaign_ids'][$r['campaign']] = $r['campaign_id'];
     }
   }
 
@@ -599,6 +641,7 @@ function a_range($daily, $from, $to) {
                      'visits' => 0, 'users' => 0, 'leads' => 0, 'shows' => 0, 'search_clicks' => 0),
     'days' => array(), 'campaigns' => array(), 'groups' => array(), 'phrases' => array(),
     'sources' => array(), 'pages' => array(), 'forms' => array(), 'lead_pages' => array(),
+    'campaign_ids' => array(),
   );
   $bsum = 0; $bn = 0; $psum = 0; $pn = 0;
   $roll = function (&$dst, $src) {
@@ -610,6 +653,13 @@ function a_range($daily, $from, $to) {
       $dst[$k]['conversions'] += $n['conversions'];
     }
   };
+
+  $out['channels'] = array('ads' => array('visits' => 0, 'leads' => 0),
+                           'search' => array('visits' => 0, 'leads' => 0),
+                           'direct' => array('visits' => 0, 'leads' => 0),
+                           'other' => array('visits' => 0, 'leads' => 0),
+                           'internal' => array('visits' => 0, 'leads' => 0),
+                           'unknown' => array('visits' => 0, 'leads' => 0));
 
   foreach ($daily as $date => $d) {
     if ($date < $from || $date > $to) continue;
@@ -629,15 +679,38 @@ function a_range($daily, $from, $to) {
                if ($ss['pos'] !== null) { $psum += $ss['pos'] * max(1, $ss['shows']); $pn += max(1, $ss['shows']); } }
     if (!empty($mm['visits']) && $mm['bounce'] !== null) { $bsum += $mm['bounce'] * $mm['visits']; $bn += $mm['visits']; }
 
+    // Визиты по каналам за день: на вкладке SEO нужен поисковый трафик,
+    // а не весь сайт целиком.
+    $chDay = array('ads' => 0, 'search' => 0, 'direct' => 0, 'other' => 0, 'internal' => 0);
+    foreach ((isset($mm['sources']) ? $mm['sources'] : array()) as $sname => $sv) {
+      $ch = a_channel($sname);
+      $chDay[$ch] = (isset($chDay[$ch]) ? $chDay[$ch] : 0) + $sv['visits'];
+    }
+    $leadsDay = array('ads' => 0, 'other' => 0, 'unknown' => 0);
+    foreach ($ll as $l) {
+      $lc = a_lead_channel($l);
+      $leadsDay[$lc] = (isset($leadsDay[$lc]) ? $leadsDay[$lc] : 0) + 1;
+    }
+    foreach ($chDay as $k => $v) $out['channels'][$k]['visits'] += $v;
+    foreach ($leadsDay as $k => $v) $out['channels'][$k]['leads'] += $v;
+
     $out['days'][] = array('date' => $date,
       'clicks' => isset($dd['clicks']) ? $dd['clicks'] : 0,
       'cost' => round(isset($dd['cost']) ? $dd['cost'] : 0),
       'impressions' => isset($dd['impressions']) ? $dd['impressions'] : 0,
       'visits' => isset($mm['visits']) ? $mm['visits'] : 0,
+      'visits_ads' => $chDay['ads'],
+      'visits_search' => $chDay['search'],
+      'visits_direct' => $chDay['direct'],
       'leads' => count($ll),
+      'leads_ads' => $leadsDay['ads'],
+      'leads_other' => $leadsDay['other'] + $leadsDay['unknown'],
       'shows' => $ss ? $ss['shows'] : 0);
 
     if (!empty($dd['campaigns'])) $roll($out['campaigns'], $dd['campaigns']);
+    if (!empty($dd['campaign_ids'])) {
+      foreach ($dd['campaign_ids'] as $cname => $cid) $out['campaign_ids'][$cname] = $cid;
+    }
     if (!empty($dd['groups'])) $roll($out['groups'], $dd['groups']);
     if (!empty($dd['phrases'])) $roll($out['phrases'], $dd['phrases']);
 
@@ -657,9 +730,13 @@ function a_range($daily, $from, $to) {
       $pg = $l['page'] !== '' ? $l['page'] : 'не указана';
       $out['lead_pages'][$pg] = (isset($out['lead_pages'][$pg]) ? $out['lead_pages'][$pg] : 0) + 1;
       if (isset($out['pages'][$pg])) $out['pages'][$pg]['leads']++;
+      // Метка может нести и название кампании, и её номер — проверяем оба
       if ($l['utm_campaign'] !== '') {
+        $mark = trim($l['utm_campaign']);
         foreach ($out['campaigns'] as $cname => &$cv) {
-          if ($cname === $l['utm_campaign'] || mb_stripos($cname, $l['utm_campaign']) !== false) $cv['leads']++;
+          $byName = ($cname === $mark || mb_stripos($cname, $mark) !== false);
+          $byId = isset($out['campaign_ids'][$cname]) && (string)$out['campaign_ids'][$cname] === $mark;
+          if ($byName || $byId) $cv['leads']++;
         }
         unset($cv);
       }
@@ -673,6 +750,19 @@ function a_range($daily, $from, $to) {
   $out['total']['cpl'] = $out['total']['leads'] ? round($out['total']['cost'] / $out['total']['leads']) : null;
   $out['total']['cpc'] = $out['total']['clicks'] ? round($out['total']['cost'] / $out['total']['clicks']) : null;
   $out['total']['cr'] = $out['total']['visits'] ? round(100 * $out['total']['leads'] / $out['total']['visits'], 2) : null;
+
+  // Срезы по каналам: реклама и поиск считаются отдельно, иначе одна цифра
+  // визитов кочует между вкладками и путает картину.
+  $ch = $out['channels'];
+  $out['total']['visits_ads'] = $ch['ads']['visits'];
+  $out['total']['visits_search'] = $ch['search']['visits'];
+  $out['total']['visits_direct'] = $ch['direct']['visits'];
+  $out['total']['leads_ads'] = $ch['ads']['leads'];
+  $out['total']['leads_other'] = $ch['other']['leads'] + $ch['unknown']['leads'];
+  $out['total']['cr_ads'] = $ch['ads']['visits'] ? round(100 * $ch['ads']['leads'] / $ch['ads']['visits'], 2) : null;
+  $out['total']['cr_search'] = $ch['search']['visits'] ? round(100 * $ch['search']['leads'] / $ch['search']['visits'], 2) : null;
+  $out['total']['cpl_ads'] = $ch['ads']['leads'] ? round($out['total']['cost'] / $ch['ads']['leads']) : null;
+  $out['total']['cpc_visit'] = $ch['ads']['visits'] ? round($out['total']['cost'] / $ch['ads']['visits']) : null;
 
   // таблицы: из ассоциативных массивов в списки, уже с производными метриками
   $tab = function ($src, $nameKey) {
