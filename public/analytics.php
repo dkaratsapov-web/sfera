@@ -809,6 +809,114 @@ function a_collect($cfg, $days) {
   return $snap;
 }
 
+/* ── ИИ-аналитик: разбор цифр и ответы на вопросы ────────────────────────── */
+// Модель получает только те цифры, что собраны в снапшот, и работает строго
+// по ним. Своя копия вызова, а не общая с chat.php: виджет на сайте — рабочий
+// код, и трогать его ради аналитики не стоит.
+function a_yagpt($cfg, $system, $msgs, $maxTokens) {
+  if (empty($cfg['yagpt_key']) || empty($cfg['yagpt_folder'])) {
+    return array('ok' => false, 'error' => 'нет ключа YandexGPT');
+  }
+  $url   = !empty($cfg['yagpt_url']) ? $cfg['yagpt_url'] : 'https://llm.api.cloud.yandex.net/foundationModels/v1/completion';
+  $model = !empty($cfg['yagpt_model']) ? $cfg['yagpt_model'] : 'yandexgpt';
+  $payload = json_encode(array(
+    'modelUri' => 'gpt://' . $cfg['yagpt_folder'] . '/' . $model . '/latest',
+    'completionOptions' => array('stream' => false, 'temperature' => 0.3, 'maxTokens' => (string)$maxTokens),
+    'messages' => array_merge(array(array('role' => 'system', 'text' => $system)), $msgs),
+  ), JSON_UNESCAPED_UNICODE);
+
+  list($code, $body) = a_http($url, array('method' => 'POST', 'body' => $payload, 'headers' => array(
+    'Content-Type: application/json',
+    'Authorization: Api-Key ' . $cfg['yagpt_key'],
+    'x-folder-id: ' . $cfg['yagpt_folder'],
+  )));
+  if ($code !== 200) {
+    a_log('YandexGPT HTTP ' . $code . ' ' . mb_substr((string)$body, 0, 300));
+    return array('ok' => false, 'error' => a_why('HTTP ' . $code, $body));
+  }
+  $j = json_decode($body, true);
+  $txt = isset($j['result']['alternatives'][0]['message']['text']) ? $j['result']['alternatives'][0]['message']['text'] : '';
+  if ($txt === '') { a_log('YandexGPT: пустой ответ ' . mb_substr((string)$body, 0, 200)); return array('ok' => false, 'error' => 'пустой ответ модели'); }
+  return array('ok' => true, 'text' => trim($txt),
+               'usage' => isset($j['result']['usage']) ? $j['result']['usage'] : null);
+}
+
+// Факты для модели: короткая сводка цифр вместо сырого JSON — так дешевле
+// по токенам и меньше шансов, что модель начнёт домысливать.
+function a_ai_facts($r, $p, $seo) {
+  $t = $r['total']; $pt = $p['total'];
+  $n = function ($v, $suf) { return $v === null || $v === '' ? 'нет данных' : (is_float($v) ? round($v, 2) : $v) . $suf; };
+  $L = array();
+  $L[] = 'Период: ' . $r['from'] . ' — ' . $r['to'] . '. Предыдущий отрезок для сравнения: ' . $p['from'] . ' — ' . $p['to'] . '.';
+  $L[] = 'Реклама (Яндекс.Директ): расход ' . $n($t['cost'], ' руб') . ' (было ' . $n($pt['cost'], ' руб') . '), '
+       . 'показы ' . $n($t['impressions'], '') . ' (было ' . $n($pt['impressions'], '') . '), '
+       . 'клики ' . $n($t['clicks'], '') . ' (было ' . $n($pt['clicks'], '') . '), '
+       . 'CTR ' . $n($t['ctr'], '%') . ', цена клика ' . $n($t['cpc'], ' руб') . '.';
+  $L[] = 'Заявки с сайта: ' . $n($t['leads'], '') . ' (было ' . $n($pt['leads'], '') . '), '
+       . 'цена заявки ' . $n($t['cpl'], ' руб') . ' (было ' . $n($pt['cpl'], ' руб') . ').';
+  $L[] = 'Сайт (Метрика): визиты ' . $n($t['visits'], '') . ' (было ' . $n($pt['visits'], '') . '), '
+       . 'посетители ' . $n($t['users'], '') . ', отказы ' . $n($t['bounce'], '%') . ', '
+       . 'конверсия в заявку ' . $n($t['cr'], '%') . '.';
+  $L[] = 'Поиск (Вебмастер): показы ' . $n($t['shows'], '') . ' (было ' . $n($pt['shows'], '') . '), '
+       . 'клики ' . $n($t['search_clicks'], '') . ', средняя позиция ' . $n($t['pos'], '') . '.';
+
+  if (!empty($r['campaigns'])) {
+    $rows = array();
+    foreach (array_slice($r['campaigns'], 0, 8) as $c) {
+      $rows[] = '«' . $c['campaign'] . '»: расход ' . round($c['cost']) . ' руб, клики ' . $c['clicks']
+              . ', CTR ' . $n($c['ctr'], '%') . ', заявки ' . (int)$c['leads']
+              . ($c['cpl'] ? ', цена заявки ' . round($c['cpl']) . ' руб' : ', заявок нет');
+    }
+    $L[] = 'Кампании: ' . implode('; ', $rows) . '.';
+  }
+  if (!empty($r['phrases'])) {
+    $rows = array();
+    foreach (array_slice($r['phrases'], 0, 10) as $c) {
+      $rows[] = '«' . $c['phrase'] . '»: расход ' . round($c['cost']) . ' руб, показы ' . $c['impressions']
+              . ', клики ' . $c['clicks'] . ', CTR ' . $n($c['ctr'], '%');
+    }
+    $L[] = 'Ключевые фразы по расходу: ' . implode('; ', $rows) . '.';
+  }
+  if (!empty($r['sources'])) {
+    $rows = array();
+    foreach (array_slice($r['sources'], 0, 6) as $c) $rows[] = $c['source'] . ' — ' . $c['visits'] . ' визитов, отказы ' . $n($c['bounce'], '%');
+    $L[] = 'Источники трафика: ' . implode('; ', $rows) . '.';
+  }
+  if (!empty($r['pages'])) {
+    $rows = array();
+    foreach (array_slice($r['pages'], 0, 8) as $c) $rows[] = $c['page'] . ' — ' . $c['views'] . ' просмотров, заявок ' . (int)$c['leads'];
+    $L[] = 'Страницы сайта: ' . implode('; ', $rows) . '.';
+  }
+  if (!empty($r['forms'])) {
+    $rows = array();
+    foreach ($r['forms'] as $k => $v) $rows[] = $k . ' — ' . $v;
+    $L[] = 'Заявки по формам: ' . implode('; ', array_slice($rows, 0, 10)) . '.';
+  }
+  if (!empty($seo['queries'])) {
+    $rows = array();
+    foreach (array_slice($seo['queries'], 0, 10) as $q) {
+      $rows[] = '«' . (isset($q['query']) ? $q['query'] : '') . '»: показы ' . (isset($q['shows']) ? $q['shows'] : 0)
+              . ', клики ' . (isset($q['clicks']) ? $q['clicks'] : 0) . ', позиция ' . $n(isset($q['pos']) ? $q['pos'] : null, '');
+    }
+    $L[] = 'Поисковые запросы (за период сбора Вебмастера): ' . implode('; ', $rows) . '.';
+  }
+  $L[] = 'По дням: ' . implode(', ', array_map(function ($d) {
+      return $d['date'] . ' — расход ' . $d['cost'] . ' руб, клики ' . $d['clicks'] . ', визиты ' . $d['visits'] . ', заявки ' . $d['leads'];
+    }, array_slice($r['days'], -14))) . '.';
+  return implode("\n", $L);
+}
+
+function a_ai_system() {
+  return 'Ты — аналитик рекламы и поискового продвижения проектной компании «Сфера». '
+    . 'Компания проектирует коммерческую недвижимость и получает разрешения на строительство в Москве, '
+    . 'Московской и Тверской областях. Средний чек высокий, заявок мало по своей природе — '
+    . 'это нормально для такого бизнеса, не считай единичные заявки статистикой. '
+    . 'Отвечай ТОЛЬКО по цифрам, которые тебе дали. Никогда не придумывай данные, которых нет: '
+    . 'если чего-то не хватает для вывода, так и скажи. Не давай общих советов уровня «улучшите объявления» — '
+    . 'каждая рекомендация должна опираться на конкретную цифру из данных и называть её. '
+    . 'Пиши по-русски, коротко и по делу, без вступлений и без канцелярита. Валюта — рубли.';
+}
+
 /* ── маршруты ────────────────────────────────────────────────────────────── */
 if ($action === 'collect') {
   $days = isset($data['days']) ? max(1, min(90, (int)$data['days'])) : 7;
@@ -859,6 +967,84 @@ if ($action === 'range') {
   exit;
 }
 
+// Ежедневный разбор. Результат кэшируется по периоду и времени сбора:
+// пока данные те же, повторные открытия страницы не тратят токены.
+if ($action === 'insight') {
+  $daily = a_read('daily', array());
+  $keys = array_keys($daily);
+  $lastDay = count($keys) ? end($keys) : date('Y-m-d', strtotime('-1 day'));
+  $to = isset($data['to']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $data['to']) ? $data['to'] : $lastDay;
+  $from = isset($data['from']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $data['from'])
+        ? $data['from'] : date('Y-m-d', strtotime($to . ' -6 day'));
+  $latest = a_read('latest', null);
+  $collected = $latest && !empty($latest['collected']) ? $latest['collected'] : '';
+  $cacheKey = $from . '|' . $to . '|' . $collected;
+
+  $cache = a_read('insight', array());
+  if (empty($data['force']) && isset($cache['key']) && $cache['key'] === $cacheKey) {
+    echo json_encode(array('ok' => true, 'text' => $cache['text'], 'made' => $cache['made'], 'cached' => true), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
+  $len = max(1, (int)round((strtotime($to) - strtotime($from)) / 86400) + 1);
+  $prevTo = date('Y-m-d', strtotime($from . ' -1 day'));
+  $prevFrom = date('Y-m-d', strtotime($prevTo . ' -' . ($len - 1) . ' day'));
+  $seo = $latest && !empty($latest['search']) ? $latest['search'] : array();
+  $facts = a_ai_facts(a_range($daily, $from, $to), a_range($daily, $prevFrom, $prevTo), $seo);
+
+  $ask = "Вот данные за период.\n\n" . $facts . "\n\n"
+    . "Напиши разбор в четырёх частях, каждая — с подзаголовком:\n"
+    . "1) Что изменилось — 2-3 предложения о главном сдвиге к прошлому периоду, с цифрами.\n"
+    . "2) Где теряются деньги — конкретные кампании или фразы с расходом без результата, с суммами.\n"
+    . "3) Что работает — что стоит усилить, с цифрами.\n"
+    . "4) Что сделать на неделе — 3-4 конкретных действия, каждое со ссылкой на цифру.\n"
+    . "Если данных для какой-то части не хватает, напиши об этом одной строкой вместо выдуманных выводов.";
+
+  $res = a_yagpt($cfg, a_ai_system(), array(array('role' => 'user', 'text' => $ask)), 1200);
+  if (empty($res['ok'])) {
+    echo json_encode(array('ok' => false, 'error' => $res['error']), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $out = array('key' => $cacheKey, 'text' => $res['text'], 'made' => date('c'));
+  a_write('insight', $out);
+  echo json_encode(array('ok' => true, 'text' => $out['text'], 'made' => $out['made'], 'cached' => false), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+// Вопрос по данным. Кэша нет — ответ зависит от вопроса.
+if ($action === 'ask') {
+  $q = isset($data['q']) ? trim((string)$data['q']) : '';
+  if ($q === '') { echo json_encode(array('ok' => false, 'error' => 'пустой вопрос'), JSON_UNESCAPED_UNICODE); exit; }
+  if (mb_strlen($q) > 500) $q = mb_substr($q, 0, 500);
+
+  $daily = a_read('daily', array());
+  $keys = array_keys($daily);
+  $lastDay = count($keys) ? end($keys) : date('Y-m-d', strtotime('-1 day'));
+  $to = isset($data['to']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $data['to']) ? $data['to'] : $lastDay;
+  $from = isset($data['from']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $data['from'])
+        ? $data['from'] : date('Y-m-d', strtotime($to . ' -6 day'));
+  $len = max(1, (int)round((strtotime($to) - strtotime($from)) / 86400) + 1);
+  $prevTo = date('Y-m-d', strtotime($from . ' -1 day'));
+  $prevFrom = date('Y-m-d', strtotime($prevTo . ' -' . ($len - 1) . ' day'));
+  $latest = a_read('latest', null);
+  $seo = $latest && !empty($latest['search']) ? $latest['search'] : array();
+  $facts = a_ai_facts(a_range($daily, $from, $to), a_range($daily, $prevFrom, $prevTo), $seo);
+
+  $msgs = array();
+  foreach ((isset($data['history']) && is_array($data['history']) ? array_slice($data['history'], -6) : array()) as $h) {
+    if (!isset($h['role'], $h['text'])) continue;
+    $msgs[] = array('role' => $h['role'] === 'assistant' ? 'assistant' : 'user',
+                    'text' => mb_substr((string)$h['text'], 0, 1500));
+  }
+  $msgs[] = array('role' => 'user', 'text' => "Данные за период:\n\n" . $facts . "\n\nВопрос: " . $q
+    . "\n\nОтветь коротко и только по этим цифрам. Если в данных нет нужного, скажи, чего именно не хватает.");
+
+  $res = a_yagpt($cfg, a_ai_system(), $msgs, 800);
+  if (empty($res['ok'])) { echo json_encode(array('ok' => false, 'error' => $res['error']), JSON_UNESCAPED_UNICODE); exit; }
+  echo json_encode(array('ok' => true, 'text' => $res['text']), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
 if ($action === 'status') {
   echo json_encode(array('ok' => true,
     'direct' => !empty($cfg['direct_token']),
@@ -867,6 +1053,7 @@ if ($action === 'status') {
     'leads_log' => file_exists($HOME . '/leads.log'),
     'snapshots' => count(a_read('history', array())),
     'daily_days' => count(a_read('daily', array())),
+    'ai' => !empty($cfg['yagpt_key']) && !empty($cfg['yagpt_folder']),
   ), JSON_UNESCAPED_UNICODE);
   exit;
 }

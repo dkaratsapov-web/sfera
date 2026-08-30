@@ -152,6 +152,23 @@
 
     /* ── служебное ───────────────────────────────────────────────── */
     .empty{padding:26px 0;text-align:center;color:var(--muted-2);font-size:13.5px}
+    .ai{font-size:14.5px;line-height:1.62}
+    .ai h3{font-size:14.5px;font-weight:800;margin:18px 0 7px;letter-spacing:-.01em}
+    .ai h3:first-child{margin-top:0}
+    .ai p{margin-bottom:9px}
+    .ai ul{margin:0 0 10px 18px}
+    .ai li{margin-bottom:5px}
+    .ai b{font-weight:800}
+    .chat{display:flex;flex-direction:column;gap:12px}
+    .msg{max-width:82%;padding:11px 14px;border-radius:14px;font-size:14px;line-height:1.55;white-space:pre-wrap}
+    .msg--me{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:5px}
+    .msg--ai{align-self:flex-start;background:var(--mist);border:1px solid var(--line);border-bottom-left-radius:5px}
+    .askbar{display:flex;gap:9px;margin-top:14px}
+    .askbar input{flex:1;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:11px;padding:11px 14px;background:var(--paper)}
+    .hints{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+    .hint{font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);background:var(--mist);border:1px solid transparent;
+      border-radius:999px;padding:6px 12px;cursor:pointer;transition:.16s var(--ease)}
+    .hint:hover{border-color:var(--line);color:var(--text)}
     .notice{background:#fdf3e2;border:1px solid #f2ddb4;color:#7a5300;border-radius:var(--radius-sm);
       padding:11px 14px;font-size:13px;margin-bottom:16px}
     .gate{max-width:380px;margin:15vh auto;background:var(--paper);border:1px solid var(--line);
@@ -208,6 +225,7 @@
     <button class="tab" data-tab="direct">Директ</button>
     <button class="tab" data-tab="seo">SEO</button>
     <button class="tab" data-tab="leads">Заявки</button>
+    <button class="tab" data-tab="ai">ИИ-аналитик</button>
   </div></nav>
 
   <div class="wrap">
@@ -232,6 +250,7 @@
     <section id="tab-direct" hidden></section>
     <section id="tab-seo" hidden></section>
     <section id="tab-leads" hidden></section>
+    <section id="tab-ai" hidden></section>
   </div>
 </div>
 
@@ -240,7 +259,7 @@
 (function () {
   'use strict';
   var API = '/analytics.php', KEY = 'sfera_analytics_key';
-  var key = null, D = null, tab = 'overview';
+  var key = null, D = null, tab = 'overview', aiAvailable = false;
   var state = { days: 7, from: null, to: null, cmp: true, off: {}, sort: {}, limit: {} };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -638,8 +657,106 @@
     return out;
   }
 
+  /* ── вкладка «ИИ-аналитик» ────────────────────────────────────── */
+  var AI = { text: null, made: null, err: null, busy: false, chat: [], asking: false };
+
+  // Модель отвечает markdown-подобным текстом: заголовки, списки, **жирный**.
+  // Полноценный парсер тут не нужен — достаточно этих трёх правил.
+  function aiHtml(t) {
+    var lines = String(t).split(/\n/), out = [], list = false;
+    lines.forEach(function (ln) {
+      ln = ln.trim();
+      var bold = function (x) { return esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); };
+      if (!ln) { if (list) { out.push('</ul>'); list = false; } return; }
+      if (/^#{1,4}\s+/.test(ln)) { if (list) { out.push('</ul>'); list = false; } out.push('<h3>' + bold(ln.replace(/^#{1,4}\s+/, '')) + '</h3>'); return; }
+      if (/^\d+[).]\s+\*{0,2}[А-ЯA-Z]/.test(ln) && ln.length < 80 && !/[.!?]$/.test(ln)) {
+        if (list) { out.push('</ul>'); list = false; }
+        out.push('<h3>' + bold(ln) + '</h3>'); return;
+      }
+      if (/^[-—•*]\s+/.test(ln)) {
+        if (!list) { out.push('<ul>'); list = true; }
+        out.push('<li>' + bold(ln.replace(/^[-—•*]\s+/, '')) + '</li>'); return;
+      }
+      if (list) { out.push('</ul>'); list = false; }
+      out.push('<p>' + bold(ln) + '</p>');
+    });
+    if (list) out.push('</ul>');
+    return out.join('');
+  }
+
+  function viewAi() {
+    if (D.ai === false) {
+      return '<div class="card"><div class="card__hd"><h2>ИИ-аналитик не подключён</h2></div>'
+        + '<p class="card__sub">Разбор и ответы на вопросы работают через YandexGPT. Ключ живёт только на сервере.</p>'
+        + '<div class="ai"><p>Чтобы включить, добавьте в <b>lead.config.php</b> (файл вне корня сайта, там же где почта и токен Telegram):</p>'
+        + '<ul><li><b>yagpt_key</b> — API-ключ сервисного аккаунта Яндекс Облака (роль <b>ai.languageModels.user</b>). Именно API-ключ, не IAM-токен: тот живёт 12 часов.</li>'
+        + '<li><b>yagpt_folder</b> — идентификатор каталога, вида b1g…</li></ul>'
+        + '<p>После этого обновите страницу — вкладка заработает сама.</p></div></div>';
+    }
+    var out = '<div class="card"><div class="card__hd"><h2>Разбор за период</h2>'
+      + '<div class="card__tools">'
+      + (AI.made ? '<span class="muted" style="font-size:12.5px">обновлён ' + esc(new Date(AI.made).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + '</span>' : '')
+      + '<button class="btn" id="aiRefresh"' + (AI.busy ? ' disabled' : '') + '>'
+      + (AI.busy ? '<span class="load"></span> Думает' : 'Пересобрать') + '</button></div></div>'
+      + '<p class="card__sub">Модель видит только цифры за выбранный период и предыдущий — те же, что в таблицах выше.</p>';
+
+    if (AI.busy && !AI.text) out += '<p class="empty"><span class="load"></span> Разбираем цифры, это занимает несколько секунд…</p>';
+    else if (AI.err) out += '<div class="notice">Не получилось получить разбор: ' + esc(AI.err) + '</div>';
+    else if (AI.text) out += '<div class="ai">' + aiHtml(AI.text) + '</div>';
+    else out += '<p class="empty">Разбор ещё не запрашивался.</p>';
+    out += '</div>';
+
+    out += '<div class="card"><div class="card__hd"><h2>Спросить по цифрам</h2></div>'
+      + '<p class="card__sub">Вопрос уходит вместе с данными за выбранный период. Ответ — только по ним.</p>';
+    if (AI.chat.length) {
+      out += '<div class="chat">' + AI.chat.map(function (m) {
+        return '<div class="msg msg--' + (m.role === 'user' ? 'me' : 'ai') + '">'
+             + (m.role === 'user' ? esc(m.text) : aiHtml(m.text)) + '</div>';
+      }).join('') + (AI.asking ? '<div class="msg msg--ai"><span class="load"></span> Думает…</div>' : '') + '</div>';
+    }
+    out += '<div class="askbar"><input id="aiQ" placeholder="Например: почему выросла цена заявки?" '
+      + (AI.asking ? 'disabled' : '') + ' /><button class="btn btn--primary" id="aiSend"'
+      + (AI.asking ? ' disabled' : '') + '>Спросить</button></div>'
+      + '<div class="hints">'
+      + ['Какая кампания хуже всех и почему?', 'На какие фразы уходит бюджет впустую?',
+         'Что изменилось к прошлому периоду?', 'Где просела конверсия?', 'Что делать на следующей неделе?']
+          .map(function (h) { return '<button class="hint" data-hint="' + esc(h) + '">' + esc(h) + '</button>'; }).join('')
+      + '</div></div>';
+    return out;
+  }
+
+  function aiLoad(force) {
+    if (AI.busy) return;
+    AI.busy = true; AI.err = null;
+    render();
+    post({ action: 'insight', from: state.from, to: state.to, force: force ? 1 : 0 }, function (d) {
+      AI.busy = false; AI.text = d.text; AI.made = d.made;
+      render();
+    }, function (d) {
+      AI.busy = false; AI.err = (d && d.error) || 'сервер не ответил';
+      render();
+    });
+  }
+
+  function aiAsk(q) {
+    if (AI.asking || !q) return;
+    AI.chat.push({ role: 'user', text: q });
+    AI.asking = true;
+    render();
+    post({ action: 'ask', q: q, from: state.from, to: state.to,
+           history: AI.chat.slice(0, -1).slice(-6) }, function (d) {
+      AI.asking = false;
+      AI.chat.push({ role: 'assistant', text: d.text });
+      render();
+    }, function (d) {
+      AI.asking = false;
+      AI.chat.push({ role: 'assistant', text: 'Не получилось ответить: ' + ((d && d.error) || 'сервер не ответил') + '.' });
+      render();
+    });
+  }
+
   /* ── отрисовка ────────────────────────────────────────────────── */
-  var VIEWS = { overview: viewOverview, direct: viewDirect, seo: viewSeo, leads: viewLeads };
+  var VIEWS = { overview: viewOverview, direct: viewDirect, seo: viewSeo, leads: viewLeads, ai: viewAi };
 
   function render() {
     if (!D) return;
@@ -657,7 +774,7 @@
     }
     $('notices').innerHTML = nt;
 
-    ['overview', 'direct', 'seo', 'leads'].forEach(function (t) {
+    ['overview', 'direct', 'seo', 'leads', 'ai'].forEach(function (t) {
       var el = $('tab-' + t);
       el.hidden = t !== tab;
       if (t === tab) el.innerHTML = VIEWS[t]();
@@ -671,6 +788,7 @@
     if (showLoader) $('refresh').innerHTML = '<span class="load"></span> Загрузка';
     post({ action: 'range', from: state.from, to: state.to }, function (d) {
       D = d;
+      D.ai = aiAvailable;
       if (!state.from) { state.from = d.range.from; state.to = d.range.to; }
       $('from').value = d.range.from; $('to').value = d.range.to;
       $('from').min = d.available.from || ''; $('to').max = d.available.to || '';
@@ -699,14 +817,23 @@
       b.classList.toggle('is-on', String(b.dataset.days) === String(days));
     });
     state.limit = {};
+    AI.text = null; AI.made = null; AI.err = null;
     load(true);
   }
 
   /* ── события ──────────────────────────────────────────────────── */
   document.addEventListener('click', function (e) {
-    var el = e.target.closest ? e.target.closest('[data-tab],[data-days],[data-toggle],[data-sort],[data-more]') : null;
+    var el = e.target.closest ? e.target.closest('[data-tab],[data-days],[data-toggle],[data-sort],[data-more],[data-hint],#aiRefresh,#aiSend') : null;
     if (!el) return;
-    if (el.dataset.tab) { tab = el.dataset.tab; render(); return; }
+    if (el.dataset.tab) {
+      tab = el.dataset.tab;
+      render();
+      if (tab === 'ai' && D.ai !== false && !AI.text && !AI.busy) aiLoad(false);
+      return;
+    }
+    if (el.id === 'aiRefresh') { aiLoad(true); return; }
+    if (el.id === 'aiSend') { var f = $('aiQ'); var v = f ? f.value.trim() : ''; if (v) { f.value = ''; aiAsk(v); } return; }
+    if (el.dataset.hint) { aiAsk(el.dataset.hint); return; }
     if (el.dataset.days) { setPreset(el.dataset.days === 'all' ? 'all' : +el.dataset.days); return; }
     if (el.dataset.toggle) { state.off[el.dataset.toggle] = !state.off[el.dataset.toggle]; render(); return; }
     if (el.dataset.more) { var id = el.dataset.more; state.limit[id] = (state.limit[id] || 12) + 20; render(); return; }
@@ -715,6 +842,13 @@
       if (state.sort[tid] === col) state.sort[tid + ':dir'] = state.sort[tid + ':dir'] === 'asc' ? 'desc' : 'asc';
       else { state.sort[tid] = col; state.sort[tid + ':dir'] = 'desc'; }
       render();
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.target && e.target.id === 'aiQ' && e.key === 'Enter') {
+      var v = e.target.value.trim();
+      if (v) { e.target.value = ''; aiAsk(v); }
     }
   });
 
@@ -768,8 +902,9 @@
 
   function enter(k) {
     key = k;
-    post({ action: 'status' }, function () {
+    post({ action: 'status' }, function (st) {
       try { localStorage.setItem(KEY, k); } catch (e) {}
+      aiAvailable = !!st.ai;
       $('gate').hidden = true; $('app').hidden = false;
       setPreset(7);
     }, function (d, code) {
