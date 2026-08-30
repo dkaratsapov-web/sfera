@@ -293,6 +293,9 @@ var points = [
     });
   }
   document.querySelectorAll('input[type="tel"]').forEach(maskPhone);
+  // Формы, которые появляются позже (чат-виджет), берут маску отсюда же —
+  // чтобы правило ввода телефона на сайте было одно на всех.
+  window.sferaMaskPhone = maskPhone;
 
   /* ---------- Отправка заявок ---------- */
   // ВСТАВЬТЕ сюда URL функции приёма заявок после её деплоя (Yandex Cloud Function).

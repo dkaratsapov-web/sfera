@@ -194,12 +194,54 @@
     } catch (e) {}
   }
 
+  /* ---------- телефон: только цифры и формат +7 ---------- */
+  // Основную маску держит main.js — берём её, чтобы правило было одно.
+  // Своя копия нужна на случай, если main.js ещё не догрузился.
+  function maskTel(input) {
+    if (typeof window.sferaMaskPhone === 'function') { window.sferaMaskPhone(input); return; }
+    var prev = '';
+    input.addEventListener('input', function (e) {
+      if (input.setCustomValidity) input.setCustomValidity('');
+      var d = input.value.replace(/\D/g, '');
+      var isDelete = e && typeof e.inputType === 'string' && e.inputType.indexOf('delete') === 0;
+      if (isDelete && d.length === prev.length && d.length > 0) d = d.slice(0, -1);
+      if (d) {
+        if (d[0] === '8') d = '7' + d.slice(1);
+        if (d[0] !== '7') d = '7' + d;
+        d = d.slice(0, 11);
+      }
+      var out = '';
+      if (d.length) {
+        out = '+7';
+        if (d.length > 1) out += ' (' + d.slice(1, 4);
+        if (d.length >= 4) out += ') ' + d.slice(4, 7);
+        if (d.length >= 7) out += '-' + d.slice(7, 9);
+        if (d.length >= 9) out += '-' + d.slice(9, 11);
+      }
+      input.value = out;
+      prev = d;
+    });
+    // Буквы не должны попадать в поле даже до срабатывания маски
+    input.addEventListener('keypress', function (e) {
+      if (e.key && e.key.length === 1 && !/[0-9+]/.test(e.key)) e.preventDefault();
+    });
+    input.addEventListener('paste', function (e) {
+      var t = (e.clipboardData || window.clipboardData);
+      if (!t) return;
+      var v = t.getData('text') || '';
+      if (/[^\d\s()+\-]/.test(v)) e.preventDefault();
+    });
+  }
+
   /* ---------- мини-форма контакта ---------- */
   function form() {
     var f = make('form', 'chat__lead');
     f.appendChild(make('div', 'chat__lead-t', cfg && cfg.contactPrompt ? cfg.contactPrompt : 'Оставьте телефон — перезвоним.'));
     var name = make('input', 'chat__inp'); name.type = 'text'; name.name = 'name'; name.placeholder = 'Имя'; name.autocomplete = 'name';
     var tel = make('input', 'chat__inp'); tel.type = 'tel'; tel.name = 'phone'; tel.placeholder = '+7 (___) ___-__-__'; tel.required = true; tel.autocomplete = 'tel';
+    tel.inputMode = 'tel';
+    tel.maxLength = 18;
+    maskTel(tel);
     var hp = make('input'); hp.type = 'text'; hp.name = 'website'; hp.tabIndex = -1; hp.autocomplete = 'off'; hp.className = 'chat__hp';
     var btn = make('button', 'btn btn--primary chat__send-lead', 'Жду звонка'); btn.type = 'submit';
     var ok = make('label', 'chat__consent');
@@ -210,7 +252,11 @@
     f.appendChild(name); f.appendChild(tel); f.appendChild(hp); f.appendChild(btn); f.appendChild(ok);
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (!tel.value.replace(/\D/g, '') || tel.value.replace(/\D/g, '').length < 10) { tel.focus(); return; }
+      if (tel.value.replace(/\D/g, '').length < 11) {
+        tel.focus();
+        if (tel.setCustomValidity) { tel.setCustomValidity('Введите номер полностью'); tel.reportValidity(); }
+        return;
+      }
       btn.disabled = true; btn.textContent = 'Отправляем…';
       var b = ctx();
       b.action = 'lead'; b.name = name.value; b.phone = tel.value; b.website = hp.value;
