@@ -4,107 +4,262 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Аналитика рекламы — СФЕРА</title>
+  <title>Аналитика — СФЕРА</title>
   <link rel="icon" type="image/png" href="/favicon.png?v=3" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
     :root{
-      --ink:#15171f;--muted:#5c6374;--line:#e3e6ef;--mist:#f4f5f9;--paper:#fff;
-      --indigo:#2b36ff;--indigo2:#5b6cff;--orange:#ff5a1f;--green:#0f9d58;--red:#c02626;
+      --ink:#0a0b12;--text:#15171f;--muted:#5c6374;--muted-2:#838a9d;
+      --line:#e3e6ef;--mist:#f4f5f9;--mist-2:#eceef5;--paper:#fff;
+      --orange:#ff5a1f;--orange-d:#e8480f;--indigo:#2b36ff;--indigo-2:#5b6cff;
+      --green:#0f9d58;--red:#d92d20;--amber:#d98a00;
+      --radius:16px;--radius-sm:11px;
+      --shadow:0 18px 44px -26px rgba(20,24,60,.30);
+      --shadow-sm:0 6px 18px -10px rgba(20,24,60,.22);
+      --ease:cubic-bezier(.22,.61,.36,1);
       --font:'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
     }
-    body{font-family:var(--font);color:var(--ink);background:var(--mist);line-height:1.5;-webkit-font-smoothing:antialiased}
-    .wrap{max-width:1400px;margin:0 auto;padding:20px 20px 80px}
-    .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-    h1{font-size:23px;font-weight:800;letter-spacing:-.01em}
-    h2{font-size:16px;font-weight:800;margin-bottom:12px}
-    h3{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:10px}
-    .grow{flex:1}
-    .btn{font:inherit;font-size:13.5px;font-weight:700;color:var(--ink);background:var(--paper);
-      border:1px solid var(--line);border-radius:10px;padding:8px 13px;cursor:pointer;text-decoration:none;display:inline-block}
-    .btn:hover{border-color:var(--ink)}
-    .btn--accent{background:var(--ink);color:#fff;border-color:var(--ink)}
-    .btn--accent:hover{background:var(--indigo);border-color:var(--indigo)}
-    .btn[disabled]{opacity:.5;cursor:default}
-    .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:16px}
-    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px;margin-bottom:16px}
-    .kpi{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-    .kpi__l{font-size:12.5px;color:var(--muted)}
-    .kpi__v{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:3px 0 2px}
-    .kpi__d{font-size:12px;font-weight:700}
-    .up{color:var(--green)}.down{color:var(--red)}.flat{color:var(--muted)}
-    table{width:100%;border-collapse:collapse;font-size:13.5px}
-    th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);
-      font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-    td{padding:9px 10px;border-bottom:1px solid #eef0f6;vertical-align:top}
-    td.r,th.r{text-align:right;white-space:nowrap}
-    tbody tr:hover{background:#fafbff}
-    .scroll{overflow-x:auto}
-    .rule{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #eef0f6}
-    .rule:last-child{border-bottom:0}
-    .rule i{flex:none;width:9px;height:9px;border-radius:50%;margin-top:7px}
-    .rule--bad i{background:var(--red)}.rule--warn i{background:var(--orange)}.rule--good i{background:var(--green)}
-    .rule b{display:block;font-size:14px}
-    .rule span{font-size:13px;color:var(--muted)}
-    .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+    body{font-family:var(--font);color:var(--text);background:var(--mist);line-height:1.5;
+      -webkit-font-smoothing:antialiased;padding-bottom:60px}
+    a{color:inherit}
+    .wrap{max-width:1560px;margin:0 auto;padding:0 22px}
+
+    /* ── шапка ───────────────────────────────────────────────────── */
+    .hd{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
+    .hd__in{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:14px 0}
+    .logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:21px;letter-spacing:-.02em;text-decoration:none}
+    .logo svg{flex:0 0 auto}
+    .logo span{color:var(--text)}
+    .logo b{color:var(--muted-2);font-weight:700;font-size:13px;letter-spacing:.02em;padding-left:9px;
+      margin-left:3px;border-left:1px solid var(--line)}
+    .hd__sp{flex:1}
+    .btn{font:inherit;font-size:13.5px;font-weight:700;border:1px solid var(--line);background:var(--paper);
+      color:var(--text);border-radius:10px;padding:9px 15px;cursor:pointer;text-decoration:none;
+      display:inline-flex;align-items:center;gap:7px;transition:.16s var(--ease);white-space:nowrap}
+    .btn:hover{border-color:#c9cfe2;box-shadow:var(--shadow-sm)}
+    .btn--primary{background:var(--orange);border-color:var(--orange);color:#fff}
+    .btn--primary:hover{background:var(--orange-d);border-color:var(--orange-d)}
+    .btn--ghost{background:transparent;border-color:transparent;color:var(--muted)}
+    .btn--ghost:hover{background:var(--mist);border-color:transparent;box-shadow:none}
+    .btn[disabled]{opacity:.55;cursor:default;box-shadow:none}
+
+    /* ── вкладки ─────────────────────────────────────────────────── */
+    .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);background:var(--paper);
+      position:sticky;top:63px;z-index:39;overflow-x:auto;scrollbar-width:none}
+    .tabs::-webkit-scrollbar{display:none}
+    .tabs__in{display:flex;gap:2px;max-width:1560px;margin:0 auto;padding:0 22px;width:100%}
+    .tab{font:inherit;font-size:14px;font-weight:700;color:var(--muted);background:none;border:0;
+      padding:13px 15px 12px;cursor:pointer;border-bottom:2.5px solid transparent;white-space:nowrap;
+      transition:.16s var(--ease)}
+    .tab:hover{color:var(--text)}
+    .tab.is-on{color:var(--text);border-bottom-color:var(--orange)}
+    .tab i{font-style:normal;font-weight:700;font-size:11.5px;color:var(--muted-2);margin-left:6px}
+
+    /* ── панель фильтров ─────────────────────────────────────────── */
+    .filters{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+      padding:14px 16px;margin:18px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:var(--shadow-sm)}
+    .chips{display:flex;gap:6px;flex-wrap:wrap}
+    .chip{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--paper);
+      color:var(--muted);border-radius:999px;padding:7px 13px;cursor:pointer;transition:.16s var(--ease)}
+    .chip:hover{border-color:#c9cfe2;color:var(--text)}
+    .chip.is-on{background:var(--ink);border-color:var(--ink);color:#fff}
+    .dates{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
+    .dates input{font:inherit;font-size:13px;font-weight:700;color:var(--text);border:1px solid var(--line);
+      border-radius:9px;padding:7px 10px;background:var(--paper)}
+    .switch{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;user-select:none}
+    .switch input{position:absolute;opacity:0;pointer-events:none}
+    .switch i{width:36px;height:20px;border-radius:999px;background:var(--mist-2);position:relative;transition:.18s var(--ease);flex:0 0 auto}
+    .switch i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;
+      background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.18s var(--ease)}
+    .switch input:checked + i{background:var(--orange)}
+    .switch input:checked + i::after{left:18px}
+    .filters__note{font-size:12.5px;color:var(--muted-2);margin-left:auto}
+
+    /* ── карточки метрик ─────────────────────────────────────────── */
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+    @media (max-width:1180px){.kpis{grid-template-columns:repeat(3,1fr)}}
+    @media (max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}}
+    .kpi{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px 14px;
+      box-shadow:var(--shadow-sm);position:relative;overflow:hidden}
+    .kpi::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--accent,transparent)}
+    .kpi__t{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.02em;margin-bottom:6px;
+      display:flex;align-items:center;gap:5px}
+    .kpi__v{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+    .kpi__d{font-size:12.5px;font-weight:700;margin-top:5px;display:flex;align-items:center;gap:5px}
+    .up{color:var(--green)}.down{color:var(--red)}.flat{color:var(--muted-2)}
+    .kpi__sub{font-size:12px;color:var(--muted-2);margin-top:4px}
+
+    /* ── блоки ───────────────────────────────────────────────────── */
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+      padding:18px 20px 20px;margin-bottom:18px;box-shadow:var(--shadow-sm)}
+    .card__hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+    .card h2{font-size:16.5px;font-weight:800;letter-spacing:-.01em}
+    .card__sub{font-size:13px;color:var(--muted);margin-top:-8px;margin-bottom:14px}
+    .card__tools{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .search{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:9px;padding:7px 11px;
+      background:var(--paper);color:var(--text);width:200px}
+    .search::placeholder{color:var(--muted-2)}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+
+    /* ── график ──────────────────────────────────────────────────── */
+    .chart{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .chart svg{display:block;width:100%;min-width:560px;height:auto}
+    .card,.kpi,.filters{max-width:100%;min-width:0}
+    .legend{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+    .legend button{font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);background:var(--mist);
+      border:1px solid transparent;border-radius:999px;padding:5px 11px;cursor:pointer;display:inline-flex;
+      align-items:center;gap:6px;transition:.16s var(--ease)}
+    .legend button i{width:9px;height:9px;border-radius:3px;display:inline-block}
+    .legend button.is-off{opacity:.42}
+    .legend button:hover{border-color:var(--line)}
+
+    /* ── таблицы ─────────────────────────────────────────────────── */
+    .tw{overflow-x:auto;margin:0 -20px;padding:0 20px}
+    table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
+    th{text-align:right;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+      color:var(--muted-2);padding:0 10px 9px;white-space:nowrap;cursor:pointer;user-select:none}
+    th:first-child{text-align:left;padding-left:0}
+    th:last-child{padding-right:0}
+    th:hover{color:var(--text)}
+    th.is-sort{color:var(--orange)}
+    th span{font-size:9px;margin-left:3px}
+    td{text-align:right;padding:11px 10px;border-top:1px solid var(--line);white-space:nowrap}
+    td:first-child{text-align:left;padding-left:0;white-space:normal;font-weight:700;max-width:420px}
+    td:last-child{padding-right:0}
+    tbody tr:hover{background:var(--mist)}
+    .num{font-variant-numeric:tabular-nums}
     .muted{color:var(--muted)}
-    .chart{margin-bottom:6px}
-    .chart svg{width:100%;height:auto;display:block;overflow:visible}
-    .legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-top:4px}
-    .legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
-    .gate{max-width:460px;margin:80px auto;text-align:center}
-    .gate input{width:100%;font:inherit;padding:11px 14px;border:1px solid var(--line);border-radius:10px;margin:14px 0}
-    .note{font-size:12.5px;color:var(--muted);margin-top:10px}
-    .err{color:var(--red);font-size:13px;margin-top:10px}
-    @media(max-width:640px){.wrap{padding:14px 12px 60px}h1{font-size:19px}}
+    .pill{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;
+      background:var(--mist-2);color:var(--muted)}
+    .pill--bad{background:#fdecea;color:var(--red)}
+    .pill--good{background:#e7f6ee;color:var(--green)}
+    .pill--warn{background:#fdf3e2;color:var(--amber)}
+    .axis-note{font-size:11.5px;color:var(--muted-2);text-align:right;margin-top:2px}
+    .more{margin-top:12px}
+
+    /* ── события ─────────────────────────────────────────────────── */
+    .events{list-style:none}
+    .events li{padding:12px 0;border-top:1px solid var(--line);display:flex;gap:11px;align-items:flex-start}
+    .events li:first-child{border-top:0;padding-top:0}
+    .events b{display:block;font-size:14px;margin-bottom:2px}
+    .events p{font-size:13px;color:var(--muted)}
+    .dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:0 0 auto;background:var(--muted-2)}
+    .dot--bad{background:var(--red)}.dot--good{background:var(--green)}.dot--warn{background:var(--amber)}
+
+    /* ── служебное ───────────────────────────────────────────────── */
+    .empty{padding:26px 0;text-align:center;color:var(--muted-2);font-size:13.5px}
+    .notice{background:#fdf3e2;border:1px solid #f2ddb4;color:#7a5300;border-radius:var(--radius-sm);
+      padding:11px 14px;font-size:13px;margin-bottom:16px}
+    .gate{max-width:380px;margin:15vh auto;background:var(--paper);border:1px solid var(--line);
+      border-radius:var(--radius);padding:26px;box-shadow:var(--shadow);text-align:center}
+    .gate h1{font-size:19px;font-weight:800;margin-bottom:6px}
+    .gate p{font-size:13.5px;color:var(--muted);margin-bottom:16px}
+    .gate input{font:inherit;width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:10px}
+    .gate .err{color:var(--red);font-size:13px;font-weight:700;margin-bottom:10px}
+    .load{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--orange);
+      border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    [hidden]{display:none!important}
+
+    @media (max-width:1100px){.grid2,.grid3{grid-template-columns:1fr}}
+    @media (max-width:720px){
+      .wrap,.tabs__in{padding:0 14px}
+      .kpi__v{font-size:22px}
+      .card{padding:15px 14px 16px}
+      .tw{margin:0 -14px;padding:0 14px}
+      .filters__note{margin-left:0;width:100%}
+      .search{width:100%}
+    }
   </style>
 </head>
 <body>
-<div class="wrap" id="app">
-  <div class="gate card" id="gate" hidden>
-    <h2>Аналитика рекламы</h2>
-    <p class="muted">Введите ключ доступа — тот, что прописан в <code>lead.config.php</code>
-      как <code>analytics_key</code>. Он сохранится в этом браузере.<br>
-      <a href="?demo=1">Посмотреть демо</a></p>
-    <input type="password" id="key" placeholder="Ключ доступа" autocomplete="off" />
-    <button class="btn btn--accent" id="enter">Войти</button>
-    <div class="err" id="gateErr"></div>
-  </div>
 
-  <div id="main" hidden>
-    <div class="top">
-      <h1>Аналитика рекламы</h1>
-      <span class="muted" id="period"></span>
-      <span class="grow"></span>
-      <a class="btn" href="/admin/">CMS</a>
-      <a class="btn" href="/admin/plan/">Календарь</a>
-      <button class="btn" id="refresh">Обновить данные</button>
-      <button class="btn" id="forget">Выйти</button>
+<div id="gate" class="gate" hidden>
+  <h1>Аналитика «Сфера»</h1>
+  <p>Введите ключ доступа — он лежит в <code>lead.config.php</code>, поле <code>analytics_key</code>.</p>
+  <div id="gateErr" class="err" hidden></div>
+  <input type="password" id="gateKey" placeholder="Ключ доступа" autocomplete="current-password" />
+  <button class="btn btn--primary" id="gateGo" style="width:100%;justify-content:center">Войти</button>
+</div>
+
+<div id="app" hidden>
+  <header class="hd"><div class="wrap hd__in">
+    <a class="logo" href="/">
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <circle cx="16" cy="16" r="13" stroke="#ff5a1f" stroke-width="2.6"/>
+        <path d="M9 20c4.5-3 9.5-6 14-8" stroke="#ff5a1f" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+      <span>сфера</span><b>аналитика</b>
+    </a>
+    <div class="hd__sp"></div>
+    <span id="collected" class="filters__note"></span>
+    <a class="btn btn--ghost" href="/admin/">CMS</a>
+    <a class="btn btn--ghost" href="/admin/plan/">Календарь</a>
+    <button class="btn" id="refresh">Обновить данные</button>
+    <button class="btn btn--ghost" id="logout">Выйти</button>
+  </div></header>
+
+  <nav class="tabs"><div class="tabs__in">
+    <button class="tab is-on" data-tab="overview">Обзор</button>
+    <button class="tab" data-tab="direct">Директ</button>
+    <button class="tab" data-tab="seo">SEO</button>
+    <button class="tab" data-tab="leads">Заявки</button>
+  </div></nav>
+
+  <div class="wrap">
+    <div class="filters">
+      <div class="chips" id="presets">
+        <button class="chip" data-days="7">7 дней</button>
+        <button class="chip" data-days="14">14 дней</button>
+        <button class="chip" data-days="30">30 дней</button>
+        <button class="chip" data-days="90">90 дней</button>
+        <button class="chip" data-days="all">Всё время</button>
+      </div>
+      <div class="dates">
+        <input type="date" id="from" /><span>—</span><input type="date" id="to" />
+      </div>
+      <label class="switch"><input type="checkbox" id="cmp" checked /><i></i>Сравнить с предыдущим</label>
+      <span class="filters__note" id="rangeNote"></span>
     </div>
-    <div id="body"></div>
+
+    <div id="notices"></div>
+
+    <section id="tab-overview"></section>
+    <section id="tab-direct" hidden></section>
+    <section id="tab-seo" hidden></section>
+    <section id="tab-leads" hidden></section>
   </div>
 </div>
+
 
 <script>
 (function () {
   'use strict';
-  var API = '/analytics.php';
-  var KEY = 'sfera_analytics_key';
-  var key = null, state = null;
+  var API = '/analytics.php', KEY = 'sfera_analytics_key';
+  var key = null, D = null, tab = 'overview';
+  var state = { days: 7, from: null, to: null, cmp: true, off: {}, sort: {}, limit: {} };
 
   var $ = function (id) { return document.getElementById(id); };
-  var fmt = function (n, d) {
-    if (n === null || n === undefined || isNaN(n)) return '—';
-    return Number(n).toLocaleString('ru-RU', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
-  };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
     return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); };
+  function fmt(n, d) {
+    if (n === null || n === undefined || n === '' || isNaN(n)) return '—';
+    return Number(n).toLocaleString('ru-RU', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  }
+  var money = function (n) { return n === null || n === undefined || isNaN(n) ? '—' : fmt(Math.round(n)) + ' ₽'; };
+  var pct = function (n) { return n === null || n === undefined || isNaN(n) ? '—' : fmt(n, 2) + ' %'; };
+  var iso = function (d) { return d.toISOString().slice(0, 10); };
+  var short = function (s) { return String(s || '').slice(5).replace('-', '.'); };
 
   function post(body, done, fail) {
     var x = new XMLHttpRequest();
     x.open('POST', API, true);
     x.setRequestHeader('Content-Type', 'application/json');
-    x.timeout = 120000;
+    x.timeout = 180000;
     x.onload = function () {
       var d = null;
       try { d = JSON.parse(x.responseText); } catch (e) {}
@@ -114,322 +269,530 @@
     x.send(JSON.stringify(Object.assign({ key: key }, body)));
   }
 
-  /* ── график: несколько линий по дням ─────────────────────────────── */
-  function chart(series, labels) {
-    var W = 900, H = 210, PX = 44, TOP = 18, BOT = 28;
+  /* ── дельта к предыдущему периоду ─────────────────────────────── */
+  // invert=true для метрик, где рост — это плохо (цена заявки, отказы).
+  function delta(now, was, invert) {
+    if (!state.cmp || was === null || was === undefined || now === null || now === undefined) return '';
+    if (!was && !now) return '';
+    if (!was) return '<div class="kpi__d up">↑ новое</div>';
+    var p = Math.round(((now - was) / was) * 100);
+    if (p === 0) return '<div class="kpi__d flat">= без изменений</div>';
+    var good = invert ? p < 0 : p > 0;
+    return '<div class="kpi__d ' + (good ? 'up' : 'down') + '">' + (p > 0 ? '↑ +' : '↓ ') + p + ' % '
+         + '<span class="muted" style="font-weight:600">было ' + fmt(was) + '</span></div>';
+  }
+  function kpi(title, value, now, was, invert, sub, accent) {
+    return '<div class="kpi"' + (accent ? ' style="--accent:' + accent + '"' : '') + '>'
+      + '<div class="kpi__t">' + esc(title) + '</div>'
+      + '<div class="kpi__v">' + value + '</div>'
+      + delta(now, was, invert)
+      + (sub ? '<div class="kpi__sub">' + sub + '</div>' : '') + '</div>';
+  }
+
+  /* ── линейный график ──────────────────────────────────────────── */
+  function chart(id, series, labels) {
+    var vis = series.filter(function (s) { return !state.off[id + ':' + s.k]; });
     var n = labels.length;
-    if (n < 2) return '<p class="muted">Данных пока на один день — график появится со второго.</p>';
-    var all = [];
-    series.forEach(function (s) { all = all.concat(s.values); });
-    var hi = Math.max.apply(null, all.concat([1])), lo = 0;
+    if (!n) return '<p class="empty">За выбранный период данных нет.</p>';
+    if (n < 2) return '<p class="empty">Один день в периоде — график появится при выборе двух и более.</p>';
+    var W = 1000, H = 268, PX = 54, TOP = 26, BOT = 30;
+
+    // Деньги измеряются тысячами, заявки — единицами. На общей оси второй ряд
+    // ложится на ноль, поэтому у денег своя шкала справа.
+    var moneyVals = [], unitVals = [];
+    vis.forEach(function (s) { (s.money ? moneyVals : unitVals).push.apply(s.money ? moneyVals : unitVals, s.v); });
+    var hiM = Math.max.apply(null, moneyVals.concat([0])) || 1;
+    var hiU = Math.max.apply(null, unitVals.concat([0])) || 1;
     var step = (W - PX * 2) / (n - 1);
-    var y = function (v) { return TOP + (1 - (v - lo) / ((hi - lo) || 1)) * (H - TOP - BOT); };
-    var paths = series.map(function (s) {
-      var d = s.values.map(function (v, i) { return (i ? 'L' : 'M') + (PX + i * step).toFixed(1) + ' ' + y(v).toFixed(1); }).join(' ');
-      var dots = s.values.map(function (v, i) {
-        return '<circle cx="' + (PX + i * step).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="3.5" fill="' + s.color + '"/>';
-      }).join('');
-      // подписываем значения: иначе ряд с маленькими числами (заявки) сливается с осью
-      var vals = s.values.map(function (v, i) {
-        var anchor = i === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle');
-        return '<text x="' + (PX + i * step).toFixed(1) + '" y="' + (y(v) - 9).toFixed(1) + '" text-anchor="' + anchor +
-               '" font-size="11" font-weight="700" fill="' + s.color + '">' + fmt(v) + '</text>';
-      }).join('');
-      return '<path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="2.5" stroke-linejoin="round"/>' + dots + vals;
-    }).join('');
-    var axis = labels.map(function (l, i) {
-      var anchor = i === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle');
-      return '<text x="' + (PX + i * step).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + anchor +
-             '" font-size="11" fill="#8f99bd">' + esc(l.slice(5)) + '</text>';
-    }).join('');
-    var legend = series.map(function (s) {
-      return '<span><i style="background:' + s.color + '"></i>' + esc(s.name) + '</span>';
-    }).join('');
-    return '<div class="chart"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img">' + paths + axis + '</svg></div>' +
-           '<div class="legend">' + legend + '</div>';
-  }
+    var y = function (v, isMoney) { return TOP + (1 - v / (isMoney ? hiM : hiU)) * (H - TOP - BOT); };
 
-  function delta(now, was, invert, digits) {
-    if (was === null || was === undefined || now === null || now === undefined) return '';
-    var d = now - was;
-    if (Math.abs(d) < (digits ? 0.05 : 0.5)) return '<span class="flat">без изменений</span>';
-    var good = invert ? d < 0 : d > 0;
-    return '<span class="' + (good ? 'up' : 'down') + '">' + (d > 0 ? '+' : '−') + fmt(Math.abs(d), digits) + '</span>';
-  }
-
-  /* ── отрисовка ───────────────────────────────────────────────────── */
-  function render(d) {
-    var hist = d.history || [];
-    var cur = d.latest || (hist.length ? hist[hist.length - 1] : null);
-    if (!cur) { $('body').innerHTML = '<div class="card"><p class="muted">Данных ещё нет. Нажмите «Обновить данные».</p></div>'; return; }
-    var prev = hist.length > 1 ? hist[hist.length - 2] : null;
-
-    $('period').textContent = cur.from + ' — ' + cur.to;
-
-    var dt = (cur.direct && cur.direct.total) || { cost: 0, clicks: 0, impressions: 0 };
-    var pdt = (prev && prev.direct && prev.direct.total) || null;
-    var leads = (cur.leads && cur.leads.total) || 0;
-    var pleads = prev && prev.leads ? prev.leads.total : null;
-    var cpl = leads ? dt.cost / leads : null;
-    var pcpl = (pdt && pleads) ? pdt.cost / pleads : null;
-    var mt = (cur.metrika && cur.metrika.total) || {};
-    var pmt = (prev && prev.metrika && prev.metrika.total) || {};
-    var ctr = dt.impressions ? 100 * dt.clicks / dt.impressions : null;
-
-    var kpis = [
-      ['Расход', fmt(dt.cost) + ' ₽', delta(dt.cost, pdt && pdt.cost)],
-      ['Клики', fmt(dt.clicks), delta(dt.clicks, pdt && pdt.clicks)],
-      ['CTR', ctr === null ? '—' : fmt(ctr, 2) + ' %', ''],
-      ['Заявки', fmt(leads), delta(leads, pleads)],
-      ['Цена заявки', cpl === null ? '—' : fmt(cpl) + ' ₽', delta(cpl, pcpl, true)],
-      ['Визиты', fmt(mt.visits), delta(mt.visits, pmt.visits)],
-      ['Отказы', mt.bounce == null ? '—' : fmt(mt.bounce, 1) + ' %', delta(mt.bounce, pmt.bounce, true, 1)]
-    ].map(function (k) {
-      return '<div class="kpi"><div class="kpi__l">' + k[0] + '</div><div class="kpi__v">' + k[1] +
-             '</div><div class="kpi__d">' + k[2] + '</div></div>';
-    }).join('');
-
-    var days = (cur.direct && cur.direct.days) || [];
-    var labels = days.map(function (x) { return x.date; });
-    var leadsByDay = {};
-    ((cur.leads && cur.leads.days) || []).forEach(function (x) { leadsByDay[x.date] = x.leads; });
-    var visitsByDay = {};
-    ((cur.metrika && cur.metrika.days) || []).forEach(function (x) { visitsByDay[x.date] = x.visits; });
-
-    var charts = labels.length ? chart([
-      { name: 'Клики', color: '#2b36ff', values: days.map(function (x) { return x.clicks; }) },
-      { name: 'Визиты', color: '#5b6cff', values: labels.map(function (l) { return visitsByDay[l] || 0; }) },
-      { name: 'Заявки', color: '#ff5a1f', values: labels.map(function (l) { return leadsByDay[l] || 0; }) }
-    ], labels) : '<p class="muted">Директ не отдал данных за период.</p>';
-
-    var camps = ((cur.direct && cur.direct.campaigns) || []).slice().sort(function (a, b) { return b.cost - a.cost; });
-    var campRows = camps.length ? camps.map(function (c) {
-      return '<tr><td>' + esc(c.campaign) + '</td><td class="r">' + fmt(c.impressions) + '</td><td class="r">' +
-        fmt(c.clicks) + '</td><td class="r">' + (c.ctr == null ? '—' : fmt(c.ctr, 2) + ' %') + '</td><td class="r">' +
-        fmt(c.cost) + ' ₽</td><td class="r">' + fmt(c.leads) + '</td><td class="r">' +
-        (c.cpl == null ? '—' : fmt(c.cpl) + ' ₽') + '</td></tr>';
-    }).join('') : '<tr><td colspan="7" class="muted">нет данных</td></tr>';
-
-    var rules = (cur.rules || []).map(function (r) {
-      return '<div class="rule rule--' + r.level + '"><i></i><div><b>' + esc(r.title) + '</b><span>' + esc(r.text) + '</span></div></div>';
-    }).join('') || '<p class="muted">Ничего необычного за период.</p>';
-
-    var sources = ((cur.metrika && cur.metrika.sources) || []).map(function (s) {
-      return '<tr><td>' + esc(s.source) + '</td><td class="r">' + fmt(s.visits) + '</td><td class="r">' + fmt(s.bounce, 1) + ' %</td></tr>';
-    }).join('') || '<tr><td colspan="3" class="muted">нет данных</td></tr>';
-
-    var pages = ((cur.metrika && cur.metrika.pages) || []).slice(0, 12).map(function (p) {
-      return '<tr><td>' + esc(p.page) + '</td><td class="r">' + fmt(p.views) + '</td><td class="r">' + fmt(p.users) + '</td></tr>';
-    }).join('') || '<tr><td colspan="3" class="muted">нет данных</td></tr>';
-
-    var forms = Object.keys((cur.leads && cur.leads.forms) || {}).sort(function (a, b) {
-      return cur.leads.forms[b] - cur.leads.forms[a];
-    }).map(function (f) {
-      return '<tr><td>' + esc(f) + '</td><td class="r">' + fmt(cur.leads.forms[f]) + '</td></tr>';
-    }).join('') || '<tr><td colspan="2" class="muted">заявок за период нет</td></tr>';
-
-    // Поиск: данные Вебмастера
-    var se = cur.search || null, pse = (prev && prev.search) || null;
-    var searchBlock = '';
-    if (se) {
-      var st = se.total || {}, pst = (pse && pse.total) || {};
-      var sm = se.summary || {}, psm = (pse && pse.summary) || {};
-      var sKpi = [
-        ['ИКС', fmt(sm.sqi), delta(sm.sqi, psm.sqi)],
-        ['Страниц в поиске', fmt(sm.searchable), delta(sm.searchable, psm.searchable)],
-        ['Исключено', fmt(sm.excluded), delta(sm.excluded, psm.excluded, true)],
-        ['Показы в поиске', fmt(st.shows), delta(st.shows, pst.shows)],
-        ['Клики из поиска', fmt(st.clicks), delta(st.clicks, pst.clicks)],
-        ['Средняя позиция', st.pos == null ? '—' : fmt(st.pos, 1), delta(st.pos, pst.pos, true, 1)]
-      ].map(function (k) {
-        return '<div class="kpi"><div class="kpi__l">' + k[0] + '</div><div class="kpi__v">' + k[1] +
-               '</div><div class="kpi__d">' + k[2] + '</div></div>';
-      }).join('');
-
-      var sDays = (se.days || []).filter(function (d) { return d.shows != null; });
-      var sChart = sDays.length > 1 ? chart([
-        { name: 'Показы в поиске', color: '#2b36ff', values: sDays.map(function (d) { return d.shows || 0; }) },
-        { name: 'Клики из поиска', color: '#ff5a1f', values: sDays.map(function (d) { return d.clicks || 0; }) }
-      ], sDays.map(function (d) { return d.date; })) : '';
-
-      var qRows = (se.queries || []).slice(0, 15).map(function (q) {
-        return '<tr><td>' + esc(q.query) + '</td><td class="r">' + fmt(q.shows) + '</td><td class="r">' +
-          fmt(q.clicks) + '</td><td class="r">' + (q.ctr == null ? '—' : fmt(q.ctr, 2) + ' %') +
-          '</td><td class="r">' + (q.pos == null ? '—' : fmt(q.pos, 1)) + '</td></tr>';
-      }).join('') || '<tr><td colspan="5" class="muted">нет данных</td></tr>';
-
-      var probs = (se.problems || []).length
-        ? '<p class="muted" style="margin-top:10px">Диагностика Вебмастера: ' +
-          esc(se.problems.map(function (p) { return p.type; }).join(', ')) + '</p>' : '';
-
-      searchBlock =
-        '<div class="card"><h2>Поиск: Яндекс.Вебмастер</h2>' +
-        '<div class="cards" style="margin-bottom:14px">' + sKpi + '</div>' + sChart + probs + '</div>' +
-        '<div class="card"><h2>Запросы из Вебмастера</h2><div class="scroll"><table><thead><tr><th>Запрос</th>' +
-        '<th class="r">Показы</th><th class="r">Клики</th><th class="r">CTR</th><th class="r">Ср. позиция</th>' +
-        '</tr></thead><tbody>' + qRows + '</tbody></table></div></div>';
+    var grid = '';
+    for (var g = 0; g <= 4; g++) {
+      var gy = TOP + (g / 4) * (H - TOP - BOT), k = 1 - g / 4;
+      grid += '<line x1="' + PX + '" y1="' + gy.toFixed(1) + '" x2="' + (W - PX) + '" y2="' + gy.toFixed(1)
+            + '" stroke="#eceef5" stroke-width="1"/>';
+      if (unitVals.length) grid += '<text x="' + (PX - 9) + '" y="' + (gy + 4).toFixed(1)
+            + '" text-anchor="end" font-size="10.5" fill="#a3aabf">' + fmt(Math.round(hiU * k)) + '</text>';
+      if (moneyVals.length) grid += '<text x="' + (W - PX + 9) + '" y="' + (gy + 4).toFixed(1)
+            + '" text-anchor="start" font-size="10.5" fill="#ffb08c">' + fmt(Math.round(hiM * k)) + '</text>';
     }
 
-    var errors = (cur.errors || []).length
-      ? '<div class="card"><h2>Что не собралось</h2><p class="muted">' + esc(cur.errors.join(' · ')) + '</p></div>' : '';
+    var body = vis.map(function (s) {
+      var d = s.v.map(function (v, i) { return (i ? 'L' : 'M') + (PX + i * step).toFixed(1) + ' ' + y(v, s.money).toFixed(1); }).join(' ');
+      var area = s.fill ? '<path d="' + d + ' L ' + (PX + (n - 1) * step).toFixed(1) + ' ' + (H - BOT) + ' L ' + PX + ' ' + (H - BOT)
+        + ' Z" fill="' + s.c + '" opacity=".07"/>' : '';
+      var dots = s.v.map(function (v, i) {
+        return '<circle cx="' + (PX + i * step).toFixed(1) + '" cy="' + y(v, s.money).toFixed(1) + '" r="3.2" fill="'
+             + s.c + '"><title>' + esc(labels[i]) + ' · ' + esc(s.n) + ': ' + fmt(v) + '</title></circle>';
+      }).join('');
+      return area + '<path d="' + d + '" fill="none" stroke="' + s.c + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"'
+           + (s.money ? ' stroke-dasharray="0"' : '') + '/>' + dots;
+    }).join('');
 
-    $('body').innerHTML =
-      '<div class="cards">' + kpis + '</div>' +
-      '<div class="card"><h2>По дням</h2>' + charts + '</div>' +
-      '<div class="card"><h2>Что случилось</h2>' + rules + '</div>' +
-      '<div class="card"><h2>Кампании</h2><div class="scroll"><table><thead><tr><th>Кампания</th>' +
-        '<th class="r">Показы</th><th class="r">Клики</th><th class="r">CTR</th><th class="r">Расход</th>' +
-        '<th class="r">Заявки</th><th class="r">Цена заявки</th></tr></thead><tbody>' + campRows + '</tbody></table></div></div>' +
-      '<div class="two">' +
-        '<div class="card"><h2>Источники визитов</h2><table><thead><tr><th>Источник</th><th class="r">Визиты</th><th class="r">Отказы</th></tr></thead><tbody>' + sources + '</tbody></table></div>' +
-        '<div class="card"><h2>Заявки по формам</h2><table><thead><tr><th>Форма</th><th class="r">Заявок</th></tr></thead><tbody>' + forms + '</tbody></table></div>' +
-      '</div>' +
-      searchBlock +
-      '<div class="card"><h2>Популярные страницы</h2><table><thead><tr><th>Страница</th><th class="r">Просмотры</th><th class="r">Посетители</th></tr></thead><tbody>' + pages + '</tbody></table></div>' +
-      errors;
+    var stepLab = Math.ceil(n / 12);
+    var axis = labels.map(function (l, i) {
+      if (i % stepLab && i !== n - 1) return '';
+      var a = i === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle');
+      return '<text x="' + (PX + i * step).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + a
+           + '" font-size="10.5" fill="#a3aabf">' + esc(short(l)) + '</text>';
+    }).join('');
+    var legend = series.map(function (s) {
+      var offCls = state.off[id + ':' + s.k] ? ' is-off' : '';
+      var tot = s.v.reduce(function (a, b) { return a + b; }, 0);
+      return '<button class="' + offCls.trim() + '" data-toggle="' + id + ':' + s.k + '"><i style="background:' + s.c + '"></i>'
+           + esc(s.n) + ' <b style="color:#838a9d;font-weight:700">' + (s.money ? money(tot) : fmt(tot)) + '</b></button>';
+    }).join('');
+    var note = (moneyVals.length && unitVals.length)
+      ? '<div class="axis-note">слева — количество, справа — рубли</div>' : '';
+    return '<div class="chart"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">'
+         + grid + body + axis + '</svg></div>' + note + '<div class="legend">' + legend + '</div>';
   }
 
-  /* ── загрузка ────────────────────────────────────────────────────── */
-  function load(afterCollect) {
-    post({ action: 'data' }, function (d) {
-      state = d; render(d);
-      // Если данные старше 12 часов — обновляем сами, чтобы не зависеть от
-      // того, отработало расписание или нет. Один раз за заход.
-      if (afterCollect) return;
-      var cur = d.latest || (d.history && d.history.length ? d.history[d.history.length - 1] : null);
-      var stale = !cur || !cur.collected || (Date.now() - new Date(cur.collected).getTime()) > 12 * 3600 * 1000;
-      if (stale) {
-        var note = document.createElement('div');
-        note.className = 'card';
-        note.style.cssText = 'background:#f4f5f9';
-        note.textContent = 'Данные устарели — собираю свежие…';
-        $('main').insertBefore(note, $('body'));
-        post({ action: 'collect', days: 7 }, function () { note.remove(); load(true); },
-             function () { note.textContent = 'Свежие данные собрать не удалось — показаны последние сохранённые.'; });
+  /* ── таблица с сортировкой, поиском и «показать ещё» ──────────── */
+  function table(id, rows, cols, opts) {
+    opts = opts || {};
+    var q = (opts.q || '').toLowerCase().trim();
+    var data = rows.slice();
+    if (q) data = data.filter(function (r) { return String(r[cols[0].k] || '').toLowerCase().indexOf(q) >= 0; });
+    var sk = state.sort[id] || opts.sort || cols[1].k, sd = state.sort[id + ':dir'] || 'desc';
+    data.sort(function (a, b) {
+      var x = a[sk], y = b[sk];
+      if (typeof x === 'string' || typeof y === 'string') {
+        x = String(x || ''); y = String(y || '');
+        return sd === 'asc' ? x.localeCompare(y, 'ru') : y.localeCompare(x, 'ru');
       }
-    }, function () { $('body').innerHTML = '<div class="card"><p class="err">Не удалось получить данные.</p></div>'; });
-  }
-
-  function start() {
-    $('gate').hidden = true;
-    $('main').hidden = false;
-    load();
-  }
-
-  $('enter').addEventListener('click', function () {
-    key = $('key').value.trim();
-    if (!key) return;
-    post({ action: 'status' }, function () {
-      try { localStorage.setItem(KEY, key); } catch (e) {}
-      start();
-    }, function (d, code) {
-      $('gateErr').textContent = code === 403 ? 'Ключ не подошёл.' : 'Сервер не ответил.';
+      x = x === null || x === undefined ? -1 : x; y = y === null || y === undefined ? -1 : y;
+      return sd === 'asc' ? x - y : y - x;
     });
-  });
-  $('key').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('enter').click(); });
+    if (!data.length) return '<p class="empty">' + (opts.empty || 'Нет данных за период.') + '</p>';
+    var lim = state.limit[id] || opts.limit || 12;
+    var shown = data.slice(0, lim);
+    var max = {};
+    cols.forEach(function (c) { if (c.bar) max[c.k] = Math.max.apply(null, data.map(function (r) { return +r[c.k] || 0; }).concat([1])); });
+    var head = cols.map(function (c) {
+      var on = c.k === sk ? ' is-sort' : '';
+      return '<th class="' + on.trim() + '" data-sort="' + id + '|' + c.k + '">' + esc(c.t)
+           + (c.k === sk ? '<span>' + (sd === 'asc' ? '▲' : '▼') + '</span>' : '') + '</th>';
+    }).join('');
+    var body = shown.map(function (r) {
+      return '<tr>' + cols.map(function (c) {
+        var v = r[c.k], html;
+        if (c.f) html = c.f(v, r);
+        else if (c.money) html = money(v);
+        else if (c.pct) html = pct(v);
+        else html = fmt(v);
+        var bg = '';
+        if (c.bar) {
+          var w = Math.max(2, Math.round(100 * (+v || 0) / max[c.k]));
+          bg = ' style="background:linear-gradient(to right, rgba(91,108,255,.13) ' + w + '%, transparent ' + w + '%)"';
+        }
+        return '<td class="num"' + bg + '>' + html + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    var more = data.length > lim
+      ? '<button class="btn more" data-more="' + id + '">Показать ещё ' + Math.min(20, data.length - lim) + ' из ' + data.length + '</button>' : '';
+    return '<div class="tw"><table><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>' + more;
+  }
 
-  $('forget').addEventListener('click', function () {
-    try { localStorage.removeItem(KEY); } catch (e) {}
-    location.reload();
+  var name = function (v) { return '<span title="' + esc(v) + '">' + esc(v) + '</span>'; };
+  var cplCell = function (v, r) {
+    if (!r.leads) return r.cost > 0 ? '<span class="pill pill--bad">нет заявок</span>' : '—';
+    return money(v);
+  };
+
+
+  /* ── вкладка «Обзор» ──────────────────────────────────────────── */
+  function viewOverview() {
+    var r = D.range, p = D.prev, t = r.total, pt = p.total;
+    var out = '<div class="kpis">'
+      + kpi('Расход', money(t.cost), t.cost, pt.cost, true, null, '#ff5a1f')
+      + kpi('Заявки', fmt(t.leads), t.leads, pt.leads, false, null, '#0f9d58')
+      + kpi('Цена заявки', money(t.cpl), t.cpl, pt.cpl, true, null, '#d92d20')
+      + kpi('Визиты', fmt(t.visits), t.visits, pt.visits, false, null, '#2b36ff')
+      + kpi('Клики (Директ)', fmt(t.clicks), t.clicks, pt.clicks, false, 'CTR ' + pct(t.ctr))
+      + kpi('Показы в поиске', fmt(t.shows), t.shows, pt.shows, false, t.pos ? 'позиция ' + fmt(t.pos, 1) : null)
+      + kpi('Конверсия сайта', pct(t.cr), t.cr, pt.cr, false, 'заявки к визитам')
+      + kpi('Отказы', pct(t.bounce), t.bounce, pt.bounce, true)
+      + '</div>';
+
+    var labels = r.days.map(function (d) { return d.date; });
+    out += '<div class="card"><div class="card__hd"><h2>Динамика по дням</h2></div>'
+      + chart('ov', [
+        { k: 'cost', n: 'Расход', c: '#ff5a1f', money: true, v: r.days.map(function (d) { return d.cost; }), fill: true },
+        { k: 'clicks', n: 'Клики', c: '#2b36ff', v: r.days.map(function (d) { return d.clicks; }) },
+        { k: 'visits', n: 'Визиты', c: '#5b6cff', v: r.days.map(function (d) { return d.visits; }) },
+        { k: 'leads', n: 'Заявки', c: '#0f9d58', v: r.days.map(function (d) { return d.leads; }) },
+        { k: 'shows', n: 'Показы в поиске', c: '#d98a00', v: r.days.map(function (d) { return d.shows; }) }
+      ], labels) + '</div>';
+
+    if (D.rules && D.rules.length) {
+      out += '<div class="card"><div class="card__hd"><h2>Что бросается в глаза</h2>'
+        + '<span class="card__tools muted" style="font-size:12.5px">по последнему сбору</span></div><ul class="events">'
+        + D.rules.map(function (x) {
+            var lvl = x.level === 'bad' ? 'bad' : (x.level === 'good' ? 'good' : 'warn');
+            return '<li><span class="dot dot--' + lvl + '"></span><div><b>' + esc(x.title) + '</b><p>' + esc(x.text) + '</p></div></li>';
+          }).join('') + '</ul></div>';
+    }
+
+    out += '<div class="grid2">'
+      + '<div class="card"><div class="card__hd"><h2>Куда уходит бюджет</h2></div>'
+      + table('ovCamp', r.campaigns, [
+          { t: 'Кампания', k: 'campaign', f: name },
+          { t: 'Расход', k: 'cost', money: true, bar: true },
+          { t: 'Клики', k: 'clicks' },
+          { t: 'Заявки', k: 'leads' },
+          { t: 'Цена заявки', k: 'cpl', f: cplCell }
+        ], { sort: 'cost', limit: 8, empty: 'Директ за период не отработал.' }) + '</div>'
+      + '<div class="card"><div class="card__hd"><h2>Откуда приходят</h2></div>'
+      + table('ovSrc', r.sources, [
+          { t: 'Источник', k: 'source', f: name },
+          { t: 'Визиты', k: 'visits', bar: true },
+          { t: 'Отказы', k: 'bounce', pct: true }
+        ], { sort: 'visits', limit: 8, empty: 'Метрика за период данных не дала.' }) + '</div>'
+      + '</div>';
+    return out;
+  }
+
+  /* ── вкладка «Директ» ─────────────────────────────────────────── */
+  function viewDirect() {
+    var r = D.range, p = D.prev, t = r.total, pt = p.total;
+    if (!t.impressions && !t.clicks && !t.cost) {
+      return '<div class="card"><p class="empty">За выбранный период Директ не отдал данных.<br>'
+        + 'Проверьте период или запустите обновление — кампании могли не откручиваться.</p></div>';
+    }
+    var out = '<div class="kpis">'
+      + kpi('Расход', money(t.cost), t.cost, pt.cost, true, null, '#ff5a1f')
+      + kpi('Показы', fmt(t.impressions), t.impressions, pt.impressions, false)
+      + kpi('Клики', fmt(t.clicks), t.clicks, pt.clicks, false)
+      + kpi('CTR', pct(t.ctr), t.ctr, pt.ctr, false)
+      + kpi('Цена клика', money(t.cpc), t.cpc, pt.cpc, true)
+      + kpi('Заявки', fmt(t.leads), t.leads, pt.leads, false, null, '#0f9d58')
+      + kpi('Цена заявки', money(t.cpl), t.cpl, pt.cpl, true, null, '#d92d20')
+      + '</div>';
+
+    var labels = r.days.map(function (d) { return d.date; });
+    out += '<div class="card"><div class="card__hd"><h2>Расход, клики и заявки по дням</h2></div>'
+      + chart('dr', [
+        { k: 'cost', n: 'Расход', c: '#ff5a1f', money: true, v: r.days.map(function (d) { return d.cost; }), fill: true },
+        { k: 'imp', n: 'Показы', c: '#a3aabf', v: r.days.map(function (d) { return d.impressions; }) },
+        { k: 'clicks', n: 'Клики', c: '#2b36ff', v: r.days.map(function (d) { return d.clicks; }) },
+        { k: 'leads', n: 'Заявки', c: '#0f9d58', v: r.days.map(function (d) { return d.leads; }) }
+      ], labels) + '</div>';
+
+    out += '<div class="card"><div class="card__hd"><h2>Кампании</h2>'
+      + '<div class="card__tools"><input class="search" data-q="drCamp" placeholder="Поиск по названию" value="'
+      + esc(state.q && state.q.drCamp || '') + '" /></div></div>'
+      + table('drCamp', r.campaigns, [
+          { t: 'Кампания', k: 'campaign', f: name },
+          { t: 'Показы', k: 'impressions' },
+          { t: 'Клики', k: 'clicks' },
+          { t: 'CTR', k: 'ctr', pct: true },
+          { t: 'Расход', k: 'cost', money: true, bar: true },
+          { t: 'Цена клика', k: 'cpc', money: true },
+          { t: 'Заявки', k: 'leads' },
+          { t: 'Цена заявки', k: 'cpl', f: cplCell }
+        ], { q: state.q && state.q.drCamp, sort: 'cost', limit: 15 }) + '</div>';
+
+    out += '<div class="card"><div class="card__hd"><h2>Группы объявлений</h2>'
+      + '<div class="card__tools"><input class="search" data-q="drGrp" placeholder="Поиск по группе" value="'
+      + esc(state.q && state.q.drGrp || '') + '" /></div></div>'
+      + table('drGrp', r.groups, [
+          { t: 'Кампания / группа', k: 'group', f: name },
+          { t: 'Показы', k: 'impressions' },
+          { t: 'Клики', k: 'clicks' },
+          { t: 'CTR', k: 'ctr', pct: true },
+          { t: 'Расход', k: 'cost', money: true, bar: true },
+          { t: 'Цена клика', k: 'cpc', money: true }
+        ], { q: state.q && state.q.drGrp, sort: 'cost', limit: 12, empty: 'Срез по группам появится после следующего сбора.' }) + '</div>';
+
+    out += '<div class="card"><div class="card__hd"><h2>Ключевые фразы</h2>'
+      + '<div class="card__tools"><input class="search" data-q="drPhr" placeholder="Поиск по фразе" value="'
+      + esc(state.q && state.q.drPhr || '') + '" /></div></div>'
+      + '<p class="card__sub">Сортировка по расходу: сверху то, что съедает бюджет. Фразы без кликов при заметном расходе — первые кандидаты в минус-слова.</p>'
+      + table('drPhr', r.phrases, [
+          { t: 'Фраза — кампания', k: 'phrase', f: name },
+          { t: 'Показы', k: 'impressions' },
+          { t: 'Клики', k: 'clicks' },
+          { t: 'CTR', k: 'ctr', pct: true },
+          { t: 'Расход', k: 'cost', money: true, bar: true },
+          { t: 'Цена клика', k: 'cpc', money: true }
+        ], { q: state.q && state.q.drPhr, sort: 'cost', limit: 15, empty: 'Срез по фразам появится после следующего сбора.' }) + '</div>';
+    return out;
+  }
+
+  /* ── вкладка «SEO» ────────────────────────────────────────────── */
+  function viewSeo() {
+    var r = D.range, p = D.prev, t = r.total, pt = p.total, seo = D.seo || {};
+    var sum = seo.summary || {};
+    var out = '<div class="kpis">'
+      + kpi('Показы в поиске', fmt(t.shows), t.shows, pt.shows, false, null, '#d98a00')
+      + kpi('Клики из поиска', fmt(t.search_clicks), t.search_clicks, pt.search_clicks, false, null, '#2b36ff')
+      + kpi('CTR в поиске', pct(t.shows ? Math.round(10000 * t.search_clicks / t.shows) / 100 : null),
+            t.shows ? 100 * t.search_clicks / t.shows : null,
+            pt.shows ? 100 * pt.search_clicks / pt.shows : null, false)
+      + kpi('Средняя позиция', t.pos ? fmt(t.pos, 1) : '—', t.pos, pt.pos, true)
+      + kpi('Страниц в поиске', fmt(sum.searchable), null, null, false, sum.excluded ? 'исключено ' + fmt(sum.excluded) : null)
+      + kpi('ИКС', fmt(sum.sqi), null, null, false)
+      + '</div>';
+
+    if (!t.shows && !t.search_clicks) {
+      out += '<div class="notice">Вебмастер отдаёт данные с задержкой в два-три дня, поэтому свежие дни почти всегда пустые. '
+           + 'Для оценки берите период, заканчивающийся хотя бы позавчера.</div>';
+    }
+
+    var labels = r.days.map(function (d) { return d.date; });
+    out += '<div class="card"><div class="card__hd"><h2>Показы в поиске по дням</h2></div>'
+      + chart('seo', [
+        { k: 'shows', n: 'Показы', c: '#d98a00', v: r.days.map(function (d) { return d.shows; }), fill: true },
+        { k: 'visits', n: 'Визиты сайта', c: '#5b6cff', v: r.days.map(function (d) { return d.visits; }) },
+        { k: 'leads', n: 'Заявки', c: '#0f9d58', v: r.days.map(function (d) { return d.leads; }) }
+      ], labels) + '</div>';
+
+    var per = seo.period ? ' за ' + esc(seo.period.from) + ' — ' + esc(seo.period.to) : '';
+    var qs = (seo.queries || []).map(function (q) {
+      return { query: q.query || q.name || '', shows: q.shows || 0, clicks: q.clicks || 0, pos: q.pos === undefined ? null : q.pos };
+    });
+    out += '<div class="card"><div class="card__hd"><h2>Поисковые запросы</h2>'
+      + '<div class="card__tools"><input class="search" data-q="seoQ" placeholder="Поиск по запросу" value="'
+      + esc(state.q && state.q.seoQ || '') + '" /></div></div>'
+      + '<p class="card__sub">Вебмастер отдаёт запросы только суммарно' + per + ' — на выбранный период этот список не пересчитывается.</p>'
+      + table('seoQ', qs, [
+          { t: 'Запрос', k: 'query', f: name },
+          { t: 'Показы', k: 'shows', bar: true },
+          { t: 'Клики', k: 'clicks' },
+          { t: 'Позиция', k: 'pos', f: function (v) { return v === null ? '—' : fmt(v, 1); } }
+        ], { q: state.q && state.q.seoQ, sort: 'shows', limit: 15,
+             empty: 'Запросы придут со следующим сбором — Вебмастер отдаёт их за период сбора.' }) + '</div>';
+
+    out += '<div class="grid2">'
+      + '<div class="card"><div class="card__hd"><h2>Страницы сайта</h2></div>'
+      + '<p class="card__sub">Просмотры по данным Метрики и заявки, оставленные с этих страниц.</p>'
+      + table('seoPg', r.pages, [
+          { t: 'Страница', k: 'page', f: function (v) { return '<a href="' + esc(v) + '" target="_blank" rel="noopener">' + esc(v) + '</a>'; } },
+          { t: 'Просмотры', k: 'views', bar: true },
+          { t: 'Посетители', k: 'users' },
+          { t: 'Заявки', k: 'leads' }
+        ], { sort: 'views', limit: 12 }) + '</div>';
+
+    var probs = (sum.problems && sum.problems.length) ? sum.problems : (seo.problems || []);
+    out += '<div class="card"><div class="card__hd"><h2>Индексация и проблемы</h2></div>'
+      + (probs.length
+          ? '<ul class="events">' + probs.map(function (x) {
+              var sev = String(x.severity || '').toUpperCase();
+              var lvl = sev === 'FATAL' || sev === 'CRITICAL' ? 'bad' : (sev === 'POSSIBLE_PROBLEM' ? 'warn' : 'warn');
+              return '<li><span class="dot dot--' + lvl + '"></span><div><b>' + esc(x.title || x.problem_type || 'Проблема')
+                   + '</b><p>' + esc(x.description || sev) + '</p></div></li>';
+            }).join('') + '</ul>'
+          : '<p class="empty">Вебмастер не сообщает о проблемах сайта.</p>')
+      + '</div></div>';
+    return out;
+  }
+
+  /* ── вкладка «Заявки» ─────────────────────────────────────────── */
+  function viewLeads() {
+    var r = D.range, p = D.prev, t = r.total, pt = p.total;
+    var forms = Object.keys(r.forms || {}).map(function (k) { return { form: k, n: r.forms[k] }; });
+    var pages = Object.keys(r.lead_pages || {}).map(function (k) { return { page: k, n: r.lead_pages[k] }; });
+    var days = r.days.filter(function (d) { return d.leads > 0; });
+
+    var out = '<div class="kpis">'
+      + kpi('Заявки', fmt(t.leads), t.leads, pt.leads, false, null, '#0f9d58')
+      + kpi('Цена заявки', money(t.cpl), t.cpl, pt.cpl, true, 'расход Директа на заявку', '#d92d20')
+      + kpi('Конверсия сайта', pct(t.cr), t.cr, pt.cr, false, 'заявки к визитам')
+      + kpi('Дней с заявками', fmt(days.length) + ' из ' + fmt(r.days.length), null, null, false)
+      + kpi('Форм задействовано', fmt(forms.length), null, null, false)
+      + '</div>';
+
+    var labels = r.days.map(function (d) { return d.date; });
+    out += '<div class="card"><div class="card__hd"><h2>Заявки и трафик по дням</h2></div>'
+      + chart('ld', [
+        { k: 'leads', n: 'Заявки', c: '#0f9d58', v: r.days.map(function (d) { return d.leads; }), fill: true },
+        { k: 'visits', n: 'Визиты', c: '#5b6cff', v: r.days.map(function (d) { return d.visits; }) },
+        { k: 'clicks', n: 'Клики Директа', c: '#2b36ff', v: r.days.map(function (d) { return d.clicks; }) }
+      ], labels) + '</div>';
+
+    out += '<div class="grid2">'
+      + '<div class="card"><div class="card__hd"><h2>Из каких форм</h2>'
+      + '<div class="card__tools"><input class="search" data-q="ldF" placeholder="Поиск по форме" value="'
+      + esc(state.q && state.q.ldF || '') + '" /></div></div>'
+      + table('ldF', forms, [
+          { t: 'Форма', k: 'form', f: name },
+          { t: 'Заявки', k: 'n', bar: true }
+        ], { q: state.q && state.q.ldF, sort: 'n', limit: 14, empty: 'За период заявок не было.' }) + '</div>'
+      + '<div class="card"><div class="card__hd"><h2>С каких страниц</h2></div>'
+      + table('ldP', pages, [
+          { t: 'Страница', k: 'page', f: function (v) { return '<a href="' + esc(v) + '" target="_blank" rel="noopener">' + esc(v) + '</a>'; } },
+          { t: 'Заявки', k: 'n', bar: true }
+        ], { sort: 'n', limit: 14, empty: 'За период заявок не было.' }) + '</div>'
+      + '</div>';
+
+    out += '<div class="card"><div class="card__hd"><h2>Кампании Директа и заявки</h2></div>'
+      + '<p class="card__sub">Заявка привязывается к кампании по метке utm_campaign. Если меток на объявлениях нет, заявки сюда не попадут — их видно только в общей сумме.</p>'
+      + table('ldC', r.campaigns, [
+          { t: 'Кампания', k: 'campaign', f: name },
+          { t: 'Расход', k: 'cost', money: true, bar: true },
+          { t: 'Клики', k: 'clicks' },
+          { t: 'Заявки', k: 'leads' },
+          { t: 'Цена заявки', k: 'cpl', f: cplCell }
+        ], { sort: 'cost', limit: 12, empty: 'Директ за период не отработал.' }) + '</div>';
+    return out;
+  }
+
+  /* ── отрисовка ────────────────────────────────────────────────── */
+  var VIEWS = { overview: viewOverview, direct: viewDirect, seo: viewSeo, leads: viewLeads };
+
+  function render() {
+    if (!D) return;
+    var r = D.range;
+    $('rangeNote').textContent = 'Период: ' + r.from + ' — ' + r.to
+      + (state.cmp ? ' · сравнение с ' + D.prev.from + ' — ' + D.prev.to : '')
+      + ' · в базе ' + D.available.days + ' дн.';
+    if (D.collected) {
+      var c = new Date(D.collected);
+      $('collected').textContent = 'Данные собраны ' + c.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    }
+    var nt = '';
+    if (D.errors && D.errors.length) {
+      nt = '<div class="notice"><b>При последнем сборе не всё получилось:</b> ' + esc(D.errors.join('; ')) + '</div>';
+    }
+    $('notices').innerHTML = nt;
+
+    ['overview', 'direct', 'seo', 'leads'].forEach(function (t) {
+      var el = $('tab-' + t);
+      el.hidden = t !== tab;
+      if (t === tab) el.innerHTML = VIEWS[t]();
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
+      b.classList.toggle('is-on', b.dataset.tab === tab);
+    });
+  }
+
+  function load(showLoader) {
+    if (showLoader) $('refresh').innerHTML = '<span class="load"></span> Загрузка';
+    post({ action: 'range', from: state.from, to: state.to }, function (d) {
+      D = d;
+      if (!state.from) { state.from = d.range.from; state.to = d.range.to; }
+      $('from').value = d.range.from; $('to').value = d.range.to;
+      $('from').min = d.available.from || ''; $('to').max = d.available.to || '';
+      $('refresh').textContent = 'Обновить данные';
+      render();
+    }, function (d, code) {
+      $('refresh').textContent = 'Обновить данные';
+      if (code === 403) { logout('Ключ не подошёл — введите заново.'); return; }
+      $('notices').innerHTML = '<div class="notice">Не удалось получить данные'
+        + (d && d.error ? ': ' + esc(d.error) : '') + '. Попробуйте обновить страницу.</div>';
+    });
+  }
+
+  function setPreset(days) {
+    var last = (D && D.available && D.available.to) ? new Date(D.available.to) : new Date(Date.now() - 864e5);
+    if (days === 'all') {
+      state.from = (D && D.available && D.available.from) || iso(new Date(Date.now() - 90 * 864e5));
+      state.to = iso(last);
+    } else {
+      var to = new Date(last), from = new Date(last);
+      from.setDate(from.getDate() - (days - 1));
+      state.from = iso(from); state.to = iso(to);
+    }
+    state.days = days;
+    Array.prototype.forEach.call(document.querySelectorAll('#presets .chip'), function (b) {
+      b.classList.toggle('is-on', String(b.dataset.days) === String(days));
+    });
+    state.limit = {};
+    load(true);
+  }
+
+  /* ── события ──────────────────────────────────────────────────── */
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-tab],[data-days],[data-toggle],[data-sort],[data-more]') : null;
+    if (!el) return;
+    if (el.dataset.tab) { tab = el.dataset.tab; render(); return; }
+    if (el.dataset.days) { setPreset(el.dataset.days === 'all' ? 'all' : +el.dataset.days); return; }
+    if (el.dataset.toggle) { state.off[el.dataset.toggle] = !state.off[el.dataset.toggle]; render(); return; }
+    if (el.dataset.more) { var id = el.dataset.more; state.limit[id] = (state.limit[id] || 12) + 20; render(); return; }
+    if (el.dataset.sort) {
+      var parts = el.dataset.sort.split('|'), tid = parts[0], col = parts[1];
+      if (state.sort[tid] === col) state.sort[tid + ':dir'] = state.sort[tid + ':dir'] === 'asc' ? 'desc' : 'asc';
+      else { state.sort[tid] = col; state.sort[tid + ':dir'] = 'desc'; }
+      render();
+    }
   });
+
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    if (el.dataset && el.dataset.q) {
+      state.q = state.q || {};
+      state.q[el.dataset.q] = el.value;
+      var pos = el.selectionStart;
+      render();
+      var again = document.querySelector('[data-q="' + el.dataset.q + '"]');
+      if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (x) {} }
+    }
+  });
+
+  $('from').addEventListener('change', function () {
+    state.from = this.value; state.days = null; state.limit = {};
+    Array.prototype.forEach.call(document.querySelectorAll('#presets .chip'), function (b) { b.classList.remove('is-on'); });
+    load(true);
+  });
+  $('to').addEventListener('change', function () {
+    state.to = this.value; state.days = null; state.limit = {};
+    Array.prototype.forEach.call(document.querySelectorAll('#presets .chip'), function (b) { b.classList.remove('is-on'); });
+    load(true);
+  });
+  $('cmp').addEventListener('change', function () { state.cmp = this.checked; render(); });
 
   $('refresh').addEventListener('click', function () {
-    var b = $('refresh');
-    b.disabled = true; b.textContent = 'Собираем…';
-    post({ action: 'collect', days: 7 }, function () {
-      b.disabled = false; b.textContent = 'Обновить данные'; load();
-    }, function () {
-      b.disabled = false; b.textContent = 'Обновить данные';
-      alert('Не удалось собрать данные. Причина — в analytics-errors.log рядом с lead.config.php.');
+    var b = this;
+    b.disabled = true;
+    b.innerHTML = '<span class="load"></span> Собираем';
+    post({ action: 'collect', days: 30 }, function () {
+      b.disabled = false;
+      load(true);
+    }, function (d) {
+      b.disabled = false;
+      b.textContent = 'Обновить данные';
+      $('notices').innerHTML = '<div class="notice">Сбор не прошёл'
+        + (d && d.error ? ': ' + esc(d.error) : '') + '.</div>';
     });
   });
 
-  // Демо: /admin/analytics/?demo=1 — интерфейс на выдуманных данных,
-  // чтобы посмотреть, как всё выглядит, пока не прописаны токены.
-  if (/[?&]demo=1/.test(location.search)) {
-    $('gate').hidden = true;
-    $('main').hidden = false;
-    $('refresh').disabled = true;
-    $('forget').textContent = 'Выйти из демо';
-    $('forget').addEventListener('click', function () { location.href = location.pathname; });
-    var demoNote = document.createElement('div');
-    demoNote.className = 'card';
-    demoNote.style.cssText = 'background:#fff6f2;border-color:#ffd9c9';
-    demoNote.innerHTML = '<b>Демо-режим.</b> Цифры выдуманы — так интерфейс выглядит с данными. ' +
-      'Чтобы увидеть свои, пропишите ключ и токены в lead.config.php (порядок — в docs/analytics.md) ' +
-      'и откройте страницу без <code>?demo=1</code>.';
-    $('main').insertBefore(demoNote, $('body'));
-    render(demoData());
-  } else {
-    try { key = localStorage.getItem(KEY); } catch (e) {}
-    if (key) start(); else $('gate').hidden = false;
+  /* ── вход ─────────────────────────────────────────────────────── */
+  function logout(msg) {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    key = null; D = null;
+    $('app').hidden = true; $('gate').hidden = false;
+    if (msg) { $('gateErr').textContent = msg; $('gateErr').hidden = false; }
   }
+  $('logout').addEventListener('click', function () { logout(''); });
 
-  function demoData() {
-    var days = ['2026-08-17','2026-08-18','2026-08-19','2026-08-20','2026-08-21','2026-08-22','2026-08-23'];
-    var clicks = [18, 24, 21, 29, 33, 26, 19], visits = [22, 30, 27, 36, 41, 31, 24], leads = [0, 1, 0, 2, 1, 1, 0];
-    var mk = function (shift) {
-      return {
-        from: days[0], to: days[6], collected: new Date().toISOString(), errors: [],
-        direct: {
-          total: { impressions: 7860 + shift * 400, clicks: 170 + shift * 12, cost: 21400 + shift * 1800, conversions: 5 },
-          days: days.map(function (d, i) { return { date: d, impressions: 900 + i * 40, clicks: clicks[i] + shift, cost: 2600 + i * 90 }; }),
-          campaigns: [
-            { campaign: 'Поиск · Проектирование по типам', impressions: 2140, clicks: 78, cost: 9800, conversions: 3, leads: 3, cpl: 3267, ctr: 3.64 },
-            { campaign: 'Поиск · РНС по типам', impressions: 1620, clicks: 41, cost: 5200, conversions: 2, leads: 2, cpl: 2600, ctr: 2.53 },
-            { campaign: 'Поиск · РНС по городам', impressions: 980, clicks: 22, cost: 2600, conversions: 0, leads: 0, cpl: null, ctr: 2.24 },
-            { campaign: 'РСЯ · Интересы и ключи', impressions: 3120, clicks: 29, cost: 3800, conversions: 0, leads: 0, cpl: null, ctr: 0.93 }
-          ]
-        },
-        metrika: {
-          total: { visits: 211 + shift * 10, users: 168, bounce: 34.2 },
-          days: days.map(function (d, i) { return { date: d, visits: visits[i], users: visits[i] - 4, bounce: 33 + i, duration: 95 + i * 4 }; }),
-          sources: [
-            { source: 'Переходы по рекламе', visits: 138, bounce: 36.1 },
-            { source: 'Переходы из поисковых систем', visits: 47, bounce: 28.4 },
-            { source: 'Прямые заходы', visits: 19, bounce: 41.0 },
-            { source: 'Внутренние переходы', visits: 7, bounce: 12.0 }
-          ],
-          pages: [
-            { page: '/proektirovanie/sklada/', views: 96, users: 61 },
-            { page: '/', views: 88, users: 70 },
-            { page: '/razreshenie-na-stroitelstvo/sklada/', views: 41, users: 29 },
-            { page: '/voprosy/', views: 33, users: 27 },
-            { page: '/proekty/', views: 24, users: 20 }
-          ]
-        },
-        leads: {
-          total: 5, days: days.map(function (d, i) { return { date: d, leads: leads[i] }; }),
-          forms: { 'Склад · первый экран': 2, 'Заявка после квиза': 1, 'РНС · склад · заявка на расчёт': 1, 'Быстрая заявка (главный экран)': 1 },
-          campaigns: { 'Поиск · Проектирование по типам': 3, 'Поиск · РНС по типам': 2 }
-        },
-        search: {
-          host: 'https://проектирование-под-ключ.рф',
-          summary: { sqi: 140 + shift * 8, searchable: 41 + shift * 3, excluded: 12, problems: { FATAL: 0, CRITICAL: 1, POSSIBLE_PROBLEM: 3 } },
-          total: { shows: 163 + shift * 30, clicks: 6 + shift, ctr: 3.68, pos: 9.4 },
-          days: days.map(function (d, i) { return { date: d, shows: 18 + i * 3, clicks: i % 3 === 0 ? 1 : 0, pos: 10.2 - i * 0.1 }; }),
-          queries: [
-            { query: 'проектирование склада под ключ', shows: 24, clicks: 2, ctr: 8.33, pos: 6.1 },
-            { query: 'разрешение на строительство магазина', shows: 18, clicks: 1, ctr: 5.56, pos: 5.4 },
-            { query: 'что такое рнс в строительстве', shows: 15, clicks: 0, ctr: 0, pos: 11.2 },
-            { query: 'проектная компания тверь', shows: 9, clicks: 1, ctr: 11.1, pos: 4.8 },
-            { query: 'гпзу как получить', shows: 7, clicks: 0, ctr: 0, pos: 12.4 }
-          ],
-          problems: [{ severity: 'CRITICAL', type: 'Отсутствуют цены на страницах услуг' }]
-        },
-        rules: [
-          { level: 'bad', title: 'Кампания без заявок: РСЯ · Интересы и ключи', text: 'Потрачено 3800 ₽, кликов 29, заявок нет.' },
-          { level: 'warn', title: 'Низкий CTR: РСЯ · Интересы и ключи', text: 'CTR 0.93 % — объявления не отвечают запросу.' },
-          { level: 'good', title: 'Заявка подешевела', text: 'Стоимость заявки 4280 ₽ против 5900 ₽ в прошлом периоде.' },
-          { level: 'good', title: 'Заявок больше', text: 'Прирост на 2 по сравнению с прошлым периодом.' }
-        ]
-      };
-    };
-    var prev = mk(-1);
-    prev.from = '2026-08-10'; prev.to = '2026-08-16';
-    prev.leads.total = 3;
-    return { history: [prev, mk(0)], latest: mk(0) };
+  function enter(k) {
+    key = k;
+    post({ action: 'status' }, function () {
+      try { localStorage.setItem(KEY, k); } catch (e) {}
+      $('gate').hidden = true; $('app').hidden = false;
+      setPreset(7);
+    }, function (d, code) {
+      $('gateErr').textContent = code === 403 ? 'Ключ не подошёл.' : 'Сервер не ответил, попробуйте ещё раз.';
+      $('gateErr').hidden = false;
+      $('gateGo').disabled = false;
+      $('gateGo').textContent = 'Войти';
+    });
   }
+  $('gateGo').addEventListener('click', function () {
+    var v = $('gateKey').value.trim();
+    if (!v) return;
+    this.disabled = true; this.innerHTML = '<span class="load"></span> Проверяем';
+    enter(v);
+  });
+  $('gateKey').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('gateGo').click(); });
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  var urlKey = new URLSearchParams(location.search).get('key');
+  if (urlKey) { enter(urlKey); history.replaceState(null, '', location.pathname); }
+  else if (saved) enter(saved);
+  else $('gate').hidden = false;
 })();
 </script>
 </body>
