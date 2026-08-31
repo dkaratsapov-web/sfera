@@ -262,6 +262,7 @@ export default function RnsPage() {
         <a class="geo-city" href="/razreshenie-na-stroitelstvo/v-klinu/">Разрешение на строительство в Клину →</a>
         <a class="geo-city" href="/razreshenie-na-stroitelstvo/v-solnechnogorske/">Разрешение на строительство в Солнечногорске →</a>
         <a class="geo-city" href="/razreshenie-na-stroitelstvo/v-chehove/">Разрешение на строительство в Чехове →</a>
+        <a class="geo-city" href="/razreshenie-na-stroitelstvo/v-dmitrove/">Разрешение на строительство в Дмитрове →</a>
       </div>
     </div></section>
 

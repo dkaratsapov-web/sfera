@@ -16,6 +16,7 @@ export default function sitemap() {
     { url: DOMAIN + '/razreshenie-na-stroitelstvo/v-kashine/', lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
     { url: DOMAIN + '/razreshenie-na-stroitelstvo/v-solnechnogorske/', lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
     { url: DOMAIN + '/razreshenie-na-stroitelstvo/v-chehove/', lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
+    { url: DOMAIN + '/razreshenie-na-stroitelstvo/v-dmitrove/', lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
     { url: DOMAIN + '/razreshenie-na-stroitelstvo/sklada/', lastModified: today, changeFrequency: 'monthly', priority: 0.85 },
     { url: DOMAIN + '/razreshenie-na-stroitelstvo/magazina/', lastModified: today, changeFrequency: 'monthly', priority: 0.85 },
     { url: DOMAIN + '/razreshenie-na-stroitelstvo/proizvodstva/', lastModified: today, changeFrequency: 'monthly', priority: 0.85 },
