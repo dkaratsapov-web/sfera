@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { renderHeader, renderFooter, breadcrumbJsonLd, orgJsonLd, TYPES_CONTACT } from '../../lib/getBlocks';
+import { renderQuiz, stripSharedJsonLd } from '../../lib/getQuiz';
 
 const DOMAIN = 'https://проектирование-под-ключ.рф/';
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -20,7 +21,6 @@ const TYPES = [
   { t: 'СТО', href: '/proektirovanie/sto/', img: '/assets/types/sto.webp?v=1', g1: '#e8480f', g2: '#7c4dff', d: 'Станции техобслуживания: расчёт числа постов, подъёмники и канавы, вентиляция с отсосом, очистные сооружения.' },
   { t: 'Административное здание', href: '/proektirovanie/administrativnogo-zdaniya/', img: '/assets/types/admin.webp?v=3', g1: '#2b36ff', g2: '#11163a', d: 'Офисно-административные центры: гибкие планировки, инженерия, входные группы и парковка.' },
   { t: 'Отель', href: '/proektirovanie/otelya/', img: '/assets/types/otel.webp?v=3', g1: '#ff5a1f', g2: '#2b36ff', d: 'Гостиницы и отели: номерной фонд, зоны обслуживания, требования пожарной безопасности и доступности.' },
-  { t: 'Гостиница', href: '/proektirovanie/gostinicy/', img: '/assets/types/gostinica.webp?v=1', g1: '#ff7a18', g2: '#ff5a1f', d: 'Гостиницы, мини-отели и хостелы: номерной фонд под окупаемость, эвакуация спального здания, звукоизоляция.' },
   { t: 'Медцентр', href: '/proektirovanie/medcentra/', img: '/assets/types/medcentr.webp?v=1', g1: '#11c2a7', g2: '#2b36ff', d: 'Клиники и медцентры: планировка под лицензируемые работы, разделение потоков, вентиляция по кабинетам.' },
   { t: 'Спорткомплекс', href: '/proektirovanie/sportkompleksa/', img: '/assets/types/sport.webp?v=1', g1: '#3a47ff', g2: '#11163a', d: 'ФОКи, залы и бассейны: габариты под виды спорта, большие пролёты, раздевалки по пропускной способности.' },
 ];
@@ -94,7 +94,7 @@ export default function DesignHubPage() {
     orgJsonLd() +
     breadcrumbJsonLd([{ name: 'Главная', path: '/' }, { name: 'Проектирование', path: '/proektirovanie/' }]);
 
-  const html = renderHeader(readJSON('header.json')) + main + part('_leadmodal.html') +
+  const html = renderHeader(readJSON('header.json')) + main + stripSharedJsonLd(part('parts/system.html').replace('<!-- QUIZ:AUTO -->', renderQuiz())) +
     renderFooter(readJSON('footer.json')) + '<div class="toast" id="toast"></div>' + jsonld;
   return <div dangerouslySetInnerHTML={{ __html: html }} />;
 }

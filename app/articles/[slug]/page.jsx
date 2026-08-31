@@ -3,6 +3,7 @@ import path from 'path';
 import { marked } from 'marked';
 import { getAllArticles, getArticle, articleCover } from '../../../lib/getArticles';
 import { renderHeader, renderFooter } from '../../../lib/getBlocks';
+import { renderQuiz, stripSharedJsonLd } from '../../../lib/getQuiz';
 
 const DOMAIN = 'https://проектирование-под-ключ.рф/';
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -79,6 +80,6 @@ export default function ArticlePage({ params }) {
     '<p class="article-related__more"><a href="/articles/">Все статьи о проектировании и РНС</a> · <a href="/razreshenie-na-stroitelstvo/">Получение разрешения на строительство под ключ</a></p></div></section>' +
     '</main>';
 
-  const html = renderHeader(readJSON('header.json')) + main + part('_leadmodal.html') + renderFooter(readJSON('footer.json')) + '<div class="toast" id="toast"></div>' + jsonld;
+  const html = renderHeader(readJSON('header.json')) + main + stripSharedJsonLd(part('parts/system.html').replace('<!-- QUIZ:AUTO -->', renderQuiz())) + renderFooter(readJSON('footer.json')) + '<div class="toast" id="toast"></div>' + jsonld;
   return <div dangerouslySetInnerHTML={{ __html: html }} />;
 }

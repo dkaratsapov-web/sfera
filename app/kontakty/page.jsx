@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { renderHeader, renderFooter, breadcrumbJsonLd, orgJsonLd, TYPES_CONTACT } from '../../lib/getBlocks';
+import { renderQuiz, stripSharedJsonLd } from '../../lib/getQuiz';
 
 const DOMAIN = 'https://проектирование-под-ключ.рф/';
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -137,7 +138,7 @@ export default function ContactsPage() {
     orgJsonLd() +
     breadcrumbJsonLd([{ name: 'Главная', path: '/' }, { name: 'Контакты', path: '/kontakty/' }]);
 
-  const html = renderHeader(readJSON('header.json')) + main + part('_leadmodal.html') +
+  const html = renderHeader(readJSON('header.json')) + main + stripSharedJsonLd(part('parts/system.html').replace('<!-- QUIZ:AUTO -->', renderQuiz())) +
     renderFooter(readJSON('footer.json')) + '<div class="toast" id="toast"></div>' + jsonld;
   return <div dangerouslySetInnerHTML={{ __html: html }} />;
 }

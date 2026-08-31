@@ -137,15 +137,6 @@
           "href": "/proektirovanie/otelya/"
         },
         {
-          "g1": "#ff7a18",
-          "g2": "#ff5a1f",
-          "img": "/assets/types/gostinica.webp?v=1",
-          "alt": "Гостиница",
-          "title": "Гостиница",
-          "text": "Гостиницы, мини-отели и хостелы: номерной фонд под окупаемость.",
-          "href": "/proektirovanie/gostinicy/"
-        },
-        {
           "g1": "#11c2a7",
           "g2": "#2b36ff",
           "img": "/assets/types/medcentr.webp?v=1",

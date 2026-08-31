@@ -1,10 +1,12 @@
 import fs from 'fs';
 import path from 'path';
 import { renderHeader, renderFooter, TYPES_CONTACT } from '../../lib/getBlocks';
+import { renderQuiz, stripSharedJsonLd } from '../../lib/getQuiz';
 
 const DOMAIN = 'https://проектирование-под-ключ.рф/';
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const readJSON = (n) => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', 'parts', n), 'utf8'));
+const part = (n) => fs.readFileSync(path.join(process.cwd(), 'content', n), 'utf8');
 
 // Кластер услуг-процедур. Пока закрыт от индексации и не входит в sitemap —
 // страницы согласуются с клиентом по прямым ссылкам. Открывается снятием
@@ -114,5 +116,5 @@ export default function ServicesHubPage() {
       ]
     }) + '</script>';
 
-  return <div dangerouslySetInnerHTML={{ __html: header + main + footer + '<div class="toast" id="toast"></div>' + jsonld }} />;
+  return <div dangerouslySetInnerHTML={{ __html: header + main + stripSharedJsonLd(part('parts/system.html').replace('<!-- QUIZ:AUTO -->', renderQuiz())) + footer + '<div class="toast" id="toast"></div>' + jsonld }} />;
 }

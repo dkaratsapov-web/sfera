@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { renderHeader, renderFooter, breadcrumbJsonLd, orgJsonLd } from '../../lib/getBlocks';
+import { renderQuiz, stripSharedJsonLd } from '../../lib/getQuiz';
 import { renderCasesHTML, getAllCases } from '../../lib/getCases';
 
 const DOMAIN = 'https://проектирование-под-ключ.рф/';
@@ -73,7 +74,7 @@ export default function ProjectsPage() {
     orgJsonLd() +
     breadcrumbJsonLd([{ name: 'Главная', path: '/' }, { name: 'Реализованные проекты', path: '/proekty/' }]);
 
-  const html = renderHeader(readJSON('header.json')) + main + part('_leadmodal.html') +
+  const html = renderHeader(readJSON('header.json')) + main + stripSharedJsonLd(part('parts/system.html').replace('<!-- QUIZ:AUTO -->', renderQuiz())) +
     renderFooter(readJSON('footer.json')) + '<div class="toast" id="toast"></div>' + jsonld;
   return <div dangerouslySetInnerHTML={{ __html: html }} />;
 }
