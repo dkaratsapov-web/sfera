@@ -470,6 +470,44 @@ var points = [
     });
   });
 
+  /* ---------- Этапы работы: заполнение линии по мере прокрутки ---------- */
+  (function () {
+    var flow = document.querySelector('[data-flow]');
+    if (!flow) return;
+    var steps = Array.prototype.slice.call(flow.querySelectorAll('.flow__step'));
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      flow.style.setProperty('--p', 1);
+      steps.forEach(function (st) { st.classList.add('is-on'); });
+      return;
+    }
+    var ticking = false, last = -1;
+    function update() {
+      ticking = false;
+      var r = flow.getBoundingClientRect();
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      // 0 — блок только показался снизу, 1 — ушёл выше середины экрана
+      var p = (vh * 0.82 - r.top) / (vh * 0.45 + r.height * 0.25);
+      p = p < 0 ? 0 : p > 1 ? 1 : p;
+      if (Math.abs(p - last) < 0.004) return;
+      last = p;
+      flow.style.setProperty('--p', p.toFixed(3));
+      var n = steps.length || 1;
+      steps.forEach(function (st, i) {
+        // узел стоит в середине своей колонки: (i + 0.5) / n
+        st.classList.toggle('is-on', p >= (i + 0.5) / n - 0.02);
+      });
+    }
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+  })();
+
   /* ---------- Reveal + counters via IntersectionObserver ---------- */
   var counted = new WeakSet();
   if ('IntersectionObserver' in window) {

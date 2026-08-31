@@ -715,6 +715,116 @@ body.modal-open { overflow: hidden; }
 .stage h3 { font-family: var(--display); font-size: 18.5px; font-weight: 600; color: var(--ink); margin-bottom: 10px; }
 .stage p { color: var(--muted); font-size: 14px; }
 
+/* ---- Этапы работы: горизонтальный таймлайн с прогрессом по скроллу ---- */
+.flow {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--steps, 4), 1fr);
+  gap: 0 18px;
+  padding: 4px 0;
+}
+/* Рельс проходит ровно по центру: строки над и под узлом равны (1fr) */
+.flow__rail {
+  /* Рельс идёт от центра первого узла до центра последнего, а не по всей ширине */
+  position: absolute; left: calc(50% / var(--steps, 4)); right: calc(50% / var(--steps, 4)); top: 50%;
+  height: 2px; transform: translateY(-50%);
+  background: linear-gradient(90deg, rgba(43,54,255,.10), rgba(43,54,255,.16), rgba(43,54,255,.10));
+  border-radius: 2px; overflow: hidden;
+}
+.flow__rail-fill {
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, var(--indigo), #5b64ff 60%, var(--orange));
+  /* обрезаем, а не сжимаем: градиент не «съезжает» в оранжевый на середине пути */
+  clip-path: inset(0 calc((1 - var(--p, 0)) * 100%) 0 0);
+  transition: clip-path .45s var(--ease);
+}
+.flow__step {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  min-height: 300px;
+  position: relative;
+}
+.flow__step--up   .flow__card { grid-row: 1; align-self: end;   margin-bottom: 22px; }
+.flow__step--down .flow__card { grid-row: 3; align-self: start; margin-top: 22px; }
+.flow__card {
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow-sm); padding: 20px 22px; position: relative;
+  transition: transform .45s var(--ease), box-shadow .45s var(--ease), border-color .45s;
+}
+/* «Усик» от карточки к узлу — короткая вертикальная линия */
+.flow__card::after {
+  content: ''; position: absolute; left: 50%; width: 2px; height: 22px;
+  background: var(--line); transform: translateX(-50%); transition: background .45s;
+}
+.flow__step--up   .flow__card::after { top: 100%; }
+.flow__step--down .flow__card::after { bottom: 100%; }
+.flow__card h3 { font-family: var(--display); font-size: 17.5px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+.flow__card p { color: var(--muted); font-size: 14px; }
+
+.flow__node { grid-row: 2; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.flow__ico {
+  width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center;
+  background: #fff; border: 1px solid var(--line); color: #aab0c2;
+  box-shadow: 0 2px 10px rgba(16, 22, 58, .05);
+  transition: background .45s var(--ease), color .45s, border-color .45s, transform .45s var(--ease), box-shadow .45s;
+}
+.flow__ico svg { width: 26px; height: 26px; }
+.flow__num {
+  font-family: var(--display); font-size: 12px; font-weight: 700; letter-spacing: .04em;
+  color: #aab0c2; background: #fff; border: 1px solid var(--line);
+  border-radius: 8px; padding: 4px 7px; transition: color .45s, border-color .45s, background .45s;
+}
+
+/* Пройденный узел: заливка фирменным цветом */
+.flow__step.is-on .flow__ico {
+  background: var(--indigo); border-color: var(--indigo); color: #fff;
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 10px 24px rgba(43, 54, 255, .28);
+}
+.flow__step.is-on .flow__num { color: var(--indigo); border-color: rgba(43,54,255,.28); background: rgba(43,54,255,.06); }
+.flow__step.is-on .flow__card { border-color: rgba(43,54,255,.22); box-shadow: 0 14px 34px rgba(16, 22, 58, .08); }
+.flow__step.is-on .flow__card::after { background: rgba(43,54,255,.35); }
+/* Последний этап — оранжевый акцент: объект сдан */
+.flow__step:last-child.is-on .flow__ico { background: var(--orange); border-color: var(--orange); box-shadow: 0 10px 24px rgba(255, 90, 31, .28); }
+.flow__step:last-child.is-on .flow__num { color: var(--orange); border-color: rgba(255,90,31,.3); background: rgba(255,90,31,.07); }
+
+/* Карточки таймлайна не участвуют в каскадном появлении .stage */
+.flow__card { opacity: 1; }
+
+@media (max-width: 1024px) and (min-width: 861px) {
+  .flow__card { padding: 18px; }
+  .flow__card h3 { font-size: 16.5px; }
+  .flow__step { min-height: 280px; }
+}
+
+/* На узком экране лента разворачивается вертикально: рельс уходит влево,
+   карточки идут в столбик — горизонтальный скролл не нужен. */
+@media (max-width: 860px) {
+  .flow { grid-template-columns: 1fr; gap: 0; padding-left: 4px; }
+  .flow__rail {
+    left: 31px; right: auto; top: 26px; bottom: 26px;
+    width: 2px; height: auto; transform: none;
+    background: linear-gradient(180deg, rgba(43,54,255,.10), rgba(43,54,255,.16), rgba(43,54,255,.10));
+  }
+  .flow__rail-fill {
+    background: linear-gradient(180deg, var(--indigo), #5b64ff 60%, var(--orange));
+    clip-path: inset(0 0 calc((1 - var(--p, 0)) * 100%) 0);
+  }
+  .flow__step {
+    grid-template-rows: auto; grid-template-columns: 54px 1fr;
+    gap: 0 16px; min-height: 0; padding-bottom: 18px;
+  }
+  .flow__step:last-child { padding-bottom: 0; }
+  .flow__step--up .flow__card,
+  .flow__step--down .flow__card { grid-row: 1; grid-column: 2; align-self: start; margin: 0; }
+  .flow__card::after { display: none; }
+  .flow__node { grid-row: 1; grid-column: 1; flex-direction: column; gap: 6px; align-self: start; }
+  .flow__ico { width: 46px; height: 46px; border-radius: 13px; }
+  .flow__ico svg { width: 23px; height: 23px; }
+  .flow__num { font-size: 11px; padding: 2px 6px; }
+  .flow__step.is-on .flow__ico { transform: none; }
+}
+
 /* ============ TEAM ============ */
 .team { display: block; }
 .team__photo { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
