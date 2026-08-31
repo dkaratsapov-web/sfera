@@ -12,12 +12,17 @@ const readJSON = (n) => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'con
 const TYPES = [
   { t: 'Магазин', href: '/proektirovanie/magazina/', img: '/assets/types/magazin.webp?v=3', g1: '#3a47ff', g2: '#7c4dff', d: 'Торговые здания и павильоны: планировка зала, зона разгрузки, витрины, пожарные и санитарные требования.' },
   { t: 'Склад и логистика', href: '/proektirovanie/sklada/', img: '/assets/types/sklad.webp?v=3', g1: '#ff7a18', g2: '#ff5a1f', d: 'Складские и логистические комплексы: стеллажное хранение, пожаротушение, доки и подъездные пути.' },
+  { t: 'Ангар', href: '/proektirovanie/angara/', img: '/assets/types/angar.webp?v=1', g1: '#5b6cff', g2: '#2b36ff', d: 'Быстровозводимые здания под хранение техники, зерна и материалов: каркас или арка, снеговые нагрузки, фундаменты.' },
   { t: 'Производство', href: '/proektirovanie/proizvodstva/', img: '/assets/types/proizvodstvo.webp?v=3', g1: '#11c2a7', g2: '#2b36ff', d: 'Производственные здания: технологический раздел, нагрузки от оборудования, санитарно-защитная зона.' },
   { t: 'Цех', href: '/proektirovanie/ceha/', img: '/assets/types/ceh.webp?v=1', g1: '#ff5a1f', g2: '#e8480f', d: 'Производственные цеха под конкретный процесс: планировка оборудования, высота под кран, вентиляция и категорирование.' },
   { t: 'Завод', href: '/proektirovanie/zavoda/', img: '/assets/types/zavod.webp?v=1', g1: '#11c2a7', g2: '#11163a', d: 'Промышленные площадки целиком: генплан, корпуса и склады, инженерная инфраструктура, СЗЗ и очередность строительства.' },
   { t: 'Автосервис', href: '/proektirovanie/avtoservisa/', img: '/assets/types/avtoservis.webp?v=3', g1: '#e8480f', g2: '#7c4dff', d: 'Автосервисы, автосалоны и объекты дорожного сервиса: посты, подъёмники, очистные сооружения.' },
+  { t: 'СТО', href: '/proektirovanie/sto/', img: '/assets/types/sto.webp?v=1', g1: '#e8480f', g2: '#7c4dff', d: 'Станции техобслуживания: расчёт числа постов, подъёмники и канавы, вентиляция с отсосом, очистные сооружения.' },
   { t: 'Административное здание', href: '/proektirovanie/administrativnogo-zdaniya/', img: '/assets/types/admin.webp?v=3', g1: '#2b36ff', g2: '#11163a', d: 'Офисно-административные центры: гибкие планировки, инженерия, входные группы и парковка.' },
-  { t: 'Отель', href: '/proektirovanie/otelya/', img: '/assets/types/otel.webp?v=3', g1: '#ff5a1f', g2: '#2b36ff', d: 'Гостиницы и отели: номерной фонд, зоны обслуживания, требования пожарной безопасности и доступности.' }
+  { t: 'Отель', href: '/proektirovanie/otelya/', img: '/assets/types/otel.webp?v=3', g1: '#ff5a1f', g2: '#2b36ff', d: 'Гостиницы и отели: номерной фонд, зоны обслуживания, требования пожарной безопасности и доступности.' },
+  { t: 'Гостиница', href: '/proektirovanie/gostinicy/', img: '/assets/types/gostinica.webp?v=1', g1: '#ff7a18', g2: '#ff5a1f', d: 'Гостиницы, мини-отели и хостелы: номерной фонд под окупаемость, эвакуация спального здания, звукоизоляция.' },
+  { t: 'Медцентр', href: '/proektirovanie/medcentra/', img: '/assets/types/medcentr.webp?v=1', g1: '#11c2a7', g2: '#2b36ff', d: 'Клиники и медцентры: планировка под лицензируемые работы, разделение потоков, вентиляция по кабинетам.' },
+  { t: 'Спорткомплекс', href: '/proektirovanie/sportkompleksa/', img: '/assets/types/sport.webp?v=1', g1: '#3a47ff', g2: '#11163a', d: 'ФОКи, залы и бассейны: габариты под виды спорта, большие пролёты, раздевалки по пропускной способности.' },
 ];
 
 export const metadata = {

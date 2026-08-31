@@ -34,6 +34,11 @@ export default function sitemap() {
     { url: DOMAIN + '/proektirovanie/otelya/', lastModified: today, changeFrequency: 'monthly', priority: 0.8 },
     { url: DOMAIN + '/proektirovanie/ceha/', lastModified: today, changeFrequency: 'monthly', priority: 0.8 },
     { url: DOMAIN + '/proektirovanie/zavoda/', lastModified: today, changeFrequency: 'monthly', priority: 0.8 },
+    { url: DOMAIN + '/proektirovanie/angara/', lastModified: today, changeFrequency: 'monthly', priority: 0.8 },
+    { url: DOMAIN + '/proektirovanie/sto/', lastModified: today, changeFrequency: 'monthly', priority: 0.8 },
+    { url: DOMAIN + '/proektirovanie/gostinicy/', lastModified: today, changeFrequency: 'monthly', priority: 0.8 },
+    { url: DOMAIN + '/proektirovanie/medcentra/', lastModified: today, changeFrequency: 'monthly', priority: 0.8 },
+    { url: DOMAIN + '/proektirovanie/sportkompleksa/', lastModified: today, changeFrequency: 'monthly', priority: 0.8 },
     { url: DOMAIN + '/politika-konfidencialnosti/', lastModified: today, changeFrequency: 'yearly', priority: 0.2 },
     { url: DOMAIN + '/soglasie-na-obrabotku-personalnyh-dannyh/', lastModified: today, changeFrequency: 'yearly', priority: 0.2 },
     // Опорные статьи (первые по порядку) получают больший приоритет

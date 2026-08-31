@@ -65,6 +65,15 @@
           "href": "/proektirovanie/sklada/"
         },
         {
+          "g1": "#5b6cff",
+          "g2": "#2b36ff",
+          "img": "/assets/types/angar.webp?v=1",
+          "alt": "Ангар",
+          "title": "Ангар",
+          "text": "Быстровозводимые здания под хранение техники, зерна и материалов.",
+          "href": "/proektirovanie/angara/"
+        },
+        {
           "g1": "#11c2a7",
           "g2": "#2b36ff",
           "img": "/assets/types/proizvodstvo.webp?v=3",
@@ -101,6 +110,15 @@
           "href": "/proektirovanie/avtoservisa/"
         },
         {
+          "g1": "#e8480f",
+          "g2": "#7c4dff",
+          "img": "/assets/types/sto.webp?v=1",
+          "alt": "СТО",
+          "title": "СТО",
+          "text": "Станции техобслуживания: посты, подъёмники, вентиляция и очистные.",
+          "href": "/proektirovanie/sto/"
+        },
+        {
           "g1": "#2b36ff",
           "g2": "#11163a",
           "img": "/assets/types/admin.webp?v=3",
@@ -117,6 +135,33 @@
           "title": "Отель",
           "text": "Гостиницы и отели — комфортные и стильные пространства для гостей.",
           "href": "/proektirovanie/otelya/"
+        },
+        {
+          "g1": "#ff7a18",
+          "g2": "#ff5a1f",
+          "img": "/assets/types/gostinica.webp?v=1",
+          "alt": "Гостиница",
+          "title": "Гостиница",
+          "text": "Гостиницы, мини-отели и хостелы: номерной фонд под окупаемость.",
+          "href": "/proektirovanie/gostinicy/"
+        },
+        {
+          "g1": "#11c2a7",
+          "g2": "#2b36ff",
+          "img": "/assets/types/medcentr.webp?v=1",
+          "alt": "Медцентр",
+          "title": "Медцентр",
+          "text": "Клиники и медцентры: планировка под лицензируемые виды работ.",
+          "href": "/proektirovanie/medcentra/"
+        },
+        {
+          "g1": "#3a47ff",
+          "g2": "#11163a",
+          "img": "/assets/types/sport.webp?v=1",
+          "alt": "Спорткомплекс",
+          "title": "Спорткомплекс",
+          "text": "ФОКи, залы и бассейны: габариты под виды спорта, большие пролёты.",
+          "href": "/proektirovanie/sportkompleksa/"
         }
       ],
       "cta_text": "Если вашего типа объектов нет в этом списке — **уточните у специалиста!**",
