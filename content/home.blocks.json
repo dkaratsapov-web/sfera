@@ -74,6 +74,24 @@
           "href": "/proektirovanie/proizvodstva/"
         },
         {
+          "g1": "#ff5a1f",
+          "g2": "#e8480f",
+          "img": "/assets/types/ceh.webp?v=1",
+          "alt": "Цех",
+          "title": "Цех",
+          "text": "Производственные цеха под конкретную технологию: планировка, кран, вентиляция.",
+          "href": "/proektirovanie/ceha/"
+        },
+        {
+          "g1": "#11c2a7",
+          "g2": "#11163a",
+          "img": "/assets/types/zavod.webp?v=1",
+          "alt": "Завод",
+          "title": "Завод",
+          "text": "Промышленные площадки целиком: генплан, корпуса, сети и очередность стройки.",
+          "href": "/proektirovanie/zavoda/"
+        },
+        {
           "g1": "#e8480f",
           "g2": "#7c4dff",
           "img": "/assets/types/avtoservis.webp?v=3",
