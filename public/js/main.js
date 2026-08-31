@@ -481,6 +481,16 @@ var points = [
       steps.forEach(function (st) { st.classList.add('is-on'); });
       return;
     }
+    // В вертикальном режиме рельс должен кончаться на центре последнего узла,
+    // а не тянуться под последнюю карточку — считаем края по факту.
+    function railEnds() {
+      var first = steps[0] && steps[0].querySelector('.flow__ico');
+      var lastIco = steps[steps.length - 1] && steps[steps.length - 1].querySelector('.flow__ico');
+      if (!first || !lastIco) return;
+      var fr = flow.getBoundingClientRect(), a = first.getBoundingClientRect(), z = lastIco.getBoundingClientRect();
+      flow.style.setProperty('--rail-start', (a.top + a.height / 2 - fr.top) + 'px');
+      flow.style.setProperty('--rail-end', (fr.bottom - (z.top + z.height / 2)) + 'px');
+    }
     var ticking = false, last = -1;
     function update() {
       ticking = false;
@@ -503,8 +513,11 @@ var points = [
       ticking = true;
       requestAnimationFrame(update);
     }
+    function onResize() { railEnds(); onScroll(); }
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    window.addEventListener('resize', onResize);
+    window.addEventListener('load', onResize);
+    railEnds();
     update();
   })();
 

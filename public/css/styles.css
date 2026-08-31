@@ -761,7 +761,7 @@ body.modal-open { overflow: hidden; }
 .flow__card h3 { font-family: var(--display); font-size: 17.5px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
 .flow__card p { color: var(--muted); font-size: 14px; }
 
-.flow__node { grid-row: 2; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.flow__node { grid-row: 2; position: relative; display: grid; place-items: center; }
 .flow__ico {
   width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center;
   background: #fff; border: 1px solid var(--line); color: #aab0c2;
@@ -769,24 +769,29 @@ body.modal-open { overflow: hidden; }
   transition: background .45s var(--ease), color .45s, border-color .45s, transform .45s var(--ease), box-shadow .45s;
 }
 .flow__ico svg { width: 26px; height: 26px; }
+/* Номер уводим на верхний угол плитки: на самой линии он читался как
+   перечёркнутый — рельс проходил ровно через бейдж */
 .flow__num {
-  font-family: var(--display); font-size: 12px; font-weight: 700; letter-spacing: .04em;
+  position: absolute; top: -9px; left: calc(50% + 15px);
+  font-family: var(--display); font-size: 11.5px; font-weight: 700; letter-spacing: .04em;
   color: #aab0c2; background: #fff; border: 1px solid var(--line);
-  border-radius: 8px; padding: 4px 7px; transition: color .45s, border-color .45s, background .45s;
+  border-radius: 8px; padding: 3px 6px; line-height: 1;
+  box-shadow: 0 2px 6px rgba(16, 22, 58, .06);
+  transition: color .45s, border-color .45s, background .45s;
 }
 
 /* Пройденный узел: заливка фирменным цветом */
 .flow__step.is-on .flow__ico {
   background: var(--indigo); border-color: var(--indigo); color: #fff;
-  transform: translateY(-2px) scale(1.06);
+  transform: translateY(-2px);
   box-shadow: 0 10px 24px rgba(43, 54, 255, .28);
 }
-.flow__step.is-on .flow__num { color: var(--indigo); border-color: rgba(43,54,255,.28); background: rgba(43,54,255,.06); }
+.flow__step.is-on .flow__num { color: var(--indigo); border-color: rgba(43,54,255,.32); }
 .flow__step.is-on .flow__card { border-color: rgba(43,54,255,.22); box-shadow: 0 14px 34px rgba(16, 22, 58, .08); }
 .flow__step.is-on .flow__card::after { background: rgba(43,54,255,.35); }
 /* Последний этап — оранжевый акцент: объект сдан */
 .flow__step:last-child.is-on .flow__ico { background: var(--orange); border-color: var(--orange); box-shadow: 0 10px 24px rgba(255, 90, 31, .28); }
-.flow__step:last-child.is-on .flow__num { color: var(--orange); border-color: rgba(255,90,31,.3); background: rgba(255,90,31,.07); }
+.flow__step:last-child.is-on .flow__num { color: var(--orange); border-color: rgba(255,90,31,.35); }
 
 /* Карточки таймлайна не участвуют в каскадном появлении .stage */
 .flow__card { opacity: 1; }
@@ -802,7 +807,7 @@ body.modal-open { overflow: hidden; }
 @media (max-width: 860px) {
   .flow { grid-template-columns: 1fr; gap: 0; padding-left: 4px; }
   .flow__rail {
-    left: 31px; right: auto; top: 26px; bottom: 26px;
+    left: 31px; right: auto; top: var(--rail-start, 27px); bottom: var(--rail-end, 27px);
     width: 2px; height: auto; transform: none;
     background: linear-gradient(180deg, rgba(43,54,255,.10), rgba(43,54,255,.16), rgba(43,54,255,.10));
   }
@@ -818,10 +823,10 @@ body.modal-open { overflow: hidden; }
   .flow__step--up .flow__card,
   .flow__step--down .flow__card { grid-row: 1; grid-column: 2; align-self: start; margin: 0; }
   .flow__card::after { display: none; }
-  .flow__node { grid-row: 1; grid-column: 1; flex-direction: column; gap: 6px; align-self: start; }
+  .flow__node { grid-row: 1; grid-column: 1; align-self: start; }
   .flow__ico { width: 46px; height: 46px; border-radius: 13px; }
   .flow__ico svg { width: 23px; height: 23px; }
-  .flow__num { font-size: 11px; padding: 2px 6px; }
+  .flow__num { font-size: 10.5px; padding: 2px 5px; top: -7px; left: calc(50% + 12px); }
   .flow__step.is-on .flow__ico { transform: none; }
 }
 
@@ -1200,6 +1205,18 @@ select:focus-visible,
 @media (max-width: 1280px) { .articles-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 980px) { .articles-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 760px) { .articles-grid { grid-template-columns: 1fr; } }
+
+/* Лента статей на главной — пять в ряд; на странице /articles/ остаётся четыре */
+.articles-grid--5 { grid-template-columns: repeat(5, 1fr); }
+@media (max-width: 1320px) { .articles-grid--5 { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 1080px) { .articles-grid--5 { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 900px)  { .articles-grid--5 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 760px)  { .articles-grid--5 { grid-template-columns: 1fr; } }
+/* пять колонок — карточка уже, типографику подтягиваем */
+@media (min-width: 1321px) {
+  .articles-grid--5 .article-card h3 { font-size: 15.5px; }
+  .articles-grid--5 .article-card p { font-size: 13px; -webkit-line-clamp: 3; }
+}
 
 /* Шапка сжимается ступенями: сначала уходят второстепенные элементы, и только
    потом меню сворачивается в бургер. Раньше всё схлопывалось разом на 1180 px,
