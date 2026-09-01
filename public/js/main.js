@@ -29,12 +29,26 @@
   var burger = document.getElementById('burger');
   var nav = document.getElementById('nav');
   if (burger && nav) {
-    burger.addEventListener('click', function () {
-      var open = nav.classList.toggle('is-open');
+    // Пока меню открыто, страница под ним не должна прокручиваться:
+    // иначе подложка уезжает, а панель остаётся висеть.
+    function setNav(open) {
+      nav.classList.toggle('is-open', open);
       burger.classList.toggle('is-open', open);
-    });
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.body.classList.toggle('nav-lock', open);
+    }
+    burger.addEventListener('click', function () { setNav(!nav.classList.contains('is-open')); });
     nav.addEventListener('click', function (e) {
-      if (e.target.tagName === 'A') { nav.classList.remove('is-open'); burger.classList.remove('is-open'); }
+      if (e.target.closest('a')) setNav(false);
+    });
+    // Клик по подложке и Esc закрывают меню
+    document.addEventListener('click', function (e) {
+      if (!nav.classList.contains('is-open')) return;
+      if (nav.contains(e.target) || burger.contains(e.target)) return;
+      setNav(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) setNav(false);
     });
   }
 
