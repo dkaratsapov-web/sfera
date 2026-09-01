@@ -97,7 +97,7 @@ export default function RootLayout({ children }) {
             задержкой, чтобы не мешать первому экрану. Подробности —
             docs/ai-assistant.md. */}
         <script dangerouslySetInnerHTML={{ __html: `
-          addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='/js/chat.js?v=4';s.defer=true;document.body.appendChild(s);},900);});
+          addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='/js/chat.js?v=5';s.defer=true;document.body.appendChild(s);},900);});
         ` }} />
       </body>
     </html>

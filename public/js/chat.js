@@ -177,8 +177,12 @@
   }
 
   // Уход со страницы: сервер закрывает диалог и отправляет его как заявку.
+  // Закрытие вкладки поднимает и pagehide, и visibilitychange, поэтому шлём
+  // ровно один раз: иначе на сервер уходили два запроса подряд.
+  var closeSent = false;
   function closeBeacon() {
-    if (!sid || !msgs.length) return;
+    if (closeSent || !sid || !msgs.length) return;
+    closeSent = true;
     var body = JSON.stringify({ action: 'close', sid: sid });
     try {
       if (navigator.sendBeacon) {

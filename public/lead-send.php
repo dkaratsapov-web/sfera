@@ -70,6 +70,52 @@ function sfera_form_title($key) {
   return mb_strtoupper(mb_substr($out, 0, 1), 'UTF-8') . mb_substr($out, 1, null, 'UTF-8');
 }
 
+/**
+ * Отправка в Telegram одним сообщением с вложенным файлом. Нужна для итогов
+ * диалога в чате: переписка уходит отдельным .txt, а карточка заявки — подписью
+ * к нему. Иначе длинный диалог либо режется, либо распухает в ленте.
+ * Тело multipart собирается вручную, чтобы работал и запасной путь без curl.
+ */
+function sfera_tg_document($cfg, $caption, $filename, $content) {
+  if (empty($cfg['tg_token']) || empty($cfg['tg_chat_id'])) return false;
+  $api = !empty($cfg['tg_api']) ? rtrim($cfg['tg_api'], '/') : 'https://api.telegram.org';
+  $url = $api . '/bot' . $cfg['tg_token'] . '/sendDocument';
+  $b = '----sfera' . md5(uniqid('', true));
+  $eol = "\r\n";
+  $body = '';
+  foreach (array('chat_id' => (string)$cfg['tg_chat_id'], 'caption' => $caption,
+                 'parse_mode' => 'HTML', 'disable_web_page_preview' => 'true') as $k => $v) {
+    $body .= '--' . $b . $eol . 'Content-Disposition: form-data; name="' . $k . '"' . $eol . $eol . $v . $eol;
+  }
+  $body .= '--' . $b . $eol
+        . 'Content-Disposition: form-data; name="document"; filename="' . $filename . '"' . $eol
+        . 'Content-Type: text/plain; charset=utf-8' . $eol . $eol
+        . $content . $eol
+        . '--' . $b . '--' . $eol;
+  $type = 'multipart/form-data; boundary=' . $b;
+
+  if (function_exists('curl_init')) {
+    $ch = curl_init($url);
+    curl_setopt_array($ch, array(
+      CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body,
+      CURLOPT_HTTPHEADER => array('Content-Type: ' . $type),
+      CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20,
+    ));
+    $res = curl_exec($ch);
+    $ok = ($res !== false && curl_getinfo($ch, CURLINFO_HTTP_CODE) == 200);
+    curl_close($ch);
+    if ($ok) return true;
+  }
+  if (ini_get('allow_url_fopen')) {
+    $res = @file_get_contents($url, false, stream_context_create(array('http' => array(
+      'method' => 'POST', 'header' => 'Content-Type: ' . $type . "\r\n",
+      'content' => $body, 'timeout' => 20, 'ignore_errors' => true))));
+    $j = json_decode((string)$res, true);
+    if (isset($j['ok']) && $j['ok']) return true;
+  }
+  return false;
+}
+
 /** Собирает и рассылает уведомление о заявке. Ничего не выводит. */
 function sfera_lead_send($cfg, $data) {
   date_default_timezone_set('Europe/Moscow');
@@ -136,13 +182,19 @@ function sfera_lead_send($cfg, $data) {
     $d = is_scalar($data['dialog']) ? (string)$data['dialog'] : json_encode($data['dialog'], JSON_UNESCAPED_UNICODE);
     $dialog = mb_substr(trim($d), 0, 2500);
   }
+  // Полная расшифровка диалога: в Telegram уходит вложенным файлом, в почту и
+  // лог — текстом. Так в чате остаётся одна карточка вместо простыни реплик.
+  $dialogFile = !empty($data['dialog_file']) ? (string)$data['dialog_file'] : '';
+  $dialogName = !empty($data['dialog_name']) ? preg_replace('/[^A-Za-z0-9._-]/', '', (string)$data['dialog_name']) : '';
+  if ($dialogFile !== '' && $dialogName === '') $dialogName = 'dialog.txt';
 
   //Плоский текст (e-mail + лог)
   $plain = array('Новая заявка с сайта', '');
   foreach ($fields as $f) $plain[] = $f[1] . ': ' . $f[2];
   $plain[] = '';
   foreach ($meta as $m) $plain[] = $m[1] . ': ' . $m[2];
-  if ($dialog !== '') { $plain[] = ''; $plain[] = 'Переписка с ассистентом:'; $plain[] = $dialog; }
+  if ($dialog !== '') { $plain[] = ''; $plain[] = $dialog; }
+  if ($dialogFile !== '') { $plain[] = ''; $plain[] = 'Переписка с ассистентом:'; $plain[] = $dialogFile; }
   $text = implode("\n", $plain);
 
   // HTML-версия для Telegram
@@ -150,7 +202,8 @@ function sfera_lead_send($cfg, $data) {
   foreach ($fields as $f) $html .= "\n" . $f[0] . ' <b>' . $esc($f[1]) . ':</b> ' . $esc($f[2]);
   $html .= "\n";
   foreach ($meta as $m) $html .= "\n" . $m[0] . ' <b>' . $esc($m[1]) . ':</b> ' . $esc($m[2]);
-  if ($dialog !== '') $html .= "\n\n💬 <b>Переписка с ассистентом:</b>\n" . $esc($dialog);
+  if ($dialog !== '') $html .= "\n\n💬 " . $esc($dialog);
+  if ($dialogFile !== '') $html .= "\n\n📎 <b>Переписка — во вложенном файле.</b>";
 
   // Safety-net: пишем заявку в лог ВНЕ корня сайта (на случай сбоя почты/мессенджеров).
   @file_put_contents(dirname($_SERVER['DOCUMENT_ROOT']) . '/leads.log',
@@ -189,6 +242,21 @@ function sfera_lead_send($cfg, $data) {
   // 3) Telegram (бот). Токен от @BotFather, chat_id — личный чат/группа/канал.
   // Отправка через curl, а если он недоступен/не сработал — через file_get_contents.
   if (!empty($cfg['tg_token']) && !empty($cfg['tg_chat_id'])) {
+    // Есть расшифровка диалога — уходит одним сообщением с вложением: карточка
+    // заявки становится подписью к файлу. Подпись в Telegram ограничена
+    // 1024 знаками, поэтому при перекосе режем по границе строки: теги в
+    // карточке не переносятся между строками, разметка остаётся целой.
+    if ($dialogFile !== '') {
+      $cap = $html;
+      if (mb_strlen($cap, 'UTF-8') > 1024) {
+        $cap = mb_substr($cap, 0, 1020, 'UTF-8');
+        $cut = mb_strrpos($cap, "\n", 0, 'UTF-8');
+        if ($cut !== false) $cap = mb_substr($cap, 0, $cut, 'UTF-8');
+        $cap .= "\n…";
+      }
+      if (sfera_tg_document($cfg, $cap, $dialogName, $dialogFile)) return;
+      // Файл не ушёл — не теряем заявку, отправляем обычным сообщением.
+    }
     // Адрес API вынесен в конфиг: по умолчанию Telegram, но можно указать свой
     // (прокси на стороне хостинга или заглушку для проверки отправки).
     $tgApi = !empty($cfg['tg_api']) ? rtrim($cfg['tg_api'], '/') : 'https://api.telegram.org';

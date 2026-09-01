@@ -138,23 +138,73 @@ function chat_tg_send($cfg, $text) {
 // в переписке видно, что человек искал и на чём остановился.
 function chat_finish($cfg, $d, $reason) {
   if (!empty($d['sent'])) return;
+  // Заявка на отправку берётся атомарно. Виджет закрывает диалог по двум
+  // событиям сразу (pagehide и visibilitychange), и два параллельных запроса
+  // успевали прочитать sent=0 до того, как первый его записал, — в Telegram
+  // прилетали два одинаковых итога. fopen с 'x' создаёт файл только если его
+  // ещё нет, поэтому право на отправку получает ровно один запрос.
+  if (empty($d['sid']) || !chat_sid_ok($d['sid'])) return;
+  $lock = chat_dir() . '/' . $d['sid'] . '.sent';
+  $fh = @fopen($lock, 'x');
+  if ($fh === false) return;
+  fclose($fh);
+
   $userMsgs = 0;
   foreach ($d['messages'] as $m) if ($m['role'] === 'user') $userMsgs++;
   if ($userMsgs < 1) { $d['sent'] = 1; chat_save($d); return; }   // молчаливые открытия не шлём
 
   $c = isset($d['contact']) ? $d['contact'] : array();
+  $started = isset($d['started']) ? (int)$d['started'] : time();
+  $mins = max(1, (int)round((time() - $started) / 60));
+  $summary = "Итог диалога (" . $reason . "), вопросов: " . $userMsgs
+           . ", длительность: ~" . $mins . " мин"
+           . (empty($c['phone']) ? ", контакт не оставлен" : "");
+
   $lead = array(
     'form' => 'chat-dialog',
     'name' => isset($c['name']) ? $c['name'] : '',
     'phone' => isset($c['phone']) ? $c['phone'] : '',
     'page' => isset($d['page']) ? $d['page'] : '',
-    'dialog' => "Итог диалога (" . $reason . "), вопросов: " . $userMsgs
-              . (empty($c['phone']) ? ", контакт не оставлен" : "") . "\n\n" . chat_transcript($d, 30),
+    'dialog' => $summary,
+    // Сама переписка уходит вложенным файлом: в чате остаётся одна карточка,
+    // а полный текст открывается по клику и не режется по длине.
+    'dialog_file' => chat_dialog_file($d, $summary),
+    'dialog_name' => 'dialog-' . date('Ymd-Hi', $started) . '.txt',
   );
   foreach ((isset($d['utm']) ? $d['utm'] : array()) as $k => $v) $lead[$k] = $v;
   sfera_lead_send($cfg, $lead);
   $d['sent'] = 1;
   chat_save($d);
+}
+
+// Итоговый диалог одним файлом: шапка со сведениями о визите и вся переписка
+// с временем реплик. Лимит сообщений выше, чем у врезки в карточку, — здесь
+// длина не мешает.
+function chat_dialog_file($d, $summary) {
+  date_default_timezone_set('Europe/Moscow');   // карточка заявки считает время так же
+  $names = array('user' => 'Клиент', 'bot' => 'Ассистент', 'manager' => 'Менеджер');
+  $c = isset($d['contact']) ? $d['contact'] : array();
+  $out = array('ДИАЛОГ С АССИСТЕНТОМ НА САЙТЕ', str_repeat('=', 60), '');
+  $out[] = $summary;
+  $out[] = 'Начат: ' . date('d.m.Y H:i', isset($d['started']) ? (int)$d['started'] : time());
+  $out[] = 'Закрыт: ' . date('d.m.Y H:i');
+  $out[] = 'Страница: https://проектирование-под-ключ.рф' . (isset($d['page']) ? $d['page'] : '/');
+  if (!empty($c['name']))  $out[] = 'Имя: ' . $c['name'];
+  if (!empty($c['phone'])) $out[] = 'Телефон: ' . $c['phone'];
+  foreach ((isset($d['utm']) ? $d['utm'] : array()) as $k => $v) $out[] = $k . ': ' . $v;
+  if (!empty($d['manager']['joined'])) $out[] = 'К диалогу подключался менеджер.';
+  $out[] = '';
+  $out[] = str_repeat('-', 60);
+  $out[] = 'ПЕРЕПИСКА';
+  $out[] = str_repeat('-', 60);
+  $out[] = '';
+  foreach ($d['messages'] as $m) {
+    $who = isset($names[$m['role']]) ? $names[$m['role']] : $m['role'];
+    $out[] = '[' . date('H:i', (int)$m['ts']) . '] ' . $who . ':';
+    $out[] = trim(preg_replace('/\n{3,}/u', "\n\n", (string)$m['text']));
+    $out[] = '';
+  }
+  return implode("\r\n", $out);
 }
 
 // Ленивая уборка: диалоги, в которых 20 минут тишины, закрываем и отправляем.
@@ -168,7 +218,11 @@ function chat_sweep($cfg) {
   foreach ($files as $f) {
     if (basename($f) === '_index.json') continue;
     if ($now - (int)@filemtime($f) < 1200) continue;              // ещё живой
-    if ($now - (int)@filemtime($f) > 86400 * 7) { @unlink($f); continue; }
+    if ($now - (int)@filemtime($f) > 86400 * 7) {
+      @unlink($f);
+      @unlink(preg_replace('/\.json$/', '.sent', $f));            // и файл-замок
+      continue;
+    }
     $d = json_decode((string)@file_get_contents($f), true);
     if (!is_array($d)) { @unlink($f); continue; }
     if (empty($d['sent'])) { chat_finish($cfg, $d, 'посетитель ушёл'); }
