@@ -953,6 +953,180 @@ def cover_zouit():
     return ''.join(o)
 
 
+
+def cover_vri():
+    """Смена ВРИ: участок, у которого меняется назначение — от сельхозполя
+    к коммерческому объекту, с карточкой кода использования."""
+    ox, oy, sc = 660, 350, 1.10
+    o = []
+    o.append(shadow(680, 690, 400, 54, 0.11))
+    o.append(plate(-190, -190, 0, 380, 380, '#f2f3f7', STROKE, 1.5, ox, oy, sc))
+    for i in range(-190, 191, 38):
+        o.append(line(proj(i, -190, 0, ox, oy, sc), proj(i, 190, 0, ox, oy, sc),
+                      '#d4d9e6', 1, opacity=0.9))
+        o.append(line(proj(-190, i, 0, ox, oy, sc), proj(190, i, 0, ox, oy, sc),
+                      '#d4d9e6', 1, opacity=0.9))
+    o.append(iso_dash_rect(-190, -190, 0.4, 380, 380, ORANGE, 3.4, '15 11', ox, oy, sc))
+    # левая половина — прежнее назначение: борозды поля
+    o.append(plate(-190, -190, 0.8, 190, 380, '#3f9f6a', None, 0, ox, oy, sc, opacity=0.16))
+    for i in range(-176, -8, 24):
+        o.append(line(proj(i, -178, 1.2, ox, oy, sc), proj(i, 178, 1.2, ox, oy, sc),
+                      '#3f9f6a', 2.6, opacity=0.45))
+    # правая половина — новое назначение: здание на площадке
+    o.append(plate(0, -190, 0.8, 190, 380, ORANGE, None, 0, ox, oy, sc, opacity=0.16))
+    o.append(box(26, -110, 0, 140, 210, 78, False, ox, oy, sc))
+    o.append(box(26, -110, 78, 140, 210, 10, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    o.append(box(26, -110, 88, 34, 130, 9, True, ox, oy, sc))
+    # граница смены — жирная линия по центру со стрелкой перехода
+    a1 = proj(0, -190, 3, ox, oy, sc)
+    a2 = proj(0, 190, 3, ox, oy, sc)
+    o.append(line(a1, a2, '#ffffff', 10, opacity=0.8))
+    o.append(line(a1, a2, ORANGE_D, 4.4, dash='16 12'))
+    # стрелка «было → стало»
+    o.append('<g transform="translate(612 126)">')
+    o.append(path('M -86 0 L 52 0', None, ORANGE_D, 6))
+    o.append(poly([(52, -16), (86, 0), (52, 16)], ORANGE_D))
+    o.append('</g>')
+    # карточка кода ВРИ
+    o.append('<g transform="translate(1006 402)">')
+    o.append('<rect x="-5" y="9" width="286" height="216" rx="12" fill="#38405c" opacity="0.09"/>')
+    o.append('<rect x="0" y="0" width="286" height="216" rx="12" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="24" y="26" width="118" height="13" rx="6" fill="%s"/>' % ORANGE)
+    o.append('<rect x="24" y="62" width="156" height="26" rx="7" fill="%s" opacity="0.12"/>' % MUTED)
+    o.append('<rect x="34" y="71" width="98" height="9" rx="4" fill="%s" opacity="0.45"/>' % MUTED)
+    o.append(path('M 200 75 L 244 75', None, ORANGE_D, 5))
+    o.append(poly([(244, 65), (262, 75), (244, 85)], ORANGE_D))
+    o.append('<rect x="24" y="112" width="238" height="30" rx="8" fill="%s" opacity="0.16"/>' % ORANGE)
+    o.append('<rect x="36" y="122" width="132" height="10" rx="5" fill="%s" opacity="0.75"/>' % ORANGE_D)
+    for i, w in enumerate((214, 178)):
+        o.append('<rect x="24" y="%d" width="%d" height="8" rx="4" fill="%s" opacity="0.35"/>'
+                 % (162 + i * 22, w, MUTED))
+    o.append('</g>')
+    o.append(check_badge(1214, 168))
+    return ''.join(o)
+
+
+def cover_pos():
+    """ПОС: стройплощадка вокруг здания — кран с зоной работы, склад,
+    бытовки, временный проезд, рядом полоса календарного плана."""
+    ox, oy, sc = 640, 350, 1.06
+    o = []
+    o.append(shadow(660, 694, 396, 54, 0.11))
+    o.append(plate(-200, -200, 0, 400, 400, '#f2f3f7', STROKE, 1.5, ox, oy, sc))
+    for i in range(-200, 201, 40):
+        o.append(line(proj(i, -200, 0, ox, oy, sc), proj(i, 200, 0, ox, oy, sc),
+                      '#d4d9e6', 1, opacity=0.9))
+        o.append(line(proj(-200, i, 0, ox, oy, sc), proj(200, i, 0, ox, oy, sc),
+                      '#d4d9e6', 1, opacity=0.9))
+    # ограждение площадки
+    o.append(iso_dash_rect(-200, -200, 0.4, 400, 400, ORANGE, 3.4, '15 11', ox, oy, sc))
+    # зона работы крана
+    cr = proj(-150, 150, 2, ox, oy, sc)
+    o.append(circle(cr[0], cr[1], 216, ORANGE, None, 0, opacity=0.10))
+    o.append(circle(cr[0], cr[1], 216, 'none', ORANGE_D, 2.6, dash='12 9', opacity=0.65))
+    # строящееся здание
+    o.append(box(-30, -120, 0, 176, 200, 66, False, ox, oy, sc))
+    o.append(box(-30, -120, 66, 176, 200, 8, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    # каркас недостроенного этажа: колонны и полный контур поверху
+    top_z = 128
+    corners = ((-30, -120), (146, -120), (146, 80), (-30, 80))
+    for (dx, dy) in corners:
+        o.append(line(proj(dx, dy, 74, ox, oy, sc), proj(dx, dy, top_z, ox, oy, sc), MUTED, 5))
+    for i in range(4):
+        a = corners[i]
+        b = corners[(i + 1) % 4]
+        o.append(line(proj(a[0], a[1], top_z, ox, oy, sc),
+                      proj(b[0], b[1], top_z, ox, oy, sc), MUTED, 5))
+    # башенный кран
+    o.append('<g transform="translate(%.1f %.1f)">' % (cr[0], cr[1]))
+    o.append(line((0, 6), (0, -238), MUTED, 8))
+    for yy in range(-30, -238, -34):
+        o.append(line((-9, yy), (9, yy - 17), MUTED, 3, opacity=0.7))
+    o.append(line((-58, -238), (168, -238), ORANGE_D, 7))
+    o.append(line((-58, -238), (0, -276), ORANGE_D, 4))
+    o.append(line((168, -238), (0, -276), ORANGE_D, 4))
+    o.append(line((124, -238), (124, -178), MUTED, 3))
+    o.append('<rect x="108" y="-178" width="34" height="26" rx="5" fill="%s"/>' % ORANGE)
+    o.append('</g>')
+    # склад материалов
+    for i, dy in enumerate((-166, -120, -74)):
+        o.append(box(-184, dy, 0, 62, 34, 16 + i * 3, False, ox, oy, sc,
+                     top=ORANGE_L, left=ORANGE, right=ORANGE_D))
+    # бытовой городок
+    o.append(box(-190, -8, 0, 74, 44, 30, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    o.append(box(-190, 44, 0, 74, 44, 30, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    # временный проезд
+    o.append(plate(-60, 128, 0.6, 260, 56, MUTED, None, 0, ox, oy, sc, opacity=0.18))
+    o.append(line(proj(-40, 156, 1.4, ox, oy, sc), proj(190, 156, 1.4, ox, oy, sc),
+                  '#ffffff', 3.4, dash='16 14'))
+    # календарный план
+    o.append('<g transform="translate(1010 396)">')
+    o.append('<rect x="-5" y="9" width="290" height="228" rx="12" fill="#38405c" opacity="0.09"/>')
+    o.append('<rect x="0" y="0" width="290" height="228" rx="12" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="24" y="24" width="134" height="13" rx="6" fill="%s"/>' % ORANGE)
+    bars = [(58, 18, 118), (94, 52, 104), (130, 96, 92), (166, 128, 76)]
+    for (y, x0, w) in bars:
+        o.append('<rect x="24" y="%d" width="242" height="18" rx="6" fill="%s" opacity="0.10"/>'
+                 % (y, MUTED))
+        o.append('<rect x="%d" y="%d" width="%d" height="18" rx="6" fill="%s" opacity="0.80"/>'
+                 % (24 + x0, y, w, ORANGE))
+    o.append(line((24, 200), (266, 200), MUTED, 2, opacity=0.35))
+    o.append('<rect x="24" y="208" width="150" height="8" rx="4" fill="%s" opacity="0.4"/>' % MUTED)
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_parkovka():
+    """Благоустройство: здание занимает меньшую часть участка, остальное —
+    парковка с рядами машиномест, проезды и озеленение."""
+    ox, oy, sc = 660, 336, 1.10
+    o = []
+    o.append(shadow(680, 686, 404, 54, 0.11))
+    o.append(plate(-200, -190, 0, 400, 380, '#f2f3f7', STROKE, 1.5, ox, oy, sc))
+    o.append(iso_dash_rect(-200, -190, 0.4, 400, 380, ORANGE, 3.4, '15 11', ox, oy, sc))
+    # озеленение по дальнему краю
+    o.append(plate(-200, -190, 0.6, 400, 46, '#3f9f6a', None, 0, ox, oy, sc, opacity=0.20))
+    # здание — заметно меньше половины участка
+    o.append(box(-176, -128, 0, 150, 176, 74, False, ox, oy, sc))
+    o.append(box(-176, -128, 74, 150, 176, 9, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    o.append(box(-176, -128, 83, 34, 112, 8, True, ox, oy, sc))
+    # проезд вокруг здания
+    o.append(plate(-6, -140, 0.6, 66, 300, MUTED, None, 0, ox, oy, sc, opacity=0.20))
+    o.append(line(proj(27, -132, 1.4, ox, oy, sc), proj(27, 150, 1.4, ox, oy, sc),
+                  '#ffffff', 3.4, dash='16 14'))
+    # ряды машиномест
+    for r, x0 in enumerate((72, 138)):
+        for i in range(6):
+            y0 = -140 + i * 48
+            o.append(plate(x0, y0, 0.9, 54, 38, '#ffffff', STROKE, 1.4, ox, oy, sc))
+            if (r + i) % 3 == 0:
+                o.append(box(x0 + 8, y0 + 7, 1.2, 38, 24, 15, False, ox, oy, sc,
+                             top=ORANGE_L, left=ORANGE, right=ORANGE_D))
+    # место для маломобильных — шире и ближе ко входу
+    o.append(plate(72, 152, 0.9, 78, 38, ORANGE, None, 0, ox, oy, sc, opacity=0.30))
+    o.append(iso_dash_rect(72, 152, 1.2, 78, 38, ORANGE_D, 2.6, '9 7', ox, oy, sc))
+    # выноска с расчётом мест
+    o.append('<g transform="translate(1016 400)">')
+    o.append('<rect x="-5" y="9" width="280" height="212" rx="12" fill="#38405c" opacity="0.09"/>')
+    o.append('<rect x="0" y="0" width="280" height="212" rx="12" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="24" y="24" width="126" height="13" rx="6" fill="%s"/>' % ORANGE)
+    rows = [(62, 0.55), (100, 0.40), (138, 0.28)]
+    for i, (y, op) in enumerate(rows):
+        o.append('<rect x="24" y="%d" width="26" height="24" rx="6" fill="%s" opacity="%.2f"/>'
+                 % (y, ORANGE, op))
+        o.append('<rect x="60" y="%d" width="%d" height="9" rx="4" fill="%s" opacity="0.45"/>'
+                 % (y + 8, [150, 186, 128][i], MUTED))
+    o.append(line((24, 174), (256, 174), MUTED, 2, opacity=0.35))
+    o.append('<rect x="24" y="184" width="164" height="9" rx="4" fill="%s" opacity="0.45"/>' % MUTED)
+    o.append('</g>')
+    return ''.join(o)
+
+
 SCENES = {
     'gpzu-gradostroitelnyy-plan': cover_gpzu,
     'razreshenie-na-vvod-v-ekspluataciyu': cover_vvod,
@@ -969,6 +1143,9 @@ SCENES = {
     'specialnye-tehnicheskie-usloviya': cover_stu,
     'obsledovanie-pered-rekonstrukciey': cover_obsledovanie,
     'zouit-na-uchastke': cover_zouit,
+    'kak-izmenit-vri-uchastka': cover_vri,
+    'proekt-organizacii-stroitelstva': cover_pos,
+    'blagoustroystvo-i-parkovka': cover_parkovka,
 }
 
 if __name__ == '__main__':
