@@ -25,6 +25,11 @@ RedirectMatch 404 (?i)/\.git
 RedirectMatch 301 ^/razreshenie-na-stroitelstvo-v-klinu/?$ /razreshenie-na-stroitelstvo/v-klinu/
 RedirectMatch 301 ^/razreshenie-na-stroitelstvo-v-istre/?$ /razreshenie-na-stroitelstvo/v-istre/
 
+# Страница проектирования гостиницы снята — тему закрывает страница отеля.
+# Деплой заливает файлы, но не удаляет лишние, поэтому старый адрес остаётся
+# доступен на хостинге и без редиректа даёт дубль в выдаче.
+RedirectMatch 301 ^/proektirovanie/gostinicy/?$ /proektirovanie/otelya/
+
 # Принудительный HTTPS (если возникнут циклы редиректа — удалите этот блок)
 <IfModule mod_rewrite.c>
   RewriteEngine On
