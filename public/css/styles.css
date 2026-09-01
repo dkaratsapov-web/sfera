@@ -312,6 +312,12 @@ ul { list-style: none; }
 .form__note { font-size: 12px; color: var(--muted); }
 .form__note a { color: var(--indigo); text-decoration: underline; }
 .form__note--full { flex-basis: 100%; width: 100%; margin-top: 8px; line-height: 1.45; }
+/* Согласие вместо текстовой сноски: во всех формах сайта стоит настоящая
+   галочка, иначе заявку нельзя принимать. В строчных формах занимает всю ширину. */
+.consent--full { flex-basis: 100%; width: 100%; margin-top: 8px; line-height: 1.45; }
+.consent span { line-height: 1.45; }
+.consent input { flex-shrink: 0; width: 15px; height: 15px; cursor: pointer; }
+.consent input:invalid { outline: 2px solid var(--orange); outline-offset: 1px; border-radius: 3px; }
 .types__cta .form__note { font-size: 12px; font-weight: 400; color: var(--muted); max-width: none; }
 
 /* ============ STATS ============ */
@@ -714,6 +720,50 @@ body.modal-open { overflow: hidden; }
 .stage__num { font-family: var(--display); font-size: 16px; font-weight: 700; color: #fff; background: var(--indigo); width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 20px; }
 .stage h3 { font-family: var(--display); font-size: 18.5px; font-weight: 600; color: var(--ink); margin-bottom: 10px; }
 .stage p { color: var(--muted); font-size: 14px; }
+
+/* ---- Контакты: всё одним блоком — связь слева, форма справа ---- */
+.contacts { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 40px); align-items: start; margin-top: clamp(22px, 3vw, 34px); }
+.contacts__phone {
+  display: inline-block; font-family: var(--display); font-weight: 700; color: var(--ink);
+  font-size: clamp(28px, 4vw, 40px); letter-spacing: -.02em; text-decoration: none; line-height: 1.1;
+  transition: color .2s;
+}
+.contacts__phone:hover { color: var(--orange); }
+.contacts__hours { color: var(--muted); font-size: 14px; margin-top: 6px; }
+.contacts__ms { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.contacts__ms a {
+  display: inline-flex; align-items: center; padding: 9px 16px; border-radius: 999px;
+  border: 1px solid var(--line); background: #fff; color: var(--ink);
+  font-size: 14px; font-weight: 600; text-decoration: none;
+  transition: border-color .2s, color .2s, transform .2s var(--ease);
+}
+.contacts__ms a:hover { border-color: var(--indigo); color: var(--indigo); transform: translateY(-1px); }
+.contacts__rows { margin-top: 24px; border-top: 1px solid var(--line); }
+.contacts__rows > div { display: grid; grid-template-columns: 110px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.contacts__rows dt { color: var(--muted); font-size: 14px; }
+.contacts__rows dd { font-size: 14.5px; color: var(--ink); }
+.contacts__rows dd a { color: var(--indigo); }
+.contacts__req { margin-top: 18px; }
+.contacts__req summary {
+  display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none;
+  color: var(--muted); font-size: 14px; font-weight: 600; user-select: none;
+}
+.contacts__req summary::-webkit-details-marker { display: none; }
+.contacts__req summary i { width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .25s var(--ease); }
+.contacts__req[open] summary i { transform: rotate(-135deg) translateY(-2px); }
+.contacts__req summary:hover { color: var(--indigo); }
+.contacts__req ul { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 12px; }
+.contacts__req li { color: var(--muted); font-size: 13px; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; }
+.contacts__form {
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow-sm); padding: clamp(20px, 2.4vw, 30px);
+}
+.contacts__form-title { font-family: var(--display); font-size: clamp(19px, 2vw, 23px); font-weight: 700; color: var(--ink); }
+.contacts__form-sub { color: var(--muted); font-size: 14px; margin: 8px 0 18px; }
+@media (max-width: 860px) {
+  .contacts { grid-template-columns: 1fr; }
+  .contacts__rows > div { grid-template-columns: 92px 1fr; gap: 10px; }
+}
 
 /* ---- Этапы работы: горизонтальный таймлайн с прогрессом по скроллу ---- */
 .flow {
@@ -1123,7 +1173,33 @@ select:focus-visible,
 .articles-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 
 /* Фильтры по направлениям на странице статей */
-.art-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+/* Панель над сеткой статей: фильтры слева, поиск справа — пустое место
+   у правого края занято делом. */
+.art-bar { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
+.art-filters { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 auto; min-width: 0; }
+.art-search { position: relative; flex: 0 0 320px; max-width: 320px; }
+.art-search__ico { position: absolute; left: 14px; top: 50%; width: 17px; height: 17px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.art-search input {
+  width: 100%; height: 40px; padding: 0 38px 0 40px;
+  font: 400 14.5px/1 var(--font); color: var(--ink);
+  background: #fff; border: 1px solid var(--line); border-radius: 999px;
+  outline: none; transition: border-color .2s, box-shadow .2s;
+  -webkit-appearance: none; appearance: none;
+}
+.art-search input::placeholder { color: var(--muted); }
+.art-search input::-webkit-search-cancel-button { display: none; }
+.art-search input:focus { border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(43,54,255,.10); }
+.art-search__clear {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  width: 26px; height: 26px; border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--bg-soft, #f3f5fb); color: var(--muted); font-size: 12px; line-height: 1;
+}
+.art-search__clear:hover { color: var(--ink); }
+.art-empty { color: var(--muted); padding: 28px 0; }
+@media (max-width: 900px) {
+  .art-bar { flex-direction: column-reverse; gap: 12px; }
+  .art-search { flex: 1 1 auto; max-width: none; width: 100%; }
+}
 .art-filter { font: 600 14px/1 var(--font); color: var(--text); background: #fff; border: 1px solid var(--line);
   border-radius: 999px; padding: 9px 15px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
   transition: border-color .2s, background .2s, color .2s; }
@@ -1528,10 +1604,19 @@ html.chat-open { overflow: hidden; }
 /* Каждая группа была отдельной секцией — между ними складывались два padding
    и получалась дыра в экран высотой. Теперь один блок с шагом между группами. */
 .faq-page-head { padding-bottom: 6px; }
-.faq-groups { padding-top: clamp(10px, 1.2vw, 16px); }
-.faq-group + .faq-group { margin-top: clamp(30px, 3.4vw, 44px); }
+.faq-groups { padding-top: clamp(8px, 1vw, 12px); }
+.faq-group + .faq-group { margin-top: clamp(22px, 2.2vw, 30px); }
 .faq-group { scroll-margin-top: 96px; }
-.faq-group__t { font-size: clamp(23px, 2.5vw, 32px); margin-bottom: 16px; }
+.faq-group__t { font-size: clamp(20px, 2vw, 25px); margin-bottom: 12px; }
+/* Вопросов много, а каждый занимал всю ширину — страница растягивалась
+   на пять экранов пустоты. Ставим в две колонки и подтягиваем отступы. */
+.faq-groups .faq { grid-template-columns: repeat(2, 1fr); gap: 8px; align-items: start; }
+.faq-groups .faq__item summary { padding: 14px 18px; font-size: 15px; gap: 12px; }
+.faq-groups .faq__item summary i { width: 20px; height: 20px; }
+.faq-groups .faq__item summary i::before { width: 13px; height: 2px; top: 9px; left: 3.5px; }
+.faq-groups .faq__item summary i::after { width: 2px; height: 13px; top: 3.5px; left: 9px; }
+.faq-groups .faq__a { padding: 0 18px 16px; font-size: 14.5px; }
+@media (max-width: 1000px) { .faq-groups .faq { grid-template-columns: 1fr; } }
 .page-head .geo-cities { margin-top: 16px !important; }
 
 /* ---------- Портфолио: компактная карточка, четыре в ряд ---------- */

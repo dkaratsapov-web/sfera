@@ -138,7 +138,7 @@ export default function IstraPage() {
           <form class="types__form form" data-form="istra-types">
             <label class="field"><input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required /></label>
             <button type="submit" class="btn btn--orange">Уточнить у специалиста</button>
-            <p class="form__note form__note--full">Нажимая кнопку, вы соглашаетесь с <a href="/politika-konfidencialnosti/" target="_blank" rel="noopener">политикой конфиденциальности</a> и <a href="/soglasie-na-obrabotku-personalnyh-dannyh/" target="_blank" rel="noopener">обработкой персональных данных</a>.</p>
+            <label class="consent consent--full"><input type="checkbox" required checked /><span>Я согласен с <a href="/politika-konfidencialnosti/" target="_blank" rel="noopener">политикой конфиденциальности</a> и даю согласие на <a href="/soglasie-na-obrabotku-personalnyh-dannyh/" target="_blank" rel="noopener">обработку персональных данных</a></span></label>
           </form>
         </div>
         ${TYPES_CONTACT}
@@ -161,7 +161,7 @@ export default function IstraPage() {
           <label class="field"><span>Телефон</span><input type="tel" name="phone" placeholder="+7 (___) ___-__-__" required /></label>
           <label class="field"><span>Тип объекта</span><input type="text" name="object" placeholder="например, магазин 600 м² в Истре" /></label>
           <button type="submit" class="btn btn--orange btn--block">Отправить →</button>
-          <p class="form__note">Отправляя данные, вы соглашаетесь с <a href="/politika-konfidencialnosti/" target="_blank" rel="noopener">политикой конфиденциальности</a>.</p>
+          <label class="consent"><input type="checkbox" required checked /><span>Я согласен с <a href="/politika-konfidencialnosti/" target="_blank" rel="noopener">политикой конфиденциальности</a></span></label>
         </form>
       </div>
     </section>

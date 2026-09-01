@@ -393,10 +393,28 @@ var points = [
     var cards = grid.querySelectorAll('.article-card');
     var empty = document.querySelector('.art-empty');
 
-    function apply(cat) {
+    var search = document.getElementById('artSearch');
+    var clearBtn = document.querySelector('.art-search__clear');
+    var cat = 'all';
+    var query = '';
+
+    // Поиск идёт по data-kw карточки: заголовок, описание, ключевые запросы
+    // и направление. Слова ищутся все сразу и в любом порядке.
+    function matches(c) {
+      if (cat !== 'all' && c.getAttribute('data-cat') !== cat) return false;
+      if (!query) return true;
+      var hay = c.getAttribute('data-kw') || '';
+      var words = query.split(/\s+/);
+      for (var i = 0; i < words.length; i++) {
+        if (words[i] && hay.indexOf(words[i]) === -1) return false;
+      }
+      return true;
+    }
+
+    function apply() {
       var shown = 0;
       cards.forEach(function (c) {
-        var ok = cat === 'all' || c.getAttribute('data-cat') === cat;
+        var ok = matches(c);
         c.hidden = !ok;
         if (ok) shown++;
       });
@@ -410,12 +428,37 @@ var points = [
           x.classList.toggle('is-active', on);
           x.setAttribute('aria-selected', on ? 'true' : 'false');
         });
-        apply(b.getAttribute('data-cat'));
-        var url = b.getAttribute('data-cat') === 'all' ? location.pathname
-          : location.pathname + '?cat=' + encodeURIComponent(b.getAttribute('data-cat'));
+        cat = b.getAttribute('data-cat');
+        apply();
+        var url = cat === 'all' ? location.pathname
+          : location.pathname + '?cat=' + encodeURIComponent(cat);
         history.replaceState(null, '', url);
       });
     });
+
+    if (search) {
+      var t;
+      search.addEventListener('input', function () {
+        clearTimeout(t);
+        t = setTimeout(function () {
+          query = search.value.trim().toLowerCase().replace(/ё/g, 'е');
+          if (clearBtn) clearBtn.hidden = !query;
+          apply();
+        }, 120);
+      });
+      // Enter не должен перезагружать страницу — фильтрация уже применена
+      search.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') e.preventDefault();
+        if (e.key === 'Escape') { search.value = ''; search.dispatchEvent(new Event('input')); }
+      });
+    }
+    if (clearBtn) {
+      clearBtn.addEventListener('click', function () {
+        search.value = '';
+        search.dispatchEvent(new Event('input'));
+        search.focus();
+      });
+    }
 
     // Открыли ссылку с фильтром — сразу применяем его
     var q = new URLSearchParams(location.search).get('cat');
