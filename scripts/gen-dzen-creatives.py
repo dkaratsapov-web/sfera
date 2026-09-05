@@ -139,6 +139,11 @@ h2{font-size:38px;line-height:1.14;font-weight:800;color:#11163a;margin-bottom:2
 .rows--dense{gap:7px}
 .row--dense{padding:9px 15px}
 .row--dense .row__n{flex:0 0 32px;height:32px;font-size:16px;border-radius:9px}
+/* В плашку попадает не только цифра, но и буквенный код раздела —
+   фиксированный квадрат такие подписи обрезал. Даём ширину по содержимому. */
+.row__n--wide{flex:0 0 auto;width:auto;min-width:40px;padding:0 11px;font-size:15px;letter-spacing:.02em;white-space:nowrap}
+.row--tight .row__n--wide{flex:0 0 auto;width:auto;min-width:36px;padding:0 10px;font-size:14px;white-space:nowrap}
+.row--dense .row__n--wide{flex:0 0 auto;width:auto;min-width:32px;padding:0 9px;font-size:13px;white-space:nowrap}
 .row--dense .row__t{font-size:17.5px;margin-bottom:1px}
 .row--dense .row__d{font-size:14.2px;line-height:1.35}
 .mark{display:flex;align-items:center;justify-content:space-between;margin-top:22px;
@@ -233,8 +238,9 @@ def inside_html(x):
         mod = ' row--dense' if n_items >= 6 else (' row--tight' if n_items > 3 else '')
         rows_mod = ' rows--dense' if n_items >= 6 else ''
         rows = ''.join(
-            '<div class="row%s"><span class="row__n">%s</span><div><div class="row__t">%s</div>'
-            '<div class="row__d">%s</div></div></div>' % (mod, E(n), E(t), E(d))
+            '<div class="row%s"><span class="row__n%s">%s</span><div><div class="row__t">%s</div>'
+            '<div class="row__d">%s</div></div></div>'
+            % (mod, ' row__n--wide' if len(str(n)) > 2 else '', E(n), E(t), E(d))
             for n, t, d in x['items'])
         body = ('<div class="slide">%s<div class="rows%s">%s</div>%s</div>'
                 % (head, rows_mod, rows, mark))
