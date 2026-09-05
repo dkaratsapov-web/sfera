@@ -101,3 +101,5 @@ tags: недвижимость, строительство, инвестиции
 ---
 
 Проектная компания «Сфера» проверяет участок бесплатно, до начала работ: смотрим ВРИ, ПЗЗ, ограничения и считаем, что реально можно построить. Иногда после такой проверки клиент отказывается от сделки — и это нормальный рабочий результат.
+
+Подробные разборы по шагам этой методики — на сайте: [анализ земельного участка](https://проектирование-под-ключ.рф/articles/analiz-zemelnogo-uchastka/?utm_source=vc&utm_medium=article&utm_campaign=proverka-uchastka), [что делать, если вид использования не подходит](https://проектирование-под-ключ.рф/articles/kak-izmenit-vri-uchastka/?utm_source=vc&utm_medium=article&utm_campaign=proverka-uchastka), [зоны с особыми условиями использования территории](https://проектирование-под-ключ.рф/articles/zouit-na-uchastke/?utm_source=vc&utm_medium=article&utm_campaign=proverka-uchastka) и [сколько площади съедают парковка и проезды](https://проектирование-под-ключ.рф/articles/blagoustroystvo-i-parkovka/?utm_source=vc&utm_medium=article&utm_campaign=proverka-uchastka).
