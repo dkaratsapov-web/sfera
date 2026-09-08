@@ -1168,6 +1168,13 @@ select:focus-visible,
 .article ul { display: grid; gap: 8px; margin: 6px 0 16px; padding: 0; }
 .article ul li { position: relative; padding-left: 27px; color: var(--text); font-size: 16px; line-height: 1.6; }
 .article ul li::before { content: '✓'; position: absolute; left: 0; top: 0; color: var(--orange); font-weight: 800; }
+/* Таблицы в статьях. display:block + overflow-x — чтобы широкая таблица
+   прокручивалась внутри себя, а не тянула всю страницу вбок на телефоне. */
+.article table { display: block; width: 100%; max-width: 100%; overflow-x: auto; margin: 4px 0 20px; border-collapse: collapse; font-size: 15.5px; -webkit-overflow-scrolling: touch; }
+.article table th, .article table td { padding: 10px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); line-height: 1.5; }
+.article table th { font-weight: 700; color: var(--ink); white-space: nowrap; background: rgba(0, 0, 0, .02); }
+.article table td { color: var(--text); }
+.article table tbody tr:last-child td { border-bottom: 0; }
 .article__cta { margin-top: 18px; }
 
 /* ---------- SEO block ---------- */

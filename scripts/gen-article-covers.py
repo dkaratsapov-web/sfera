@@ -1127,6 +1127,160 @@ def cover_parkovka():
     return ''.join(o)
 
 
+def cover_stroykontrol():
+    """Строительный контроль и авторский надзор: здание в лесах, рядом два
+    журнала — один с галочками приёмки, второй с чертёжной страницей."""
+    ox, oy, sc = 560, 356, 1.12
+    o = []
+    o.append(shadow(590, 668, 340, 50, 0.11))
+    o.append(plate(-150, -150, 0, 300, 300, '#f2f3f7', STROKE, 1.5, ox, oy, sc))
+    o.append(iso_dash_rect(-150, -150, 0.4, 300, 300, ORANGE, 3.2, '15 11', ox, oy, sc))
+    # корпус в работе: два готовых этажа и один строящийся
+    o.append(box(-104, -104, 0, 200, 200, 62, False, ox, oy, sc))
+    o.append(box(-104, -104, 62, 200, 200, 8, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    o.append(box(-104, -104, 70, 200, 200, 54, False, ox, oy, sc))
+    o.append(box(-104, -104, 124, 200, 200, 8, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    # верхний этаж — только каркас: колонны по углам
+    for cx, cy in ((-104, -104), (96, -104), (-104, 96), (96, 96)):
+        o.append(box(cx - 5, cy - 5, 132, 12, 12, 46, False, ox, oy, sc))
+    o.append(iso_dash_rect(-104, -104, 178, 200, 200, ORANGE, 2.8, '11 9', ox, oy, sc))
+    # леса вдоль двух видимых граней
+    for i in range(5):
+        x = -104 + i * 50
+        o.append(line(proj(x, 104, 0, ox, oy, sc), proj(x, 104, 178, ox, oy, sc),
+                      MUTED, 2.2, opacity=0.55))
+    for lvl in (44, 92, 140):
+        o.append(line(proj(-104, 104, lvl, ox, oy, sc), proj(96, 104, lvl, ox, oy, sc),
+                      MUTED, 2.2, opacity=0.55))
+    # журнал работ: строки с галочками
+    o.append('<g transform="translate(956 214)">')
+    o.append('<rect x="-5" y="9" width="268" height="212" rx="12" fill="#38405c" opacity="0.09"/>')
+    o.append('<rect x="0" y="0" width="268" height="212" rx="12" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="24" y="24" width="118" height="13" rx="6" fill="%s"/>' % ORANGE)
+    for i, y in enumerate((66, 104, 142, 180)):
+        o.append(circle(36, y, 11, '#ffffff', ORANGE if i < 3 else MUTED, 2.4))
+        if i < 3:
+            o.append(path('M %.1f %.1f L %.1f %.1f L %.1f %.1f' % (
+                31, y, 34.5, y + 4.5, 42, y - 5), 'none', ORANGE, 2.8))
+        o.append('<rect x="60" y="%d" width="%d" height="9" rx="4" fill="%s" opacity="0.45"/>'
+                 % (y - 5, [176, 138, 160, 118][i], MUTED))
+    o.append('</g>')
+    # журнал авторского надзора: страница с чертежом узла
+    o.append('<g transform="translate(956 462)">')
+    o.append('<rect x="-5" y="9" width="268" height="176" rx="12" fill="#38405c" opacity="0.09"/>')
+    o.append('<rect x="0" y="0" width="268" height="176" rx="12" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="24" y="24" width="86" height="13" rx="6" fill="%s" opacity="0.45"/>' % MUTED)
+    o.append('<rect x="24" y="58" width="132" height="92" rx="8" fill="none" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append(line((24, 104), (156, 104), ORANGE, 2.6, dash='9 7'))
+    o.append(line((90, 58), (90, 150), MUTED, 1.8, opacity=0.5, dash='6 6'))
+    o.append(circle(90, 104, 15, 'none', ORANGE, 2.6))
+    o.append('<rect x="176" y="58" width="68" height="9" rx="4" fill="%s" opacity="0.45"/>' % MUTED)
+    o.append('<rect x="176" y="84" width="52" height="9" rx="4" fill="%s" opacity="0.45"/>' % MUTED)
+    o.append('<rect x="176" y="110" width="62" height="9" rx="4" fill="%s" opacity="0.45"/>' % MUTED)
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_teplotehnika():
+    """Энергоэффективность: тёплый объём с уходящим через кровлю теплом,
+    отдельно вынесенный фрагмент стены со слоями и шкала класса."""
+    ox, oy, sc = 470, 330, 1.06
+    o = []
+    o.append(shadow(500, 616, 300, 46, 0.11))
+    o.append(plate(-136, -136, 0, 272, 272, '#f2f3f7', STROKE, 1.5, ox, oy, sc))
+    # отапливаемый объём
+    o.append(box(-96, -96, 0, 192, 192, 92, False, ox, oy, sc))
+    o.append(plate(-96, -96, 92.4, 192, 192, ORANGE, None, 0, ox, oy, sc, opacity=0.16))
+    o.append(box(-96, -96, 92, 192, 192, 9, False, ox, oy, sc,
+                 top='#f7f4f2', left='#e2e6ef', right='#d0d5e2'))
+    # тепло уходит через кровлю
+    for i, (x, y) in enumerate(((-72, 18), (0, 0), (72, -18))):
+        p1 = proj(x, y, 104, ox, oy, sc)
+        o.append(path('M %.1f %.1f l 0 -62' % p1, 'none', ORANGE, 3.6))
+        o.append(path('M %.1f %.1f l -10 14 M %.1f %.1f l 10 14'
+                      % (p1[0], p1[1] - 62, p1[0], p1[1] - 62), 'none', ORANGE, 3.6))
+    # вынесенный фрагмент стены: пирог из четырёх слоёв
+    fx, fy, fsc = 736, 534, 1.06
+    layers = ((0, 20, '#dfe3ec'), (20, 46, ORANGE_L), (66, 12, '#eef1f7'), (78, 16, '#cfd5e2'))
+    for off, th, col in layers:
+        o.append(box(off, -70, 0, th, 140, 118, False, fx, fy, fsc,
+                     top=col, left=col, right=col, stroke=STROKE, sw=1.1))
+    o.append(iso_dash_rect(0, -70, 120, 94, 140, ORANGE, 2.6, '10 8', fx, fy, fsc))
+    # выноска от здания к фрагменту
+    o.append(line(proj(96, 40, 46, ox, oy, sc), proj(0, -70, 118, fx, fy, fsc),
+                  MUTED, 2, dash='8 8', opacity=0.55))
+    # шкала класса энергосбережения
+    o.append('<g transform="translate(992 148)">')
+    o.append('<rect x="-5" y="9" width="292" height="256" rx="12" fill="#38405c" opacity="0.09"/>')
+    o.append('<rect x="0" y="0" width="292" height="256" rx="12" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="24" y="24" width="126" height="13" rx="6" fill="%s"/>' % ORANGE)
+    for i in range(5):
+        y = 62 + i * 38
+        w = 88 + i * 36
+        col = ORANGE if i == 1 else MUTED
+        op = 1.0 if i == 1 else 0.26
+        o.append('<rect x="24" y="%d" width="%d" height="24" rx="8" fill="%s" opacity="%.2f"/>'
+                 % (y, w, col, op))
+    o.append(circle(158, 112, 13, 'none', ORANGE, 3.0))
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_oblik():
+    """Согласование облика: фасад на планшете, развёртка улицы с соседями
+    и палитра отделочных материалов."""
+    ox, oy, sc = 560, 380, 1.10
+    o = []
+    o.append(shadow(600, 662, 350, 48, 0.11))
+    o.append(plate(-170, -140, 0, 340, 280, '#f2f3f7', STROKE, 1.5, ox, oy, sc))
+    # соседняя застройка — развёртка вдоль улицы
+    o.append(box(-170, 24, 0, 74, 62, 78, False, ox, oy, sc))
+    o.append(box(-84, 24, 0, 64, 62, 58, False, ox, oy, sc))
+    # проектируемое здание — оранжевый акцент
+    o.append(box(-6, 10, 0, 122, 90, 104, True, ox, oy, sc))
+    o.append(box(-6, 10, 104, 122, 90, 9, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    # витражи на уличном фасаде
+    for i in range(3):
+        o.append(box(4 + i * 38, 98, 16, 26, 4, 46, False, ox, oy, sc,
+                     top='#ffffff', left='#eef1f7', right='#dfe4ee', sw=0.9))
+    # вывеска
+    o.append(box(20, 98, 74, 82, 4, 18, False, ox, oy, sc,
+                 top=ORANGE_L, left=ORANGE, right=ORANGE_D, sw=0.9))
+    o.append(iso_dash_rect(-6, 10, 118, 122, 90, ORANGE, 2.8, '11 9', ox, oy, sc))
+    # улица
+    o.append(plate(-170, 106, 0.6, 340, 40, MUTED, None, 0, ox, oy, sc, opacity=0.18))
+    o.append(line(proj(-170, 126, 1.4, ox, oy, sc), proj(170, 126, 1.4, ox, oy, sc),
+                  '#ffffff', 3.2, dash='16 14'))
+    # альбом облика: лист с фасадом и палитрой
+    o.append('<g transform="translate(950 210)">')
+    o.append('<rect x="-5" y="9" width="286" height="222" rx="12" fill="#38405c" opacity="0.09"/>')
+    o.append('<rect x="0" y="0" width="286" height="222" rx="12" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="24" y="24" width="132" height="13" rx="6" fill="%s"/>' % ORANGE)
+    o.append('<rect x="24" y="58" width="238" height="112" rx="8" fill="none" stroke="%s" stroke-width="2"/>' % LINE)
+    for i in range(4):
+        o.append('<rect x="%d" y="76" width="34" height="46" rx="5" fill="%s" opacity="0.30"/>'
+                 % (38 + i * 56, MUTED))
+    o.append(line((24, 138), (262, 138), MUTED, 2, opacity=0.35))
+    o.append('<rect x="38" y="146" width="210" height="9" rx="4" fill="%s" opacity="0.40"/>' % MUTED)
+    o.append('</g>')
+    # палитра материалов
+    o.append('<g transform="translate(950 470)">')
+    o.append('<rect x="-5" y="9" width="286" height="132" rx="12" fill="#38405c" opacity="0.09"/>')
+    o.append('<rect x="0" y="0" width="286" height="132" rx="12" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    swatches = ('#e7eaf1', ORANGE, '#cfd5e2', '#b9c0d0')
+    for i, col in enumerate(swatches):
+        o.append('<rect x="%d" y="24" width="52" height="52" rx="10" fill="%s" stroke="%s" stroke-width="1.6"/>'
+                 % (24 + i * 62, col, STROKE))
+        o.append('<rect x="%d" y="90" width="40" height="9" rx="4" fill="%s" opacity="0.40"/>'
+                 % (30 + i * 62, MUTED))
+    o.append('</g>')
+    o.append(check_badge(1220, 168, 46))
+    return ''.join(o)
+
+
 SCENES = {
     'gpzu-gradostroitelnyy-plan': cover_gpzu,
     'razreshenie-na-vvod-v-ekspluataciyu': cover_vvod,
@@ -1146,6 +1300,9 @@ SCENES = {
     'kak-izmenit-vri-uchastka': cover_vri,
     'proekt-organizacii-stroitelstva': cover_pos,
     'blagoustroystvo-i-parkovka': cover_parkovka,
+    'stroitelnyy-kontrol-i-avtorskiy-nadzor': cover_stroykontrol,
+    'energoeffektivnost-i-teplotehnika': cover_teplotehnika,
+    'soglasovanie-arhitekturnogo-oblika': cover_oblik,
 }
 
 if __name__ == '__main__':
