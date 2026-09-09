@@ -1281,6 +1281,137 @@ def cover_oblik():
     return ''.join(o)
 
 
+def cover_szz():
+    """Санитарно-защитная зона: ориентировочный контур выходит за границу
+    участка на соседнюю застройку, сокращённый — помещается."""
+    ox, oy, sc = 506, 352, 0.92
+    o = []
+    o.append(shadow(536, 646, 316, 46, 0.11))
+    # ориентировочная зона — большой пунктирный контур за пределами участка
+    o.append(plate(-300, -290, 0, 600, 580, ORANGE, None, 0, ox, oy, sc, opacity=0.09))
+    o.append(iso_dash_rect(-300, -290, 0.2, 600, 580, ORANGE, 3.0, '16 12', ox, oy, sc))
+    # сокращённая зона — помещается в участок
+    o.append(plate(-168, -160, 0.4, 336, 320, ORANGE, None, 0, ox, oy, sc, opacity=0.16))
+    o.append(iso_dash_rect(-168, -160, 0.6, 336, 320, ORANGE_D, 2.8, '9 7', ox, oy, sc))
+    # участок
+    o.append(plate(-150, -142, 0.8, 300, 284, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    # объект — источник воздействия
+    o.append(box(-84, -80, 1, 168, 160, 74, False, ox, oy, sc))
+    o.append(box(-84, -80, 75, 168, 160, 8, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    o.append(box(24, -46, 83, 22, 22, 54, True, ox, oy, sc))
+    # соседняя жилая застройка на краю ориентировочной зоны
+    for i, (x, y) in enumerate(((-296, 140), (-236, 226), (-64, 272))):
+        o.append(box(x, y, 0, 56, 46, 44 + i * 8, False, ox, oy, sc,
+                     top='#ffffff', left='#e7eaf1', right='#d3d8e4'))
+    # карточка: было — стало
+    o.append('<g transform="translate(968 236)">')
+    o.append('<rect x="-5" y="9" width="276" height="234" rx="12" fill="#38405c" opacity="0.09"/>')
+    o.append('<rect x="0" y="0" width="276" height="234" rx="12" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="24" y="24" width="122" height="13" rx="6" fill="%s"/>' % ORANGE)
+    o.append(circle(84, 132, 54, 'none', ORANGE, 2.6, dash='11 9'))
+    o.append(circle(84, 132, 27, ORANGE, None, 0, opacity=0.85))
+    o.append(path('M 156 132 l 40 0 M 182 122 l 14 10 l -14 10', 'none', MUTED, 2.8, opacity=0.6))
+    o.append('<rect x="206" y="106" width="46" height="52" rx="8" fill="%s" opacity="0.22"/>' % ORANGE)
+    o.append('<rect x="24" y="200" width="180" height="9" rx="4" fill="%s" opacity="0.42"/>' % MUTED)
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_seti():
+    """Наружные сети: трасса от точки подключения идёт вдоль дороги,
+    пересекает её и заходит на участок; колодцы по трассе."""
+    ox, oy, sc = 546, 336, 1.06
+    o = []
+    o.append(shadow(576, 662, 344, 50, 0.11))
+    o.append(plate(-60, -150, 0, 220, 300, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    o.append(iso_dash_rect(-60, -150, 0.3, 220, 300, ORANGE, 2.8, '14 11', ox, oy, sc))
+    # здание на участке
+    o.append(box(-16, -94, 0.8, 148, 168, 78, False, ox, oy, sc))
+    o.append(box(-16, -94, 78.8, 148, 168, 9, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    # дорога вдоль левой границы участка
+    o.append(plate(-160, -190, 0.4, 76, 380, MUTED, None, 0, ox, oy, sc, opacity=0.20))
+    o.append(line(proj(-122, -184, 1.2, ox, oy, sc), proj(-122, 186, 1.2, ox, oy, sc),
+                  '#ffffff', 3.4, dash='18 15'))
+    # трасса: вдоль дороги, поворот, пересечение дороги, ввод в здание
+    pts_ = [(-186, 176), (-186, 20), (-16, 20)]
+    for a, b in zip(pts_, pts_[1:]):
+        o.append(line(proj(a[0], a[1], 2, ox, oy, sc), proj(b[0], b[1], 2, ox, oy, sc),
+                      ORANGE, 5.0))
+    # прокол под дорогой — выделен пунктиром поверх
+    o.append(line(proj(-160, 20, 2.4, ox, oy, sc), proj(-84, 20, 2.4, ox, oy, sc),
+                  '#ffffff', 2.4, dash='7 7'))
+    # колодцы по трассе
+    for x, y in ((-186, 176), (-186, 96), (-186, 20), (-60, 20)):
+        c = proj(x, y, 3, ox, oy, sc)
+        o.append(circle(c[0], c[1], 9.5, '#ffffff', ORANGE_D, 3.0))
+    # точка подключения — крупный узел
+    c = proj(-186, 176, 3, ox, oy, sc)
+    o.append(circle(c[0], c[1], 19, 'none', ORANGE, 2.4, dash='7 6', opacity=0.8))
+    # карточка: смета по трассе
+    o.append('<g transform="translate(968 208)">')
+    o.append('<rect x="-5" y="9" width="276" height="222" rx="12" fill="#38405c" opacity="0.09"/>')
+    o.append('<rect x="0" y="0" width="276" height="222" rx="12" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="24" y="24" width="134" height="13" rx="6" fill="%s"/>' % ORANGE)
+    for i, (y, w, op) in enumerate(((66, 74, 0.85), (106, 128, 0.55), (146, 196, 0.30))):
+        o.append('<rect x="24" y="%d" width="%d" height="22" rx="7" fill="%s" opacity="%.2f"/>'
+                 % (y, w, ORANGE, op))
+    o.append(line((24, 190), (252, 190), MUTED, 2, opacity=0.35))
+    o.append('<rect x="24" y="198" width="150" height="9" rx="4" fill="%s" opacity="0.42"/>' % MUTED)
+    o.append('</g>')
+    o.append('<g transform="translate(968 464)">')
+    o.append('<rect x="-5" y="9" width="276" height="132" rx="12" fill="#38405c" opacity="0.09"/>')
+    o.append('<rect x="0" y="0" width="276" height="132" rx="12" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    for i, y in enumerate((34, 74)):
+        o.append(circle(46, y + 11, 11, '#ffffff', ORANGE if i == 0 else MUTED, 2.4))
+        o.append('<rect x="72" y="%d" width="%d" height="9" rx="4" fill="%s" opacity="0.42"/>'
+                 % (y + 6, [162, 128][i], MUTED))
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_tz():
+    """Техническое задание: лист с пунктами слева, из которых собирается
+    объём здания справа."""
+    ox, oy, sc = 800, 350, 1.06
+    o = []
+    o.append(shadow(830, 640, 288, 46, 0.11))
+    o.append(plate(-130, -130, 0, 260, 260, '#f2f3f7', STROKE, 1.5, ox, oy, sc))
+    o.append(iso_dash_rect(-130, -130, 0.3, 260, 260, ORANGE, 2.8, '14 11', ox, oy, sc))
+    o.append(box(-92, -92, 0.6, 184, 184, 66, False, ox, oy, sc))
+    o.append(box(-92, -92, 66.6, 184, 184, 8, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    o.append(box(-92, -92, 74.6, 184, 184, 52, False, ox, oy, sc))
+    o.append(box(-92, -92, 126.6, 184, 184, 8, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    # ворота и входная группа — параметры из задания
+    o.append(box(-46, 92, 6, 62, 4, 44, True, ox, oy, sc, sw=0.9))
+    # размерная линия по фасаду
+    o.append(line(proj(-92, 120, 2, ox, oy, sc), proj(92, 120, 2, ox, oy, sc),
+                  ORANGE, 2.4, dash='9 7'))
+    # лист задания
+    o.append('<g transform="translate(150 178)">')
+    o.append('<rect x="-6" y="10" width="330" height="404" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="330" height="404" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="28" y="30" width="150" height="15" rx="7" fill="%s"/>' % ORANGE)
+    o.append(line((28, 68), (302, 68), MUTED, 2, opacity=0.3))
+    rows = ((92, 214), (140, 178), (188, 232), (236, 160), (284, 206), (332, 142))
+    for i, (y, w) in enumerate(rows):
+        filled = i < 4
+        o.append(circle(42, y + 6, 11, '#ffffff', ORANGE if filled else MUTED, 2.4))
+        if filled:
+            o.append(path('M %.1f %.1f L %.1f %.1f L %.1f %.1f'
+                          % (37, y + 6, 40.5, y + 10.5, 48, y + 1), 'none', ORANGE, 2.8))
+        o.append('<rect x="68" y="%d" width="%d" height="10" rx="5" fill="%s" opacity="%.2f"/>'
+                 % (y + 1, w, MUTED, 0.45 if filled else 0.25))
+    o.append('</g>')
+    # связь листа и объёма
+    o.append(path('M 500 366 C 560 366 580 350 640 350', 'none', ORANGE, 3.0, dash='10 9', opacity=0.75))
+    o.append(path('M 626 341 l 16 9 l -16 9', 'none', ORANGE, 3.0, opacity=0.75))
+    return ''.join(o)
+
+
 SCENES = {
     'gpzu-gradostroitelnyy-plan': cover_gpzu,
     'razreshenie-na-vvod-v-ekspluataciyu': cover_vvod,
@@ -1303,6 +1434,9 @@ SCENES = {
     'stroitelnyy-kontrol-i-avtorskiy-nadzor': cover_stroykontrol,
     'energoeffektivnost-i-teplotehnika': cover_teplotehnika,
     'soglasovanie-arhitekturnogo-oblika': cover_oblik,
+    'sanitarno-zashchitnaya-zona': cover_szz,
+    'naruzhnye-inzhenernye-seti': cover_seti,
+    'tehnicheskoe-zadanie-na-proektirovanie': cover_tz,
 }
 
 if __name__ == '__main__':
