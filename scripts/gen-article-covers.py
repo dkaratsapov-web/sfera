@@ -1412,6 +1412,136 @@ def cover_tz():
     return ''.join(o)
 
 
+def cover_pat():
+    """Приаэродромная территория: концентрические подзоны, конус ограничения
+    высоты над участком и силуэт самолёта."""
+    ox, oy, sc = 520, 356, 0.94
+    o = []
+    o.append(shadow(550, 650, 330, 48, 0.11))
+    # три подзоны — вложенные пунктирные контуры
+    for i, (half, op, dash) in enumerate(((330, 0.07, '18 13'), (248, 0.10, '13 10'), (168, 0.14, '9 8'))):
+        o.append(plate(-half, -half, 0.1 + i * 0.2, half * 2, half * 2, ORANGE,
+                       None, 0, ox, oy, sc, opacity=op))
+        o.append(iso_dash_rect(-half, -half, 0.2 + i * 0.2, half * 2, half * 2,
+                               ORANGE if i else ORANGE_L, 2.6 + i * 0.3, dash, ox, oy, sc))
+    # участок и здание
+    o.append(plate(-120, -112, 0.9, 240, 224, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    o.append(box(-70, -64, 1, 140, 132, 62, False, ox, oy, sc))
+    o.append(box(-70, -64, 63, 140, 132, 8, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    # предельная отметка над зданием
+    o.append(iso_dash_rect(-70, -64, 128, 140, 132, ORANGE, 3.0, '11 9', ox, oy, sc))
+    a = proj(-70, 68, 71, ox, oy, sc)
+    b = proj(-70, 68, 128, ox, oy, sc)
+    o.append(line(a, b, ORANGE, 3.0))
+    o.append(path('M %.1f %.1f l -8 11 M %.1f %.1f l 8 11' % (b[0], b[1], b[0], b[1]),
+                  'none', ORANGE, 3.0))
+    # силуэт самолёта на глиссаде
+    o.append('<g transform="translate(1040 150) rotate(12) scale(1.25)">')
+    o.append(path('M 0 0 L 58 -6 L 74 0 L 58 6 Z', ORANGE, None, 0))
+    o.append(path('M 26 -3 L 10 -34 L 22 -34 L 44 -4 Z', ORANGE_D, None, 0))
+    o.append(path('M 26 3 L 10 34 L 22 34 L 44 4 Z', ORANGE, None, 0))
+    o.append(path('M 4 -2 L -8 -18 L -1 -18 L 12 -3 Z', ORANGE_D, None, 0))
+    o.append('</g>')
+    o.append(path('M 946 268 C 1046 300 1128 330 1268 344', 'none', MUTED, 2.4,
+                  dash='12 10', opacity=0.45))
+    # карточка подзон
+    o.append('<g transform="translate(986 376)">')
+    o.append('<rect x="-5" y="9" width="286" height="238" rx="12" fill="#38405c" opacity="0.09"/>')
+    o.append('<rect x="0" y="0" width="286" height="238" rx="12" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="24" y="24" width="128" height="13" rx="6" fill="%s"/>' % ORANGE)
+    for i in range(6):
+        y = 62 + i * 29
+        hot = i in (2, 5)
+        o.append('<rect x="24" y="%d" width="20" height="18" rx="6" fill="%s" opacity="%.2f"/>'
+                 % (y, ORANGE, 1.0 if hot else 0.22))
+        o.append('<rect x="56" y="%d" width="%d" height="9" rx="4" fill="%s" opacity="%.2f"/>'
+                 % (y + 5, [150, 118, 196, 132, 104, 176][i], MUTED, 0.45 if hot else 0.28))
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_kategoriya():
+    """Категория земель: два уровня фильтров — верхний (категория) меняется
+    тяжело, нижний (ВРИ) проще; поле с межой и участок под застройку."""
+    ox, oy, sc = 546, 340, 1.00
+    o = []
+    o.append(shadow(576, 652, 340, 48, 0.11))
+    # сельхозполе — борозды
+    o.append(plate(-300, -150, 0, 300, 300, '#3f9f6a', None, 0, ox, oy, sc, opacity=0.16))
+    for i in range(9):
+        x = -292 + i * 33
+        o.append(line(proj(x, -146, 0.6, ox, oy, sc), proj(x, 146, 0.6, ox, oy, sc),
+                      '#3f9f6a', 2.4, opacity=0.35))
+    # участок под застройку
+    o.append(plate(6, -150, 0.4, 292, 300, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    o.append(box(54, -96, 0.8, 190, 186, 72, False, ox, oy, sc))
+    o.append(box(54, -96, 72.8, 190, 186, 9, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    o.append(box(94, 90, 8, 60, 4, 34, True, ox, oy, sc, sw=0.9))
+    # межа — граница категорий, поверх сцены, чтобы читалась
+    o.append(line(proj(0, -168, 1.4, ox, oy, sc), proj(0, 168, 1.4, ox, oy, sc),
+                  ORANGE, 5.0, dash='18 13'))
+    # два уровня фильтров карточкой
+    o.append('<g transform="translate(986 226)">')
+    o.append('<rect x="-5" y="9" width="286" height="150" rx="12" fill="#38405c" opacity="0.09"/>')
+    o.append('<rect x="0" y="0" width="286" height="150" rx="12" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="24" y="24" width="134" height="13" rx="6" fill="%s"/>' % ORANGE)
+    o.append('<rect x="24" y="58" width="238" height="26" rx="9" fill="%s" opacity="0.85"/>' % ORANGE)
+    o.append('<rect x="24" y="100" width="164" height="9" rx="4" fill="%s" opacity="0.42"/>' % MUTED)
+    o.append('<rect x="24" y="122" width="118" height="9" rx="4" fill="%s" opacity="0.30"/>' % MUTED)
+    o.append('</g>')
+    o.append('<g transform="translate(986 414)">')
+    o.append('<rect x="-5" y="9" width="286" height="150" rx="12" fill="#38405c" opacity="0.09"/>')
+    o.append('<rect x="0" y="0" width="286" height="150" rx="12" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="24" y="24" width="102" height="13" rx="6" fill="%s" opacity="0.45"/>' % MUTED)
+    o.append('<rect x="24" y="58" width="238" height="26" rx="9" fill="%s" opacity="0.24"/>' % ORANGE)
+    o.append('<rect x="24" y="100" width="188" height="9" rx="4" fill="%s" opacity="0.38"/>' % MUTED)
+    o.append('<rect x="24" y="122" width="136" height="9" rx="4" fill="%s" opacity="0.26"/>' % MUTED)
+    o.append('</g>')
+    o.append(line((1129, 376), (1129, 414), MUTED, 2.4, dash='7 7', opacity=0.5))
+    return ''.join(o)
+
+
+def cover_arenda():
+    """Аренда: здание на участке, договор с выделенными пунктами и шкала
+    срока, где стройка упирается в конец аренды."""
+    ox, oy, sc = 838, 336, 1.02
+    o = []
+    o.append(shadow(866, 636, 296, 46, 0.11))
+    o.append(plate(-136, -132, 0, 272, 266, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    o.append(iso_dash_rect(-136, -132, 0.3, 272, 266, ORANGE, 3.0, '15 11', ox, oy, sc))
+    o.append(box(-84, -84, 0.7, 172, 172, 74, False, ox, oy, sc))
+    o.append(box(-84, -84, 74.7, 172, 172, 9, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    o.append(box(-46, 84, 6, 62, 4, 40, True, ox, oy, sc, sw=0.9))
+    # договор
+    o.append('<g transform="translate(148 150)">')
+    o.append('<rect x="-6" y="10" width="324" height="396" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="324" height="396" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="28" y="30" width="162" height="15" rx="7" fill="%s"/>' % ORANGE)
+    o.append(line((28, 68), (296, 68), MUTED, 2, opacity=0.3))
+    rows = ((90, 236, True), (124, 188, False), (158, 252, True), (192, 164, False),
+            (226, 214, False), (260, 142, True), (294, 198, False))
+    for y, w, hot in rows:
+        if hot:
+            o.append('<rect x="20" y="%d" width="%d" height="20" rx="6" fill="%s" opacity="0.16"/>'
+                     % (y - 5, w + 22, ORANGE))
+            o.append('<rect x="20" y="%d" width="4" height="20" rx="2" fill="%s"/>' % (y - 5, ORANGE))
+        o.append('<rect x="36" y="%d" width="%d" height="10" rx="5" fill="%s" opacity="%.2f"/>'
+                 % (y, w, ORANGE if hot else MUTED, 0.55 if hot else 0.30))
+    # шкала срока внизу договора
+    o.append(line((36, 344), (288, 344), MUTED, 3, opacity=0.28))
+    o.append(line((36, 344), (212, 344), ORANGE, 5))
+    o.append(circle(36, 344, 8, '#ffffff', ORANGE, 3))
+    o.append(circle(288, 344, 8, '#ffffff', MUTED, 3))
+    o.append(path('M 212 330 l 0 28', 'none', ORANGE_D, 3.4))
+    o.append('</g>')
+    o.append(path('M 500 348 C 556 348 578 336 634 336', 'none', ORANGE, 3.0, dash='10 9', opacity=0.75))
+    o.append(path('M 620 327 l 16 9 l -16 9', 'none', ORANGE, 3.0, opacity=0.75))
+    return ''.join(o)
+
+
 SCENES = {
     'gpzu-gradostroitelnyy-plan': cover_gpzu,
     'razreshenie-na-vvod-v-ekspluataciyu': cover_vvod,
@@ -1437,6 +1567,9 @@ SCENES = {
     'sanitarno-zashchitnaya-zona': cover_szz,
     'naruzhnye-inzhenernye-seti': cover_seti,
     'tehnicheskoe-zadanie-na-proektirovanie': cover_tz,
+    'priaerodromnaya-territoriya': cover_pat,
+    'kategoriya-zemel-i-perevod': cover_kategoriya,
+    'stroitelstvo-na-arendovannom-uchastke': cover_arenda,
 }
 
 if __name__ == '__main__':
