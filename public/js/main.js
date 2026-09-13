@@ -739,6 +739,18 @@ var points = [
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') confirmOpen(); });
     window.addEventListener('blur', confirmOpen);
     window.addEventListener('pagehide', confirmOpen);
+
+    /* Дзен считаем иначе — по самому клику, одной целью на все места.
+       У мессенджеров цель ждёт фактического ухода вкладки, потому что клик
+       по кнопке ещё не значит, что приложение открылось. Со ссылкой на канал
+       такой проверки не нужно: она ведёт на обычную страницу, интерес виден
+       уже по клику. Делегирование на document — чтобы цель работала и для
+       ссылок, которые появляются позже (бургер-меню собирается на лету). */
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a || !/dzen\.ru/i.test(a.getAttribute('href') || '')) return;
+      try { if (window.ym) ym(YM_ID, 'reachGoal', 'dzen_open'); } catch (err) {}
+    }, true);
   })();
 
   /* ---------- Параллакс чертежа в первом экране ---------- */

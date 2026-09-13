@@ -70,7 +70,7 @@ export default function RootLayout({ children }) {
             <svg className="mfab__i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
           </button>
         </div>
-        <script src="/js/main.js?v=31" defer></script>
+        <script src="/js/main.js?v=32" defer></script>
         <script dangerouslySetInnerHTML={{ __html: `
           (function(m,e,t,r,i,k,a){
             m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
