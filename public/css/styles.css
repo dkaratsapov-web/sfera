@@ -380,6 +380,10 @@ ul { list-style: none; }
 
 /* ============ SERVICES ============ */
 .services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+/* Переход в раздел услуг под сеткой. Кнопка и пояснение в одну строку
+   на десктопе и в столбик на узком экране — на 320 px строка не помещается. */
+.services__more { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 22px; text-align: center; }
+.services__more span { color: var(--muted); font-size: 14.5px; line-height: 1.5; }
 .service { display: block; cursor: pointer; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 30px 28px; transition: transform .25s var(--ease), box-shadow .25s, border-color .25s; position: relative; }
 .service:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: transparent; }
 .service__num { font-family: var(--display); font-size: 14px; font-weight: 700; color: var(--orange); letter-spacing: .05em; }
