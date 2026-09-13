@@ -8,10 +8,8 @@ const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</
 const readJSON = (n) => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', 'parts', n), 'utf8'));
 const part = (n) => fs.readFileSync(path.join(process.cwd(), 'content', n), 'utf8');
 
-// Кластер услуг-процедур. Пока закрыт от индексации и не входит в sitemap —
-// страницы согласуются с клиентом по прямым ссылкам. Открывается снятием
-// robots: { index: false } здесь и в lib/servicePage.js плюс добавлением
-// адресов в app/sitemap.js и пункта меню в content/parts/header.json.
+// Кластер услуг-процедур: открыт для индексации, входит в sitemap,
+// доступен из шапки и из блока услуг на главной.
 const GROUPS = [
   {
     title: 'До проектирования',
@@ -83,7 +81,6 @@ export const metadata = {
   description: 'Отдельные услуги по объектам капитального строительства: получение ГПЗУ и технических условий, инженерные изыскания, обследование зданий, экспертиза, СТУ, продление разрешения, ввод в эксплуатацию, легализация самостроя, технический заказчик.',
   keywords: 'услуги проектной компании, получение ГПЗУ, технические условия, инженерные изыскания, согласование облика, рабочая документация, экспертиза проектной документации, ввод в эксплуатацию, легализация самостроя, технический заказчик',
   alternates: { canonical: '/uslugi/' },
-  robots: { index: false, follow: false },
   openGraph: {
     type: 'website', locale: 'ru_RU', url: '/uslugi/', siteName: 'СФЕРА',
     title: 'Услуги проектной компании «Сфера»',
