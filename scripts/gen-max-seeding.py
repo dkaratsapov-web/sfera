@@ -169,11 +169,11 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .card ul{margin:0;padding-left:15px}
 .card li{font-size:10.4px;line-height:1.45;color:#4a5064;margin-bottom:3px}
 .k{display:inline-block;background:#131c40;color:#fff;border-radius:6px;padding:2px 7px;font-size:9px;font-weight:800;letter-spacing:.04em}
-.post{display:grid;grid-template-columns:52mm 1fr;gap:9mm;align-items:start;margin-top:11px;
-  border:1px solid #e6e9f2;border-radius:14px;padding:11px;background:#fbfbfd}
+.post{display:grid;grid-template-columns:46mm 1fr;gap:7mm;align-items:start;margin-top:9px;
+  border:1px solid #e6e9f2;border-radius:13px;padding:10px;background:#fbfbfd}
 .post img{width:100%;border-radius:9px;display:block}
-.post h3{font-size:14px;font-weight:800;margin-bottom:6px;line-height:1.2}
-.post p{font-size:10.6px;line-height:1.52;color:#333a52;white-space:pre-line}
+.post h3{font-size:13.4px;font-weight:800;margin-bottom:5px;line-height:1.2}
+.post p{font-size:10.1px;line-height:1.48;color:#333a52;white-space:pre-line}
 .note{border-left:3px solid #ff5a1f;padding:7px 0 7px 11px;font-size:10.6px;line-height:1.5;color:#4a5064;margin-top:10px}
 .steps{display:flex;flex-direction:column;gap:7px;margin-top:12px}
 .step{display:flex;gap:11px;align-items:flex-start;border:1px solid #e6e9f2;border-radius:11px;padding:10px 13px}
@@ -340,7 +340,8 @@ def build_pdf(data, names):
 
 
 def post_pages(data, names):
-    """Посты по аудиториям: на страницу — два варианта с креативами."""
+    """Аудитория — одна страница: три варианта поста с креативами.
+    Раньше страница резалась по два поста, и третий уезжал на почти пустой лист."""
     order, groups = [], {}
     for i, p in enumerate(data['posts']):
         groups.setdefault(p['audience'], []).append((i, p))
@@ -351,21 +352,18 @@ def post_pages(data, names):
     for aud in order:
         items = groups[aud]
         m = magnets[items[0][1]['magnet']]
-        for part, chunk in enumerate((items[:2], items[2:])):
-            if not chunk:
-                continue
-            body = ''.join("""<div class="post">
-                <img src="%s" alt="">
-                <div><h3>%s</h3><p>%s</p></div>
-              </div>""" % (data_uri(os.path.join(OUT, names[i]), 'image/png'), E(p['hook']), E(p['text']))
-                for i, p in chunk)
-            head = ('<div class="eyebrow">Аудитория · %s</div><h2>%s</h2>'
-                    '<p class="lead">Лид-магнит: <b>%s</b>. Метка в ссылке — <span class="k">%s</span>. '
-                    'Тексты короткие намеренно: в ленте мессенджера читают первые две строки, '
-                    'остальное должно только подтвердить, что файл стоит подписки.</p>'
-                    % (E(aud), E('Варианты постов' if part == 0 else 'Варианты постов — продолжение'),
-                       E(m['title']), E(m['key'])))
-            pages.append('<div class="p">%s%s%s</div>' % (head, body, FOOT % E(aud)))
+        body = ''.join("""<div class="post">
+            <img src="%s" alt="">
+            <div><h3>%s</h3><p>%s</p></div>
+          </div>""" % (data_uri(os.path.join(OUT, names[i]), 'image/png'), E(p['hook']), E(p['text']))
+            for i, p in items)
+        head = ('<div class="eyebrow">Аудитория · %s</div><h2>Три варианта поста</h2>'
+                '<p class="lead">Лид-магнит: <b>%s</b>. Метка в ссылке — <span class="k">%s</span>. '
+                'Тексты короткие намеренно: в ленте мессенджера читают первые две строки, '
+                'остальное должно только подтвердить, что файл стоит подписки. '
+                'На канал берём один вариант, остальные остаются на ротацию во второй волне.</p>'
+                % (E(aud), E(m['title']), E(m['key'])))
+        pages.append('<div class="p">%s%s%s</div>' % (head, body, FOOT % E(aud)))
     return pages
 
 
