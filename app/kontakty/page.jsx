@@ -61,7 +61,7 @@ export default function ContactsPage() {
         <form class="contacts__form form" data-form="contacts">
           <h2 class="contacts__form-title">Расскажите об объекте</h2>
           <p class="contacts__form-sub">Кадастровый номер участка, тип объекта и этап — этого хватит, чтобы ответить по делу.</p>
-          <label class="field"><span>Имя</span><input type="text" name="name" placeholder="Имя" required /></label>
+          <label class="field"><span>Имя</span><input type="text" name="name" placeholder="Имя" /></label>
           <label class="field"><span>Телефон</span><input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required /></label>
           <label class="field"><span>Объект и участок</span><input type="text" name="object" placeholder="например, склад 1 200 м², участок в Клину" /></label>
           <button type="submit" class="btn btn--orange btn--block">Отправить →</button>

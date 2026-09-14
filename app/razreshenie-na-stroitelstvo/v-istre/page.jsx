@@ -62,7 +62,7 @@ function leadForm(name, head, sub) {
         <div class="hero__form-head"><b>${head}</b><span>${sub}</span></div>
         <div class="hero__form-bar">
           <label class="field"><span>Номер телефона</span><input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required /></label>
-          <label class="field"><span>Ваше имя</span><input type="text" name="name" placeholder="Андрей" required /></label>
+          <label class="field"><span>Ваше имя</span><input type="text" name="name" placeholder="Андрей" /></label>
           <button type="submit" class="btn btn--orange">Получить консультацию</button>
         </div>
         <label class="consent"><input type="checkbox" required checked /><span>Я даю согласие на <a href="/soglasie-na-obrabotku-personalnyh-dannyh/" target="_blank" rel="noopener">обработку персональных данных</a></span></label>
@@ -157,7 +157,7 @@ export default function IstraPage() {
       <div class="container final">
         <div class="final__text"><h2 class="h2">Получите РНС в Истре без отказов</h2><p>Опишите объект и участок в округе Истра — специалист бесплатно проверит участок, оценит сроки и стоимость и подскажет дальнейшие шаги.</p></div>
         <form class="final__form form" data-form="istra-final">
-          <label class="field"><span>Имя</span><input type="text" name="name" placeholder="Имя" required /></label>
+          <label class="field"><span>Имя</span><input type="text" name="name" placeholder="Имя" /></label>
           <label class="field"><span>Телефон</span><input type="tel" name="phone" placeholder="+7 (___) ___-__-__" required /></label>
           <label class="field"><span>Тип объекта</span><input type="text" name="object" placeholder="например, магазин 600 м² в Истре" /></label>
           <button type="submit" class="btn btn--orange btn--block">Отправить →</button>
