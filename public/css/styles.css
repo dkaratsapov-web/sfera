@@ -293,6 +293,10 @@ ul { list-style: none; }
 .hero__form-bar .field { gap: 6px; }
 .hero__form-bar .btn { height: 52px; white-space: nowrap; }
 .hero__cta-form .consent { margin-top: 14px; justify-content: center; }
+/* Форма в шапке раздела услуг: та же полоса, что в первом экране,
+   но с отбивкой от подводки и ограничением ширины — на широком экране
+   растянутая на 1760 px полоса выглядит как баннер, а не как форма. */
+.uslugi-head-form { max-width: 980px; margin: 30px 0 0; }
 
 /* ---------- Forms ---------- */
 .form { display: flex; flex-direction: column; gap: 16px; }
@@ -384,11 +388,17 @@ ul { list-style: none; }
    на десктопе и в столбик на узком экране — на 320 px строка не помещается. */
 .services__more { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 22px; text-align: center; }
 .services__more span { color: var(--muted); font-size: 14.5px; line-height: 1.5; }
-.service { display: block; cursor: pointer; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 30px 28px; transition: transform .25s var(--ease), box-shadow .25s, border-color .25s; position: relative; }
-.service:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: transparent; }
-.service__num { font-family: var(--display); font-size: 14px; font-weight: 700; color: var(--orange); letter-spacing: .05em; }
-.service h3 { font-family: var(--display); font-size: 21px; font-weight: 600; margin: 14px 0 10px; }
-.service p { color: var(--muted); font-size: 14.5px; }
+/* Карточка услуги: светло-серая подложка, при наведении — инверсия.
+   Цвет ведём через собственные свойства, чтобы заголовок, подпись и номер
+   переезжали одной анимацией вместе с фоном, а не тремя врозь. */
+.service { display: block; cursor: pointer; background: var(--mist); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); padding: 30px 28px; transition: transform .3s var(--ease), box-shadow .3s, border-color .3s, background-color .3s var(--ease), color .3s var(--ease); position: relative; }
+.service:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: transparent; background: var(--ink); color: #fff; }
+.service__num { font-family: var(--display); font-size: 14px; font-weight: 700; color: var(--orange); letter-spacing: .05em; transition: color .3s var(--ease); }
+.service:hover .service__num { color: var(--orange-l, #ff8f5e); }
+.service h3 { font-family: var(--display); font-size: 21px; font-weight: 600; margin: 14px 0 10px; color: inherit; transition: color .3s var(--ease); }
+.service p { color: var(--muted); font-size: 14.5px; transition: color .3s var(--ease); }
+.service:hover p { color: rgba(255, 255, 255, .72); }
+@media (prefers-reduced-motion: reduce) { .service, .service h3, .service p, .service__num { transition: none; } }
 .services-cta-form { margin-top: 30px; }
 #types { padding-top: clamp(40px, 5vw, 60px); padding-bottom: clamp(40px, 5vw, 60px); }
 #services { padding-top: clamp(40px, 5vw, 60px); padding-bottom: clamp(20px, 2.5vw, 36px); }
@@ -581,7 +591,12 @@ a.project:hover .project__more { text-decoration: underline; }
 .block-prose li { position: relative; padding-left: 28px; color: var(--text); font-size: 15.5px; line-height: 1.5; }
 .block-prose li::before { content: '✓'; position: absolute; left: 0; top: 0; color: var(--orange); font-weight: 700; }
 .audit__list { display: grid; gap: 14px; margin-top: 30px; }
-.audit__list li { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start; font-size: 15.5px; }
+/* Пункт списка — блок с абсолютным номером, а не грид из двух колонок.
+   Грид делал отдельным элементом каждого потомка: пункт со ссылкой внутри
+   («Готовите комплект на <a>разрешение</a>») распадался на три ячейки,
+   и ссылка уезжала на вторую строку под номер. В блоке текст со ссылками
+   остаётся обычным инлайновым потоком. */
+.audit__list li { display: block; position: relative; padding-left: 56px; min-height: 40px; font-size: 15.5px; }
 /* Преимущества «Почему мы?» */
 .why { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 .why-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 28px 24px; transition: transform .25s var(--ease), box-shadow .25s; display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; }
@@ -605,7 +620,12 @@ a.project:hover .project__more { text-decoration: underline; }
 .rns-fig b { display: block; font-family: var(--display); font-weight: 800; font-size: clamp(46px, 5vw, 68px); line-height: 1; color: var(--orange); letter-spacing: -.02em; margin-bottom: 18px; }
 .rns-fig span { display: block; color: var(--muted); font-size: 16px; line-height: 1.45; max-width: 320px; }
 @media (max-width: 760px) { .rns-figures { grid-template-columns: 1fr; gap: 30px; } .rns-fig b { margin-bottom: 10px; } }
-.audit__list span { font-family: var(--display); font-weight: 700; color: var(--orange); font-size: 18px; background: rgba(255,90,31,.14); width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; }
+.audit__list > li > span:first-child { position: absolute; left: 0; top: 0; font-family: var(--display); font-weight: 700; color: var(--orange); font-size: 18px; background: rgba(255,90,31,.14); width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; }
+
+/* Ссылки внутри пунктов. Без подчёркивания они не читались как ссылки:
+   текст пункта и ссылка шли одним цветом. */
+.audit__list a { color: var(--orange); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; transition: text-decoration-thickness .18s; }
+.audit__list a:hover { text-decoration-thickness: 2px; }
 .audit__form { background: #fff; color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); padding: 32px; box-shadow: var(--shadow); }
 .audit__form-title { font-family: var(--display); font-size: 23px; font-weight: 700; margin-bottom: 8px; }
 
@@ -722,6 +742,35 @@ body.modal-open { overflow: hidden; }
 
 /* ============ STAGES ============ */
 .stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; counter-reset: s; }
+
+/* --- Цепочка услуг: все процедуры группы в один ряд со стрелками --- */
+/* Карточки тянутся поровну (flex:1 1 0 + min-width:0), поэтому ряд держит
+   и семь позиций, и две — без отдельных правил под каждое число. */
+/* Ряд всегда прокручиваемый: на широком экране карточки растягиваются
+   и занимают всю ширину, на узком держат 176 px и уезжают в прокрутку —
+   так семь позиций не сплющиваются до нечитаемых колонок на ноутбуке. */
+.chain { display: flex; align-items: stretch; gap: 0; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.chain::-webkit-scrollbar { display: none; }
+.chain__item { flex: 1 0 176px; min-width: 0; scroll-snap-align: start; display: block; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 20px 17px; text-decoration: none; color: inherit; transition: transform .25s var(--ease), box-shadow .25s, border-color .25s; }
+.chain__item:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: transparent; }
+.chain__num { font-family: var(--display); font-size: 15px; font-weight: 700; color: #fff; background: var(--indigo); width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; margin-bottom: 16px; }
+.chain__item h3 { font-family: var(--display); font-size: 16.5px; font-weight: 600; line-height: 1.25; color: var(--ink); margin-bottom: 9px; }
+.chain__item h3 i { font-style: normal; color: var(--orange); transition: transform .25s var(--ease); display: inline-block; }
+.chain__item:hover h3 i { transform: translateX(4px); }
+.chain__item p { color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+/* Стрелка между карточками. Волна слева направо задаётся задержкой по --i:
+   так виден порядок шагов, а не просто «тут связь». */
+.chain__arrow { flex: 0 0 30px; display: grid; place-items: center; color: var(--line); }
+.chain__arrow svg { animation: chainFlow 2.2s var(--ease) infinite; animation-delay: calc(var(--i, 0) * .18s); }
+@keyframes chainFlow {
+  0%, 55%, 100% { transform: translateX(-3px); color: var(--line); }
+  25% { transform: translateX(3px); color: var(--orange); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chain__arrow svg { animation: none; }
+  .chain__item, .chain__item h3 i { transition: none; }
+}
 .stage { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 28px 26px; position: relative; }
 .stage__num { font-family: var(--display); font-size: 16px; font-weight: 700; color: #fff; background: var(--indigo); width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 20px; }
 .stage h3 { font-family: var(--display); font-size: 18.5px; font-weight: 600; color: var(--ink); margin-bottom: 10px; }
@@ -1367,14 +1416,17 @@ select:focus-visible,
   .hero__form-bar { grid-template-columns: 1fr; }
   .hero__mockup { max-width: 380px; }
   /* карточные блоки — горизонтальный скролл на мобайле */
-  .types, .services, .projects:not(.projects--page), .stages {
+  .types, .services, .projects:not(.projects--page), .stages, .chain {
     display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch; padding-bottom: 10px; margin-right: -18px; padding-right: 18px; scrollbar-width: none;
   }
-  .types::-webkit-scrollbar, .services::-webkit-scrollbar, .projects::-webkit-scrollbar, .stages::-webkit-scrollbar { display: none; }
+  .types::-webkit-scrollbar, .services::-webkit-scrollbar, .projects::-webkit-scrollbar, .stages::-webkit-scrollbar, .chain::-webkit-scrollbar { display: none; }
   /* на странице проектов карточки идут сеткой, без горизонтальной ленты */
   .projects--page { grid-template-columns: 1fr; }
   .types > *, .services > *, .projects:not(.projects--page) > *, .stages > * { flex: 0 0 80%; scroll-snap-align: start; }
+  /* В цепочке прокручиваются карточки, а стрелки остаются узкими разделителями. */
+  .chain > .chain__item { flex: 0 0 76%; scroll-snap-align: start; }
+  .chain > .chain__arrow { flex: 0 0 26px; }
   .scroll-hint { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 13px; font-weight: 700; color: var(--indigo); transition: opacity .4s ease; }
   .scroll-hint.is-hidden { opacity: 0; pointer-events: none; }
   .scroll-hint i { width: 22px; height: 16px; position: relative; }
