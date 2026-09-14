@@ -111,6 +111,76 @@ h1 .acc{color:#ff5a1f}
     return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>%s%s</style></head><body>%s</body></html>' % (BASE, css, body)
 
 
+def mockup_html(p, creative_uri):
+    """Как пост выглядит в ленте: карточка канала, креатив, текст.
+    Пунктир показывает, где лента сворачивает текст под «Ещё» — ради этого
+    первые две строки и пишутся отдельно от остального."""
+    paras = [x for x in p['text'].split('\n') if x.strip()]
+    fold_after = 1  # в ленте видны заголовок и первый абзац
+    blocks = ''
+    for i, x in enumerate(paras):
+        blocks += '<p>%s</p>' % E(x)
+        if i == fold_after:
+            blocks += '<div class="fold"><span>дальше лента прячет под «Ещё»</span></div>'
+    css = """
+.wrap{width:900px;min-height:1500px;background:#eceef5;padding:34px 30px;display:flex;flex-direction:column;gap:18px}
+.card{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px -22px rgba(19,28,64,.35)}
+.top{display:flex;align-items:center;gap:13px;padding:18px 22px 14px}
+.ava{width:46px;height:46px;border-radius:50%;background:#131c40;display:flex;align-items:center;justify-content:center}
+.ava img{width:28px;height:28px}
+.who b{display:block;font-size:19px;font-weight:800;color:#11163a;line-height:1.15}
+.who span{font-size:14px;color:#8b91a6}
+.cre{width:100%;display:block}
+.txt{padding:18px 22px 6px}
+.txt h3{font-size:22px;font-weight:800;color:#11163a;line-height:1.24;margin-bottom:10px}
+.txt p{font-size:17px;line-height:1.5;color:#2b3148;margin-bottom:11px}
+.fold{display:flex;align-items:center;gap:10px;margin:2px 0 13px}
+.fold:before,.fold:after{content:'';flex:1;height:0;border-top:2px dashed #c3c9dc}
+.fold span{font-size:12.5px;font-weight:700;color:#8b91a6;white-space:nowrap}
+.btn{margin:4px 22px 18px;display:block;background:#ff5a1f;color:#fff;border-radius:14px;padding:16px;
+  text-align:center;font-size:18px;font-weight:800}
+.meta{display:flex;justify-content:space-between;padding:0 22px 18px;font-size:13.5px;color:#8b91a6}
+.hint{font-size:13.5px;color:#5c6374;line-height:1.5;padding:0 4px}
+.hint b{color:#11163a}
+"""
+    body = """<div class="wrap">
+      <div class="card">
+        <div class="top">
+          <div class="ava"><img src="%s" alt=""></div>
+          <div class="who"><b>Канал-донор</b><span>пост от проектной компании «Сфера»</span></div>
+        </div>
+        <img class="cre" src="%s" alt="">
+        <div class="txt"><h3>%s</h3>%s</div>
+        <span class="btn">Подписаться и забрать файл</span>
+        <div class="meta"><span>сегодня, 10:30</span><span>рекламный пост</span></div>
+      </div>
+      <p class="hint"><b>Как читать макет.</b> До пунктира — то, что человек видит, пока не нажал «Ещё».
+      Поэтому обещание файла вынесено в заголовок и первый абзац, а подробности идут ниже.
+      Кнопка и ссылка подставляются на этапе размещения: у каждого канала своя, с меткой.</p>
+    </div>""" % (LOGO_URI, creative_uri, E(p['hook']), blocks)
+    return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>%s%s</style></head><body>%s</body></html>' % (BASE, css, body)
+
+
+def render_mockups(data, names):
+    """Макеты поста в ленте — отдельной папкой, их показывают заказчику вместе с креативами."""
+    out = os.path.join(OUT, 'mockups')
+    os.makedirs(out, exist_ok=True)
+    made = []
+    with sync_playwright() as pw:
+        br = pw.chromium.launch(executable_path=CHROME)
+        pg = br.new_page(viewport={'width': 900, 'height': 1500}, device_scale_factor=1)
+        for i, p in enumerate(data['posts']):
+            uri = data_uri(os.path.join(OUT, names[i]), 'image/png')
+            pg.set_content(mockup_html(p, uri), wait_until='load')
+            pg.wait_for_timeout(140)
+            name = names[i].replace('.png', '-lenta.png')
+            pg.locator('.wrap').screenshot(path=os.path.join(out, name))
+            made.append(name)
+            print('  макет %s' % name)
+        br.close()
+    return made
+
+
 def slug(i, p):
     return '%02d-%s' % (i + 1, {'Бизнес': 'business', 'Инвестиции': 'invest',
                                 'Экономика и ВЭД': 'ved', 'Логистика': 'logistics'}[p['audience']])
@@ -445,6 +515,8 @@ def main():
     data = json.load(open(SRC, encoding='utf-8'))
     print('Креативы:')
     names = render_creatives(data)
+    print('Макеты постов в ленте:')
+    render_mockups(data, names)
     pages = build_pdf(data, names) + post_pages(data, names) + [scenario_page(data)] + tail_pages(data)
     doc = ('<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>%s%s</style></head><body>%s</body></html>'
            % (BASE, PDF_CSS, ''.join(pages)))
