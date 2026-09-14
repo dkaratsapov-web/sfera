@@ -112,52 +112,72 @@ h1 .acc{color:#ff5a1f}
 
 
 def mockup_html(p, creative_uri):
-    """Как пост выглядит в ленте: карточка канала, креатив, текст.
-    Пунктир показывает, где лента сворачивает текст под «Ещё» — ради этого
-    первые две строки и пишутся отдельно от остального."""
+    """Пост в экране мессенджера: статус-бар, шапка канала, сообщение с картинкой,
+    просмотры и время, строка подписки внизу. Акцент #6e5bff — фирменный цвет MAX,
+    он же используется в кнопках мессенджеров на сайте."""
     paras = [x for x in p['text'].split('\n') if x.strip()]
-    fold_after = 1  # в ленте видны заголовок и первый абзац
-    blocks = ''
-    for i, x in enumerate(paras):
-        blocks += '<p>%s</p>' % E(x)
-        if i == fold_after:
-            blocks += '<div class="fold"><span>дальше лента прячет под «Ещё»</span></div>'
+    body_txt = ''.join('<p>%s</p>' % E(x) for x in paras)
     css = """
-.wrap{width:900px;min-height:1500px;background:#eceef5;padding:34px 30px;display:flex;flex-direction:column;gap:18px}
-.card{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px -22px rgba(19,28,64,.35)}
-.top{display:flex;align-items:center;gap:13px;padding:18px 22px 14px}
-.ava{width:46px;height:46px;border-radius:50%;background:#131c40;display:flex;align-items:center;justify-content:center}
-.ava img{width:28px;height:28px}
-.who b{display:block;font-size:19px;font-weight:800;color:#11163a;line-height:1.15}
-.who span{font-size:14px;color:#8b91a6}
-.cre{width:100%;display:block}
-.txt{padding:18px 22px 6px}
-.txt h3{font-size:22px;font-weight:800;color:#11163a;line-height:1.24;margin-bottom:10px}
-.txt p{font-size:17px;line-height:1.5;color:#2b3148;margin-bottom:11px}
-.fold{display:flex;align-items:center;gap:10px;margin:2px 0 13px}
-.fold:before,.fold:after{content:'';flex:1;height:0;border-top:2px dashed #c3c9dc}
-.fold span{font-size:12.5px;font-weight:700;color:#8b91a6;white-space:nowrap}
-.btn{margin:4px 22px 18px;display:block;background:#ff5a1f;color:#fff;border-radius:14px;padding:16px;
-  text-align:center;font-size:18px;font-weight:800}
-.meta{display:flex;justify-content:space-between;padding:0 22px 18px;font-size:13.5px;color:#8b91a6}
-.hint{font-size:13.5px;color:#5c6374;line-height:1.5;padding:0 4px}
-.hint b{color:#11163a}
+.stage{width:920px;padding:30px 30px 26px;background:#eceef5;display:flex;flex-direction:column;align-items:center;gap:16px}
+.phone{width:860px;border-radius:44px;background:#0d0f1a;padding:12px;box-shadow:0 26px 60px -28px rgba(13,15,26,.6)}
+.screen{border-radius:34px;overflow:hidden;background:#f2f3f7}
+.status{background:#6e5bff;color:#fff;display:flex;justify-content:space-between;align-items:center;
+  padding:12px 26px 6px;font-size:15px;font-weight:700}
+.status .dots{display:flex;gap:5px;align-items:center}
+.status .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.85);font-style:normal}
+.status .bat{width:26px;height:13px;border:2px solid rgba(255,255,255,.85);border-radius:4px;position:relative}
+.status .bat:after{content:'';position:absolute;right:-5px;top:3px;width:3px;height:5px;background:rgba(255,255,255,.85);border-radius:0 2px 2px 0}
+.status .bat:before{content:'';position:absolute;left:2px;top:2px;bottom:2px;width:13px;background:#fff;border-radius:2px}
+.head{background:#6e5bff;color:#fff;display:flex;align-items:center;gap:14px;padding:10px 22px 16px}
+.head .back{font-size:26px;line-height:1;opacity:.9}
+.head .ava{width:46px;height:46px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 46px}
+.head .ava img{width:28px;height:28px}
+.head .who b{display:block;font-size:19px;font-weight:800;line-height:1.2}
+.head .who span{font-size:13.5px;opacity:.78}
+.head .more{margin-left:auto;font-size:24px;letter-spacing:2px;opacity:.9}
+.feed{padding:20px 18px 14px;background:#f2f3f7;display:flex;flex-direction:column;gap:12px}
+.bub{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 2px 6px -3px rgba(13,15,26,.22);max-width:100%}
+.bub img{width:100%;display:block}
+.bub .t{padding:15px 18px 10px}
+.bub .t h3{font-size:20px;font-weight:800;color:#11163a;line-height:1.26;margin-bottom:9px}
+.bub .t p{font-size:16.5px;line-height:1.48;color:#1d2233;margin-bottom:10px}
+.bub .cta{margin:2px 18px 14px;background:#6e5bff;color:#fff;border-radius:13px;padding:14px;text-align:center;
+  font-size:17px;font-weight:800;display:block}
+.bub .meta{display:flex;align-items:center;gap:7px;padding:0 18px 13px;font-size:13px;color:#8b91a6}
+.bub .meta .eye{font-style:normal}
+.react{display:flex;gap:8px;padding:0 18px 14px}
+.react span{background:#f0eefe;color:#6e5bff;border-radius:99px;padding:6px 13px;font-size:14px;font-weight:700}
+.bar{background:#fff;border-top:1px solid #e3e5ee;padding:14px 20px;display:flex;justify-content:center}
+.bar b{color:#6e5bff;font-size:17px;font-weight:800}
+.cap{width:860px;font-size:14px;color:#5c6374;line-height:1.5}
+.cap b{color:#11163a}
 """
-    body = """<div class="wrap">
-      <div class="card">
-        <div class="top">
-          <div class="ava"><img src="%s" alt=""></div>
-          <div class="who"><b>Канал-донор</b><span>пост от проектной компании «Сфера»</span></div>
+    body = """<div class="stage">
+      <div class="phone"><div class="screen">
+        <div class="status"><span>9:41</span>
+          <span class="dots"><i></i><i></i><i></i><span class="bat"></span></span></div>
+        <div class="head">
+          <span class="back">‹</span>
+          <span class="ava"><img src="%s" alt=""></span>
+          <span class="who"><b>Канал-донор</b><span>4 500 подписчиков</span></span>
+          <span class="more">···</span>
         </div>
-        <img class="cre" src="%s" alt="">
-        <div class="txt"><h3>%s</h3>%s</div>
-        <span class="btn">Подписаться и забрать файл</span>
-        <div class="meta"><span>сегодня, 10:30</span><span>рекламный пост</span></div>
-      </div>
-      <p class="hint"><b>Как читать макет.</b> До пунктира — то, что человек видит, пока не нажал «Ещё».
-      Поэтому обещание файла вынесено в заголовок и первый абзац, а подробности идут ниже.
-      Кнопка и ссылка подставляются на этапе размещения: у каждого канала своя, с меткой.</p>
-    </div>""" % (LOGO_URI, creative_uri, E(p['hook']), blocks)
+        <div class="feed">
+          <div class="bub">
+            <img src="%s" alt="">
+            <div class="t"><h3>%s</h3>%s</div>
+            <span class="cta">Подписаться и забрать файл</span>
+            <div class="meta"><span class="eye">◉</span><span>1 248</span><span>·</span><span>10:30</span></div>
+            <div class="react"><span>🔥 12</span><span>👍 31</span></div>
+          </div>
+        </div>
+        <div class="bar"><b>Подписаться на канал</b></div>
+      </div></div>
+      <p class="cap"><b>Что в макете заглушка.</b> Название канала, число подписчиков, счётчики и реакции — условные:
+      подставятся при размещении. Кнопка и ссылка у каждого канала свои, с меткой. Оформление экрана собрано
+      по конвенциям мессенджера и фирменному цвету MAX — перед показом заказчику стоит сверить с приложением,
+      правки в шапке занимают минуты.</p>
+    </div>""" % (LOGO_URI, creative_uri, E(p['hook']), body_txt)
     return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>%s%s</style></head><body>%s</body></html>' % (BASE, css, body)
 
 
@@ -168,13 +188,13 @@ def render_mockups(data, names):
     made = []
     with sync_playwright() as pw:
         br = pw.chromium.launch(executable_path=CHROME)
-        pg = br.new_page(viewport={'width': 900, 'height': 1500}, device_scale_factor=1)
+        pg = br.new_page(viewport={'width': 920, 'height': 1900}, device_scale_factor=1)
         for i, p in enumerate(data['posts']):
             uri = data_uri(os.path.join(OUT, names[i]), 'image/png')
             pg.set_content(mockup_html(p, uri), wait_until='load')
             pg.wait_for_timeout(140)
             name = names[i].replace('.png', '-lenta.png')
-            pg.locator('.wrap').screenshot(path=os.path.join(out, name))
+            pg.locator('.stage').screenshot(path=os.path.join(out, name))
             made.append(name)
             print('  макет %s' % name)
         br.close()
