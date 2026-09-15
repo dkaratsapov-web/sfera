@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Сборка PDF-лид-магнита «Пошаговый план получения РНС».
+Сборка PDF-лид-магнитов из content/lead-magnets/*.md.
 
 Исходник — content/lead-magnets/plan-rns.md (правится как обычный текст),
 на выходе — PDF в фирменном стиле: тёмная обложка с чертёжной сеткой,
 светлые развороты с карточками шагов и чек-листом, тёмная страница контактов.
 
-Запуск:  python3 scripts/gen-lead-magnet.py
+Запуск:  python3 scripts/gen-lead-magnet.py [имя-исходника]
+         без аргумента собирается plan-rns; для посевов в MAX —
+         magnit-magazin, magnit-ritejl, magnit-sklad-vybor, magnit-sklad
 Зависимости: Chromium (печать в PDF); шрифт Manrope берётся из сборки Next.js
              (out/_next/static/media/*.woff2), поэтому сначала `npm run build`.
 """
@@ -21,7 +23,8 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, 'content', 'lead-magnets', 'plan-rns.md')
+NAME = sys.argv[1] if len(sys.argv) > 1 else 'plan-rns'
+SRC = os.path.join(ROOT, 'content', 'lead-magnets', NAME + '.md')
 OUT_DIR = os.path.join(ROOT, 'build')
 CHROME = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'
 LOGO = os.path.join(ROOT, 'public', 'assets', 'logo-mark.png')
@@ -86,12 +89,26 @@ def build(meta, sections):
     family = "'Manrope','DejaVu Sans',sans-serif" if fu else "'DejaVu Sans',sans-serif"
     logo = data_uri(LOGO, 'image/png')
 
-    steps_html = ''.join(
-        """<div class="card">
+    def card(i, s):
+        return ("""<div class="card">
              <span class="card__num">%d</span>
              <div class="card__text"><h3>%s</h3><p>%s</p></div>
-           </div>""" % (i, html.escape(s['title']), inline(text_of(s['body'])))
-        for i, s in enumerate(steps, 1))
+           </div>""" % (i, html.escape(s['title']), inline(text_of(s['body']))))
+
+    # Шаги режем на страницы по объёму текста: у одних магнитов десять коротких
+    # пунктов, у других девять развёрнутых — на один лист они не помещаются.
+    LIMIT = int(meta.get('steps_limit', 1700))
+    chunks, cur, room = [], [], LIMIT
+    for i, st in enumerate(steps, 1):
+        size = len(st['title']) + len(text_of(st['body']))
+        if cur and size > room:
+            chunks.append(cur)
+            cur, room = [], LIMIT
+        cur.append((i, st))
+        room -= size
+    if cur:
+        chunks.append(cur)
+    steps_pages = [''.join(card(i, st) for i, st in ch) for ch in chunks]
 
     note_html = '<div class="callout">%s</div>' % inline(text_of(note['body'])) if note else ''
     items = re.findall(r'^- (.+)$', check['body'], flags=re.M) if check else []
@@ -104,6 +121,15 @@ def build(meta, sections):
     def runfoot(section):
         return ('<div class="runfoot"><span>%s</span><span>%s</span></div>'
                 % (html.escape(meta.get('running_title', '')), html.escape(section)))
+
+    def steps_page(cards_html, last, n):
+        tail = (note_html if last else '') + runfoot('Порядок и состав')
+        title = html.escape(meta.get('steps_title', '')) + ('' if n == 0 else ' — продолжение')
+        return ('<div class="page"><p class="eyebrow">%s</p><h2 class="h-page">%s</h2>%s%s</div>'
+                % (html.escape(meta.get('steps_eyebrow', '')), title, cards_html, tail))
+
+    steps_section = ''.join(steps_page(c, i == len(steps_pages) - 1, i)
+                            for i, c in enumerate(steps_pages))
 
     m = lambda k: html.escape(meta.get(k, ''))
 
@@ -199,7 +225,7 @@ b{font-weight:800}
   <p class="cover__lead">%(lead)s</p>
   <div class="grid-deco"></div>
   <div class="mock">
-    <div class="mock__t"><i></i>План РНС</div>
+    <div class="mock__t"><i></i>%(cover_chip)s</div>
     <div class="mock__row"><span class="mock__box mock__box--on"></span><span class="mock__line" style="width:78%%"></span></div>
     <div class="mock__row"><span class="mock__box mock__box--on"></span><span class="mock__line" style="width:66%%"></span></div>
     <div class="mock__row"><span class="mock__box mock__box--on"></span><span class="mock__line" style="width:72%%"></span></div>
@@ -209,13 +235,7 @@ b{font-weight:800}
   <div class="cover__foot"><span>Проектная компания «Сфера» · 1500+ проектов с 2014</span><span>%(site)s</span></div>
 </div>
 
-<div class="page">
-  <p class="eyebrow">%(steps_eyebrow)s</p>
-  <h2 class="h-page">%(steps_title)s</h2>
-  %(steps)s
-  %(note)s
-  %(foot_steps)s
-</div>
+%(steps_pages)s
 
 <div class="page">
   <p class="eyebrow">%(check_eyebrow)s</p>
@@ -244,7 +264,8 @@ b{font-weight:800}
         'face': face, 'family': family, 'brand': brand,
         'badge': m('badge'), 't1': m('title_1'), 't2': m('title_2'), 't3': m('title_3'),
         'lead': m('lead'), 'site': m('site'), 'phone': m('phone'), 'email': m('email'),
-        'steps_eyebrow': m('steps_eyebrow'), 'steps_title': m('steps_title'), 'steps': steps_html,
+        'cover_chip': m('cover_chip') or 'План РНС',
+        'steps_pages': steps_section,
         'note': note_html, 'foot_steps': runfoot('Порядок'),
         'check_eyebrow': m('check_eyebrow'), 'check_title': m('check_title'),
         'check': check_html, 'checknote': checknote_html, 'foot_check': runfoot('Чек-лист'),
@@ -258,8 +279,8 @@ def main():
         sys.exit('Нет исходника: ' + SRC)
     meta, sections = parse(open(SRC, encoding='utf-8').read())
     os.makedirs(OUT_DIR, exist_ok=True)
-    html_path = os.path.join(OUT_DIR, 'plan-rns.html')
-    pdf_path = os.path.join(OUT_DIR, 'plan-rns.pdf')
+    html_path = os.path.join(OUT_DIR, NAME + '.html')
+    pdf_path = os.path.join(OUT_DIR, NAME + '.pdf')
     with open(html_path, 'w', encoding='utf-8') as fh:
         fh.write(build(meta, sections))
     subprocess.run([CHROME, '--headless', '--disable-gpu', '--no-sandbox',

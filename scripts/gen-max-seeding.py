@@ -548,6 +548,93 @@ def main():
                     '--print-to-pdf=' + pdf_path, '--virtual-time-budget=15000', 'file://' + html_path],
                    check=True, capture_output=True)
     print('PDF: %s (%.0f КБ, страниц %d)' % (pdf_path, os.path.getsize(pdf_path) / 1024, len(pages)))
+    build_brief()
+
+
+# --------------------------------------------------------------- краткая версия
+BRIEF_CSS = PDF_CSS + """
+.au{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.au .box{border:1px solid #e6e9f2;border-radius:12px;padding:12px 13px;background:#fbfbfd}
+.au .box h3{font-size:12.5px;font-weight:800;margin-bottom:6px}
+.au .box p,.au .box li{font-size:10.3px;line-height:1.45;color:#4a5064}
+.au .box ul{margin:0;padding-left:15px}
+.au .box li{margin-bottom:2px}
+.txts{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:9px}
+.txts div{border:1px solid #e6e9f2;border-radius:11px;padding:10px 11px;background:#fff}
+.txts b{display:block;font-size:11.4px;line-height:1.25;margin-bottom:5px}
+.txts span{font-size:9.9px;line-height:1.45;color:#4a5064}
+.cres{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:9px}
+.cres img{width:100%;border-radius:10px;border:1px solid #e6e9f2;display:block}
+.chan{font-size:10.3px;color:#4a5064;line-height:1.5;margin-top:5px}
+.chan b{color:#11163a}
+"""
+
+
+def brief_pages(data, names):
+    """Короткая версия: одна страница на аудиторию — каналы, магнит, тексты, креативы."""
+    magnets = {m['key']: m for m in data['magnets']}
+    files = {'shop': 'magnit-magazin.pdf', 'retail': 'magnit-ritejl.pdf',
+             'ved': 'magnit-sklad-vybor.pdf', 'sklad': 'magnit-sklad.pdf'}
+    order, groups = [], {}
+    for i, p in enumerate(data['posts']):
+        groups.setdefault(p['audience'], []).append((i, p))
+        if p['audience'] not in order:
+            order.append(p['audience'])
+    pages = ["""<div class="p p--dark">
+      <div class="brand"><img src="%s" alt=""><span>сфера</span></div>
+      <div style="margin-top:auto">
+        <div class="eyebrow">Коротко · посевы в MAX</div>
+        <h1>Четыре аудитории,<br><span class="acc">четыре входа</span></h1>
+        <p class="lead">По странице на аудиторию: какие каналы, какой лид-магнит, три варианта текста
+        и три креатива. Подробный разбор закупа и механики — в полной версии документа.</p>
+      </div>
+      <div class="foot"><span>Краткая версия</span><span>проектирование-под-ключ.рф</span></div>
+    </div>""" % LOGO_URI]
+
+    for aud in order:
+        items = groups[aud]
+        m = magnets[items[0][1]['magnet']]
+        chans = [c for c in data['channels'] if c['theme'] == aud]
+        chan_html = '<br>'.join(
+            '<b>%s</b> — %s подписчиков, отклик %s ₽, <i>%s</i>'
+            % (E(c['name']), money(c['subs']), dec(c['price'] / c['reach']) if c['reach'] else '—', E(c['verdict']))
+            for c in chans) or '<b>Площадка не выбрана.</b> Тексты и креативы готовы, ждут канал с живым откликом.'
+        inside = ''.join('<li>%s</li>' % E(x) for x in m['inside'])
+        txts = ''.join('<div><b>%s</b><span>%s</span></div>'
+                       % (E(p['hook']), E(p['text'].split('\n')[0]))
+                       for _, p in items)
+        cres = ''.join('<img src="%s" alt="">' % data_uri(os.path.join(OUT, names[i]), 'image/png')
+                       for i, _ in items)
+        pages.append("""<div class="p">
+          <div class="eyebrow">Аудитория</div><h2>%s</h2>
+          <div class="au">
+            <div class="box"><h3>Каналы</h3><div class="chan">%s</div></div>
+            <div class="box"><h3>Лид-магнит</h3><p style="margin-bottom:5px"><b>%s</b></p><ul>%s</ul>
+              <p style="margin-top:6px;color:#8b91a6">Файл: %s · метка <span class="k">%s</span></p></div>
+          </div>
+          <h3 style="font-size:12.5px;font-weight:800;margin:13px 0 0">Три варианта текста</h3>
+          <div class="txts">%s</div>
+          <h3 style="font-size:12.5px;font-weight:800;margin:13px 0 0">Креативы к ним</h3>
+          <div class="cres">%s</div>
+          %s</div>""" % (E(aud), chan_html, E(m['title']), inside,
+                         E(files.get(m['key'], '—')), E(m['key']), txts, cres, FOOT % E(aud)))
+    return pages
+
+
+def build_brief():
+    data = json.load(open(SRC, encoding='utf-8'))
+    names = sorted(os.listdir(OUT))
+    names = [n for n in names if n.endswith('.png')]
+    names = [slug(i, p) + '.png' for i, p in enumerate(data['posts'])]
+    doc = ('<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>%s%s</style></head><body>%s</body></html>'
+           % (BASE, BRIEF_CSS, ''.join(brief_pages(data, names))))
+    hp = os.path.join(PDF_DIR, 'posevy-max-kratko.html')
+    pp = os.path.join(PDF_DIR, 'posevy-max-kratko.pdf')
+    open(hp, 'w', encoding='utf-8').write(doc)
+    subprocess.run([CHROME, '--headless', '--disable-gpu', '--no-sandbox', '--no-pdf-header-footer',
+                    '--print-to-pdf=' + pp, '--virtual-time-budget=15000', 'file://' + hp],
+                   check=True, capture_output=True)
+    print('Краткая версия: %s (%.0f КБ)' % (pp, os.path.getsize(pp) / 1024))
 
 
 if __name__ == '__main__':

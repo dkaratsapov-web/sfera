@@ -140,7 +140,7 @@ node scripts/indexnow.mjs <путь ...>   # отправка URL в Яндек�
 python3 scripts/gen-dzen-creatives.py  # креативы для Дзена
 python3 scripts/gen-dzen-pack.py       # пакет статей: Word, txt, картинки
 python3 scripts/gen-article-covers.py  # обложки статей сайта
-python3 scripts/gen-lead-magnet.py     # PDF-гид по получению РНС
+python3 scripts/gen-lead-magnet.py [имя]  # PDF-лид-магнит из content/lead-magnets/
 python3 scripts/gen-chat-kb.py         # база знаний чат-ассистента
 python3 scripts/gen-avatar.py          # аватарки каналов из фирменного лого
 python3 scripts/gen-max-seeding.py     # посевы в MAX: креативы и PDF для заказчика
