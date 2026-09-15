@@ -441,18 +441,23 @@ def post_pages(data, names):
     pages = []
     for aud in order:
         items = groups[aud]
-        m = magnets[items[0][1]['magnet']]
+        used = []
+        for _, p_ in items:
+            if p_['magnet'] not in used:
+                used.append(p_['magnet'])
+        m = magnets[used[0]]
+        titles = ', '.join('<b>%s</b>' % E(magnets[k]['title']) for k in used)
         body = ''.join("""<div class="post">
             <img src="%s" alt="">
             <div><h3>%s</h3><p>%s</p></div>
           </div>""" % (data_uri(os.path.join(OUT, names[i]), 'image/png'), E(p['hook']), E(p['text']))
             for i, p in items)
         head = ('<div class="eyebrow">Аудитория · %s</div><h2>Три варианта поста</h2>'
-                '<p class="lead">Лид-магнит: <b>%s</b>. Метка в ссылке — <span class="k">%s</span>. '
+                '<p class="lead">Лид-магниты: %s. '
                 'Тексты короткие намеренно: в ленте мессенджера читают первые две строки, '
                 'остальное должно только подтвердить, что файл стоит подписки. '
                 'На канал берём один вариант, остальные остаются на ротацию во второй волне.</p>'
-                % (E(aud), E(m['title']), E(m['key'])))
+                % (E(aud), titles))
         pages.append('<div class="p">%s%s%s</div>' % (head, body, FOOT % E(aud)))
     return pages
 
@@ -573,8 +578,6 @@ BRIEF_CSS = PDF_CSS + """
 def brief_pages(data, names):
     """Короткая версия: одна страница на аудиторию — каналы, магнит, тексты, креативы."""
     magnets = {m['key']: m for m in data['magnets']}
-    files = {'shop': 'magnit-magazin.pdf', 'retail': 'magnit-ritejl.pdf',
-             'ved': 'magnit-sklad-vybor.pdf', 'sklad': 'magnit-sklad.pdf'}
     order, groups = [], {}
     for i, p in enumerate(data['posts']):
         groups.setdefault(p['audience'], []).append((i, p))
@@ -593,7 +596,13 @@ def brief_pages(data, names):
 
     for aud in order:
         items = groups[aud]
-        m = magnets[items[0][1]['magnet']]
+        used = []
+        for _, p_ in items:
+            if p_['magnet'] not in used:
+                used.append(p_['magnet'])
+        m = magnets[used[0]]
+        extra = ''.join('<p style="margin-top:7px"><b>%s</b></p>' % E(magnets[k]['title'])
+                        for k in used[1:])
         chans = [c for c in data['channels'] if c['theme'] == aud]
         chan_html = '<br>'.join(
             '<b>%s</b> — %s подписчиков, отклик %s ₽, <i>%s</i>'
@@ -605,19 +614,24 @@ def brief_pages(data, names):
                        for _, p in items)
         cres = ''.join('<img src="%s" alt="">' % data_uri(os.path.join(OUT, names[i]), 'image/png')
                        for i, _ in items)
+        done = [magnets[k]['file'] for k in used if magnets[k].get('file')]
+        todo = len(used) - len(done)
+        status = ('Файлы: ' + ', '.join(done)) if done else ''
+        if todo:
+            status += (' · ещё %d в работе' % todo) if status else 'Файлы в работе: %d' % todo
         pages.append("""<div class="p">
           <div class="eyebrow">Аудитория</div><h2>%s</h2>
           <div class="au">
             <div class="box"><h3>Каналы</h3><div class="chan">%s</div></div>
-            <div class="box"><h3>Лид-магнит</h3><p style="margin-bottom:5px"><b>%s</b></p><ul>%s</ul>
-              <p style="margin-top:6px;color:#8b91a6">Файл: %s · метка <span class="k">%s</span></p></div>
+            <div class="box"><h3>Лид-магниты</h3><p style="margin-bottom:5px"><b>%s</b></p><ul>%s</ul>%s
+              <p style="margin-top:6px;color:#8b91a6">%s</p></div>
           </div>
           <h3 style="font-size:12.5px;font-weight:800;margin:13px 0 0">Три варианта текста</h3>
           <div class="txts">%s</div>
           <h3 style="font-size:12.5px;font-weight:800;margin:13px 0 0">Креативы к ним</h3>
           <div class="cres">%s</div>
-          %s</div>""" % (E(aud), chan_html, E(m['title']), inside,
-                         E(files.get(m['key'], '—')), E(m['key']), txts, cres, FOOT % E(aud)))
+          %s</div>""" % (E(aud), chan_html, E(m['title']), inside, extra,
+                         E(status), txts, cres, FOOT % E(aud)))
     return pages
 
 
