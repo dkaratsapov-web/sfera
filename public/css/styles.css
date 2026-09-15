@@ -394,7 +394,7 @@ ul { list-style: none; }
 /* Карточка услуги: светло-серая подложка, при наведении — инверсия.
    Цвет ведём через собственные свойства, чтобы заголовок, подпись и номер
    переезжали одной анимацией вместе с фоном, а не тремя врозь. */
-.service { display: block; cursor: pointer; background: var(--mist); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); padding: 30px 28px; transition: transform .3s var(--ease), box-shadow .3s, border-color .3s, background-color .3s var(--ease), color .3s var(--ease); position: relative; }
+.service { display: block; cursor: pointer; text-decoration: none; background: var(--mist); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); padding: 30px 28px; transition: transform .3s var(--ease), box-shadow .3s, border-color .3s, background-color .3s var(--ease), color .3s var(--ease); position: relative; }
 .service:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: transparent; background: var(--ink); color: #fff; }
 .service__num { font-family: var(--display); font-size: 14px; font-weight: 700; color: var(--orange); letter-spacing: .05em; transition: color .3s var(--ease); }
 .service:hover .service__num { color: var(--orange-l, #ff8f5e); }
