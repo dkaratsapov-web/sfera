@@ -144,6 +144,7 @@ python3 scripts/gen-lead-magnet.py     # PDF-гид по получению РН
 python3 scripts/gen-chat-kb.py         # база знаний чат-ассистента
 python3 scripts/gen-avatar.py          # аватарки каналов из фирменного лого
 python3 scripts/gen-max-seeding.py     # посевы в MAX: креативы и PDF для заказчика
+python3 scripts/gen-forms-report.py    # каталог форм сайта со скриншотами (PDF)
 ```
 
 ## Ограничения окружения
