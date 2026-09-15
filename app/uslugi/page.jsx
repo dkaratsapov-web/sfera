@@ -105,7 +105,7 @@ export default function ServicesHubPage() {
     const chain = g.items.map((x, i) => {
       const card = `<a class="chain__item" href="${x.href}">
           <span class="chain__num">${i + 1}</span>
-          <h3>${esc(x.t)} <i aria-hidden="true">→</i></h3>
+          <h3>${esc(x.t)}</h3>
           <p>${esc(x.d)}</p>
         </a>`;
       const arrow = i < g.items.length - 1

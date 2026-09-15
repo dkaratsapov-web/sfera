@@ -297,6 +297,9 @@ ul { list-style: none; }
    но с отбивкой от подводки и ограничением ширины — на широком экране
    растянутая на 1760 px полоса выглядит как баннер, а не как форма. */
 .uslugi-head-form { max-width: 980px; margin: 30px 0 0; }
+.uslugi-head-form .hero__form-head { text-align: left; margin-bottom: 14px; }
+.uslugi-head-form .hero__form-head b { font-size: 20px; }
+.uslugi-head-form .consent { justify-content: flex-start; margin-top: 12px; }
 
 /* ---------- Forms ---------- */
 .form { display: flex; flex-direction: column; gap: 16px; }
@@ -755,8 +758,6 @@ body.modal-open { overflow: hidden; }
 .chain__item:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: transparent; }
 .chain__num { font-family: var(--display); font-size: 15px; font-weight: 700; color: #fff; background: var(--indigo); width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; margin-bottom: 16px; }
 .chain__item h3 { font-family: var(--display); font-size: 16.5px; font-weight: 600; line-height: 1.25; color: var(--ink); margin-bottom: 9px; }
-.chain__item h3 i { font-style: normal; color: var(--orange); transition: transform .25s var(--ease); display: inline-block; }
-.chain__item:hover h3 i { transform: translateX(4px); }
 .chain__item p { color: var(--muted); font-size: 13px; line-height: 1.5; }
 
 /* Стрелка между карточками. Волна слева направо задаётся задержкой по --i:
@@ -769,7 +770,7 @@ body.modal-open { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .chain__arrow svg { animation: none; }
-  .chain__item, .chain__item h3 i { transition: none; }
+  .chain__item { transition: none; }
 }
 .stage { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 28px 26px; position: relative; }
 .stage__num { font-family: var(--display); font-size: 16px; font-weight: 700; color: #fff; background: var(--indigo); width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 20px; }
