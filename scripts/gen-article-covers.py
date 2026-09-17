@@ -1542,6 +1542,136 @@ def cover_arenda():
     return ''.join(o)
 
 
+def cover_snos():
+    """Снос: на площадке остаётся пятно от старой постройки — сама она
+    показана пунктиром, рядом уведомление с отметкой о приёме."""
+    ox, oy, sc = 812, 352, 1.02
+    o = []
+    o.append(shadow(846, 646, 288, 46, 0.11))
+    o.append(plate(-142, -138, 0, 284, 276, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    # новое пятно застройки — то, ради чего сносят
+    o.append(iso_dash_rect(-108, -104, 0.3, 216, 208, ORANGE, 3.0, '15 11', ox, oy, sc))
+    # старое здание: нижний ряд ещё стоит, верх разобран и показан пунктиром
+    o.append(box(-74, -70, 0.7, 150, 142, 30, False, ox, oy, sc,
+                 top='#e9ecf3', left='#dfe3ec', right='#cdd3e1'))
+    for h in (30, 62):
+        P = lambda a, b, z: proj(a, b, z, ox, oy, sc)
+        q = [P(-74, -70, h), P(76, -70, h), P(76, 72, h), P(-74, 72, h)]
+        o.append(poly(q, 'none', MUTED, 1.8, opacity=0.4,
+                      extra='stroke-dasharray="11 9"'))
+    P = lambda a, b, z: proj(a, b, z, ox, oy, sc)
+    for a, b in ((-74, -70), (76, -70), (76, 72), (-74, 72)):
+        o.append(line(P(a, b, 30), P(a, b, 62), MUTED, 1.8, dash='11 9', opacity=0.4))
+    # обломки на площадке
+    for x, y, w, d, h in ((-118, 86, 30, 22, 9), (-84, 96, 22, 18, 7),
+                          (92, 60, 26, 20, 8), (96, -96, 20, 16, 6)):
+        o.append(box(x, y, 0.7, w, d, h, True, ox, oy, sc, sw=0.9))
+    # уведомление с отметкой
+    o.append('<g transform="translate(150 176)">')
+    o.append('<rect x="-6" y="10" width="312" height="368" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="312" height="368" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="28" y="30" width="176" height="15" rx="7" fill="%s"/>' % ORANGE)
+    o.append(line((28, 68), (284, 68), MUTED, 2, opacity=0.3))
+    for i, w in enumerate((228, 186, 244, 160, 206)):
+        o.append('<rect x="28" y="%d" width="%d" height="10" rx="5" fill="%s" opacity="0.30"/>'
+                 % (92 + i * 30, w, MUTED))
+    o.append('<rect x="28" y="248" width="120" height="10" rx="5" fill="%s" opacity="0.55"/>' % ORANGE)
+    o.append('</g>')
+    o.append(check_badge(392, 476, 50))
+    o.append(path('M 486 404 C 548 404 568 372 626 366', 'none', ORANGE, 3.0,
+                  dash='10 9', opacity=0.75))
+    o.append(path('M 612 357 l 16 9 l -16 9', 'none', ORANGE, 3.0, opacity=0.75))
+    return ''.join(o)
+
+
+def cover_spozu():
+    """СПОЗУ: участок с пятном застройки, отступами до границ и таблицей
+    показателей — здание помещается внутрь разрешённых рамок."""
+    ox, oy, sc = 820, 344, 1.02
+    o = []
+    o.append(shadow(852, 648, 300, 46, 0.11))
+    # участок
+    o.append(plate(-160, -152, 0, 320, 304, '#f2f3f7', STROKE, 1.8, ox, oy, sc))
+    # место допустимого размещения
+    o.append(iso_dash_rect(-108, -100, 0.3, 216, 200, ORANGE, 3.0, '15 11', ox, oy, sc))
+    # здание внутри пятна
+    o.append(box(-86, -78, 0.7, 128, 106, 52, False, ox, oy, sc))
+    o.append(box(-86, -78, 52.7, 128, 106, 8, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    # парковка: ряды мест вдоль нижней границы
+    for i in range(5):
+        o.append(plate(-96 + i * 34, 76, 0.5, 26, 46, '#e8ebf2', STROKE, 0.9, ox, oy, sc))
+    # проезд
+    o.append(plate(72, -100, 0.4, 44, 200, '#e4e8f0', STROKE, 0.9, ox, oy, sc))
+    # размерные линии отступов
+    P = lambda a, b, z=0.8: proj(a, b, z, ox, oy, sc)
+    o.append(line(P(-160, 120), P(-108, 120), ORANGE, 2.4))
+    o.append(line(P(-160, 114), P(-160, 126), ORANGE, 2.4))
+    o.append(line(P(-108, 114), P(-108, 126), ORANGE, 2.4))
+    o.append(line(P(126, -100), P(126, 152), ORANGE, 2.4))
+    o.append(line(P(120, -100), P(132, -100), ORANGE, 2.4))
+    o.append(line(P(120, 152), P(132, 152), ORANGE, 2.4))
+    # таблица показателей
+    o.append('<g transform="translate(142 200)">')
+    o.append('<rect x="-6" y="10" width="300" height="316" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="300" height="316" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="26" y="28" width="150" height="14" rx="7" fill="%s"/>' % ORANGE)
+    o.append(line((26, 62), (274, 62), MUTED, 2, opacity=0.3))
+    for i, (wl, wr, hot) in enumerate(((124, 62, False), (150, 48, True),
+                                       (110, 70, False), (138, 54, True),
+                                       (118, 60, False), (146, 44, False))):
+        y = 86 + i * 36
+        o.append('<rect x="26" y="%d" width="%d" height="10" rx="5" fill="%s" opacity="0.30"/>' % (y, wl, MUTED))
+        o.append('<rect x="%d" y="%d" width="%d" height="10" rx="5" fill="%s" opacity="%.2f"/>'
+                 % (274 - wr, y, wr, ORANGE if hot else MUTED, 0.55 if hot else 0.34))
+        o.append(line((26, y + 24), (274, y + 24), LINE, 1.4))
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_etapy():
+    """Этапы: первая очередь достроена и работает, вторая ещё контур,
+    внизу шкала с отметкой ввода первой части."""
+    ox, oy, sc = 828, 330, 1.0
+    o = []
+    o.append(shadow(860, 640, 306, 46, 0.11))
+    o.append(plate(-178, -140, 0, 356, 286, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    # первый этап — готовый корпус
+    o.append(box(-152, -104, 0.7, 150, 210, 78, False, ox, oy, sc))
+    o.append(box(-152, -104, 78.7, 150, 210, 9, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    o.append(box(-112, 106, 6, 40, 4, 30, True, ox, oy, sc, sw=0.9))
+    # граница между этапами
+    P = lambda a, b, z: proj(a, b, z, ox, oy, sc)
+    o.append(line(P(10, -104, 0.9), P(10, 106, 0.9), ORANGE, 3.0, dash='13 9'))
+    # второй этап — контур
+    o.append(iso_dash_rect(26, -104, 0.4, 136, 210, MUTED, 2.4, '12 10', ox, oy, sc))
+    for a, b in ((26, -104), (162, -104), (162, 106), (26, 106)):
+        o.append(line(P(a, b, 0.4), P(a, b, 74), MUTED, 1.8, dash='11 9', opacity=0.45))
+    q = [P(26, -104, 74), P(162, -104, 74), P(162, 106, 74), P(26, 106, 74)]
+    o.append(poly(q, 'none', MUTED, 1.8, opacity=0.45, extra='stroke-dasharray="11 9"'))
+    # башенный кран над второй очередью
+    o.append(line((1034, 150), (1034, 356), MUTED, 3.4, opacity=0.55))
+    o.append(line((944, 156), (1104, 156), MUTED, 3.4, opacity=0.55))
+    o.append(line((968, 156), (968, 206), MUTED, 2.2, dash='7 7', opacity=0.5))
+    o.append('<rect x="958" y="206" width="22" height="18" rx="4" fill="%s" opacity="0.45"/>' % MUTED)
+    # печать на первой очереди — введена
+    o.append(check_badge(438, 300, 48))
+    # шкала этапов
+    o.append('<g transform="translate(150 508)">')
+    o.append('<rect x="-6" y="10" width="330" height="128" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="330" height="128" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append(line((34, 52), (296, 52), MUTED, 3, opacity=0.26))
+    o.append(line((34, 52), (170, 52), ORANGE, 5))
+    o.append(circle(34, 52, 8, '#ffffff', ORANGE, 3))
+    o.append(circle(170, 52, 8, '#ffffff', ORANGE, 3))
+    o.append(circle(296, 52, 8, '#ffffff', MUTED, 3))
+    o.append('<rect x="26" y="84" width="112" height="10" rx="5" fill="%s" opacity="0.55"/>' % ORANGE)
+    o.append('<rect x="186" y="84" width="96" height="10" rx="5" fill="%s" opacity="0.28"/>' % MUTED)
+    o.append('</g>')
+    return ''.join(o)
+
+
 SCENES = {
     'gpzu-gradostroitelnyy-plan': cover_gpzu,
     'razreshenie-na-vvod-v-ekspluataciyu': cover_vvod,
@@ -1570,6 +1700,9 @@ SCENES = {
     'priaerodromnaya-territoriya': cover_pat,
     'kategoriya-zemel-i-perevod': cover_kategoriya,
     'stroitelstvo-na-arendovannom-uchastke': cover_arenda,
+    'uvedomlenie-o-snose': cover_snos,
+    'spozu-planirovochnaya-organizaciya-uchastka': cover_spozu,
+    'etapy-stroitelstva-i-vvod-ocheredyami': cover_etapy,
 }
 
 if __name__ == '__main__':
