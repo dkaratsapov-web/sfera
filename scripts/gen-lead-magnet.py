@@ -123,12 +123,17 @@ def build(meta, sections):
     if calc:
         rows = []
         for line in re.findall(r'^- (.+)$', calc['body'], flags=re.M):
-            name, _, dep = line.partition('|')
-            rows.append('<tr><td class="calc__name">%s</td><td class="calc__dep">%s</td>'
-                        '<td class="calc__fill"></td></tr>'
-                        % (inline(name.strip()), inline(dep.strip())))
+            parts = [x.strip() for x in line.split('|')]
+            name, dep = parts[0], parts[1] if len(parts) > 1 else ''
+            val = parts[2] if len(parts) > 2 else ''
+            total = name.startswith('=')
+            rows.append('<tr%s><td class="calc__name">%s</td><td class="calc__dep">%s</td>'
+                        '<td class="calc__val">%s</td><td class="calc__fill"></td></tr>'
+                        % (' class="calc__total"' if total else '',
+                           inline(name.lstrip('= ').strip()), inline(dep), inline(val)))
         calc_html = ('<table class="calc"><thead><tr><th>Статья</th>'
-                     '<th>От чего зависит</th><th>Ваша цифра</th></tr></thead>'
+                     '<th>От чего зависит</th><th>Ориентир по рынку</th>'
+                     '<th>Ваша цифра</th></tr></thead>'
                      '<tbody>%s</tbody></table>' % ''.join(rows))
     calcnote_html = ('<div class="callout">%s</div>' % inline(text_of(calcnote['body']))) if calcnote else ''
     calc_page = ''
@@ -223,14 +228,19 @@ b{font-weight:800}
 .calc{width:100%%;border-collapse:collapse;margin-bottom:5mm}
 .calc th{text-align:left;font-size:7.6pt;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
   color:#6b7288;padding:0 8px 7px;border-bottom:1.6px solid #ff5a1f}
-.calc th:last-child{text-align:right;width:34mm}
-.calc td{padding:7px 8px;border-bottom:1px dashed #e2e5ee;vertical-align:top}
-.calc__name{font-size:9.4pt;font-weight:800;color:#11163a;width:52mm}
-.calc__dep{font-size:8.4pt;line-height:1.4;color:#3d4356}
-.calc__fill{width:34mm}
+.calc th:nth-child(3){width:34mm}
+.calc th:last-child{text-align:right;width:21mm}
+.calc td{padding:6px 8px;border-bottom:1px dashed #e2e5ee;vertical-align:top}
+.calc__name{font-size:9.1pt;font-weight:800;color:#11163a;width:40mm}
+.calc__dep{font-size:8pt;line-height:1.38;color:#3d4356}
+.calc__val{font-size:8.8pt;font-weight:800;color:#ff5a1f;width:34mm;line-height:1.35}
+.calc__fill{width:21mm}
 .calc__fill:after{content:'';display:block;height:15px;border:1px solid #d7dbe6;border-radius:5px;
   background:#fbfbfd}
 .calc tbody tr:last-child td{border-bottom:0}
+.calc__total td{background:#f6f7fb;border-top:1.6px solid #ff5a1f;border-bottom:0;padding-top:9px}
+.calc__total .calc__val{font-size:10pt}
+.calc__total .calc__fill:after{border-color:#ff5a1f}
 .check{list-style:none;margin:0;padding:0}
 .check li{display:flex;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px dashed #e2e5ee;
   font-size:10pt;page-break-inside:avoid}
