@@ -110,6 +110,35 @@ def build(meta, sections):
         chunks.append(cur)
     steps_pages = [''.join(card(i, st) for i, st in ch) for ch in chunks]
 
+    def runfoot(section):
+        return ('<div class="runfoot"><span>%s</span><span>%s</span></div>'
+                % (html.escape(meta.get('running_title', '')), html.escape(section)))
+
+    # Страница расчёта — необязательная. Сумм мы не печатаем: цены зависят
+    # от объекта и региона, и выдуманная цифра в лид-магните дороже, чем её
+    # отсутствие. Даём структуру: статья, от чего зависит, пустое поле.
+    calc = next((s for s in sections if s['kind'] == 'calc'), None)
+    calcnote = next((s for s in sections if s['kind'] == 'calcnote'), None)
+    calc_html = ''
+    if calc:
+        rows = []
+        for line in re.findall(r'^- (.+)$', calc['body'], flags=re.M):
+            name, _, dep = line.partition('|')
+            rows.append('<tr><td class="calc__name">%s</td><td class="calc__dep">%s</td>'
+                        '<td class="calc__fill"></td></tr>'
+                        % (inline(name.strip()), inline(dep.strip())))
+        calc_html = ('<table class="calc"><thead><tr><th>Статья</th>'
+                     '<th>От чего зависит</th><th>Ваша цифра</th></tr></thead>'
+                     '<tbody>%s</tbody></table>' % ''.join(rows))
+    calcnote_html = ('<div class="callout">%s</div>' % inline(text_of(calcnote['body']))) if calcnote else ''
+    calc_page = ''
+    if calc:
+        calc_page = ('<div class="page"><p class="eyebrow">%s</p><h2 class="h-page">%s</h2>'
+                     '%s%s%s</div>'
+                     % (html.escape(meta.get('calc_eyebrow', 'Примерный расчёт')),
+                        html.escape(meta.get('calc_title', '')),
+                        calc_html, calcnote_html, runfoot('Расчёт')))
+
     note_html = '<div class="callout">%s</div>' % inline(text_of(note['body'])) if note else ''
     items = re.findall(r'^- (.+)$', check['body'], flags=re.M) if check else []
     check_html = ''.join('<li><span class="box"></span><span>%s</span></li>' % inline(x) for x in items)
@@ -117,10 +146,6 @@ def build(meta, sections):
 
     brand = ('<div class="brand"><img src="%s" alt="" style="width:26px;height:26px">'
              '<span>сфера</span></div>' % logo)
-
-    def runfoot(section):
-        return ('<div class="runfoot"><span>%s</span><span>%s</span></div>'
-                % (html.escape(meta.get('running_title', '')), html.escape(section)))
 
     def steps_page(cards_html, last, n):
         tail = (note_html if last else '') + runfoot('Порядок и состав')
@@ -195,6 +220,17 @@ b{font-weight:800}
   font-size:8.9pt;line-height:1.5;color:#3d4356;margin-top:8px}
 .callout b{color:#11163a}
 
+.calc{width:100%%;border-collapse:collapse;margin-bottom:5mm}
+.calc th{text-align:left;font-size:7.6pt;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:#6b7288;padding:0 8px 7px;border-bottom:1.6px solid #ff5a1f}
+.calc th:last-child{text-align:right;width:34mm}
+.calc td{padding:7px 8px;border-bottom:1px dashed #e2e5ee;vertical-align:top}
+.calc__name{font-size:9.4pt;font-weight:800;color:#11163a;width:52mm}
+.calc__dep{font-size:8.4pt;line-height:1.4;color:#3d4356}
+.calc__fill{width:34mm}
+.calc__fill:after{content:'';display:block;height:15px;border:1px solid #d7dbe6;border-radius:5px;
+  background:#fbfbfd}
+.calc tbody tr:last-child td{border-bottom:0}
 .check{list-style:none;margin:0;padding:0}
 .check li{display:flex;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px dashed #e2e5ee;
   font-size:10pt;page-break-inside:avoid}
@@ -237,6 +273,8 @@ b{font-weight:800}
 
 %(steps_pages)s
 
+%(calc_page)s
+
 <div class="page">
   <p class="eyebrow">%(check_eyebrow)s</p>
   <h2 class="h-page">%(check_title)s</h2>
@@ -265,7 +303,7 @@ b{font-weight:800}
         'badge': m('badge'), 't1': m('title_1'), 't2': m('title_2'), 't3': m('title_3'),
         'lead': m('lead'), 'site': m('site'), 'phone': m('phone'), 'email': m('email'),
         'cover_chip': m('cover_chip') or 'План РНС',
-        'steps_pages': steps_section,
+        'steps_pages': steps_section, 'calc_page': calc_page,
         'note': note_html, 'foot_steps': runfoot('Порядок'),
         'check_eyebrow': m('check_eyebrow'), 'check_title': m('check_title'),
         'check': check_html, 'checknote': checknote_html, 'foot_check': runfoot('Чек-лист'),
