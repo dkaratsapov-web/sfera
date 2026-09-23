@@ -1672,6 +1672,127 @@ def cover_etapy():
     return ''.join(o)
 
 
+def cover_otklonenie():
+    """Отклонение от параметров: здание выходит за разрешённое пятно —
+    превышение показано оранжевым, рядом протокол обсуждений."""
+    ox, oy, sc = 830, 348, 1.02
+    o = []
+    o.append(shadow(858, 646, 292, 46, 0.11))
+    o.append(plate(-158, -150, 0, 330, 300, '#f2f3f7', STROKE, 1.7, ox, oy, sc))
+    # разрешённое место размещения
+    o.append(iso_dash_rect(-104, -100, 0.3, 190, 186, MUTED, 2.6, '13 10', ox, oy, sc))
+    # здание крупнее пятна — выходит за границу
+    o.append(box(-104, -100, 0.7, 226, 186, 76, False, ox, oy, sc))
+    o.append(box(-104, -100, 76.7, 226, 186, 9, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    # вышедшая часть — оранжевым
+    o.append(box(86, -100, 0.9, 36, 186, 76, True, ox, oy, sc, sw=1.0))
+    # размерная скоба на превышение
+    P = lambda a, b, z=0.9: proj(a, b, z, ox, oy, sc)
+    o.append(line(P(86, 124), P(122, 124), ORANGE, 2.8))
+    o.append(line(P(86, 118), P(86, 130), ORANGE, 2.8))
+    o.append(line(P(122, 118), P(122, 130), ORANGE, 2.8))
+    # протокол обсуждений: подписи и голоса
+    o.append('<g transform="translate(140 168)">')
+    o.append('<rect x="-6" y="10" width="318" height="382" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="318" height="382" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="28" y="30" width="168" height="15" rx="7" fill="%s"/>' % ORANGE)
+    o.append(line((28, 68), (290, 68), MUTED, 2, opacity=0.3))
+    for i in range(5):
+        y = 96 + i * 44
+        o.append(circle(44, y + 5, 11, '#ffffff', ORANGE if i in (0, 2) else MUTED,
+                        2.4, opacity=1 if i in (0, 2) else 0.45))
+        o.append('<rect x="70" y="%d" width="%d" height="10" rx="5" fill="%s" opacity="%.2f"/>'
+                 % (y, (196, 152, 214, 140, 178)[i],
+                    ORANGE if i in (0, 2) else MUTED, 0.5 if i in (0, 2) else 0.28))
+    o.append('</g>')
+    o.append(path('M 486 400 C 546 400 566 374 622 368', 'none', ORANGE, 3.0,
+                  dash='10 9', opacity=0.75))
+    o.append(path('M 608 359 l 16 9 l -16 9', 'none', ORANGE, 3.0, opacity=0.75))
+    return ''.join(o)
+
+
+def cover_naznachenie():
+    """Смена назначения: то же здание, но набор требований к нему другой —
+    слева старый перечень погашен, справа новый подсвечен."""
+    ox, oy, sc = 860, 330, 1.0
+    o = []
+    o.append(shadow(888, 626, 268, 44, 0.11))
+    o.append(plate(-128, -124, 0, 256, 248, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    o.append(box(-92, -88, 0.7, 184, 176, 82, False, ox, oy, sc))
+    o.append(box(-92, -88, 82.7, 184, 176, 9, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    # новая входная группа и эвакуационный выход — то, что появляется с назначением
+    o.append(box(-52, 88, 6, 54, 4, 40, True, ox, oy, sc, sw=0.9))
+    o.append(box(30, 88, 6, 28, 4, 34, True, ox, oy, sc, sw=0.9))
+    # два перечня требований
+    o.append('<g transform="translate(120 214)">')
+    o.append('<rect x="-6" y="10" width="248" height="268" rx="14" fill="#38405c" opacity="0.08"/>')
+    o.append('<rect x="0" y="0" width="248" height="268" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="24" y="26" width="104" height="13" rx="6" fill="%s" opacity="0.38"/>' % MUTED)
+    o.append(line((24, 58), (224, 58), MUTED, 1.8, opacity=0.22))
+    for i, w in enumerate((150, 118, 166, 132, 104)):
+        y = 82 + i * 34
+        o.append('<rect x="24" y="%d" width="%d" height="9" rx="4" fill="%s" opacity="0.22"/>' % (y, w, MUTED))
+        o.append(line((20, y + 4), (28 + w, y + 4), MUTED, 1.6, opacity=0.34))
+    o.append('</g>')
+    o.append('<g transform="translate(408 196)">')
+    o.append('<rect x="-6" y="10" width="252" height="300" rx="14" fill="#38405c" opacity="0.11"/>')
+    o.append('<rect x="0" y="0" width="252" height="300" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="24" y="26" width="128" height="14" rx="7" fill="%s"/>' % ORANGE)
+    o.append(line((24, 60), (228, 60), MUTED, 2, opacity=0.3))
+    for i, w in enumerate((164, 132, 180, 146, 118, 158)):
+        y = 86 + i * 34
+        o.append('<rect x="24" y="%d" width="4" height="10" rx="2" fill="%s"/>' % (y, ORANGE))
+        o.append('<rect x="38" y="%d" width="%d" height="10" rx="5" fill="%s" opacity="0.42"/>' % (y, w, ORANGE))
+    o.append('</g>')
+    o.append(path('M 374 342 l 28 0', 'none', ORANGE, 3.2))
+    o.append(path('M 392 333 l 12 9 l -12 9', 'none', ORANGE, 3.2))
+    return ''.join(o)
+
+
+def cover_konservaciya():
+    """Консервация: недостроенный каркас под временным укрытием,
+    рядом шкала, на которой срок разрешения продолжает идти."""
+    ox, oy, sc = 828, 344, 1.02
+    o = []
+    o.append(shadow(856, 648, 286, 46, 0.11))
+    o.append(plate(-146, -140, 0, 292, 280, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    # недостроенный объём: нижний этаж есть, верх — контур
+    o.append(box(-88, -84, 0.7, 176, 168, 40, False, ox, oy, sc))
+    P = lambda a, b, z: proj(a, b, z, ox, oy, sc)
+    for a, b in ((-88, -84), (88, -84), (88, 84), (-88, 84)):
+        o.append(line(P(a, b, 40), P(a, b, 88), MUTED, 1.8, dash='11 9', opacity=0.42))
+    q = [P(-88, -84, 88), P(88, -84, 88), P(88, 84, 88), P(-88, 84, 88)]
+    o.append(poly(q, 'none', MUTED, 1.8, opacity=0.42, extra='stroke-dasharray="11 9"'))
+    # временное укрытие поверх
+    top = [P(-94, -90, 44), P(94, -90, 44), P(94, 90, 44), P(-94, 90, 44)]
+    o.append(poly(top, ORANGE, ORANGE_D, 2.0, opacity=0.2))
+    o.append(poly(top, 'none', ORANGE, 2.6))
+    # ограждение по периметру площадки
+    for i in range(7):
+        t = -146 + i * 48
+        o.append(line(P(t, -140, 0.8), P(t, -140, 20), MUTED, 2.0, opacity=0.38))
+    o.append(line(P(-146, -140, 20), P(146, -140, 20), MUTED, 2.0, opacity=0.38))
+    for i in range(7):
+        t = -140 + i * 47
+        o.append(line(P(-146, t, 0.8), P(-146, t, 20), MUTED, 2.0, opacity=0.38))
+    o.append(line(P(-146, -140, 20), P(-146, 140, 20), MUTED, 2.0, opacity=0.38))
+    # шкала: срок разрешения идёт, работы стоят
+    o.append('<g transform="translate(136 452)">')
+    o.append('<rect x="-6" y="10" width="336" height="150" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="336" height="150" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="28" y="26" width="132" height="13" rx="6" fill="%s"/>' % ORANGE)
+    o.append(line((32, 74), (304, 74), ORANGE, 5, opacity=0.85))
+    o.append(circle(32, 74, 8, '#ffffff', ORANGE, 3))
+    o.append(circle(304, 74, 8, '#ffffff', ORANGE, 3))
+    o.append(line((140, 62), (140, 86), MUTED, 2.6, dash='5 5', opacity=0.6))
+    o.append(line((32, 110), (140, 110), MUTED, 5, opacity=0.34))
+    o.append(line((140, 110), (304, 110), MUTED, 2.4, dash='9 8', opacity=0.34))
+    o.append('</g>')
+    return ''.join(o)
+
+
 SCENES = {
     'gpzu-gradostroitelnyy-plan': cover_gpzu,
     'razreshenie-na-vvod-v-ekspluataciyu': cover_vvod,
@@ -1703,6 +1824,9 @@ SCENES = {
     'uvedomlenie-o-snose': cover_snos,
     'spozu-planirovochnaya-organizaciya-uchastka': cover_spozu,
     'etapy-stroitelstva-i-vvod-ocheredyami': cover_etapy,
+    'otklonenie-ot-predelnyh-parametrov': cover_otklonenie,
+    'smena-naznacheniya-zdaniya': cover_naznachenie,
+    'konservaciya-obekta-stroitelstva': cover_konservaciya,
 }
 
 if __name__ == '__main__':
