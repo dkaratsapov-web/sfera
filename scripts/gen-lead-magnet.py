@@ -152,13 +152,15 @@ def build(meta, sections):
     brand = ('<div class="brand"><img src="%s" alt="" style="width:26px;height:26px">'
              '<span>сфера</span></div>' % logo)
 
-    def steps_page(cards_html, last, n):
+    def steps_page(cards_html, last, n, count):
         tail = (note_html if last else '') + runfoot('Порядок и состав')
         title = html.escape(meta.get('steps_title', '')) + ('' if n == 0 else ' — продолжение')
-        return ('<div class="page"><p class="eyebrow">%s</p><h2 class="h-page">%s</h2>%s%s</div>'
-                % (html.escape(meta.get('steps_eyebrow', '')), title, cards_html, tail))
+        tight = ' cards--tight' if count > 6 else ''
+        return ('<div class="page"><p class="eyebrow">%s</p><h2 class="h-page">%s</h2>'
+                '<div class="cards%s">%s</div>%s</div>'
+                % (html.escape(meta.get('steps_eyebrow', '')), title, tight, cards_html, tail))
 
-    steps_section = ''.join(steps_page(c, i == len(steps_pages) - 1, i)
+    steps_section = ''.join(steps_page(c, i == len(steps_pages) - 1, i, len(chunks[i]))
                             for i, c in enumerate(steps_pages))
 
     m = lambda k: html.escape(meta.get(k, ''))
@@ -221,6 +223,11 @@ b{font-weight:800}
   font-size:9.6pt;display:flex;align-items:center;justify-content:center;margin-top:2px}
 .card h3{font-size:10.6pt;margin-bottom:2px}
 .card p{font-size:8.8pt;line-height:1.42;color:#3d4356}
+.cards--tight .card{padding:6px 12px;margin-bottom:2.5px;gap:10px;border-radius:9px}
+.cards--tight .card__num{flex:0 0 19px;height:19px;font-size:8.8pt;border-radius:5px;margin-top:1px}
+.cards--tight .card h3{font-size:9.7pt;margin-bottom:1px}
+.cards--tight .card p{font-size:8.1pt;line-height:1.34}
+.cards--tight + .callout{padding:9px 14px;font-size:8.6pt}
 .callout{background:#f6f7fb;border-left:3px solid #ff5a1f;border-radius:0 10px 10px 0;padding:11px 15px;
   font-size:8.9pt;line-height:1.5;color:#3d4356;margin-top:8px}
 .callout b{color:#11163a}
