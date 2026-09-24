@@ -40,6 +40,54 @@ jobs:
           print('правил сработало:', len(s.get('rules', [])))
           PY
 
+      # Отдельная сводка по органике: реклама и SEO разведены намеренно,
+      # по SEO нужен свой срез без рекламных цифр.
+      - name: SEO-сводка
+        if: always()
+        env:
+          KEY: ${{ secrets.ANALYTICS_KEY }}
+        run: |
+          TO=$(date -u +%F -d '1 day ago'); FROM=$(date -u +%F -d '30 days ago')
+          curl -sS -o /tmp/seo.json --max-time 90 -X POST -H 'Content-Type: application/json' \
+            -d "{\"action\":\"range\",\"key\":\"$KEY\",\"from\":\"$FROM\",\"to\":\"$TO\"}" \
+            https://xn-----6kchmccvcqimtidgflhe4b3i2g.xn--p1ai/analytics.php
+          python3 - <<'PY'
+          import json
+          d = json.load(open('/tmp/seo.json'))
+          if not d.get('ok'):
+              print('не отдалось:', d.get('error')); raise SystemExit(0)
+          r, pv = d.get('range', {}), d.get('prev', {})
+          def ch(x, k):
+              return (x.get('channels') or {}).get(k) or {}
+          print('период:', r.get('from'), '—', r.get('to'))
+          print('предыдущий:', pv.get('from'), '—', pv.get('to'))
+          for label, k in (('поиск', 'search'), ('прямые', 'direct'), ('реклама', 'ads')):
+              a, b = ch(r, k), ch(pv, k)
+              print('%-8s визитов %5s (было %5s)  заявок %3s (было %3s)'
+                    % (label, a.get('visits', 0), b.get('visits', 0),
+                       a.get('leads', 0), b.get('leads', 0)))
+          t, pt = r.get('total', {}), pv.get('total', {})
+          print('показы в поиске:', t.get('shows', 0), '(было', pt.get('shows', 0), ')')
+          print('клики из поиска:', t.get('search_clicks', 0), '(было', pt.get('search_clicks', 0), ')')
+          seo = d.get('seo') or {}
+          sm = seo.get('summary') or {}
+          if sm:
+              print('Вебмастер:', json.dumps(sm, ensure_ascii=False))
+          qs = (seo.get('queries') or [])[:12]
+          if qs:
+              print('--- топ запросов ---')
+              for q in qs:
+                  print('  %-48s пок %-6s кл %-4s поз %s'
+                        % (str(q.get('query', q.get('name', '')))[:48], q.get('shows'),
+                           q.get('clicks'), round(float(q.get('position', q.get('pos', 0)) or 0), 1)))
+          ps = sorted((r.get('pages') or {}).items(),
+                      key=lambda x: -(x[1].get('visits', 0) if isinstance(x[1], dict) else 0))[:12]
+          if ps:
+              print('--- страницы по визитам ---')
+              for name, v in ps:
+                  print('  %-52s визитов %s' % (str(name)[:52], v.get('visits') if isinstance(v, dict) else v))
+          PY
+
       # Что подключено и работает ли ИИ-аналитик. Отдельным шагом, чтобы
       # сбор данных не падал из-за проблем с ключом YandexGPT.
       - name: Проверить, что подключено
