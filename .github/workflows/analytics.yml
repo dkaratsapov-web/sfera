@@ -80,12 +80,16 @@ jobs:
                   print('  %-48s пок %-6s кл %-4s поз %s'
                         % (str(q.get('query', q.get('name', '')))[:48], q.get('shows'),
                            q.get('clicks'), round(float(q.get('position', q.get('pos', 0)) or 0), 1)))
-          ps = sorted((r.get('pages') or {}).items(),
-                      key=lambda x: -(x[1].get('visits', 0) if isinstance(x[1], dict) else 0))[:12]
+          # pages приходит списком записей, а не словарём
+          raw = r.get('pages') or []
+          ps = raw if isinstance(raw, list) else [dict(v, name=k) for k, v in raw.items()]
+          ps = sorted([x for x in ps if isinstance(x, dict)],
+                      key=lambda x: -(x.get('visits') or 0))[:12]
           if ps:
               print('--- страницы по визитам ---')
-              for name, v in ps:
-                  print('  %-52s визитов %s' % (str(name)[:52], v.get('visits') if isinstance(v, dict) else v))
+              for x in ps:
+                  print('  %-52s визитов %s' % (str(x.get('name') or x.get('page') or '')[:52],
+                                                x.get('visits')))
           PY
 
       # Что подключено и работает ли ИИ-аналитик. Отдельным шагом, чтобы
