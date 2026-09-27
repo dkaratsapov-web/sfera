@@ -781,4 +781,54 @@ var points = [
     });
   })();
 
+  /* ---------- Мягкий наклон карточек типов объектов ----------
+     Не больше двух градусов и только там, где есть настоящий курсор:
+     на тач-экранах наклон не нужен, а mousemove там и не приходит.
+     Считаем в rAF, пишем в CSS-переменные — ни одного layout-свойства. */
+  (function () {
+    if (!window.matchMedia) return;
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    var MAX = 2; // градусов
+    document.querySelectorAll('.type-card').forEach(function (card) {
+      card.setAttribute('data-tilt', '');
+      var raf = 0, rx = 0, ry = 0;
+      function apply() {
+        raf = 0;
+        card.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+        card.style.setProperty('--ry', ry.toFixed(2) + 'deg');
+      }
+      card.addEventListener('mousemove', function (e) {
+        var r = card.getBoundingClientRect();
+        ry = ((e.clientX - r.left) / r.width - .5) * (MAX * 2);
+        rx = -((e.clientY - r.top) / r.height - .5) * (MAX * 2);
+        if (!raf) raf = requestAnimationFrame(apply);
+      }, { passive: true });
+      card.addEventListener('mouseleave', function () {
+        rx = ry = 0;
+        if (!raf) raf = requestAnimationFrame(apply);
+      });
+    });
+  })();
+
+  /* ---------- Стрелки в кнопках ----------
+     Текст кнопок приходит из контента, стрелка в нём — обычный символ.
+     Оборачиваем её, чтобы двигать отдельно и не дёргать саму подпись. */
+  (function () {
+    var RE = /\s*(→|↗|›|»)\s*$/;
+    document.querySelectorAll('.btn').forEach(function (b) {
+      if (b.querySelector('.btn__arr') || b.children.length) return;
+      var t = b.textContent;
+      var m = t.match(RE);
+      if (!m) return;
+      b.textContent = t.replace(RE, '');
+      var i = document.createElement('span');
+      i.className = 'btn__arr';
+      i.setAttribute('aria-hidden', 'true');
+      i.textContent = m[1];
+      b.appendChild(i);
+    });
+  })();
+
 })();
