@@ -831,4 +831,105 @@ var points = [
     });
   })();
 
+  /* ---------- Открытие крупных изображений ----------
+     Кадр раскрывается один раз, когда доходит до экрана. Мелкие превью
+     не трогаем: там эффект читается как мельтешение. */
+  (function () {
+    if (!('IntersectionObserver' in window)) return;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // На узких экранах карточки проектов лежат в горизонтальной прокрутке:
+    // то, что уехало вбок, наблюдатель не увидит, и кадр остался бы закрытым.
+    // Поэтому там раскрываем только крупное фото секции.
+    var wide = !window.matchMedia || matchMedia('(min-width: 900px)').matches;
+    var sel = wide ? '.team__photo, .project__img' : '.team__photo';
+
+    // Прячем только то, что ещё ниже экрана: изображение, уже попавшее
+    // в первый экран, анимировать незачем — и оно гарантированно видимо,
+    // даже если наблюдатель по какой-то причине не отработает.
+    var targets = [].slice.call(document.querySelectorAll(sel))
+      .filter(function (el) { return el.getBoundingClientRect().top > innerHeight * .9; });
+    if (!targets.length) return;
+    targets.forEach(function (el) { el.setAttribute('data-img-reveal', ''); });
+
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-shown');
+        io.unobserve(e.target);
+      });
+    }, { threshold: .12, rootMargin: '0px 0px -5% 0px' });
+    targets.forEach(function (el) { io.observe(el); });
+
+    // Страховка: если через десять секунд кадр всё ещё закрыт, открываем его.
+    // Картинка не должна пропасть ни при каких обстоятельствах.
+    setTimeout(function () {
+      targets.forEach(function (el) { el.classList.add('is-shown'); });
+    }, 10000);
+  })();
+
+  /* ---------- Текст «О компании» ----------
+     Режем абзацы на предложения и зажигаем их по мере прокрутки.
+     Работаем предложениями, а не буквами: так текст читается, а не мигает. */
+  (function () {
+    if (!('IntersectionObserver' in window)) return;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    var box = document.querySelector('.about__text');
+    if (!box) return;
+    var sentences = [];
+    [].slice.call(box.querySelectorAll('p')).forEach(function (p) {
+      if (p.children.length) return;           // абзацы с разметкой не трогаем
+      var parts = p.textContent.match(/[^.!?]+[.!?]*\s*/g);
+      if (!parts || parts.length < 2) return;
+      p.textContent = '';
+      parts.forEach(function (t) {
+        var sp = document.createElement('span');
+        sp.className = 'sen';
+        sp.textContent = t;
+        p.appendChild(sp);
+        sentences.push(sp);
+      });
+    });
+    if (!sentences.length) return;
+
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-lit');
+        io.unobserve(e.target);
+      });
+    }, { threshold: .9, rootMargin: '0px 0px -22% 0px' });
+    sentences.forEach(function (sp) { io.observe(sp); });
+  })();
+
+  /* ---------- Лёгкая глубина у фото команды ----------
+     Сдвиг до 22 пикселей в обе стороны — ощущение объёма без «езды»
+     картинки по странице. Только на широких экранах и с настоящим курсором:
+     на телефоне это лишняя работа для каждого кадра прокрутки. */
+  (function () {
+    if (!window.matchMedia) return;
+    if (!matchMedia('(min-width: 900px)').matches) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    var el = document.querySelector('.team__photo');
+    if (!el) return;
+    el.setAttribute('data-parallax', '');
+
+    var MAX = 22, raf = 0, vh = innerHeight;
+    function update() {
+      raf = 0;
+      var r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) return;
+      // -1 у нижней кромки экрана, +1 у верхней
+      var k = ((r.top + r.height / 2) / vh - .5) * -2;
+      k = Math.max(-1, Math.min(1, k));
+      el.style.setProperty('--par', (k * MAX).toFixed(1) + 'px');
+    }
+    function onScroll() { if (!raf) raf = requestAnimationFrame(update); }
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', function () { vh = innerHeight; onScroll(); }, { passive: true });
+    update();
+  })();
+
 })();

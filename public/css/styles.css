@@ -1846,3 +1846,35 @@ html.chat-open { overflow: hidden; }
   .btn::before { transition: none; }
   .btn .btn__arr { transition: none; }
 }
+
+/* ---------- Открытие крупных изображений ----------
+   Кадр раскрывается снизу вверх, изображение одновременно сходит
+   с лёгкого увеличения. Только для крупных визуальных секций —
+   на мелких превью эффект превращается в мельтешение. */
+[data-img-reveal] > img {
+  clip-path: inset(100% 0 0 0);
+  transform: scale(1.04);
+  transition: clip-path .85s cubic-bezier(.22,1,.36,1), transform .9s cubic-bezier(.22,1,.36,1);
+}
+[data-img-reveal].is-shown > img { clip-path: inset(0 0 0 0); transform: scale(1); }
+
+/* ---------- Текст «О компании» ----------
+   Предложения проявляются по мере чтения: приглушённые становятся
+   основными. Помогает вести взгляд, а не отвлекает от текста. */
+.about__text p .sen {
+  color: var(--muted); opacity: .45;
+  transition: opacity .5s cubic-bezier(.22,1,.36,1), color .5s cubic-bezier(.22,1,.36,1);
+}
+.about__text p .sen.is-lit { color: var(--text); opacity: 1; }
+
+/* ---------- Лёгкая глубина ----------
+   Сдвиг в пределах двух десятков пикселей: изображение не «ездит»
+   по странице, а только отстаёт от прокрутки. */
+[data-parallax] { will-change: transform; }
+[data-parallax] > img { transform: translate3d(0, var(--par, 0px), 0) scale(1.06); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-img-reveal] > img { clip-path: none !important; transform: none !important; transition: none; }
+  .about__text p .sen { color: var(--text); opacity: 1; transition: none; }
+  [data-parallax] > img { transform: none !important; }
+}
