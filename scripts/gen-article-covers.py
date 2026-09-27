@@ -1793,6 +1793,117 @@ def cover_konservaciya():
     return ''.join(o)
 
 
+def cover_razdel():
+    """Раздел на помещения: единый объём разрезан на блоки, у каждого
+    свой вход, граница между ними — оранжевая линия."""
+    ox, oy, sc = 840, 336, 1.02
+    o = []
+    o.append(shadow(866, 640, 292, 46, 0.11))
+    o.append(plate(-150, -142, 0, 300, 284, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    # три блока в одном объёме
+    xs = ((-118, 76), (-34, 76), (50, 76))
+    for i, (x, w) in enumerate(xs):
+        top = ('#ffffff', '#f4f6fb', '#eef1f8')[i]
+        o.append(box(x, -96, 0.7, w, 192, 70, False, ox, oy, sc,
+                     top=top, left='#e2e6ef', right='#d0d5e2'))
+        # своя входная группа у каждого блока
+        o.append(box(x + 22, 96, 6, 32, 4, 30, True, ox, oy, sc, sw=0.9))
+    # границы между блоками — оранжевым
+    P = lambda a, b, z: proj(a, b, z, ox, oy, sc)
+    for gx in (-38, 46):
+        o.append(line(P(gx, -96, 0.9), P(gx, 96, 0.9), ORANGE, 3.0, dash='12 8'))
+        o.append(line(P(gx, -96, 0.9), P(gx, -96, 70), ORANGE, 2.4, dash='10 8', opacity=0.75))
+    # карточка: три записи в реестре
+    o.append('<g transform="translate(140 196)">')
+    o.append('<rect x="-6" y="10" width="296" height="300" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="296" height="300" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="26" y="28" width="142" height="14" rx="7" fill="%s"/>' % ORANGE)
+    o.append(line((26, 62), (270, 62), MUTED, 2, opacity=0.3))
+    for i in range(3):
+        y = 86 + i * 70
+        o.append('<rect x="26" y="%d" width="40" height="40" rx="10" fill="%s" opacity="0.12"/>' % (y, ORANGE))
+        o.append('<rect x="38" y="%d" width="16" height="16" rx="4" fill="%s"/>' % (y + 12, ORANGE))
+        o.append('<rect x="80" y="%d" width="%d" height="10" rx="5" fill="%s" opacity="0.45"/>'
+                 % (y + 6, (158, 132, 146)[i], MUTED))
+        o.append('<rect x="80" y="%d" width="%d" height="9" rx="4" fill="%s" opacity="0.26"/>'
+                 % (y + 24, (104, 120, 92)[i], MUTED))
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_adres():
+    """Адрес: здание с адресной табличкой и булавкой на карте —
+    объект получает точку в реестре."""
+    ox, oy, sc = 848, 346, 1.0
+    o = []
+    o.append(shadow(874, 642, 268, 44, 0.11))
+    o.append(plate(-130, -124, 0, 260, 248, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    o.append(box(-88, -84, 0.7, 176, 168, 76, False, ox, oy, sc))
+    o.append(box(-88, -84, 76.7, 176, 168, 9, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    o.append(box(-48, 84, 6, 46, 4, 34, True, ox, oy, sc, sw=0.9))
+    # булавка над зданием
+    o.append(path('M 880 150 C 916 150 936 174 936 200 C 936 236 880 292 880 292'
+                  ' C 880 292 824 236 824 200 C 824 174 844 150 880 150 Z',
+                  ORANGE, ORANGE_D, 2.4))
+    o.append(circle(880, 200, 20, '#ffffff'))
+    o.append(line((880, 300), (880, 332), MUTED, 2.4, dash='6 7', opacity=0.6))
+    # табличка с адресом на фасаде
+    o.append('<g transform="translate(138 224)">')
+    o.append('<rect x="-6" y="10" width="300" height="196" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="300" height="196" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="26" y="26" width="118" height="13" rx="6" fill="%s" opacity="0.4"/>' % MUTED)
+    o.append('<rect x="26" y="60" width="210" height="24" rx="8" fill="%s" opacity="0.85"/>' % ORANGE)
+    o.append('<rect x="26" y="104" width="164" height="10" rx="5" fill="%s" opacity="0.34"/>' % MUTED)
+    o.append('<rect x="26" y="128" width="196" height="10" rx="5" fill="%s" opacity="0.26"/>' % MUTED)
+    o.append(line((26, 160), (274, 160), MUTED, 1.6, opacity=0.2))
+    o.append('</g>')
+    o.append(check_badge(392, 452, 44))
+    return ''.join(o)
+
+
+def cover_tipovoy():
+    """Типовой или свой: один чертёж здания, но участки под ним разные —
+    у второго ограничения, из-за которых привязка своя."""
+    o = []
+    # общий чертёж слева
+    o.append('<g transform="translate(112 236)">')
+    o.append('<rect x="-6" y="10" width="268" height="186" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="268" height="186" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="24" y="26" width="132" height="14" rx="7" fill="%s"/>' % ORANGE)
+    o.append(line((24, 60), (244, 60), MUTED, 2, opacity=0.28))
+    o.append('<rect x="24" y="80" width="136" height="72" rx="8" fill="%s" opacity="0.10"/>' % ORANGE)
+    o.append('<rect x="24" y="80" width="136" height="72" rx="8" fill="none" stroke="%s" stroke-width="2"/>' % ORANGE)
+    for i, w in enumerate((60, 48)):
+        o.append('<rect x="180" y="%d" width="%d" height="9" rx="4" fill="%s" opacity="0.3"/>'
+                 % (88 + i * 22, w, MUTED))
+    o.append('</g>')
+
+    # два участка: у первого чистое пятно, у второго — ограничения
+    for i, (ox, oy) in enumerate(((694, 250), (694, 486))):
+        sc = 0.72
+        o.append(shadow(ox + 24, oy + 128, 176, 26, 0.09))
+        o.append(plate(-150, -120, 0, 300, 240, '#f2f3f7', STROKE, 1.5, ox, oy, sc))
+        o.append(box(-76, -70, 0.7, 152, 140, 56, False, ox, oy, sc))
+        o.append(box(-76, -70, 56.7, 152, 140, 7, False, ox, oy, sc,
+                     top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+        if i:
+            # охранная полоса и срезанный угол — привязка получается другой
+            o.append(iso_dash_rect(-150, 74, 0.4, 300, 46, ORANGE, 2.4, '11 8', ox, oy, sc))
+            P = lambda a, b, z=0.5: proj(a, b, z, ox, oy, sc)
+            o.append(poly([P(86, -120), P(150, -120), P(150, -52)], 'none', ORANGE, 2.4,
+                          extra='stroke-dasharray="10 7"'))
+        else:
+            o.append(iso_dash_rect(-96, -90, 0.4, 192, 180, MUTED, 2.0, '10 8', ox, oy, sc))
+
+    # связи от чертежа к обоим участкам
+    o.append(path('M 386 302 C 452 302 478 284 536 276', 'none', ORANGE, 2.8, dash='10 8', opacity=0.8))
+    o.append(path('M 522 267 l 16 9 l -16 9', 'none', ORANGE, 2.8, opacity=0.8))
+    o.append(path('M 386 374 C 452 374 478 470 536 500', 'none', ORANGE, 2.8, dash='10 8', opacity=0.8))
+    o.append(path('M 520 489 l 18 12 l -18 6', 'none', ORANGE, 2.8, opacity=0.8))
+    return ''.join(o)
+
+
 SCENES = {
     'gpzu-gradostroitelnyy-plan': cover_gpzu,
     'razreshenie-na-vvod-v-ekspluataciyu': cover_vvod,
@@ -1827,6 +1938,9 @@ SCENES = {
     'otklonenie-ot-predelnyh-parametrov': cover_otklonenie,
     'smena-naznacheniya-zdaniya': cover_naznachenie,
     'konservaciya-obekta-stroitelstva': cover_konservaciya,
+    'razdel-zdaniya-na-pomeshcheniya': cover_razdel,
+    'prisvoenie-adresa-obektu': cover_adres,
+    'tipovoy-ili-individualnyy-proekt': cover_tipovoy,
 }
 
 if __name__ == '__main__':
