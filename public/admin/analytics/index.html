@@ -129,6 +129,11 @@
     th span{font-size:9px;margin-left:3px}
     td{text-align:right;padding:11px 10px;border-top:1px solid var(--line);white-space:nowrap}
     td:first-child{text-align:left;padding-left:0;white-space:normal;font-weight:700;max-width:420px}
+    .ph{display:block}
+    .ph__t{display:block;font-size:14.5px;font-weight:700;color:var(--text);line-height:1.3}
+    .ph__meta{display:block;margin-top:3px;font-size:11.5px;font-weight:600;color:var(--muted-2);line-height:1.35}
+    .ph__meta i{font-style:normal;opacity:.5;margin:0 6px}
+    .ph__m{cursor:help;border-bottom:1px dashed var(--line)}
     td:last-child{padding-right:0}
     tbody tr:hover{background:var(--mist)}
     .num{font-variant-numeric:tabular-nums}
@@ -415,6 +420,40 @@
 
   var name = function (v) { return '<span title="' + esc(v) + '">' + esc(v) + '</span>'; };
 
+  // В отчёте Директа фраза приходит вместе с минус-словами и названием кампании:
+  // «Проект здания -ангара -гсм — [поиск] NS_Проектирование / МО». Читать это
+  // невозможно, поэтому саму фразу показываем крупно, остальное — подписью снизу.
+  var phrase = function (v) {
+    var full = String(v == null ? '' : v), s = full, camp = '';
+    var i = s.lastIndexOf(' — ');
+    if (i > -1) { camp = s.slice(i + 3).trim(); s = s.slice(0, i); }
+    var minus = [];
+    var m = s.match(/\s-\S/);
+    if (m) {
+      minus = (s.slice(m.index).match(/(^|\s)-\S+/g) || []).map(function (x) { return x.trim(); });
+      s = s.slice(0, m.index);
+    }
+    s = s.trim() || full;
+    var out = '<span class="ph" title="' + esc(full) + '">'
+      + '<span class="ph__t">' + esc(s) + '</span>';
+    var meta = [];
+    if (camp) meta.push('<span class="ph__c">' + esc(camp) + '</span>');
+    if (minus.length) {
+      meta.push('<span class="ph__m" title="' + esc(minus.join(' ')) + '">'
+        + minus.length + ' ' + plural(minus.length, 'минус-слово', 'минус-слова', 'минус-слов')
+        + '</span>');
+    }
+    if (meta.length) out += '<span class="ph__meta">' + meta.join('<i>·</i>') + '</span>';
+    return out + '</span>';
+  };
+
+  function plural(n, one, few, many) {
+    var m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
+    return many;
+  }
+
   // Метрика отвечает то по-русски, то по-английски — приводим к одному виду.
   var SRC_RU = {
     'ad traffic': 'Переходы по рекламе',
@@ -558,7 +597,7 @@
       + esc(state.q && state.q.drPhr || '') + '" /></div></div>'
       + '<p class="card__sub">Сортировка по расходу: сверху то, что съедает бюджет. Фразы без кликов при заметном расходе — первые кандидаты в минус-слова.</p>'
       + table('drPhr', r.phrases, [
-          { t: 'Фраза — кампания', k: 'phrase', f: name },
+          { t: 'Фраза', k: 'phrase', f: phrase },
           { t: 'Показы', k: 'impressions' },
           { t: 'Клики', k: 'clicks' },
           { t: 'CTR', k: 'ctr', pct: true },
