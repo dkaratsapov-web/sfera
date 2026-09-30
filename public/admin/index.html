@@ -6,6 +6,9 @@
   <meta name="robots" content="noindex, nofollow" />
   <meta name="description" content="Панель управления контентом сайта «Сфера». Служебная страница, не предназначена для индексации." />
   <title>СФЕРА — управление контентом</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     /* Компактнее форма редактора (меньше отступы между полями) */
     [class*="ControlContainer"] { margin: 0 0 10px !important; }
@@ -15,6 +18,80 @@
     [class*="ObjectControl"], [class*="ListControl"] { padding: 10px 12px !important; }
     [class*="card-"][class*="Card"] { margin-bottom: 8px !important; }
     .nc-controlPane-control, .nc-controlPane-widget { margin-bottom: 10px !important; }
+
+    /* ── Общий вид с остальными разделами админки ──────────────────────
+       Decap рисует интерфейс сам и раздаёт классы вида css-xxxx, поэтому
+       попадаем по устойчивым кускам имён. Правим только цвет, шрифт и
+       скругления — расположение элементов не трогаем, иначе обновление
+       Decap сломает вёрстку. */
+    :root{
+      --sf-ink:#15171f; --sf-muted:#5c6374; --sf-line:#e3e6ef;
+      --sf-mist:#f4f5f9; --sf-orange:#ff5a1f; --sf-orange-d:#e8480f;
+      --sf-font:'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    }
+    body{ font-family: var(--sf-font) !important; padding-top: 52px; }
+    body, input, textarea, select, button, [class*="css-"]{ font-family: var(--sf-font) !important; }
+
+    /* фирменная полоса над интерфейсом Decap */
+    #sf-hd{
+      position:fixed; top:0; left:0; right:0; height:52px; z-index:10000;
+      display:flex; align-items:center; gap:10px; padding:0 18px;
+      background:#fff; border-bottom:1px solid var(--sf-line);
+    }
+    .sf-logo{ display:flex; align-items:center; gap:9px; text-decoration:none;
+      font-weight:800; font-size:17px; color:var(--sf-orange); letter-spacing:-.01em }
+    .sf-logo b{ font-weight:700; font-size:12.5px; color:var(--sf-muted);
+      text-transform:uppercase; letter-spacing:.1em; padding-left:9px;
+      border-left:1px solid var(--sf-line) }
+    .sf-sp{ flex:1 }
+    .sf-btn{ font-size:13.5px; font-weight:700; text-decoration:none; color:var(--sf-ink);
+      border:1px solid var(--sf-line); border-radius:999px; padding:8px 16px;
+      transition:border-color .18s, color .18s, background .18s }
+    .sf-btn:hover{ border-color:var(--sf-ink) }
+    .sf-btn--go{ background:var(--sf-orange); border-color:var(--sf-orange); color:#fff }
+    .sf-btn--go:hover{ background:var(--sf-orange-d); border-color:var(--sf-orange-d) }
+
+    /* шапка самого Decap встаёт под нашу полосу */
+    [class*="AppHeader"]{ top:52px !important; box-shadow:none !important;
+      border-bottom:1px solid var(--sf-line) !important; background:#fff !important }
+    [class*="AppHeader"] a, [class*="AppHeader"] button{ color:var(--sf-ink) !important }
+    [class*="AppHeaderNavLink"][class*="active"], [class*="AppHeaderNavLink"]:hover{
+      color:var(--sf-orange) !important }
+
+    /* кнопки: синий Decap меняем на фирменный оранжевый */
+    [class*="PublishButton"], [class*="ToolbarButton"][class*="primary"],
+    button[class*="Button"][class*="Primary"], [class*="QuickAdd"] > button{
+      background:var(--sf-orange) !important; border-radius:999px !important;
+      font-weight:700 !important }
+    [class*="PublishButton"]:hover, [class*="QuickAdd"] > button:hover{
+      background:var(--sf-orange-d) !important }
+    a[class*="NewEntryButton"], [class*="collection"] a[class*="Button"]{
+      background:var(--sf-ink) !important; border-radius:999px !important; font-weight:700 !important }
+    a[class*="NewEntryButton"]:hover{ background:var(--sf-orange) !important }
+
+    /* карточки и панели — те же скругления и границы, что в аналитике */
+    [class*="CardsGrid"] > *, [class*="ListCard"], [class*="SidebarContainer"],
+    [class*="CollectionTop"], [class*="ControlPaneContainer"], [class*="PreviewPaneContainer"]{
+      border-radius:14px !important; border:1px solid var(--sf-line) !important;
+      box-shadow:none !important }
+    [class*="SidebarNavLink"][class*="active"]{ color:var(--sf-orange) !important;
+      background:var(--sf-mist) !important; border-radius:9px !important }
+    [class*="SidebarNavLink"]:hover{ color:var(--sf-orange) !important }
+    [class*="CollectionTop"] h1, [class*="CollectionTop"] [class*="Heading"]{
+      font-weight:800 !important; letter-spacing:-.01em !important }
+    a, [class*="css-"] a{ color:var(--sf-orange) }
+
+    /* поля ввода — как в остальной админке */
+    input[class*="css-"], textarea[class*="css-"], [class*="widget"] input,
+    [class*="widget"] textarea{ border-radius:10px !important }
+    input:focus, textarea:focus{ border-color:var(--sf-orange) !important;
+      box-shadow:0 0 0 3px rgba(255,90,31,.14) !important }
+
+    @media (max-width:640px){
+      #sf-hd{ gap:6px; padding:0 12px }
+      .sf-logo b{ display:none }
+      .sf-btn{ padding:7px 12px; font-size:12.5px }
+    }
   </style>
 </head>
 <body>
@@ -160,18 +237,21 @@
   })();
   </script>
 
-  <!-- Ссылка на календарь публикаций: Decap рисует свой интерфейс сам,
-       поэтому добавляем её отдельным элементом поверх. -->
-  <div id="admin-links">
-    <a href="/admin/analytics/">📈 Аналитика рекламы</a>
-    <a href="/admin/plan/">📅 Календарь публикаций</a>
-  </div>
-  <style>
-    #admin-links{position:fixed;right:16px;bottom:16px;z-index:9999;display:flex;gap:8px}
-    #admin-links a{font:700 13.5px/1 Manrope,system-ui,sans-serif;color:#fff;background:#15171f;
-      border-radius:10px;padding:11px 16px;text-decoration:none;
-      box-shadow:0 10px 30px -12px rgba(20,24,60,.6)}
-    #admin-links a:hover{background:#2b36ff}
-  </style>
+  <!-- Decap рисует свой интерфейс сам, поэтому фирменную полосу ставим
+       над ним отдельным элементом: она общая для всех разделов админки
+       и держит переходы между CMS, аналитикой и календарём на виду. -->
+  <header id="sf-hd">
+    <a class="sf-logo" href="/">
+      <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <circle cx="16" cy="16" r="13" stroke="#ff5a1f" stroke-width="2.6"/>
+        <path d="M9 20c4.5-3 9.5-6 14-8" stroke="#ff5a1f" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+      <span>сфера</span><b>контент</b>
+    </a>
+    <div class="sf-sp"></div>
+    <a class="sf-btn" href="/admin/analytics/">Аналитика</a>
+    <a class="sf-btn" href="/admin/plan/">Календарь</a>
+    <a class="sf-btn sf-btn--go" href="/" target="_blank" rel="noopener">Сайт ↗</a>
+  </header>
 </body>
 </html>
