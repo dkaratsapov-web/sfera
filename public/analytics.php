@@ -217,6 +217,26 @@ function a_direct_criteria($cfg, $from, $to) {
   return array('ok' => true, 'rows' => $rows);
 }
 
+// Площадки РСЯ. Именно здесь утекает бюджет: показы идут на сайтах, которые
+// к теме отношения не имеют, и увидеть это можно только отдельным отчётом —
+// в разрезе кампаний площадка не видна.
+function a_direct_placements($cfg, $from, $to) {
+  $r = a_direct_report($cfg, $from, $to, 'PLACEMENT_PERFORMANCE_REPORT',
+    array('Date', 'CampaignName', 'Placement', 'AdNetworkType',
+          'Impressions', 'Clicks', 'Cost', 'Conversions'));
+  if (empty($r['ok'])) return $r;
+  $rows = array();
+  foreach ($r['rows'] as $x) {
+    $rows[] = array_merge(array(
+      'date' => $x['Date'],
+      'campaign' => $x['CampaignName'],
+      'placement' => $x['Placement'],
+      'network' => $x['AdNetworkType'],
+    ), $x['_num']);
+  }
+  return array('ok' => true, 'rows' => $rows);
+}
+
 /* ── Яндекс.Метрика: визиты, отказы и цели по дням ───────────────────────── */
 function a_metrika($cfg, $from, $to) {
   if (empty($cfg['metrika_token'])) return array('ok' => false, 'error' => 'нет metrika_token');
@@ -831,6 +851,7 @@ function a_collect($cfg, $days) {
 
   $direct = a_direct($cfg, $from, $to);
   $criteria = a_direct_criteria($cfg, $from, $to);
+  $places = a_direct_placements($cfg, $from, $to);
   $metrika = a_metrika($cfg, $from, $to);
   $leads = a_leads($from, $to);
   // Вебмастер отдаёт данные с задержкой в пару дней — берём период с запасом
@@ -905,6 +926,68 @@ function a_collect($cfg, $days) {
     $snap['search'] = $search['data'];
   } else {
     $snap['errors'][] = 'Вебмастер: ' . (isset($search['error']) ? $search['error'] : 'нет данных');
+  }
+
+  // Кто приходит: возраст, пол, география, устройства
+  $aud = a_metrika_audience($cfg, $from, $to);
+  if (!empty($aud['ok'])) $snap['audience'] = $aud['data'];
+  else $snap['errors'][] = 'Аудитория: ' . (isset($aud['error']) ? $aud['error'] : 'нет данных');
+
+  // Стык Директа и Метрики: к расходу по кампании подставляем поведение
+  // людей, которые по этому расходу пришли.
+  $mdir = a_metrika_direct($cfg, $from, $to);
+  if (!empty($mdir['ok'])) {
+    $snap['metrika_direct'] = $mdir['data'];
+    if (!empty($snap['direct']['campaigns'])) {
+      $snap['match'] = array(
+        'campaigns' => a_match_rows($snap['direct']['campaigns'],
+                                    isset($mdir['data']['campaigns']) ? $mdir['data']['campaigns'] : array(),
+                                    'campaign'),
+      );
+    }
+    if (!empty($criteria['ok'])) {
+      $phr = array();
+      foreach ($criteria['rows'] as $r) {
+        $k = $r['phrase'];
+        if (!isset($phr[$k])) $phr[$k] = array('phrase' => $k, 'impressions' => 0, 'clicks' => 0, 'cost' => 0.0);
+        $phr[$k]['impressions'] += $r['impressions'];
+        $phr[$k]['clicks'] += $r['clicks'];
+        $phr[$k]['cost'] += $r['cost'];
+      }
+      usort($phr, function ($a, $b) { return $b['cost'] <=> $a['cost']; });
+      $snap['match']['phrases'] = array_slice(
+        a_match_rows(array_slice($phr, 0, 120),
+                     isset($mdir['data']['phrases']) ? $mdir['data']['phrases'] : array(),
+                     'phrase'), 0, 120);
+    }
+  } else {
+    $snap['errors'][] = 'Метрика по Директу: ' . (isset($mdir['error']) ? $mdir['error'] : 'нет данных');
+  }
+
+  // Площадки РСЯ: сворачиваем по адресу площадки, чтобы было видно,
+  // на каких сайтах откручивается бюджет и с каким результатом.
+  if (!empty($places['ok'])) {
+    $pl = array();
+    foreach ($places['rows'] as $r) {
+      $k = $r['placement'];
+      if ($k === '' || $k === '--') continue;
+      if (!isset($pl[$k])) $pl[$k] = array('placement' => $k, 'network' => $r['network'],
+        'impressions' => 0, 'clicks' => 0, 'cost' => 0.0, 'conversions' => 0);
+      $pl[$k]['impressions'] += $r['impressions'];
+      $pl[$k]['clicks'] += $r['clicks'];
+      $pl[$k]['cost'] += $r['cost'];
+      $pl[$k]['conversions'] += $r['conversions'];
+    }
+    usort($pl, function ($a, $b) { return $b['cost'] <=> $a['cost']; });
+    foreach ($pl as &$x) {
+      $x['ctr'] = $x['impressions'] ? round(100 * $x['clicks'] / $x['impressions'], 2) : null;
+      $x['cpc'] = $x['clicks'] ? round($x['cost'] / $x['clicks']) : null;
+      $x['cost'] = round($x['cost']);
+    }
+    unset($x);
+    $snap['placements'] = array_slice($pl, 0, 120);
+  } else {
+    $snap['errors'][] = 'Площадки РСЯ: ' . (isset($places['error']) ? $places['error'] : 'нет данных');
   }
 
   // Частотность докупаем понемногу и только по фразам, на которые идут деньги:
@@ -1021,6 +1104,41 @@ function a_ai_facts($r, $p, $seo) {
            . ($c['ctr'] === null ? '—' : $c['ctr']) . '%'
            . ($f === null ? '' : '/~' . $f); }, 8) . '.';
   }
+  // Стык расхода и поведения: по нему видно не «дорого» и не «отказы»,
+  // а дорого при отказах — то есть где деньги уходят впустую.
+  if ($lt0 = a_read('latest', null)) {
+    if (!empty($lt0['match']['campaigns'])) {
+      $mm = array();
+      foreach (array_slice($lt0['match']['campaigns'], 0, 8) as $x) {
+        $mm[] = $x['name'] . ' ' . $x['cost'] . '₽/' . $x['clicks'] . 'кл'
+              . ($x['visits'] === null ? '' : '/' . $x['visits'] . 'виз')
+              . ($x['reach'] === null ? '' : '/дошло ' . $x['reach'] . '%')
+              . ($x['bounce'] === null ? '' : '/отказы ' . $x['bounce'] . '%')
+              . '/' . $x['leads'] . 'зая';
+      }
+      $L[] = 'Кампании на стыке Директа и Метрики (расход/клики/визиты/доля дошедших/отказы/заявки): '
+           . implode('; ', $mm) . '.';
+    }
+    if (!empty($lt0['metrika_direct']['platforms'])) {
+      $pp = array();
+      foreach ($lt0['metrika_direct']['platforms'] as $x) {
+        $pp[] = $x['name'] . ' ' . $x['visits'] . 'виз/отказы ' . $x['bounce'] . '%';
+      }
+      $L[] = 'Поиск против сетей: ' . implode('; ', $pp) . '.';
+    }
+  }
+
+  // Площадки РСЯ берём из последнего снапшота: по дням Директ их не отдаёт,
+  // да и смысла в суточном разрезе по площадке нет — важен итог за период.
+  $lt = a_read('latest', null);
+  if ($lt && !empty($lt['placements'])) {
+    $pl = array();
+    foreach (array_slice($lt['placements'], 0, 10) as $x) {
+      $pl[] = $x['placement'] . ' ' . round($x['cost']) . '/' . $x['impressions'] . '/'
+            . $x['clicks'] . '/' . ($x['ctr'] === null ? '—' : $x['ctr']) . '%';
+    }
+    $L[] = 'Площадки РСЯ (расход/показы/клики/CTR): ' . implode('; ', $pl) . '.';
+  }
   if (!empty($r['sources'])) {
     $L[] = 'Источники (визиты/отказы): ' . $line($r['sources'], function ($c) {
       return $c['source'] . ' ' . $c['visits'] . '/' . ($c['bounce'] === null ? '—' : $c['bounce']) . '%'; }, 5) . '.';
@@ -1097,9 +1215,176 @@ function a_ai_system() {
     . 'Московской и Тверской областях. Средний чек высокий, заявок мало по своей природе — '
     . 'это нормально для такого бизнеса, не считай единичные заявки статистикой. '
     . 'Отвечай ТОЛЬКО по цифрам, которые тебе дали. Никогда не придумывай данные, которых нет: '
+    . 'Никогда не подменяй один срез другим: кампания — это не площадка, фраза — не запрос '
+    . 'из поиска, источник — не кампания. Если спросили про срез, которого нет в данных, '
+    . 'прямо ответь, что такого среза нет, и назови, какой есть. '
     . 'если чего-то не хватает для вывода, так и скажи. Не давай общих советов уровня «улучшите объявления» — '
     . 'каждая рекомендация должна опираться на конкретную цифру из данных и называть её. '
     . 'Пиши по-русски, коротко и по делу, без вступлений и без канцелярита. Валюта — рубли.';
+}
+
+/* ── Кто приходит: возраст, пол, география, устройства ───────────────────────
+   Эти срезы отвечают на вопрос, который не виден ни в расходе, ни в визитах:
+   кого именно приводит реклама. Для проектной компании это важнее среднего
+   по больнице — решение о здании принимает собственник, а не студент.
+
+   Каждый срез собираем дважды: по всем визитам и отдельно по рекламным.
+   Разница между ними и показывает, тот ли трафик покупается. */
+
+function a_metrika_audience($cfg, $from, $to) {
+  if (empty($cfg['metrika_token'])) return array('ok' => false, 'error' => 'нет metrika_token');
+  $counter = !empty($cfg['metrika_counter']) ? $cfg['metrika_counter'] : '110089691';
+  $base = !empty($cfg['metrika_api']) ? $cfg['metrika_api'] : 'https://api-metrika.yandex.net/stat/v1/data';
+  $err = '';
+
+  $ask = function ($dim, $limit, $adsOnly) use ($base, $cfg, $counter, $from, $to, &$err) {
+    $q = array(
+      'ids' => $counter, 'date1' => $from, 'date2' => $to, 'lang' => 'ru', 'limit' => $limit,
+      'dimensions' => $dim,
+      'metrics' => 'ym:s:visits,ym:s:bounceRate,ym:s:pageDepth',
+      'sort' => '-ym:s:visits',
+    );
+    if ($adsOnly) $q['filters'] = "ym:s:lastsignTrafficSource=='ad'";
+    list($code, $body) = a_http($base . '?' . http_build_query($q),
+      array('headers' => array('Authorization: OAuth ' . $cfg['metrika_token'])));
+    if ($code !== 200) {
+      a_log('Метрика/аудитория HTTP ' . $code . ' ' . mb_substr((string)$body, 0, 160));
+      $err = a_why('HTTP ' . $code, $body);
+      return null;
+    }
+    $j = json_decode($body, true);
+    if (!is_array($j) || !isset($j['data'])) return null;
+    $o = array();
+    foreach ($j['data'] as $r) {
+      $n = isset($r['dimensions'][0]['name']) ? $r['dimensions'][0]['name'] : '';
+      if ($n === '') continue;
+      $o[] = array('name' => $n, 'visits' => (int)$r['metrics'][0],
+                   'bounce' => round($r['metrics'][1], 1), 'depth' => round($r['metrics'][2], 2));
+    }
+    return $o;
+  };
+
+  $out = array();
+  $dims = array(
+    'age' => array('ym:s:ageInterval', 12, true),
+    'gender' => array('ym:s:gender', 6, true),
+    'region' => array('ym:s:regionArea', 20, false),
+    'city' => array('ym:s:regionCity', 20, false),
+    'device' => array('ym:s:deviceCategory', 8, true),
+  );
+  foreach ($dims as $key => $d) {
+    list($dim, $limit, $withAds) = $d;
+    $all = $ask($dim, $limit, false);
+    if ($all !== null) $out[$key] = $all;
+    if ($withAds) {
+      $ads = $ask($dim, $limit, true);
+      if ($ads !== null) $out[$key . '_ads'] = $ads;
+    }
+  }
+  if (!$out) return array('ok' => false, 'error' => $err !== '' ? $err : 'срезы аудитории не отдались');
+  return array('ok' => true, 'data' => $out);
+}
+
+/* ── Стык Директа и Метрики ──────────────────────────────────────────────────
+   Директ знает, сколько потрачено и сколько кликов. Метрика знает, что люди
+   делали на сайте. По отдельности каждый отвечает на половину вопроса:
+   «дорогая кампания» и «кампания с отказами» — это разные списки, а решение
+   принимается по их пересечению.
+
+   Метрика умеет отдавать визиты в разрезе Директа — по кампании, фразе,
+   типу площадки и условию показа. Собираем эти срезы и склеиваем с расходом
+   по названию кампании и по тексту фразы. */
+
+function a_metrika_direct($cfg, $from, $to) {
+  if (empty($cfg['metrika_token'])) return array('ok' => false, 'error' => 'нет metrika_token');
+  $counter = !empty($cfg['metrika_counter']) ? $cfg['metrika_counter'] : '110089691';
+  $base = !empty($cfg['metrika_api']) ? $cfg['metrika_api'] : 'https://api-metrika.yandex.net/stat/v1/data';
+  $err = '';
+
+  $ask = function ($dim, $limit) use ($base, $cfg, $counter, $from, $to, &$err) {
+    $q = array(
+      'ids' => $counter, 'date1' => $from, 'date2' => $to, 'lang' => 'ru', 'limit' => $limit,
+      'dimensions' => $dim,
+      'metrics' => 'ym:s:visits,ym:s:bounceRate,ym:s:pageDepth,ym:s:avgVisitDurationSeconds',
+      'sort' => '-ym:s:visits',
+      // только рекламные визиты: без фильтра в срез попадёт вся посещаемость
+      'filters' => "ym:s:lastsignTrafficSource=='ad'",
+    );
+    list($code, $body) = a_http($base . '?' . http_build_query($q),
+      array('headers' => array('Authorization: OAuth ' . $cfg['metrika_token'])));
+    if ($code !== 200) {
+      a_log('Метрика/Директ HTTP ' . $code . ' ' . mb_substr((string)$body, 0, 200));
+      $err = a_why('HTTP ' . $code, $body);
+      return null;
+    }
+    $j = json_decode($body, true);
+    return is_array($j) && isset($j['data']) ? $j['data'] : null;
+  };
+
+  $out = array();
+  $pack = function ($rows) {
+    $o = array();
+    foreach ($rows as $r) {
+      $name = isset($r['dimensions'][0]['name']) ? $r['dimensions'][0]['name'] : '';
+      if ($name === '' || $name === 'Не определено') continue;
+      $o[] = array(
+        'name' => $name,
+        'visits' => (int)$r['metrics'][0],
+        'bounce' => round($r['metrics'][1], 1),
+        'depth' => round($r['metrics'][2], 2),
+        'duration' => (int)$r['metrics'][3],
+      );
+    }
+    return $o;
+  };
+
+  $camp = $ask('ym:s:lastsignDirectClickOrderName', 200);
+  if ($camp !== null) $out['campaigns'] = $pack($camp);
+  $phr = $ask('ym:s:lastsignDirectPhrase', 300);
+  if ($phr !== null) $out['phrases'] = $pack($phr);
+  $plat = $ask('ym:s:lastsignDirectPlatformType', 20);
+  if ($plat !== null) $out['platforms'] = $pack($plat);
+
+  if (!$out) return array('ok' => false, 'error' => $err !== '' ? $err : 'срез по Директу не отдался');
+  return array('ok' => true, 'data' => $out);
+}
+
+/** Ключ для сопоставления: регистр и лишние пробелы в названиях не совпадают. */
+function a_match_key($s) {
+  $s = mb_strtolower(trim((string)$s));
+  return preg_replace('/\s+/u', ' ', $s);
+}
+
+/**
+ * Склейка расхода из Директа с поведением из Метрики.
+ * Возвращает строки, где рядом стоят деньги и то, что за них получено.
+ */
+function a_match_rows($directRows, $metrikaRows, $nameKey) {
+  $by = array();
+  foreach ((array)$metrikaRows as $m) $by[a_match_key($m['name'])] = $m;
+  $out = array();
+  foreach ((array)$directRows as $d) {
+    $k = a_match_key($d[$nameKey]);
+    $m = isset($by[$k]) ? $by[$k] : null;
+    $row = array(
+      'name' => $d[$nameKey],
+      'cost' => round(isset($d['cost']) ? $d['cost'] : 0),
+      'clicks' => isset($d['clicks']) ? $d['clicks'] : 0,
+      'impressions' => isset($d['impressions']) ? $d['impressions'] : 0,
+      'visits' => $m ? $m['visits'] : null,
+      'bounce' => $m ? $m['bounce'] : null,
+      'depth' => $m ? $m['depth'] : null,
+      'leads' => isset($d['leads']) ? (int)$d['leads'] : 0,
+    );
+    // Доля кликов, дошедших до сайта: меньше половины — либо долгая загрузка,
+    // либо скликивание. Это то, чего не видно ни в одном отчёте по отдельности.
+    $row['reach'] = ($row['clicks'] && $row['visits'] !== null)
+      ? round(100 * $row['visits'] / $row['clicks']) : null;
+    $row['cpl'] = $row['leads'] ? round($row['cost'] / $row['leads']) : null;
+    $out[] = $row;
+  }
+  usort($out, function ($a, $b) { return $b['cost'] <=> $a['cost']; });
+  return $out;
 }
 
 /* ── Вордстат: частотность запросов ──────────────────────────────────────────
@@ -1299,6 +1584,10 @@ if ($action === 'range') {
     'range' => a_range($daily, $from, $to),
     'prev' => a_range($daily, $prevFrom, $prevTo),
     'seo' => $seo,
+    'placements' => $latest && !empty($latest['placements']) ? $latest['placements'] : array(),
+    'match' => $latest && !empty($latest['match']) ? $latest['match'] : array(),
+    'audience' => $latest && !empty($latest['audience']) ? $latest['audience'] : array(),
+    'platforms' => $latest && !empty($latest['metrika_direct']['platforms']) ? $latest['metrika_direct']['platforms'] : array(),
     'rules' => $latest && !empty($latest['rules']) ? $latest['rules'] : array(),
     'errors' => $latest && !empty($latest['errors']) ? $latest['errors'] : array(),
     'collected' => $latest && !empty($latest['collected']) ? $latest['collected'] : null,

@@ -269,6 +269,7 @@
     <button class="tab" data-tab="direct">Директ</button>
     <button class="tab" data-tab="seo">SEO</button>
     <button class="tab" data-tab="leads">Заявки</button>
+    <button class="tab" data-tab="match">Стык</button>
     <button class="tab" data-tab="ai">ИИ-аналитик</button>
     <button class="tab" data-tab="agent">Агент</button>
   </div></nav>
@@ -295,7 +296,9 @@
     <section id="tab-direct" hidden></section>
     <section id="tab-seo" hidden></section>
     <section id="tab-leads" hidden></section>
+    <section id="tab-match" hidden></section>
     <section id="tab-ai" hidden></section>
+    <section id="tab-agent" hidden></section>
   </div>
 </div>
 
@@ -644,6 +647,24 @@
           { t: 'Расход', k: 'cost', money: true, bar: true },
           { t: 'Цена клика', k: 'cpc', money: true }
         ], { q: state.q && state.q.drPhr, sort: 'cost', limit: 15, empty: 'Срез по фразам появится после следующего сбора.' }) + '</div>';
+
+    // Площадки РСЯ приходят отдельным отчётом и лежат в последнем снапшоте:
+    // по дням Директ их не даёт, да и смысла в суточном срезе тут нет.
+    var pls = D.placements || [];
+    out += '<div class="card"><div class="card__hd"><h2>Площадки РСЯ</h2>'
+      + '<div class="card__tools"><input class="search" data-q="drPl" placeholder="Поиск по площадке" value="'
+      + esc(state.q && state.q.drPl || '') + '" /></div></div>'
+      + '<p class="card__sub">На каких сайтах откручивается бюджет. Площадка с заметным расходом '
+      + 'и нулевым CTR — первый кандидат в запрещённые: показы там идут мимо темы.</p>'
+      + table('drPl', pls, [
+          { t: 'Площадка', k: 'placement', f: name },
+          { t: 'Показы', k: 'impressions' },
+          { t: 'Клики', k: 'clicks' },
+          { t: 'CTR', k: 'ctr', pct: true },
+          { t: 'Расход', k: 'cost', money: true, bar: true },
+          { t: 'Цена клика', k: 'cpc', money: true }
+        ], { q: state.q && state.q.drPl, sort: 'cost', limit: 15,
+             empty: 'Срез по площадкам появится после следующего сбора.' }) + '</div>';
     return out;
   }
 
@@ -915,6 +936,63 @@
     return out.join('');
   }
 
+  /* ── Стык Директа и Метрики ──────────────────────────────────────────
+     Директ знает про деньги, Метрика — про поведение. Решение принимается
+     не по «дорого» и не по «отказы», а по их пересечению. */
+  function viewMatch() {
+    var m = D.match || {}, out = '';
+
+    out += '<div class="card"><div class="card__hd"><h2>Кампании: деньги и поведение</h2>'
+      + '<div class="card__tools"><input class="search" data-q="mC" placeholder="Поиск по кампании" value="'
+      + esc(state.q && state.q.mC || '') + '" /></div></div>'
+      + '<p class="card__sub">Расход и клики — из Директа, визиты и отказы — из Метрики по этой же '
+      + 'кампании. Колонка «дошло» — доля кликов, ставших визитами: заметно меньше ста процентов '
+      + 'означает, что люди уходят, не дождавшись загрузки, либо клики не настоящие.</p>'
+      + table('mC', m.campaigns || [], [
+          { t: 'Кампания', k: 'name', f: name },
+          { t: 'Расход', k: 'cost', money: true, bar: true },
+          { t: 'Клики', k: 'clicks' },
+          { t: 'Визиты', k: 'visits' },
+          { t: 'Дошло', k: 'reach', pct: true },
+          { t: 'Отказы', k: 'bounce', pct: true },
+          { t: 'Заявки', k: 'leads' },
+          { t: 'Цена заявки', k: 'cpl', money: true }
+        ], { q: state.q && state.q.mC, sort: 'cost', limit: 12,
+             empty: 'Срез появится после следующего сбора.' }) + '</div>';
+
+    out += '<div class="card"><div class="card__hd"><h2>Фразы: деньги и поведение</h2>'
+      + '<div class="card__tools"><input class="search" data-q="mP" placeholder="Поиск по фразе" value="'
+      + esc(state.q && state.q.mP || '') + '" /></div></div>'
+      + '<p class="card__sub">Та же связка на уровне ключевых фраз. Фраза с расходом, кликами '
+      + 'и отказами под сотню — трафик есть, а интереса нет: либо объявление обещает не то, '
+      + 'либо запрос не наш.</p>'
+      + table('mP', m.phrases || [], [
+          { t: 'Фраза', k: 'name', f: phrase },
+          { t: 'Расход', k: 'cost', money: true, bar: true },
+          { t: 'Клики', k: 'clicks' },
+          { t: 'Визиты', k: 'visits' },
+          { t: 'Дошло', k: 'reach', pct: true },
+          { t: 'Отказы', k: 'bounce', pct: true },
+          { t: 'Глубина', k: 'depth' }
+        ], { q: state.q && state.q.mP, sort: 'cost', limit: 15,
+             empty: 'Срез появится после следующего сбора.' }) + '</div>';
+
+    var pl = D.platforms || [];
+    if (pl.length) {
+      out += '<div class="card"><div class="card__hd"><h2>Поиск против сетей</h2></div>'
+        + '<p class="card__sub">Как ведут себя пришедшие с поиска и из рекламной сети. '
+        + 'Разница в отказах между ними обычно и подсказывает, куда двигать бюджет.</p>'
+        + table('mPl', pl, [
+            { t: 'Тип площадки', k: 'name', f: name },
+            { t: 'Визиты', k: 'visits' },
+            { t: 'Отказы', k: 'bounce', pct: true },
+            { t: 'Глубина', k: 'depth' },
+            { t: 'Время на сайте, с', k: 'duration' }
+          ], { sort: 'visits', limit: 8, empty: 'Нет данных.' }) + '</div>';
+    }
+    return out;
+  }
+
   function viewAi() {
     if (D.ai === false) {
       return '<div class="card"><div class="card__hd"><h2>ИИ-аналитик не подключён</h2></div>'
@@ -996,7 +1074,7 @@
   }
 
   /* ── отрисовка ────────────────────────────────────────────────── */
-  var VIEWS = { overview: viewOverview, direct: viewDirect, seo: viewSeo, leads: viewLeads, ai: viewAi, agent: viewAgent };
+  var VIEWS = { overview: viewOverview, direct: viewDirect, seo: viewSeo, leads: viewLeads, match: viewMatch, ai: viewAi, agent: viewAgent };
 
   function render() {
     if (!D) return;
@@ -1014,7 +1092,7 @@
     }
     $('notices').innerHTML = nt;
 
-    ['overview', 'direct', 'seo', 'leads', 'ai', 'agent'].forEach(function (t) {
+    ['overview', 'direct', 'seo', 'leads', 'match', 'ai', 'agent'].forEach(function (t) {
       var el = $('tab-' + t);
       el.hidden = t !== tab;
       if (t === tab) el.innerHTML = VIEWS[t]();
