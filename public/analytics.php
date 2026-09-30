@@ -907,6 +907,16 @@ function a_collect($cfg, $days) {
     $snap['errors'][] = 'Вебмастер: ' . (isset($search['error']) ? $search['error'] : 'нет данных');
   }
 
+  // Частотность докупаем понемногу и только по фразам, на которые идут деньги:
+  // суточная квота Вордстата невелика, а меняется частотность медленно.
+  if (!empty($cfg['wordstat_token']) && !empty($criteria['ok'])) {
+    $hot = array();
+    foreach ($criteria['data'] as $r) $hot[$r['phrase']] = isset($r['cost']) ? $r['cost'] : 0;
+    arsort($hot);
+    $ws = a_wordstat($cfg, array_keys(array_slice($hot, 0, 60, true)), 40);
+    if (!empty($ws['asked'])) a_log('Вордстат: добрано фраз — ' . $ws['asked']);
+  }
+
   // дневное хранилище: из него страница собирает произвольный период
   a_daily_merge($cfg, $from, $to, $direct, $criteria, $metrika, $leads, $search);
   if (empty($criteria['ok'])) $snap['errors'][] = 'Фразы Директа: ' . (isset($criteria['error']) ? $criteria['error'] : 'нет данных');
@@ -1002,9 +1012,14 @@ function a_ai_facts($r, $p, $seo) {
            . ($c['ctr'] === null ? '—' : $c['ctr']) . '%/' . (int)$c['leads']; }, 6) . '.';
   }
   if (!empty($r['phrases'])) {
-    $L[] = 'Фразы (расход/показы/клики/CTR): ' . $line($r['phrases'], function ($c) {
+    // Частотность рядом с расходом: по ней видно, редкий это запрос
+    // или мы просто не выигрываем аукцион.
+    $ws = a_read('wordstat', array());
+    $L[] = 'Фразы (расход/показы/клики/CTR/частотность в месяц): ' . $line($r['phrases'], function ($c) use ($ws) {
+      $f = a_ws_get($ws, $c['phrase']);
       return $c['phrase'] . ' ' . round($c['cost']) . '/' . $c['impressions'] . '/' . $c['clicks'] . '/'
-           . ($c['ctr'] === null ? '—' : $c['ctr']) . '%'; }, 8) . '.';
+           . ($c['ctr'] === null ? '—' : $c['ctr']) . '%'
+           . ($f === null ? '' : '/~' . $f); }, 8) . '.';
   }
   if (!empty($r['sources'])) {
     $L[] = 'Источники (визиты/отказы): ' . $line($r['sources'], function ($c) {
@@ -1018,6 +1033,24 @@ function a_ai_facts($r, $p, $seo) {
     $o = array(); $i = 0;
     foreach ($r['forms'] as $k => $n) { if ($i++ >= 6) break; $o[] = $k . ' ' . $n; }
     $L[] = 'Формы: ' . implode('; ', $o) . '.';
+  }
+  if (!empty($seo['queries']) && !empty($r['phrases'])) {
+    // Запросы, по которым сайт уже в первой десятке органики, а мы за них
+    // ещё и платим. Самый дешёвый способ сократить расход без потери трафика.
+    $tops = array();
+    foreach ($seo['queries'] as $q) {
+      $pos = isset($q['position']) ? $q['position'] : (isset($q['pos']) ? $q['pos'] : null);
+      if ($pos !== null && $pos <= 10) $tops[a_ws_norm($q['query'])] = round($pos, 1);
+    }
+    $both = array();
+    foreach ($r['phrases'] as $c) {
+      $k = a_ws_norm($c['phrase']);
+      if (isset($tops[$k]) && $c['cost'] > 0) {
+        $both[] = $k . ' — в органике ' . $tops[$k] . ', в Директе ' . round($c['cost']) . ' ₽';
+      }
+      if (count($both) >= 6) break;
+    }
+    if ($both) $L[] = 'Платим за то, что уже есть в органике: ' . implode('; ', $both) . '.';
   }
   if (!empty($seo['queries'])) {
     $L[] = 'Запросы (показы/клики/позиция): ' . $line($seo['queries'], function ($q) {
@@ -1067,6 +1100,83 @@ function a_ai_system() {
     . 'если чего-то не хватает для вывода, так и скажи. Не давай общих советов уровня «улучшите объявления» — '
     . 'каждая рекомендация должна опираться на конкретную цифру из данных и называть её. '
     . 'Пиши по-русски, коротко и по делу, без вступлений и без канцелярита. Валюта — рубли.';
+}
+
+/* ── Вордстат: частотность запросов ──────────────────────────────────────────
+   Без частотности агент не отличает редкий запрос от задушенного ставкой:
+   и там и там в отчёте будет один показ. Вордстат отвечает на этот вопрос,
+   а заодно показывает, сколько спроса режет минус-слово.
+
+   Доступ выдаётся по заявке, лимит — тысяча запросов в сутки. Поэтому
+   частотность кэшируется на месяц: она меняется медленно, а лимит тратить
+   впустую нельзя. Нет ключа — всё работает как раньше, просто без цифр. */
+
+function a_ws_norm($phrase) {
+  // В отчёте Директа фраза приходит с минус-словами и названием кампании.
+  // Вордстату нужна только сама фраза.
+  $s = (string)$phrase;
+  $i = mb_strrpos($s, ' — ');
+  if ($i !== false) $s = mb_substr($s, 0, $i);
+  $s = preg_replace('/\s-\S+/u', '', $s);          // минус-слова
+  $s = preg_replace('/[!+"\[\]]/u', ' ', $s);      // операторы Директа
+  $s = trim(preg_replace('/\s+/u', ' ', $s));
+  return mb_strtolower($s);
+}
+
+/** Частотность одной фразы. Возвращает число или null. */
+function a_wordstat_one($cfg, $phrase, $regions) {
+  $url = !empty($cfg['wordstat_api']) ? $cfg['wordstat_api'] : 'https://api.wordstat.yandex.net';
+  $body = json_encode(array(
+    'phrase' => $phrase,
+    'regions' => $regions,
+    'devices' => array('all'),
+  ), JSON_UNESCAPED_UNICODE);
+  list($code, $resp) = a_http($url . '/v1/topRequests', array(
+    'method' => 'POST', 'body' => $body,
+    'headers' => array('Content-Type: application/json',
+                       'Authorization: Bearer ' . $cfg['wordstat_token']),
+  ));
+  if ($code !== 200) { a_log('Вордстат HTTP ' . $code . ' ' . mb_substr((string)$resp, 0, 200)); return null; }
+  $j = json_decode($resp, true);
+  // В ответе сама фраза лежит первой строкой топа либо отдельным полем.
+  if (isset($j['totalCount'])) return (int)$j['totalCount'];
+  if (isset($j['topRequests'][0]['count'])) return (int)$j['topRequests'][0]['count'];
+  return null;
+}
+
+/**
+ * Частотность для списка фраз с кэшем на месяц.
+ * $limit бережёт суточную квоту: за один сбор добираем не больше нужного.
+ */
+function a_wordstat($cfg, $phrases, $limit = 40) {
+  if (empty($cfg['wordstat_token'])) return array('ok' => false, 'error' => 'нет wordstat_token');
+  $regions = !empty($cfg['wordstat_regions']) ? $cfg['wordstat_regions'] : array(1, 10645); // Москва и область, Тверская
+  $cache = a_read('wordstat', array());
+  $fresh = date('Y-m-d', strtotime('-30 day'));
+  $asked = 0;
+
+  foreach ($phrases as $raw) {
+    $key = a_ws_norm($raw);
+    if ($key === '' || mb_strlen($key) < 3) continue;
+    // Автотаргетинг — не фраза, спрашивать по нему частотность нечего,
+    // а квоту он бы съедал наравне с настоящими запросами.
+    if (strpos($key, '--') === 0 || strpos($key, 'autotargeting') !== false) continue;
+    if (isset($cache[$key]) && !empty($cache[$key]['at']) && $cache[$key]['at'] >= $fresh) continue;
+    if ($asked >= $limit) break;
+    $n = a_wordstat_one($cfg, $key, $regions);
+    $asked++;
+    if ($n === null) continue;
+    $cache[$key] = array('shows' => $n, 'at' => date('Y-m-d'));
+    usleep(120000); // не упираемся в десять запросов в секунду
+  }
+  if ($asked) a_write('wordstat', $cache);
+  return array('ok' => true, 'data' => $cache, 'asked' => $asked);
+}
+
+/** Частотность для фразы из отчёта — берём только из кэша, без обращений. */
+function a_ws_get($cache, $phrase) {
+  $k = a_ws_norm($phrase);
+  return isset($cache[$k]['shows']) ? (int)$cache[$k]['shows'] : null;
 }
 
 /* ── ИИ-агент по Директу: профиль принципов ──────────────────────────────────
@@ -1403,7 +1513,12 @@ if ($action === 'agent_plan') {
 
   $res = a_yagpt($cfg, a_ai_system() . ' Ты работаешь как агент по ведению Директа и обязан '
     . 'следовать принципам владельца, которые даны ниже цифр. Принципы важнее общих практик: '
-    . 'если учебник советует одно, а владелец сказал другое — прав владелец.',
+    . 'если учебник советует одно, а владелец сказал другое — прав владелец. '
+    . 'Если у фразы указана частотность (число после знака ~ — сколько раз в месяц её спрашивают '
+    . 'в регионе показа), считай так: мало показов при высокой частотности — мы проигрываем аукцион, '
+    . 'и вопрос в ставке; мало показов при низкой частотности — запрос просто редкий, и трогать '
+    . 'ставку бессмысленно. Прежде чем предложить минус-слово, прикинь по частотности, '
+    . 'сколько спроса оно отрежет. Если частотности нет, не додумывай её.',
     array(array('role' => 'user', 'text' => $ask)), 1100);
   if (empty($res['ok'])) {
     echo json_encode(array('ok' => false, 'error' => $res['error']), JSON_UNESCAPED_UNICODE);
@@ -1446,6 +1561,21 @@ if ($action === 'agent_decide') {
   exit;
 }
 
+if ($action === 'wordstat') {
+  // Ручной добор частотности из админки: на случай, когда нужно быстро
+  // подтянуть фразы, не дожидаясь ночного сбора.
+  $latest = a_read('latest', null);
+  $phr = array();
+  if ($latest && !empty($latest['direct']['phrases'])) {
+    foreach ($latest['direct']['phrases'] as $x) $phr[] = $x['phrase'];
+  }
+  $res = a_wordstat($cfg, $phr, 60);
+  if (empty($res['ok'])) { echo json_encode(array('ok' => false, 'error' => $res['error']), JSON_UNESCAPED_UNICODE); exit; }
+  echo json_encode(array('ok' => true, 'asked' => $res['asked'], 'known' => count($res['data'])),
+                   JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
 if ($action === 'status') {
   echo json_encode(array('ok' => true,
     'direct' => !empty($cfg['direct_token']),
@@ -1453,6 +1583,8 @@ if ($action === 'status') {
     'webmaster' => !empty($cfg['webmaster_token']),
     'leads_log' => file_exists($HOME . '/leads.log'),
     'snapshots' => count(a_read('history', array())),
+    'wordstat' => !empty($cfg['wordstat_token']),
+    'wordstat_known' => count(a_read('wordstat', array())),
     'daily_days' => count(a_read('daily', array())),
     'ai' => !empty($cfg['yagpt_key']) && !empty($cfg['yagpt_folder']),
     'spent' => a_tokens_stat(),
