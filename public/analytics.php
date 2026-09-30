@@ -1045,6 +1045,84 @@ function a_ai_system() {
     . 'Пиши по-русски, коротко и по делу, без вступлений и без канцелярита. Валюта — рубли.';
 }
 
+/* ── ИИ-агент по Директу: профиль принципов ──────────────────────────────────
+   Агент без понимания принципов оптимизирует по учебнику и сносит то, что
+   держат намеренно. Поэтому сначала бриф, и только потом советы. Профиль —
+   не разовая анкета: каждое решение владельца дописывает в него правило,
+   и со временем агент знает подход лучше, чем описано в любом брифе. */
+
+function a_agent_questions() {
+  return array(
+    array('id' => 'cpl',      'q' => 'Какая цена заявки для вас нормальная, а с какой уже дорого? Назовите две цифры.',
+          'why' => 'Это главный порог: по нему агент решает, что резать, а что оставлять.'),
+    array('id' => 'lead',     'q' => 'Что вы считаете заявкой: звонок, форму, чат, сообщение в мессенджер? Что из этого главное?',
+          'why' => 'Иначе агент посчитает результатом не то, за чем вы гонитесь.'),
+    array('id' => 'untouch',  'q' => 'Какие кампании нельзя трогать ни при каких условиях и почему?',
+          'why' => 'Стоп-лист. Ни одно действие по этим кампаниям не будет предложено.'),
+    array('id' => 'longplay', 'q' => 'Есть ли кампании, которые работают вдолгую и которые нельзя оценивать по заявкам за неделю?',
+          'why' => 'Например, показы на статьи: расход есть, заявки приходят позже и с другого канала.'),
+    array('id' => 'budget',   'q' => 'Какой месячный бюджет и можно ли перераспределять его между кампаниями?',
+          'why' => 'Определяет, может ли агент предлагать перенос денег, или только резать лишнее.'),
+    array('id' => 'tradeoff', 'q' => 'Что важнее: больше заявок подороже или меньше, но дешевле?',
+          'why' => 'Развилка, из которой следует половина решений по ставкам.'),
+    array('id' => 'services', 'q' => 'Какие услуги приоритетны, а какие брать не хотите?',
+          'why' => 'Агент будет чистить трафик по темам, которые вам не нужны.'),
+    array('id' => 'geo',      'q' => 'География: где реклама обязательна, где не нужна?',
+          'why' => 'Чтобы не срезать регион, который вы держите намеренно.'),
+    array('id' => 'cycle',    'q' => 'Через сколько дней после клика обычно приходит заявка?',
+          'why' => 'Задаёт окно, на котором вообще можно делать выводы.'),
+    array('id' => 'norm',     'q' => 'Сколько заявок в неделю для вас норма, а сколько уже провал?',
+          'why' => 'Граница между «работает» и «надо вмешаться».'),
+    array('id' => 'tried',    'q' => 'Что уже пробовали и что не сработало?',
+          'why' => 'Чтобы агент не предлагал то, что вы уже прошли.'),
+    array('id' => 'stop',     'q' => 'Есть ли темы и слова, по которым показов быть не должно?',
+          'why' => 'Сразу уйдут в минус-слова.'),
+    array('id' => 'speed',    'q' => 'Как реагировать на просадку: сразу или подождать неделю?',
+          'why' => 'Определяет, насколько резкие действия агент будет предлагать.'),
+    array('id' => 'limits',   'q' => 'Что агент может делать сам, а что только с вашего согласия?',
+          'why' => 'Пока всё идёт через ваше подтверждение — этот ответ пригодится, когда включим автопилот.'),
+  );
+}
+
+function a_agent_profile() {
+  $p = a_read('agent-profile', array());
+  if (!isset($p['brief']))  $p['brief'] = array();
+  if (!isset($p['rules']))  $p['rules'] = array();
+  return $p;
+}
+
+function a_agent_save($p) {
+  $p['updated'] = date('c');
+  a_write('agent-profile', $p);
+  return $p;
+}
+
+/** Профиль в виде текста для модели. Пустой профиль — тоже сигнал. */
+function a_agent_context($p) {
+  $qs = array();
+  foreach (a_agent_questions() as $q) $qs[$q['id']] = $q['q'];
+  $out = array();
+  foreach ($p['brief'] as $id => $ans) {
+    if (trim((string)$ans) === '') continue;
+    $out[] = '— ' . (isset($qs[$id]) ? $qs[$id] : $id) . "\n  Ответ владельца: " . trim((string)$ans);
+  }
+  $txt = $out ? "Принципы владельца, полученные в брифе:\n" . implode("\n", $out) : '';
+  if (!empty($p['rules'])) {
+    $r = array();
+    foreach ($p['rules'] as $x) $r[] = '— ' . $x['text'];
+    $txt .= ($txt ? "\n\n" : '') . "Правила, накопленные из решений владельца:\n" . implode("\n", $r);
+  }
+  return $txt;
+}
+
+/** Сколько вопросов брифа закрыто. */
+function a_agent_progress($p) {
+  $all = a_agent_questions();
+  $done = 0;
+  foreach ($all as $q) if (!empty($p['brief'][$q['id']])) $done++;
+  return array('done' => $done, 'total' => count($all));
+}
+
 /* ── маршруты ────────────────────────────────────────────────────────────── */
 if ($action === 'collect') {
   $days = isset($data['days']) ? max(1, min(90, (int)$data['days'])) : 7;
@@ -1183,6 +1261,164 @@ if ($action === 'ask') {
   $used = isset($res['usage']['totalTokens']) ? (int)$res['usage']['totalTokens'] : 0;
   a_tokens_add($used);
   echo json_encode(array('ok' => true, 'text' => $res['text'], 'tokens' => $used, 'spent' => a_tokens_stat()), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+/* ── ИИ-агент: бриф, план действий, решения ─────────────────────────────── */
+
+// Состояние агента: профиль, прогресс брифа и следующий незаданный вопрос.
+if ($action === 'agent') {
+  $p = a_agent_profile();
+  $next = null;
+  foreach (a_agent_questions() as $q) {
+    if (empty($p['brief'][$q['id']])) { $next = $q; break; }
+  }
+  echo json_encode(array(
+    'ok' => true,
+    'brief' => $p['brief'],
+    'rules' => $p['rules'],
+    'questions' => a_agent_questions(),
+    'next' => $next,
+    'progress' => a_agent_progress($p),
+    'updated' => isset($p['updated']) ? $p['updated'] : null,
+    'plan' => a_read('agent-plan', null),
+  ), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+// Ответ на вопрос брифа. Пустой ответ стирает пункт — владелец вправе передумать.
+if ($action === 'agent_answer') {
+  $id = isset($data['id']) ? preg_replace('/[^a-z_]/', '', (string)$data['id']) : '';
+  $ans = isset($data['answer']) ? trim((string)$data['answer']) : '';
+  if ($id === '') { echo json_encode(array('ok' => false, 'error' => 'не указан вопрос')); exit; }
+  if (mb_strlen($ans) > 1200) $ans = mb_substr($ans, 0, 1200);
+
+  $p = a_agent_profile();
+  if ($ans === '') unset($p['brief'][$id]); else $p['brief'][$id] = $ans;
+  $p = a_agent_save($p);
+
+  $next = null;
+  foreach (a_agent_questions() as $q) {
+    if (empty($p['brief'][$q['id']])) { $next = $q; break; }
+  }
+  echo json_encode(array('ok' => true, 'next' => $next, 'progress' => a_agent_progress($p)),
+                   JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+// Правило профиля: добавить своё или убрать лишнее.
+if ($action === 'agent_rule') {
+  $p = a_agent_profile();
+  if (!empty($data['remove'])) {
+    $i = (int)$data['remove'] - 1;
+    if (isset($p['rules'][$i])) { array_splice($p['rules'], $i, 1); a_agent_save($p); }
+    echo json_encode(array('ok' => true, 'rules' => $p['rules']), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $t = isset($data['text']) ? trim((string)$data['text']) : '';
+  if ($t === '') { echo json_encode(array('ok' => false, 'error' => 'пустое правило')); exit; }
+  if (mb_strlen($t) > 400) $t = mb_substr($t, 0, 400);
+  $p['rules'][] = array('text' => $t, 'from' => 'вручную', 'at' => date('c'));
+  a_agent_save($p);
+  echo json_encode(array('ok' => true, 'rules' => $p['rules']), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+// План действий. Пока агент только предлагает: ничего в Директе не меняется.
+if ($action === 'agent_plan') {
+  $p = a_agent_profile();
+  $pr = a_agent_progress($p);
+  if ($pr['done'] < 4) {
+    echo json_encode(array('ok' => false,
+      'error' => 'Сначала бриф: отвечено ' . $pr['done'] . ' из ' . $pr['total'] .
+                 '. Без принципов агент даст советы из учебника.'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
+  $daily = a_read('daily', array());
+  $keys = array_keys($daily);
+  $lastDay = count($keys) ? end($keys) : date('Y-m-d', strtotime('-1 day'));
+  $to = isset($data['to']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $data['to']) ? $data['to'] : $lastDay;
+  $from = isset($data['from']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $data['from'])
+        ? $data['from'] : date('Y-m-d', strtotime($to . ' -13 day'));
+
+  $latest = a_read('latest', null);
+  $collected = $latest && !empty($latest['collected']) ? $latest['collected'] : '';
+  $cacheKey = $from . '|' . $to . '|' . $collected . '|' . md5(a_agent_context($p));
+
+  $cache = a_read('agent-plan', array());
+  if (empty($data['force']) && isset($cache['key']) && $cache['key'] === $cacheKey) {
+    echo json_encode(array('ok' => true, 'plan' => $cache, 'cached' => true,
+                           'spent' => a_tokens_stat()), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  if (!empty($data['cache_only'])) {
+    echo json_encode(array('ok' => true, 'plan' => null, 'cached' => true,
+                           'spent' => a_tokens_stat()), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
+  $len = max(1, (int)round((strtotime($to) - strtotime($from)) / 86400) + 1);
+  $prevTo = date('Y-m-d', strtotime($from . ' -1 day'));
+  $prevFrom = date('Y-m-d', strtotime($prevTo . ' -' . ($len - 1) . ' day'));
+  $seo = $latest && !empty($latest['search']) ? $latest['search'] : array();
+  $facts = a_ai_facts(a_range($daily, $from, $to), a_range($daily, $prevFrom, $prevTo), $seo);
+
+  $ask = "Данные за период " . $from . " — " . $to . ":\n\n" . $facts . "\n\n"
+    . a_agent_context($p) . "\n\n"
+    . "Предложи от трёх до шести действий по Директу. Каждое — отдельным блоком строго в таком виде:\n"
+    . "ДЕЙСТВИЕ: что именно сделать, одной строкой и конкретно "
+    . "(какую фразу минусовать, какую ставку снизить и на сколько, какую кампанию остановить).\n"
+    . "ЦИФРА: показатель из данных, на котором держится решение.\n"
+    . "ПРИНЦИП: какому принципу владельца это отвечает, дословной отсылкой к его ответу.\n"
+    . "РИСК: чем это может обернуться, если решение окажется неверным.\n\n"
+    . "Требования: не предлагай ничего по кампаниям из стоп-листа владельца. "
+    . "Не оценивай по заявкам те кампании, которые владелец назвал работающими вдолгую. "
+    . "Если данных для действия не хватает — так и напиши вместо выдуманного совета. "
+    . "Не давай советов, не опирающихся на конкретную цифру.";
+
+  $res = a_yagpt($cfg, a_ai_system() . ' Ты работаешь как агент по ведению Директа и обязан '
+    . 'следовать принципам владельца, которые даны ниже цифр. Принципы важнее общих практик: '
+    . 'если учебник советует одно, а владелец сказал другое — прав владелец.',
+    array(array('role' => 'user', 'text' => $ask)), 1100);
+  if (empty($res['ok'])) {
+    echo json_encode(array('ok' => false, 'error' => $res['error']), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $used = isset($res['usage']['totalTokens']) ? (int)$res['usage']['totalTokens'] : 0;
+  $out = array('key' => $cacheKey, 'text' => $res['text'], 'made' => date('c'),
+               'from' => $from, 'to' => $to, 'tokens' => $used, 'decisions' => array());
+  a_write('agent-plan', $out);
+  a_tokens_add($used);
+  echo json_encode(array('ok' => true, 'plan' => $out, 'cached' => false,
+                         'spent' => a_tokens_stat()), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+// Решение владельца по предложению. Отказ — не просто «нет», а новое правило:
+// так профиль растёт из реальных решений, а не из абстрактных формулировок.
+if ($action === 'agent_decide') {
+  $act = isset($data['act']) ? trim((string)$data['act']) : '';
+  $ok  = !empty($data['accept']);
+  $why = isset($data['why']) ? trim((string)$data['why']) : '';
+  if ($act === '') { echo json_encode(array('ok' => false, 'error' => 'нет предложения')); exit; }
+  if (mb_strlen($act) > 400) $act = mb_substr($act, 0, 400);
+  if (mb_strlen($why) > 400) $why = mb_substr($why, 0, 400);
+
+  $plan = a_read('agent-plan', array());
+  if (!isset($plan['decisions'])) $plan['decisions'] = array();
+  $plan['decisions'][] = array('act' => $act, 'accept' => $ok, 'why' => $why, 'at' => date('c'));
+  a_write('agent-plan', $plan);
+
+  $p = a_agent_profile();
+  if ($why !== '') {
+    $p['rules'][] = array(
+      'text' => ($ok ? 'Владелец согласился: ' : 'Владелец отклонил: ') . $act . '. Причина: ' . $why,
+      'from' => 'решение', 'at' => date('c'),
+    );
+    a_agent_save($p);
+  }
+  echo json_encode(array('ok' => true, 'rules' => $p['rules']), JSON_UNESCAPED_UNICODE);
   exit;
 }
 
