@@ -1,4 +1,5 @@
-const DOMAIN = 'https://проектирование-под-ключ.рф';
+// Тот же вид домена, что в sitemap и в canonical: адрес должен совпадать везде.
+const DOMAIN = 'https://xn-----6kchmccvcqimtidgflhe4b3i2g.xn--p1ai';
 
 // Явно приветствуем AI-краулеры — чтобы сайт мог попадать в ответы нейросетей
 // (ChatGPT, Claude, Perplexity, Gemini/AI Overviews, Яндекс Нейро и т.д.).

@@ -22,7 +22,12 @@ jobs:
   build-deploy:
     runs-on: ubuntu-latest
     steps:
+      # Полная история нужна sitemap: дата изменения страницы берётся
+      # из git log. При обычном shallow-клоне все даты схлопнулись бы
+      # в дату последнего коммита.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
