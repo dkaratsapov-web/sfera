@@ -225,13 +225,37 @@ function a_metrika($cfg, $from, $to) {
   $out = array();
 
   $last = '';
-  $ask = function ($params) use ($base, $cfg, $counter, &$last) {
+  // Метрика отвечает 400 «Запрос слишком сложный», когда на срезе много строк:
+  // например, дата × полный URL на выросшем сайте. В этом случае просим у неё
+  // выборку вместо полного пересчёта — цифры чуть грубее, но срез есть.
+  $ask = function ($params, $retry = true) use ($base, $cfg, $counter, &$last, &$ask) {
     $q = array_merge(array('ids' => $counter, 'date1' => '', 'date2' => '', 'limit' => 500, 'lang' => 'ru'), $params);
     list($code, $body) = a_http($base . '?' . http_build_query($q),
       array('headers' => array('Authorization: OAuth ' . $cfg['metrika_token'])));
+    if ($code === 400 && $retry && strpos((string)$body, 'слишком сложн') !== false) {
+      a_log('Метрика: запрос слишком сложный, повтор с выборкой');
+      $params['accuracy'] = '0.1';
+      return $ask($params, false);
+    }
     if ($code !== 200) { a_log('Метрика HTTP ' . $code . ' ' . mb_substr($body, 0, 200)); $last = a_why('HTTP ' . $code, $body); return null; }
     $j = json_decode($body, true);
     return is_array($j) ? $j : null;
+  };
+
+  // Тяжёлые срезы с двумя измерениями собираем по одному дню: запрос на день
+  // простой и проходит всегда, а склеенный за неделю упирается в лимит.
+  $askByDay = function ($params, $key1, $key2) use ($ask, $from, $to) {
+    $rows = array();
+    for ($d = $from; $d <= $to; $d = date('Y-m-d', strtotime($d . ' +1 day'))) {
+      $one = $ask(array_merge($params, array('date1' => $d, 'date2' => $d)));
+      if (!$one || empty($one['data'])) continue;
+      foreach ($one['data'] as $r) {
+        $r['_date'] = $d;
+        $rows[] = $r;
+      }
+      if ($d === $to) break;
+    }
+    return $rows;
   };
 
   $byDay = $ask(array('date1' => $from, 'date2' => $to, 'dimensions' => 'ym:s:date',
@@ -260,21 +284,21 @@ function a_metrika($cfg, $from, $to) {
 
   // Те же срезы, но с датой: без них произвольный период на странице собрать
   // не из чего — суммы выше посчитаны только за период сбора.
-  $srcDay = $ask(array('date1' => $from, 'date2' => $to,
-                       'dimensions' => 'ym:s:date,ym:s:lastsignTrafficSource',
-                       'metrics' => 'ym:s:visits,ym:s:bounceRate', 'limit' => 2000));
-  if ($srcDay) foreach ($srcDay['data'] as $r) {
-    $out['sources_by_day'][] = array('date' => $r['dimensions'][0]['name'],
-                                     'source' => $r['dimensions'][1]['name'],
+  $srcRows = $askByDay(array('dimensions' => 'ym:s:lastsignTrafficSource',
+                             'metrics' => 'ym:s:visits,ym:s:bounceRate',
+                             'sort' => '-ym:s:visits', 'limit' => 100), 'source', 'date');
+  foreach ($srcRows as $r) {
+    $out['sources_by_day'][] = array('date' => $r['_date'],
+                                     'source' => $r['dimensions'][0]['name'],
                                      'visits' => (int)$r['metrics'][0], 'bounce' => round($r['metrics'][1], 1));
   }
 
-  $pageDay = $ask(array('date1' => $from, 'date2' => $to,
-                        'dimensions' => 'ym:pv:date,ym:pv:URLPathFull',
-                        'metrics' => 'ym:pv:pageviews,ym:pv:users', 'limit' => 3000));
-  if ($pageDay) foreach ($pageDay['data'] as $r) {
-    $out['pages_by_day'][] = array('date' => $r['dimensions'][0]['name'],
-                                   'page' => $r['dimensions'][1]['name'],
+  $pageRows = $askByDay(array('dimensions' => 'ym:pv:URLPathFull',
+                              'metrics' => 'ym:pv:pageviews,ym:pv:users',
+                              'sort' => '-ym:pv:pageviews', 'limit' => 300), 'page', 'date');
+  foreach ($pageRows as $r) {
+    $out['pages_by_day'][] = array('date' => $r['_date'],
+                                   'page' => $r['dimensions'][0]['name'],
                                    'views' => (int)$r['metrics'][0], 'users' => (int)$r['metrics'][1]);
   }
   return array('ok' => true, 'data' => $out);
