@@ -141,20 +141,35 @@
     .pill{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;
       background:var(--mist-2);color:var(--muted)}
 
+
+    /* ── Бриф: блоки, варианты, свои слова ──────────────────────────── */
+    .ag-block{border:1px solid var(--line);border-radius:12px;margin-bottom:9px;overflow:hidden}
+    .ag-block summary{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;
+      background:var(--mist);font-size:14.5px;list-style:none;user-select:none}
+    .ag-block summary::-webkit-details-marker{display:none}
+    .ag-block summary::before{content:'';width:7px;height:7px;flex:none;
+      border-right:2px solid var(--muted-2);border-bottom:2px solid var(--muted-2);
+      transform:rotate(-45deg);margin-right:2px;transition:transform .16s var(--ease)}
+    .ag-block[open] summary::before{transform:rotate(45deg)}
+    .ag-block summary b{flex:1;font-weight:800;color:var(--text)}
+    .ag-block summary i{font-style:normal;font-size:12px;font-weight:800;color:var(--muted-2);
+      font-variant-numeric:tabular-nums;background:#fff;border:1px solid var(--line);
+      border-radius:999px;padding:3px 10px}
+    .ag-block[open] summary{border-bottom:1px solid var(--line)}
+    .ag-q{padding:15px 16px;border-bottom:1px dashed var(--line)}
+    .ag-q:last-child{border-bottom:0}
+    .ag-q.is-done{background:#fbfcfe}
+    .ag-q__t{font-size:14.5px;font-weight:700;color:var(--text);line-height:1.35}
+    .ag-q__w{font-size:12px;color:var(--muted-2);margin-top:3px;line-height:1.45}
+    .ag-q .chips{margin-top:10px}
+    .ag-q .chip{font-size:12.5px;background:#fff}
+    .ag-q .chip.is-on{background:var(--orange);border-color:var(--orange);color:#fff}
+    .ag-text{width:100%;margin-top:9px;border:1px solid var(--line);border-radius:10px;
+      padding:9px 12px;font:400 13.5px var(--font);color:var(--text);background:#fff;
+      resize:vertical;min-height:38px}
+    .ag-text::placeholder{color:var(--muted-2)}
+    .ag-text:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,90,31,.12)}
     /* ── Агент: бриф, правила, предложения ─────────────────────────── */
-    .brief{background:var(--mist);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
-    .brief__q{font-size:15.5px;font-weight:800;color:var(--text);line-height:1.35}
-    .brief__why{font-size:12.5px;color:var(--muted-2);margin:5px 0 12px;line-height:1.45}
-    .brief textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 13px;
-      font:inherit;font-size:14px;resize:vertical;background:#fff;color:var(--text)}
-    .brief textarea:focus{outline:none;border-color:var(--orange)}
-    .brief__go{display:flex;gap:8px;margin-top:11px}
-    .qa{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
-    .qa__i{padding:9px 0;border-bottom:1px dashed var(--line)}
-    .qa__i:last-child{border-bottom:0}
-    .qa__q{font-size:12.5px;color:var(--muted-2);font-weight:600}
-    .qa__a{font-size:14px;color:var(--text);margin-top:3px;cursor:pointer;border-bottom:1px dashed transparent}
-    .qa__a:hover{border-bottom-color:var(--line)}
     .rules{list-style:none;margin:0 0 12px;padding:0}
     .rules li{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
     .rules li:last-child{border-bottom:0}
@@ -811,131 +826,6 @@
 
   // Модель отвечает блоками ДЕЙСТВИЕ / ЦИФРА / ПРИНЦИП / РИСК — режем их
   // на карточки, чтобы по каждому предложению можно было принять решение.
-  function agentCards(text) {
-    var blocks = String(text).split(/(?=ДЕЙСТВИЕ\s*:)/i).filter(function (b) { return /ДЕЙСТВИЕ\s*:/i.test(b); });
-    if (!blocks.length) return '<div class="ai">' + aiHtml(text) + '</div>';
-    var done = {};
-    ((AG.plan && AG.plan.decisions) || []).forEach(function (x) { done[x.act] = x; });
-
-    return '<div class="acts">' + blocks.map(function (b, i) {
-      var pick = function (re) { var m = b.match(re); return m ? m[1].trim() : ''; };
-      var act  = pick(/ДЕЙСТВИЕ\s*:\s*([\s\S]*?)(?=\n\s*(?:ЦИФРА|ПРИНЦИП|РИСК)\s*:|$)/i);
-      var num  = pick(/ЦИФРА\s*:\s*([\s\S]*?)(?=\n\s*(?:ДЕЙСТВИЕ|ПРИНЦИП|РИСК)\s*:|$)/i);
-      var prin = pick(/ПРИНЦИП\s*:\s*([\s\S]*?)(?=\n\s*(?:ДЕЙСТВИЕ|ЦИФРА|РИСК)\s*:|$)/i);
-      var risk = pick(/РИСК\s*:\s*([\s\S]*?)(?=\n\s*(?:ДЕЙСТВИЕ|ЦИФРА|ПРИНЦИП)\s*:|$)/i);
-      var d = done[act];
-      return '<div class="act' + (d ? (d.accept ? ' act--yes' : ' act--no') : '') + '">'
-        + '<div class="act__hd"><span class="act__n">' + (i + 1) + '</span>'
-        + '<b>' + esc(act) + '</b></div>'
-        + (num  ? '<p class="act__row"><i>Цифра</i>' + esc(num) + '</p>' : '')
-        + (prin ? '<p class="act__row"><i>Принцип</i>' + esc(prin) + '</p>' : '')
-        + (risk ? '<p class="act__row act__row--risk"><i>Риск</i>' + esc(risk) + '</p>' : '')
-        + (d
-            ? '<p class="act__done">' + (d.accept ? 'Принято' : 'Отклонено')
-              + (d.why ? ' — ' + esc(d.why) : '') + '</p>'
-            : '<div class="act__ask"><input class="act__why" placeholder="Почему? Ответ станет правилом агента" />'
-              + '<button class="btn btn--ghost" data-act-no="' + esc(act) + '">Не надо</button>'
-              + '<button class="btn btn--primary" data-act-yes="' + esc(act) + '">Согласен</button></div>')
-        + '</div>';
-    }).join('') + '</div>';
-  }
-
-  function viewAgent() {
-    if (D.ai === false) {
-      return '<div class="card"><div class="card__hd"><h2>Агент не подключён</h2></div>'
-        + '<p class="card__sub">Агент работает через YandexGPT — нужен тот же ключ, что и для ИИ-аналитика.</p></div>';
-    }
-    if (!AG.loaded) return '<p class="empty"><span class="load"></span> Загружаем профиль агента…</p>';
-
-    var pr = AG.progress, out = '';
-
-    /* — бриф — */
-    out += '<div class="card"><div class="card__hd"><h2>Бриф: принципы работы</h2>'
-      + '<div class="card__tools"><span class="pill' + (pr.done >= pr.total ? ' pill--good' : '') + '">'
-      + pr.done + ' из ' + pr.total + '</span></div></div>'
-      + '<p class="card__sub">Агент без принципов оптимизирует по учебнику и снесёт то, что вы держите намеренно. '
-      + 'Отвечайте своими словами — коротко и честно, это не анкета для галочки.</p>';
-
-    if (AG.next) {
-      out += '<div class="brief"><p class="brief__q">' + esc(AG.next.q) + '</p>'
-        + '<p class="brief__why">' + esc(AG.next.why) + '</p>'
-        + '<textarea id="agAns" rows="3" placeholder="Своими словами"></textarea>'
-        + '<div class="brief__go"><button class="btn btn--primary" id="agSave"'
-        + (AG.saving ? ' disabled' : '') + '>'
-        + (AG.saving ? '<span class="load"></span> Сохраняем' : 'Сохранить и дальше') + '</button>'
-        + '<button class="btn btn--ghost" id="agSkip">Пропустить</button></div></div>';
-    } else {
-      out += '<p class="empty">Бриф закрыт полностью. Ответы можно поправить ниже в любой момент.</p>';
-    }
-
-    if (pr.done) {
-      out += '<div class="qa">' + AG.questions.filter(function (q) { return AG.brief[q.id]; })
-        .map(function (q) {
-          return '<div class="qa__i"><p class="qa__q">' + esc(q.q) + '</p>'
-            + '<p class="qa__a" data-edit="' + esc(q.id) + '" title="Нажмите, чтобы изменить">'
-            + esc(AG.brief[q.id]) + '</p></div>';
-        }).join('') + '</div>';
-    }
-    out += '</div>';
-
-    /* — правила — */
-    out += '<div class="card"><div class="card__hd"><h2>Правила агента</h2></div>'
-      + '<p class="card__sub">Сюда попадает всё, что вы решили по ходу: каждое «согласен» и «не надо» '
-      + 'с вашим объяснением становится правилом. Так агент учится вашему подходу, а не общим практикам.</p>';
-    if (AG.rules.length) {
-      out += '<ul class="rules">' + AG.rules.map(function (r, i) {
-        return '<li><span>' + esc(r.text) + '</span>'
-          + '<i class="rules__from">' + esc(r.from || '') + '</i>'
-          + '<button class="rules__x" data-rule-x="' + (i + 1) + '" title="Убрать">×</button></li>';
-      }).join('') + '</ul>';
-    } else {
-      out += '<p class="empty">Правил пока нет — они появятся, когда вы начнёте решать по предложениям.</p>';
-    }
-    out += '<div class="askbar"><input id="agRule" placeholder="Добавить правило своими словами" />'
-      + '<button class="btn btn--ghost" id="agRuleAdd">Добавить</button></div></div>';
-
-    /* — план — */
-    out += '<div class="card"><div class="card__hd"><h2>Что предлагает агент</h2>'
-      + '<div class="card__tools">'
-      + (AG.plan && AG.plan.made ? '<span class="muted" style="font-size:12.5px">от '
-          + esc(new Date(AG.plan.made).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + '</span>' : '')
-      + '<button class="btn btn--primary" id="agPlan"' + (AG.busy ? ' disabled' : '') + '>'
-      + (AG.busy ? '<span class="load"></span> Думает' : (AG.plan ? 'Пересобрать' : 'Собрать предложения')) + '</button>'
-      + '</div></div>'
-      + '<p class="card__sub">Агент ничего не меняет в Директе — только предлагает и объясняет. '
-      + 'Ваш ответ на каждое предложение записывается в правила.</p>';
-    if (AG.err) out += '<div class="notice">' + esc(AG.err) + '</div>';
-    if (AG.busy && !AG.plan) out += '<p class="empty"><span class="load"></span> Смотрим цифры и ваши принципы…</p>';
-    else if (AG.plan && AG.plan.text) out += agentCards(AG.plan.text);
-    else out += '<p class="empty">Предложений пока нет. Ответьте хотя бы на четыре вопроса брифа и нажмите «Собрать предложения».</p>';
-    out += '</div>';
-    return out;
-  }
-
-  // Модель отвечает markdown-подобным текстом: заголовки, списки, **жирный**.
-  // Полноценный парсер тут не нужен — достаточно этих трёх правил.
-  function aiHtml(t) {
-    var lines = String(t).split(/\n/), out = [], list = false;
-    lines.forEach(function (ln) {
-      ln = ln.trim();
-      var bold = function (x) { return esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); };
-      if (!ln) { if (list) { out.push('</ul>'); list = false; } return; }
-      if (/^#{1,4}\s+/.test(ln)) { if (list) { out.push('</ul>'); list = false; } out.push('<h3>' + bold(ln.replace(/^#{1,4}\s+/, '')) + '</h3>'); return; }
-      if (/^\d+[).]\s+\*{0,2}[А-ЯA-Z]/.test(ln) && ln.length < 80 && !/[.!?]$/.test(ln)) {
-        if (list) { out.push('</ul>'); list = false; }
-        out.push('<h3>' + bold(ln) + '</h3>'); return;
-      }
-      if (/^[-—•*]\s+/.test(ln)) {
-        if (!list) { out.push('<ul>'); list = true; }
-        out.push('<li>' + bold(ln.replace(/^[-—•*]\s+/, '')) + '</li>'); return;
-      }
-      if (list) { out.push('</ul>'); list = false; }
-      out.push('<p>' + bold(ln) + '</p>');
-    });
-    if (list) out.push('</ul>');
-    return out.join('');
-  }
-
   /* ── Стык Директа и Метрики ──────────────────────────────────────────
      Директ знает про деньги, Метрика — про поведение. Решение принимается
      не по «дорого» и не по «отказы», а по их пересечению. */
@@ -990,6 +880,148 @@
             { t: 'Время на сайте, с', k: 'duration' }
           ], { sort: 'visits', limit: 8, empty: 'Нет данных.' }) + '</div>';
     }
+    return out;
+  }
+
+  function agentCards(text) {
+    var blocks = String(text).split(/(?=ДЕЙСТВИЕ\s*:)/i).filter(function (b) { return /ДЕЙСТВИЕ\s*:/i.test(b); });
+    if (!blocks.length) return '<div class="ai">' + aiHtml(text) + '</div>';
+    var done = {};
+    ((AG.plan && AG.plan.decisions) || []).forEach(function (x) { done[x.act] = x; });
+
+    return '<div class="acts">' + blocks.map(function (b, i) {
+      var pick = function (re) { var m = b.match(re); return m ? m[1].trim() : ''; };
+      var act  = pick(/ДЕЙСТВИЕ\s*:\s*([\s\S]*?)(?=\n\s*(?:ЦИФРА|ПРИНЦИП|РИСК)\s*:|$)/i);
+      var num  = pick(/ЦИФРА\s*:\s*([\s\S]*?)(?=\n\s*(?:ДЕЙСТВИЕ|ПРИНЦИП|РИСК)\s*:|$)/i);
+      var prin = pick(/ПРИНЦИП\s*:\s*([\s\S]*?)(?=\n\s*(?:ДЕЙСТВИЕ|ЦИФРА|РИСК)\s*:|$)/i);
+      var risk = pick(/РИСК\s*:\s*([\s\S]*?)(?=\n\s*(?:ДЕЙСТВИЕ|ЦИФРА|ПРИНЦИП)\s*:|$)/i);
+      var d = done[act];
+      return '<div class="act' + (d ? (d.accept ? ' act--yes' : ' act--no') : '') + '">'
+        + '<div class="act__hd"><span class="act__n">' + (i + 1) + '</span>'
+        + '<b>' + esc(act) + '</b></div>'
+        + (num  ? '<p class="act__row"><i>Цифра</i>' + esc(num) + '</p>' : '')
+        + (prin ? '<p class="act__row"><i>Принцип</i>' + esc(prin) + '</p>' : '')
+        + (risk ? '<p class="act__row act__row--risk"><i>Риск</i>' + esc(risk) + '</p>' : '')
+        + (d
+            ? '<p class="act__done">' + (d.accept ? 'Принято' : 'Отклонено')
+              + (d.why ? ' — ' + esc(d.why) : '') + '</p>'
+            : '<div class="act__ask"><input class="act__why" placeholder="Почему? Ответ станет правилом агента" />'
+              + '<button class="btn btn--ghost" data-act-no="' + esc(act) + '">Не надо</button>'
+              + '<button class="btn btn--primary" data-act-yes="' + esc(act) + '">Согласен</button></div>')
+        + '</div>';
+    }).join('') + '</div>';
+  }
+
+  // Ответ хранится как выбор вариантов плюс свои слова. Старые профили
+  // приходят строкой — читаем и их, чтобы ничего не потерялось.
+  function agAns(id) {
+    var a = AG.brief[id];
+    if (!a) return { pick: [], text: '' };
+    if (typeof a === 'string') return { pick: [], text: a };
+    return { pick: a.pick || [], text: a.text || '' };
+  }
+
+  function agSend(id) {
+    var box = document.querySelector('[data-qid="' + id + '"]');
+    if (!box) return;
+    var pick = [].slice.call(box.querySelectorAll('.chip.is-on')).map(function (c) { return c.dataset.val; });
+    var ta = box.querySelector('.ag-text');
+    var text = ta ? ta.value.trim() : '';
+    AG.brief[id] = { pick: pick, text: text };
+    post({ action: 'agent_answer', id: id, pick: pick, text: text }, function (d) {
+      AG.progress = d.progress || AG.progress;
+      var badge = document.querySelector('[data-prog]');
+      if (badge) badge.textContent = AG.progress.done + ' из ' + AG.progress.total;
+      box.classList.toggle('is-done', pick.length > 0 || text !== '');
+      var head = box.closest('.ag-block');
+      if (head) {
+        var b = AG.questions.filter(function (q) { return q.id === id; })[0];
+        var pr = AG.progress.blocks && b ? AG.progress.blocks[b.block] : null;
+        var c = head.querySelector('[data-bprog]');
+        if (c && pr) c.textContent = pr.done + '/' + pr.total;
+      }
+    }, function () { AG.err = 'не удалось сохранить ответ'; });
+  }
+
+  function viewAgent() {
+    if (D.ai === false) {
+      return '<div class="card"><div class="card__hd"><h2>Агент не подключён</h2></div>'
+        + '<p class="card__sub">Агент работает через YandexGPT — нужен тот же ключ, что и для ИИ-аналитика.</p></div>';
+    }
+    if (!AG.loaded) return '<p class="empty"><span class="load"></span> Загружаем профиль агента…</p>';
+
+    var pr = AG.progress, out = '';
+
+    /* — бриф по блокам — */
+    out += '<div class="card"><div class="card__hd"><h2>Бриф: как вы ведёте рекламу</h2>'
+      + '<div class="card__tools"><span class="pill' + (pr.done >= pr.total ? ' pill--good' : '')
+      + '" data-prog>' + pr.done + ' из ' + pr.total + '</span></div></div>'
+      + '<p class="card__sub">Отмечайте подходящие варианты — этого достаточно. '
+      + 'Поле рядом есть у каждого вопроса: если хотите сказать точнее, пишите своими словами, '
+      + 'агент прочитает именно ваш текст. Ответы сохраняются сразу.</p>';
+
+    var blocks = [];
+    AG.questions.forEach(function (q) {
+      if (blocks.indexOf(q.block) < 0) blocks.push(q.block);
+    });
+
+    out += blocks.map(function (bn) {
+      var bp = (pr.blocks && pr.blocks[bn]) || { done: 0, total: 0 };
+      var qs = AG.questions.filter(function (q) { return q.block === bn; });
+      return '<details class="ag-block"' + (bp.done < bp.total ? ' open' : '') + '>'
+        + '<summary><b>' + esc(bn) + '</b><i data-bprog>' + bp.done + '/' + bp.total + '</i></summary>'
+        + qs.map(function (q) {
+            var a = agAns(q.id);
+            var done = a.pick.length > 0 || a.text !== '';
+            var chips = (q.options || []).map(function (o) {
+              return '<button class="chip' + (a.pick.indexOf(o) >= 0 ? ' is-on' : '')
+                + '" data-chip="' + esc(q.id) + '" data-multi="' + (q.type === 'many' ? '1' : '')
+                + '" data-val="' + esc(o) + '">' + esc(o) + '</button>';
+            }).join('');
+            return '<div class="ag-q' + (done ? ' is-done' : '') + '" data-qid="' + esc(q.id) + '">'
+              + '<p class="ag-q__t">' + esc(q.q) + '</p>'
+              + '<p class="ag-q__w">' + esc(q.why) + '</p>'
+              + (chips ? '<div class="chips">' + chips + '</div>' : '')
+              + '<textarea class="ag-text" rows="' + (q.type === 'text' ? 3 : 1) + '" data-ta="' + esc(q.id) + '" '
+              + 'placeholder="' + (q.type === 'text' ? 'Своими словами' : 'Своими словами — если хотите добавить') + '">'
+              + esc(a.text) + '</textarea>'
+              + '</div>';
+          }).join('')
+        + '</details>';
+    }).join('');
+    out += '</div>';
+
+    /* — правила — */
+    out += '<div class="card"><div class="card__hd"><h2>Правила агента</h2></div>'
+      + '<p class="card__sub">Сюда попадает всё, что вы решили по ходу: каждое «согласен» и «не надо» '
+      + 'с вашим объяснением становится правилом. Так агент учится вашему подходу, а не общим практикам.</p>';
+    if (AG.rules.length) {
+      out += '<ul class="rules">' + AG.rules.map(function (r, i) {
+        return '<li><span>' + esc(r.text) + '</span>'
+          + '<i class="rules__from">' + esc(r.from || '') + '</i>'
+          + '<button class="rules__x" data-rule-x="' + (i + 1) + '" title="Убрать">×</button></li>';
+      }).join('') + '</ul>';
+    } else {
+      out += '<p class="empty">Правил пока нет — они появятся, когда вы начнёте решать по предложениям.</p>';
+    }
+    out += '<div class="askbar"><input id="agRule" placeholder="Добавить правило своими словами" />'
+      + '<button class="btn btn--ghost" id="agRuleAdd">Добавить</button></div></div>';
+
+    /* — план — */
+    out += '<div class="card"><div class="card__hd"><h2>Что предлагает агент</h2>'
+      + '<div class="card__tools">'
+      + (AG.plan && AG.plan.made ? '<span class="muted" style="font-size:12.5px">от '
+          + esc(new Date(AG.plan.made).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + '</span>' : '')
+      + '<button class="btn btn--primary" id="agPlan"' + (AG.busy ? ' disabled' : '') + '>'
+      + (AG.busy ? '<span class="load"></span> Думает' : (AG.plan ? 'Пересобрать' : 'Собрать предложения')) + '</button>'
+      + '</div></div>'
+      + '<p class="card__sub">Агент ничего не меняет в Директе — только предлагает и объясняет. '
+      + 'Ваш ответ на каждое предложение записывается в правила.</p>';
+    if (AG.err) out += '<div class="notice">' + esc(AG.err) + '</div>';
+    if (AG.busy && !AG.plan) out += '<p class="empty"><span class="load"></span> Смотрим цифры и ваши принципы…</p>';
+    else if (AG.plan && AG.plan.text) out += agentCards(AG.plan.text);
+    else out += '<p class="empty">Предложений пока нет. Ответьте хотя бы на четыре вопроса и нажмите «Собрать предложения».</p>';
+    out += '</div>';
     return out;
   }
 
@@ -1141,7 +1173,7 @@
 
   /* ── события ──────────────────────────────────────────────────── */
   document.addEventListener('click', function (e) {
-    var el = e.target.closest ? e.target.closest('[data-tab],[data-days],[data-toggle],[data-sort],[data-more],[data-hint],[data-act-yes],[data-act-no],[data-rule-x],[data-edit],#aiRefresh,#aiSend,#agSave,#agSkip,#agPlan,#agRuleAdd') : null;
+    var el = e.target.closest ? e.target.closest('[data-tab],[data-days],[data-toggle],[data-sort],[data-more],[data-hint],[data-act-yes],[data-act-no],[data-rule-x],[data-chip],#aiRefresh,#aiSend,#agPlan,#agRuleAdd') : null;
     if (!el) return;
     if (el.dataset.tab) {
       tab = el.dataset.tab;
@@ -1151,22 +1183,17 @@
       return;
     }
     if (el.id === 'aiRefresh') { aiLoad(true, false); return; }
-    if (el.id === 'agSave' || el.id === 'agSkip') {
-      var ta = $('agAns');
-      var ans = el.id === 'agSkip' ? '' : (ta ? ta.value.trim() : '');
-      if (el.id === 'agSave' && !ans) { if (ta) ta.focus(); return; }
-      if (el.id === 'agSkip') {                      // пропуск — просто следующий вопрос
-        var idx = AG.questions.findIndex(function (q) { return AG.next && q.id === AG.next.id; });
-        for (var i = idx + 1; i < AG.questions.length; i++) {
-          if (!AG.brief[AG.questions[i].id]) { AG.next = AG.questions[i]; render(); return; }
-        }
-        AG.next = null; render(); return;
+    if (el.getAttribute('data-chip')) {
+      var qid = el.getAttribute('data-chip'), multi = el.getAttribute('data-multi') === '1';
+      if (!multi) {
+        // один вариант: снимаем остальные в этом же вопросе
+        var box = el.closest('.ag-q');
+        if (box) [].slice.call(box.querySelectorAll('.chip')).forEach(function (c) {
+          if (c !== el) c.classList.remove('is-on');
+        });
       }
-      AG.saving = true; render();
-      post({ action: 'agent_answer', id: AG.next.id, answer: ans }, function (d) {
-        AG.brief[AG.next.id] = ans; AG.next = d.next || null;
-        AG.progress = d.progress || AG.progress; AG.saving = false; render();
-      }, function () { AG.saving = false; AG.err = 'не удалось сохранить ответ'; render(); });
+      el.classList.toggle('is-on');
+      agSend(qid);
       return;
     }
     if (el.id === 'agPlan') {
@@ -1195,13 +1222,6 @@
       post({ action: 'agent_decide', act: yes || no, accept: !!yes, why: why ? why.value.trim() : '' },
            function (d) { AG.rules = d.rules || AG.rules; agentLoad(); },
            function () { AG.err = 'не удалось записать решение'; render(); });
-      return;
-    }
-    if (el.getAttribute('data-edit')) {          // правка готового ответа брифа
-      var id = el.getAttribute('data-edit');
-      var q = AG.questions.filter(function (x) { return x.id === id; })[0];
-      if (q) { AG.next = q; AG.brief[id] = AG.brief[id]; render();
-               var t = $('agAns'); if (t) { t.value = AG.brief[id] || ''; t.focus(); } }
       return;
     }
     if (el.id === 'aiSend') { var f = $('aiQ'); var v = f ? f.value.trim() : ''; if (v) { f.value = ''; aiAsk(v); } return; }
@@ -1270,6 +1290,13 @@
     $('app').hidden = true; $('gate').hidden = false;
     if (msg) { $('gateErr').textContent = msg; $('gateErr').hidden = false; }
   }
+  // Свободный текст сохраняем, когда из поля уходят: слать запрос
+  // на каждую букву незачем, а терять набранное нельзя.
+  document.addEventListener('focusout', function (e) {
+    var ta = e.target;
+    if (ta && ta.classList && ta.classList.contains('ag-text')) agSend(ta.getAttribute('data-ta'));
+  });
+
   $('logout').addEventListener('click', function () { logout(''); });
 
   function enter(k) {
