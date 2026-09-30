@@ -142,6 +142,11 @@
       background:var(--mist-2);color:var(--muted)}
 
 
+    .boot{max-width:640px;margin:90px auto;padding:0 20px;text-align:center;
+      font-size:14px;font-weight:700;color:var(--muted);line-height:1.6}
+    .boot--err{color:var(--text);font-weight:600;text-align:left;
+      background:#fff5f2;border:1px solid #ffd3c2;border-radius:12px;padding:16px 18px}
+
     /* ── Бриф: блоки, варианты, свои слова ──────────────────────────── */
     .ag-block{border:1px solid var(--line);border-radius:12px;margin-bottom:9px;overflow:hidden}
     .ag-block summary{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;
@@ -254,6 +259,22 @@
 </head>
 <body>
 
+<div id="boot" class="boot"><span class="load"></span> Загружаем аналитику…</div>
+<script>
+  // Оба экрана — вход и приложение — по умолчанию скрыты. Если основной
+  // скрипт не отработает, страница останется белой и молчащей, и понять
+  // причину будет нечем. Этот обработчик подключается до него и показывает
+  // текст ошибки прямо на странице.
+  window.addEventListener('error', function (ev) {
+    var b = document.getElementById('boot');
+    if (!b || b.hidden) return;
+    b.className = 'boot boot--err';
+    b.textContent = 'Страница не загрузилась: ' + (ev.message || 'ошибка в скрипте')
+      + (ev.lineno ? ' (строка ' + ev.lineno + ')' : '')
+      + '. Обновите страницу с Ctrl+F5. Если не помогло — пришлите этот текст.';
+  });
+</script>
+
 <div id="gate" class="gate" hidden>
   <h1>Аналитика «Сфера»</h1>
   <p>Введите ключ доступа — он лежит в <code>lead.config.php</code>, поле <code>analytics_key</code>.</p>
@@ -345,9 +366,11 @@
     x.onload = function () {
       var d = null;
       try { d = JSON.parse(x.responseText); } catch (e) {}
-      if (d && d.ok) done(d); else fail(d, x.status);
+      // Если ответ не разобрался — отдаём его текст как есть: при сбое
+      // на сервере там лежит сообщение PHP, и без него причину не найти.
+      if (d && d.ok) done(d); else fail(d, x.status, x.responseText);
     };
-    x.onerror = x.ontimeout = function () { fail(null, 0); };
+    x.onerror = x.ontimeout = function () { fail(null, 0, ''); };
     x.send(JSON.stringify(Object.assign({ key: key }, body)));
   }
 
@@ -1126,8 +1149,16 @@
 
     ['overview', 'direct', 'seo', 'leads', 'match', 'ai', 'agent'].forEach(function (t) {
       var el = $('tab-' + t);
+      if (!el) return;
       el.hidden = t !== tab;
-      if (t === tab) el.innerHTML = VIEWS[t]();
+      if (t !== tab) return;
+      try {
+        el.innerHTML = VIEWS[t]();
+      } catch (err) {
+        el.innerHTML = '<div class="notice"><b>Вкладка не отрисовалась:</b> '
+          + esc(String(err && err.message || err))
+          + '. Остальные вкладки работают — пришлите этот текст.</div>';
+      }
     });
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
       b.classList.toggle('is-on', b.dataset.tab === tab);
@@ -1304,10 +1335,19 @@
     post({ action: 'status' }, function (st) {
       try { localStorage.setItem(KEY, k); } catch (e) {}
       aiAvailable = !!st.ai;
+      $('boot').hidden = true;
       $('gate').hidden = true; $('app').hidden = false;
       setPreset(7);
-    }, function (d, code) {
-      $('gateErr').textContent = code === 403 ? 'Ключ не подошёл.' : 'Сервер не ответил, попробуйте ещё раз.';
+    }, function (d, code, body) {
+      // Ключ мог быть сохранён с прошлого раза — тогда формы на экране нет
+      // и писать в неё бессмысленно: сначала показываем её.
+      $('boot').hidden = true;
+      $('gate').hidden = false;
+      var raw = !d && body ? String(body).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300) : '';
+      $('gateErr').textContent = code === 403
+        ? 'Ключ не подошёл.'
+        : (code ? 'Сервер ответил ошибкой ' + code + '.' : 'Сервер не ответил.')
+          + (d && d.error ? ' ' + d.error : '') + (raw ? ' Ответ: ' + raw : '') + ' Попробуйте ещё раз.';
       $('gateErr').hidden = false;
       $('gateGo').disabled = false;
       $('gateGo').textContent = 'Войти';
@@ -1326,7 +1366,7 @@
   var urlKey = new URLSearchParams(location.search).get('key');
   if (urlKey) { enter(urlKey); history.replaceState(null, '', location.pathname); }
   else if (saved) enter(saved);
-  else $('gate').hidden = false;
+  else { $('boot').hidden = true; $('gate').hidden = false; }
 })();
 </script>
 </body>

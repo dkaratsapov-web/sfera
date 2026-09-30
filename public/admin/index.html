@@ -69,11 +69,13 @@
       background:var(--sf-ink) !important; border-radius:999px !important; font-weight:700 !important }
     a[class*="NewEntryButton"]:hover{ background:var(--sf-orange) !important }
 
-    /* карточки и панели — те же скругления и границы, что в аналитике */
-    [class*="CardsGrid"] > *, [class*="ListCard"], [class*="SidebarContainer"],
+    /* Карточки и панели: только скругления. Границу тут рисовать нельзя —
+       Decap даёт классы вида css-hash-ListCardTitle и css-hash-CollectionTopRow,
+       они попадают в тот же селектор, и рамка появлялась вокруг заголовков,
+       описаний и названий записей. Свои тени Decap рисует сам. */
+    [class*="ListCard"], [class*="SidebarContainer"],
     [class*="CollectionTop"], [class*="ControlPaneContainer"], [class*="PreviewPaneContainer"]{
-      border-radius:14px !important; border:1px solid var(--sf-line) !important;
-      box-shadow:none !important }
+      border-radius:14px !important }
     [class*="SidebarNavLink"][class*="active"]{ color:var(--sf-orange) !important;
       background:var(--sf-mist) !important; border-radius:9px !important }
     [class*="SidebarNavLink"]:hover{ color:var(--sf-orange) !important }
