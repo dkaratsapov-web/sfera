@@ -20,6 +20,30 @@ header('Content-Type: application/json; charset=utf-8');
 header('X-Robots-Tag: noindex');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(array('ok'=>false)); exit; }
 
+// Снапшоты подросли вместе с числом срезов, а разбор JSON в массив PHP
+// занимает в несколько раз больше места, чем сам файл.
+if (function_exists('ini_set')) @ini_set('memory_limit', '512M');
+
+// Фатальную ошибку PHP браузер видит как пустой пятисотый ответ, и понять
+// по нему нечего. Отдаём её тем же JSON, что и всё остальное. Подробности —
+// только когда ключ уже проверен: посторонним внутренности ни к чему.
+$AUTHED = false;
+// Подушка: когда память кончилась, её не хватает и на то, чтобы собрать
+// сообщение об ошибке, — поэтому кусок держим занятым заранее и отпускаем
+// в обработчике. Без этого ответ уходит пустым, как оно и было.
+$FATAL_RESERVE = str_repeat('x', 262144);
+register_shutdown_function(function () {
+  global $AUTHED, $FATAL_RESERVE;
+  $FATAL_RESERVE = null;
+  $e = error_get_last();
+  if (!$e || !in_array($e['type'], array(E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR), true)) return;
+  if (!headers_sent()) { http_response_code(500); header('Content-Type: application/json; charset=utf-8'); }
+  $msg = $AUTHED
+    ? $e['message'] . ' — ' . basename($e['file']) . ':' . $e['line']
+    : 'server error';
+  echo '{"ok":false,"error":' . json_encode($msg, JSON_UNESCAPED_UNICODE) . '}';
+});
+
 require_once __DIR__ . '/lead-send.php';
 $cfg = sfera_lead_config();
 
@@ -38,6 +62,7 @@ if ($key === '' || !isset($data['key']) || !hash_equals($key, (string)$data['key
   echo json_encode(array('ok'=>false,'error'=>'forbidden'), JSON_UNESCAPED_UNICODE);
   exit;
 }
+$AUTHED = true;
 
 /* ── вспомогательное ─────────────────────────────────────────────────────── */
 function a_log($msg) {
@@ -60,6 +85,38 @@ function a_write($name, $data) {
   if (!is_dir($DIR)) @mkdir($DIR, 0750, true);
   @file_put_contents($DIR . '/' . $name . '.json',
     json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
+  // Крупные хранилища сопровождаем счётчиком: узнать их размер потом можно
+  // будет, не разбирая сам файл.
+  if (in_array($name, array('history', 'daily', 'wordstat'), true) && is_array($data)) {
+    $c = a_read('counts', array());
+    $c[$name] = count($data);
+    @file_put_contents($DIR . '/counts.json', json_encode($c), LOCK_EX);
+  }
+}
+
+/**
+ * Чтение с потолком по размеру. История нужна только для сравнения с прошлым
+ * сбором, и если она успела разрастись сверх разумного, лучше начать её
+ * заново, чем уронить сбор нехваткой памяти.
+ */
+function a_read_capped($name, $maxMb, $def = array()) {
+  global $DIR;
+  $f = $DIR . '/' . $name . '.json';
+  if (file_exists($f) && filesize($f) > $maxMb * 1048576) {
+    a_log('Хранилище ' . $name . ' разрослось до ' . round(filesize($f) / 1048576) . ' МБ — начинаем заново');
+    return $def;
+  }
+  return a_read($name, $def);
+}
+
+/** Сколько записей в хранилище — по счётчику, без чтения самого файла. */
+function a_count($name) {
+  global $DIR;
+  $c = a_read('counts', array());
+  if (isset($c[$name])) return (int)$c[$name];
+  $f = $DIR . '/' . $name . '.json';
+  if (!file_exists($f)) return 0;
+  return null; // счётчика ещё нет — появится после ближайшего сбора
 }
 
 /** HTTP-запрос с таймаутом. Возвращает array(код, тело). */
@@ -673,6 +730,27 @@ function a_daily_merge($cfg, $from, $to, $direct, $criteria, $metrika, $leads, $
 
   ksort($daily);
   if (count($daily) > 400) $daily = array_slice($daily, -400, null, true);
+
+  // Хвосты внутри дня режем: фраз за день набираются сотни, страниц — больше
+  // сотни, и за год хранилище разрастается так, что перестаёт влезать
+  // в память при разборе. Существенное — вверху списка, остальное для
+  // отчётов роли не играет. Проход по всем дням, а не только по новым:
+  // один сбор приводит в порядок и то, что накопилось раньше.
+  $cut = function (&$bucket, $by, $keep) {
+    if (!is_array($bucket) || count($bucket) <= $keep) return;
+    uasort($bucket, function ($a, $b) use ($by) {
+      $x = isset($a[$by]) ? $a[$by] : 0; $y = isset($b[$by]) ? $b[$by] : 0;
+      return $y <=> $x;
+    });
+    $bucket = array_slice($bucket, 0, $keep, true);
+  };
+  foreach ($daily as $date => &$day) {
+    if (isset($day['direct']['phrases'])) $cut($day['direct']['phrases'], 'cost', 120);
+    if (isset($day['direct']['groups']))  $cut($day['direct']['groups'], 'cost', 60);
+    if (isset($day['metrika']['pages']))  $cut($day['metrika']['pages'], 'views', 60);
+  }
+  unset($day);
+
   a_write('daily', $daily);
   return $daily;
 }
@@ -1004,13 +1082,22 @@ function a_collect($cfg, $days) {
   a_daily_merge($cfg, $from, $to, $direct, $criteria, $metrika, $leads, $search);
   if (empty($criteria['ok'])) $snap['errors'][] = 'Фразы Директа: ' . (isset($criteria['error']) ? $criteria['error'] : 'нет данных');
 
-  // история: снапшот за период кладём рядом с предыдущими
-  $hist = a_read('history', array());
+  // история: снапшот за период кладём рядом с предыдущими — но без тяжёлых
+  // срезов. Из прошлых снапшотов нужны только итоги, а фразы, площадки, стык
+  // и аудитория есть в latest за текущий период и в daily по дням. Полные
+  // копии росли вместе с числом срезов и разбор истории переставал влезать
+  // в память — отсюда и был пятисотый ответ на любое действие.
+  $hist = a_read_capped('history', 40);
   $prev = count($hist) ? $hist[count($hist) - 1] : null;
   $snap['rules'] = a_rules($snap, $prev);
+  $light = $snap;
+  unset($light['placements'], $light['match'], $light['audience'], $light['metrika_direct']);
+  if (isset($light['direct']['phrases'])) unset($light['direct']['phrases']);
+  if (isset($light['metrika']['pages'])) unset($light['metrika']['pages']);
+  if (isset($light['search']['queries'])) $light['search']['queries'] = array_slice($light['search']['queries'], 0, 20);
   $hist = array_values(array_filter($hist, function ($h) use ($snap) { return $h['from'] !== $snap['from'] || $h['to'] !== $snap['to']; }));
-  $hist[] = $snap;
-  if (count($hist) > 60) $hist = array_slice($hist, -60);
+  $hist[] = $light;
+  if (count($hist) > 30) $hist = array_slice($hist, -30);
   a_write('history', $hist);
   a_write('latest', $snap);
   return $snap;
@@ -1702,7 +1789,7 @@ if ($action === 'collect') {
 }
 
 if ($action === 'data') {
-  $hist = a_read('history', array());
+  $hist = a_read_capped('history', 40);
   echo json_encode(array('ok' => true, 'history' => $hist, 'latest' => a_read('latest', null)), JSON_UNESCAPED_UNICODE);
   exit;
 }
@@ -2021,10 +2108,10 @@ if ($action === 'status') {
     'metrika' => !empty($cfg['metrika_token']),
     'webmaster' => !empty($cfg['webmaster_token']),
     'leads_log' => file_exists($HOME . '/leads.log'),
-    'snapshots' => count(a_read('history', array())),
+    'snapshots' => a_count('history'),
     'wordstat' => !empty($cfg['wordstat_token']),
-    'wordstat_known' => count(a_read('wordstat', array())),
-    'daily_days' => count(a_read('daily', array())),
+    'wordstat_known' => a_count('wordstat'),
+    'daily_days' => a_count('daily'),
     'ai' => !empty($cfg['yagpt_key']) && !empty($cfg['yagpt_folder']),
     'spent' => a_tokens_stat(),
   ), JSON_UNESCAPED_UNICODE);
