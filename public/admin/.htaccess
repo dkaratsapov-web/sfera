@@ -1,0 +1,13 @@
+# Админка правится часто, а в корневом .htaccess HTML кешируется на десять
+# минут. Из-за этого после выкладки открывалась старая разметка: вкладки
+# и запросы к analytics.php уже новые, а страница — прежняя. Здесь кеш
+# выключен целиком: раздел закрыт от индексации и лишнего трафика не даёт.
+<IfModule mod_expires.c>
+  ExpiresActive Off
+</IfModule>
+<IfModule mod_headers.c>
+  Header always set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+  Header always set Pragma "no-cache"
+  Header always unset Expires
+  Header always set X-Robots-Tag "noindex, nofollow"
+</IfModule>
