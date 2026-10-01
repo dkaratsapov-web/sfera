@@ -127,8 +127,8 @@ if ($TOKEN === '') {
 $working = null;
 $auth = 'bearer';
 $AUTHS = array(
-  'bearer' => 'заголовок Authorization: Bearer',
   'plain'  => 'заголовок Authorization без Bearer',
+  'bearer' => 'заголовок Authorization: Bearer',
   'query'  => 'параметр access_token в адресе (устаревший)',
 );
 foreach ($BASES as $base) {
@@ -159,11 +159,35 @@ if ($working !== $BASE) {
 
 /* ── 2. Чаты и каналы, которые видит бот ────────────────────────────────── */
 $chats = d_req($working, 'GET', '/chats', $TOKEN, array('count' => 50), null, $auth);
-d_block('Чаты и каналы бота — /chats', $chats,
-  'Пусто или ошибка — бот ещё не добавлен в канал администратором. '
-  . 'Без этого подписку проверить нельзя.');
-
 $list = isset($chats['json']['chats']) && is_array($chats['json']['chats']) ? $chats['json']['chats'] : array();
+$gone = isset($chats['json']['code']) && $chats['json']['code'] === 'method.not.found';
+
+if ($gone) {
+  echo '<section class="ok"><h2>Списка чатов у API больше нет <b>404</b></h2>'
+     . '<p>MAX убрал метод <code>/chats</code> в июне 2026 года — это ожидаемо и не поломка. '
+     . 'Номер канала теперь узнаётся иначе: когда бота добавляют в канал или когда в канале '
+     . 'что-то происходит, MAX присылает событие с <code>chat_id</code>, и бот его запоминает.</p>'
+     . '<p><b>Что для этого нужно:</b> сначала вебхук (ставится ниже сам), затем убрать бота '
+     . 'из канала и добавить заново — придёт событие, номер запомнится.</p></section>';
+} else {
+  d_block('Чаты и каналы бота — /chats', $chats,
+    'Пусто или ошибка — бот ещё не добавлен в канал администратором.');
+}
+
+// Что бот успел запомнить из событий
+$chFile = dirname($_SERVER['DOCUMENT_ROOT']) . '/max-channel.txt';
+$known = file_exists($chFile) ? trim((string)file_get_contents($chFile)) : '';
+if ($known !== '') {
+  if ($CHAT_ID === '') $CHAT_ID = $known;
+  echo '<section class="ok"><h2>Канал, пойманный из событий</h2><p><code>' . d_esc($known)
+     . '</code> — этим номером бот и пользуется. Если канал не тот, впишите нужный '
+     . 'в <code>bot.config.php</code> как <code>max_chat_id</code>.</p></section>';
+} elseif ($CHAT_ID === '') {
+  echo '<section class="bad"><h2>Номер канала пока неизвестен</h2>'
+     . '<p>Бот ещё не получал событий из канала. Убедитесь, что вебхук стоит (блок ниже), '
+     . 'затем уберите бота из канала и добавьте заново — событие придёт, номер запомнится. '
+     . 'После этого обновите эту страницу.</p></section>';
+}
 if ($list) {
   echo '<section class="ok"><h2>Что из этого канал</h2><table><tr><th>Название</th><th>Тип</th>'
      . '<th>chat_id</th><th>Права бота</th></tr>';

@@ -87,7 +87,7 @@ function max_req($method, $path, $query = array(), $body = null, $multipart = fa
   // не принимает — отвечает 401 «use Authorization header».
   $url = ($absUrl !== null ? $absUrl : ($BASE . $path));
   if (!empty($query)) $url .= (strpos($url, '?') === false ? '?' : '&') . http_build_query($query);
-  $headers = array('Authorization: Bearer ' . $TOKEN);
+  $headers = array('Authorization: ' . $TOKEN);
   $ch = curl_init($url);
   curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
   curl_setopt($ch, CURLOPT_TIMEOUT, 25);
@@ -134,27 +134,45 @@ function max_send($user_id, $text, $attachments = array()) {
  * всегда один канал, и заставлять человека переписывать число руками незачем.
  * Находку кладём рядом с конфигом, чтобы не ходить за ней каждый раз.
  */
+function max_channel_file() {
+  return dirname($_SERVER['DOCUMENT_ROOT']) . '/max-channel.txt';
+}
+
+/**
+ * Канал бота. Спросить у API нельзя: метод со списком чатов MAX отключил
+ * в июне 2026 года. Поэтому номер канала мы ловим из событий — когда бота
+ * добавляют в канал или когда там что-то происходит, MAX присылает chat_id.
+ * Один раз поймали, запомнили и дальше пользуемся.
+ */
 function max_channel_id() {
   global $CHAT_ID;
   if ($CHAT_ID !== '') return $CHAT_ID;
-  $cache = dirname($_SERVER['DOCUMENT_ROOT']) . '/max-channel.txt';
-  if (file_exists($cache) && time() - filemtime($cache) < 86400) {
-    $id = trim((string)file_get_contents($cache));
+  $f = max_channel_file();
+  if (file_exists($f)) {
+    $id = trim((string)file_get_contents($f));
     if ($id !== '') return $id;
   }
-  $r = max_req('GET', '/chats', array('count' => 50));
-  if (!empty($r['chats']) && is_array($r['chats'])) {
-    foreach ($r['chats'] as $c) {
-      if (isset($c['type']) && $c['type'] === 'channel') {
-        $id = (string)(isset($c['chat_id']) ? $c['chat_id'] : $c['id']);
-        @file_put_contents($cache, $id, LOCK_EX);
-        max_log('канал определён сам', $id);
-        return $id;
-      }
-    }
-  }
-  max_log('канал не найден: бот не состоит ни в одном канале');
   return '';
+}
+
+/** Запоминаем номер канала, если он попался в событии. */
+function max_remember_channel($update) {
+  $chat = null;
+  foreach (array('chat', 'message') as $k) {
+    if (isset($update[$k]['chat_id'])) { $chat = $update[$k]['chat_id']; break; }
+    if (isset($update[$k]['recipient']['chat_id'])) { $chat = $update[$k]['recipient']['chat_id']; break; }
+  }
+  if ($chat === null && isset($update['chat_id'])) $chat = $update['chat_id'];
+  if ($chat === null) return;
+  $type = isset($update['chat']['type']) ? $update['chat']['type']
+        : (isset($update['message']['recipient']['chat_type']) ? $update['message']['recipient']['chat_type'] : '');
+  // Личная переписка с ботом — не канал, её запоминать не нужно.
+  if ($type === 'dialog') return;
+  $f = max_channel_file();
+  $known = file_exists($f) ? trim((string)file_get_contents($f)) : '';
+  if ($known === (string)$chat) return;
+  @file_put_contents($f, (string)$chat, LOCK_EX);
+  max_log('запомнили канал из события', array('chat_id' => $chat, 'type' => $type));
 }
 
 // Проверка подписки: бот должен быть админом канала
@@ -205,6 +223,7 @@ function max_deliver($user_id) {
 
 // --- Роутинг апдейтов ---------------------------------------------------------
 $type = isset($update['update_type']) ? $update['update_type'] : '';
+max_remember_channel($update);
 
 if ($type === 'message_created') {
   $uid = null;

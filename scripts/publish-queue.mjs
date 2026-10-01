@@ -163,7 +163,7 @@ async function postMax(card) {
     // Токен — заголовком: параметр access_token в адресе MAX отклоняет.
     const res = await fetch(MAX_API + '/messages?chat_id=' + encodeURIComponent(chat), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      headers: { 'Content-Type': 'application/json', Authorization: token },
       body: JSON.stringify({ text: part }),
     });
     const data = await res.json().catch(() => ({}));
