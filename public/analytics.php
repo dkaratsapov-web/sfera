@@ -228,6 +228,50 @@ function a_direct_api($cfg, $service, $method, $params) {
   return array('ok' => true, 'result' => isset($j['result']) ? $j['result'] : array());
 }
 
+/* Поиск объекта по названию: сначала точное совпадение, потом по вхождению.
+   Агент называет кампании и группы словами из отчётов и может слегка
+   переписать название — на этом месте нельзя быть буквоедом. Но если
+   названия не дано вовсе, подставляем объект только когда он единственный:
+   угадывать, какую из пяти групп правим, недопустимо. */
+function a_direct_pick($list, $field, $want) {
+  $want = mb_strtolower(trim((string)$want));
+  if ($want === '') return count($list) === 1 ? $list[0] : null;
+  foreach ($list as $x) {
+    if (isset($x[$field]) && mb_strtolower($x[$field]) === $want) return $x;
+  }
+  foreach ($list as $x) {
+    if (isset($x[$field]) && mb_strpos(mb_strtolower($x[$field]), $want) !== false) return $x;
+  }
+  return null;
+}
+
+/** Строковый аргумент команды: имя может быть по-русски или по-английски. */
+function a_direct_arg($a, $keys) {
+  foreach ($keys as $k) if (isset($a[$k]) && $a[$k] !== '') return (string)$a[$k];
+  return '';
+}
+
+/** Числовой аргумент: агент пишет «1 500» и «1500,5» — оба варианта наши. */
+function a_direct_num($a, $keys) {
+  foreach ($keys as $k) {
+    if (isset($a[$k]) && $a[$k] !== '') {
+      return (float)str_replace(array(' ', ' ', ','), array('', '', '.'), $a[$k]);
+    }
+  }
+  return null;
+}
+
+/* Пределы правок. Согласие владельца снимает запрет на саму операцию,
+   но не отменяет границ: опечатка в нуле стоит денег, а согласие даётся
+   на смысл правки, не на конкретное число внутри неё. */
+function a_direct_limits($cfg) {
+  return array(
+    'bid_max'    => !empty($cfg['direct_max_bid'])    ? (float)$cfg['direct_max_bid']    : 3000,
+    'budget_min' => !empty($cfg['direct_min_budget']) ? (float)$cfg['direct_min_budget'] : 300,
+    'ops_day'    => !empty($cfg['direct_max_ops'])    ? (int)$cfg['direct_max_ops']      : 20,
+  );
+}
+
 /** Кампания по названию: агент оперирует именами, а API — номерами. */
 function a_direct_campaign($cfg, $name) {
   $r = a_direct_api($cfg, 'campaigns', 'get', array(
@@ -235,15 +279,120 @@ function a_direct_campaign($cfg, $name) {
     'FieldNames' => array('Id', 'Name', 'State', 'Status', 'DailyBudget', 'NegativeKeywords'),
   ));
   if (empty($r['ok'])) return $r;
-  $name = mb_strtolower(trim($name));
-  foreach ((isset($r['result']['Campaigns']) ? $r['result']['Campaigns'] : array()) as $c) {
-    if (mb_strtolower($c['Name']) === $name) return array('ok' => true, 'campaign' => $c);
+  $list = isset($r['result']['Campaigns']) ? $r['result']['Campaigns'] : array();
+  $c = a_direct_pick($list, 'Name', $name);
+  if ($c === null) return array('ok' => false, 'error' => 'кампания «' . $name . '» не найдена');
+  return array('ok' => true, 'campaign' => $c);
+}
+
+/** Группа внутри кампании. */
+function a_direct_group($cfg, $campaign, $group) {
+  $c = a_direct_campaign($cfg, $campaign);
+  if (empty($c['ok'])) return $c;
+  $r = a_direct_api($cfg, 'adgroups', 'get', array(
+    'SelectionCriteria' => array('CampaignIds' => array($c['campaign']['Id'])),
+    'FieldNames' => array('Id', 'Name', 'CampaignId', 'RegionIds', 'NegativeKeywords', 'Status', 'Type'),
+  ));
+  if (empty($r['ok'])) return $r;
+  $list = isset($r['result']['AdGroups']) ? $r['result']['AdGroups'] : array();
+  $g = a_direct_pick($list, 'Name', $group);
+  if ($g === null) {
+    return array('ok' => false, 'error' => 'группа «' . $group . '» в кампании «'
+                 . $c['campaign']['Name'] . '» не найдена');
   }
-  // мягкое совпадение: агент может слегка переписать название
-  foreach ((isset($r['result']['Campaigns']) ? $r['result']['Campaigns'] : array()) as $c) {
-    if (mb_strpos(mb_strtolower($c['Name']), $name) !== false) return array('ok' => true, 'campaign' => $c);
+  return array('ok' => true, 'campaign' => $c['campaign'], 'group' => $g);
+}
+
+/** Фраза: по номеру либо по тексту внутри кампании (и группы, если названа). */
+function a_direct_keyword($cfg, $campaign, $phrase, $group, $id) {
+  $fields = array('Id', 'Keyword', 'AdGroupId', 'CampaignId', 'State', 'Status',
+                  'Bid', 'ContextBid', 'StrategyPriority');
+  if ((int)$id > 0) {
+    $r = a_direct_api($cfg, 'keywords', 'get', array(
+      'SelectionCriteria' => array('Ids' => array((int)$id)), 'FieldNames' => $fields,
+    ));
+    if (empty($r['ok'])) return $r;
+    if (empty($r['result']['Keywords'][0])) {
+      return array('ok' => false, 'error' => 'фраза № ' . (int)$id . ' не найдена');
+    }
+    return array('ok' => true, 'keyword' => $r['result']['Keywords'][0]);
   }
-  return array('ok' => false, 'error' => 'кампания «' . $name . '» не найдена');
+  $c = a_direct_campaign($cfg, $campaign);
+  if (empty($c['ok'])) return $c;
+  $crit = array('CampaignIds' => array($c['campaign']['Id']));
+  if ($group !== '') {
+    $g = a_direct_group($cfg, $campaign, $group);
+    if (empty($g['ok'])) return $g;
+    $crit = array('AdGroupIds' => array($g['group']['Id']));
+  }
+  // Аккаунт небольшой, страницу не листаем: если фраз станет больше предела,
+  // Директ скажет об этом в LimitedBy, и это будет видно в журнале.
+  $r = a_direct_api($cfg, 'keywords', 'get', array('SelectionCriteria' => $crit,
+                                                   'FieldNames' => $fields));
+  if (empty($r['ok'])) return $r;
+  $list = isset($r['result']['Keywords']) ? $r['result']['Keywords'] : array();
+  $k = a_direct_pick($list, 'Keyword', $phrase);
+  if ($k === null) {
+    return array('ok' => false, 'error' => 'фраза «' . $phrase . '» в кампании «'
+                 . $c['campaign']['Name'] . '» не найдена');
+  }
+  return array('ok' => true, 'keyword' => $k, 'campaign' => $c['campaign']);
+}
+
+/** Объявление: по номеру либо единственное в названной группе. */
+function a_direct_ad($cfg, $a) {
+  $fields = array('Id', 'AdGroupId', 'CampaignId', 'State', 'Status', 'Type');
+  $textFields = array('Title', 'Title2', 'Text', 'Href', 'Mobile', 'DisplayUrlPath');
+  $id = (int)a_direct_num($a, array('объявление', 'ad', 'id'));
+  if ($id > 0) {
+    $r = a_direct_api($cfg, 'ads', 'get', array(
+      'SelectionCriteria' => array('Ids' => array($id)),
+      'FieldNames' => $fields, 'TextAdFieldNames' => $textFields,
+    ));
+    if (empty($r['ok'])) return $r;
+    if (empty($r['result']['Ads'][0])) {
+      return array('ok' => false, 'error' => 'объявление № ' . $id . ' не найдено');
+    }
+    return array('ok' => true, 'ad' => $r['result']['Ads'][0]);
+  }
+  $camp = a_direct_arg($a, array('кампания', 'campaign'));
+  $grp  = a_direct_arg($a, array('группа', 'group'));
+  if ($camp === '') return array('ok' => false, 'error' => 'нужен номер объявления или кампания с группой');
+  $g = a_direct_group($cfg, $camp, $grp);
+  if (empty($g['ok'])) return $g;
+  $r = a_direct_api($cfg, 'ads', 'get', array(
+    'SelectionCriteria' => array('AdGroupIds' => array($g['group']['Id']),
+                                 'States' => array('ON', 'OFF', 'SUSPENDED')),
+    'FieldNames' => $fields, 'TextAdFieldNames' => $textFields,
+  ));
+  if (empty($r['ok'])) return $r;
+  $list = isset($r['result']['Ads']) ? $r['result']['Ads'] : array();
+  if (count($list) !== 1) {
+    return array('ok' => false, 'error' => 'в группе «' . $g['group']['Name'] . '» объявлений '
+                 . count($list) . ' — укажите объявление номером');
+  }
+  return array('ok' => true, 'ad' => $list[0], 'group' => $g['group']);
+}
+
+/**
+ * Ставка на фразе. Основной путь — keywords.update. Если Директ ответит, что
+ * так это поле не меняется, пробуем службу bids и пишем об этом в журнал:
+ * молча подменять метод нельзя, иначе потом не понять, что происходило.
+ */
+function a_direct_bid_set($cfg, $id, $bid, $ctx) {
+  $kw = array('Id' => (int)$id);
+  if ($bid !== null) $kw['Bid'] = (int)round($bid * 1000000);
+  if ($ctx !== null) $kw['ContextBid'] = (int)round($ctx * 1000000);
+  $r = a_direct_api($cfg, 'keywords', 'update', array('Keywords' => array($kw)));
+  if (!empty($r['ok'])) return $r;
+  $first = $r['error'];
+  $b = array('KeywordId' => (int)$id);
+  if ($bid !== null) $b['Bid'] = (int)round($bid * 1000000);
+  if ($ctx !== null) $b['ContextBid'] = (int)round($ctx * 1000000);
+  a_log('Директ: ставка через keywords.update не прошла (' . $first . '), пробуем bids.set');
+  $r2 = a_direct_api($cfg, 'bids', 'set', array('Bids' => array($b)));
+  if (empty($r2['ok'])) return array('ok' => false, 'error' => $first . '; bids.set: ' . $r2['error']);
+  return $r2;
 }
 
 /** Разбор команды агента: «budget_set кампания=... значение=...». */
@@ -251,7 +400,7 @@ function a_direct_parse($line) {
   $line = trim($line);
   if (!preg_match('/^([a-z_]+)\s*(.*)$/u', $line, $m)) return null;
   $cmd = array('op' => $m[1], 'args' => array());
-  if (preg_match_all('/([a-zA-Zа-яё_]+)\s*=\s*(?:"([^"]*)"|«([^»]*)»|(\S+))/u', $m[2], $mm, PREG_SET_ORDER)) {
+  if (preg_match_all('/([a-zA-Zа-яё_0-9]+)\s*=\s*(?:"([^"]*)"|«([^»]*)»|(\S+))/u', $m[2], $mm, PREG_SET_ORDER)) {
     foreach ($mm as $x) {
       $val = $x[2] !== '' ? $x[2] : ($x[3] !== '' ? $x[3] : $x[4]);
       $cmd['args'][mb_strtolower($x[1])] = $val;
@@ -261,28 +410,44 @@ function a_direct_parse($line) {
 }
 
 /**
- * Исполнение команды. Возвращает, что именно сделано и как было до того, —
- * без этого откат невозможен, а значит и доверять такому агенту нельзя.
+ * Исполнение команды. Возвращает, что именно сделано, как было до того и
+ * команду возврата — без этого откат невозможен, а значит и доверять
+ * такому агенту нельзя.
+ *
+ * Разрешено всё, что перечислено ниже, и только оно: опечатка в названии
+ * операции не должна превращаться в неизвестно что. Границы (минимальный
+ * бюджет, максимальная ставка, длина текстов) остаются и после согласия
+ * владельца: он соглашается со смыслом правки, а не с числом внутри неё.
  */
 function a_direct_apply($cfg, $cmd) {
   $op = isset($cmd['op']) ? $cmd['op'] : '';
   $a = isset($cmd['args']) ? $cmd['args'] : array();
-  $name = isset($a['кампания']) ? $a['кампания'] : (isset($a['campaign']) ? $a['campaign'] : '');
+  $lim = a_direct_limits($cfg);
+  $name = a_direct_arg($a, array('кампания', 'campaign'));
+  $grp  = a_direct_arg($a, array('группа', 'group'));
+  $phr  = a_direct_arg($a, array('фраза', 'keyword', 'phrase'));
+  $kid  = (int)a_direct_num($a, array('фраза_id', 'keyword_id'));
+
+  /* ── кампании ───────────────────────────────────────────────────────── */
 
   if ($op === 'budget_set') {
-    $value = (float)str_replace(array(' ', ','), array('', '.'), isset($a['значение']) ? $a['значение'] : (isset($a['value']) ? $a['value'] : '0'));
+    $value = a_direct_num($a, array('значение', 'value', 'бюджет', 'budget'));
     if ($name === '') return array('ok' => false, 'error' => 'не указана кампания');
-    if ($value < 300) return array('ok' => false, 'error' => 'дневной бюджет ниже 300 ₽ — отклонено');
+    if ($value === null) return array('ok' => false, 'error' => 'не указано значение');
+    if ($value < $lim['budget_min']) {
+      return array('ok' => false, 'error' => 'дневной бюджет ниже ' . round($lim['budget_min'])
+                   . ' ₽ — отклонено');
+    }
     $c = a_direct_campaign($cfg, $name);
     if (empty($c['ok'])) return $c;
-    $id = $c['campaign']['Id'];
-    $was = isset($c['campaign']['DailyBudget']['Amount']) ? $c['campaign']['DailyBudget']['Amount'] / 1000000 : null;
+    $was = isset($c['campaign']['DailyBudget']['Amount'])
+         ? $c['campaign']['DailyBudget']['Amount'] / 1000000 : null;
     if ($was !== null && $value > $was * 2) {
       return array('ok' => false, 'error' => 'больше чем вдвое от нынешних ' . round($was)
                    . ' ₽ — такие скачки делаем руками');
     }
     $r = a_direct_api($cfg, 'campaigns', 'update', array('Campaigns' => array(array(
-      'Id' => $id,
+      'Id' => $c['campaign']['Id'],
       'DailyBudget' => array('Amount' => (int)round($value * 1000000), 'Mode' => 'STANDARD'),
     ))));
     if (empty($r['ok'])) return $r;
@@ -310,65 +475,297 @@ function a_direct_apply($cfg, $cmd) {
                       'args' => array('кампания' => $c['campaign']['Name'])));
   }
 
-  if ($op === 'negative_add') {
-    $words = isset($a['слова']) ? $a['слова'] : (isset($a['words']) ? $a['words'] : '');
-    if ($name === '' || $words === '') return array('ok' => false, 'error' => 'нужны кампания и слова');
+  if ($op === 'negative_add' || $op === 'negative_set') {
+    $words = a_direct_arg($a, array('слова', 'words'));
+    if ($name === '') return array('ok' => false, 'error' => 'не указана кампания');
+    if ($op === 'negative_add' && $words === '') return array('ok' => false, 'error' => 'не указаны слова');
     $c = a_direct_campaign($cfg, $name);
     if (empty($c['ok'])) return $c;
-    $list = array_values(array_filter(array_map('trim', preg_split('/[,;]+/u', $words))));
-    if (!$list) return array('ok' => false, 'error' => 'список слов пуст');
-    if (count($list) > 30) return array('ok' => false, 'error' => 'больше тридцати слов за раз — разбейте');
-    // Директ принимает только полный список минус-слов: отправить одни новые —
-    // значит стереть все прежние. Поэтому читаем, что есть, и дописываем.
     $had = isset($c['campaign']['NegativeKeywords']['Items'])
          ? $c['campaign']['NegativeKeywords']['Items'] : array();
-    $full = $had;
-    $added = array();
-    foreach ($list as $w) {
-      $dup = false;
-      foreach ($full as $h) if (mb_strtolower($h) === mb_strtolower($w)) { $dup = true; break; }
-      if (!$dup) { $full[] = $w; $added[] = $w; }
-    }
-    if (!$added) return array('ok' => false, 'error' => 'эти слова уже в минусах');
-    if (count($full) > 1000) return array('ok' => false, 'error' => 'минус-слов в кампании и так под предел');
+    $res = a_direct_words($had, $words, $op);
+    if (!empty($res['error'])) return array('ok' => false, 'error' => $res['error']);
     $r = a_direct_api($cfg, 'campaigns', 'update', array('Campaigns' => array(array(
       'Id' => $c['campaign']['Id'],
-      'NegativeKeywords' => array('Items' => $full),
+      'NegativeKeywords' => array('Items' => $res['full']),
     ))));
     if (empty($r['ok'])) return $r;
     return array('ok' => true,
-      'done' => 'минус-слова в кампанию «' . $c['campaign']['Name'] . '»: ' . implode(', ', $added),
+      'done' => $op === 'negative_add'
+              ? 'минус-слова в кампанию «' . $c['campaign']['Name'] . '»: ' . implode(', ', $res['added'])
+              : 'список минус-слов кампании «' . $c['campaign']['Name'] . '» — ' . count($res['full']) . ' шт.',
       'was' => count($had) . ' шт.',
       'undo' => array('op' => 'negative_set',
                       'args' => array('кампания' => $c['campaign']['Name'],
                                       'слова' => implode('; ', $had))));
   }
 
-  // Точная установка списка минус-слов. В предложениях агента не участвует:
-  // нужна только для возврата как было после negative_add.
-  if ($op === 'negative_set') {
-    if ($name === '') return array('ok' => false, 'error' => 'не указана кампания');
-    $words = isset($a['слова']) ? $a['слова'] : (isset($a['words']) ? $a['words'] : '');
-    $c = a_direct_campaign($cfg, $name);
-    if (empty($c['ok'])) return $c;
-    $list = array_values(array_filter(array_map('trim', preg_split('/[,;]+/u', $words))));
-    $had = isset($c['campaign']['NegativeKeywords']['Items'])
-         ? $c['campaign']['NegativeKeywords']['Items'] : array();
-    $r = a_direct_api($cfg, 'campaigns', 'update', array('Campaigns' => array(array(
-      'Id' => $c['campaign']['Id'],
-      'NegativeKeywords' => array('Items' => $list),
+  /* ── группы ─────────────────────────────────────────────────────────── */
+
+  if ($op === 'group_negative_add' || $op === 'group_negative_set') {
+    $words = a_direct_arg($a, array('слова', 'words'));
+    if ($name === '' || $grp === '') return array('ok' => false, 'error' => 'нужны кампания и группа');
+    $g = a_direct_group($cfg, $name, $grp);
+    if (empty($g['ok'])) return $g;
+    $had = isset($g['group']['NegativeKeywords']['Items'])
+         ? $g['group']['NegativeKeywords']['Items'] : array();
+    $res = a_direct_words($had, $words, $op === 'group_negative_add' ? 'negative_add' : 'negative_set');
+    if (!empty($res['error'])) return array('ok' => false, 'error' => $res['error']);
+    $r = a_direct_api($cfg, 'adgroups', 'update', array('AdGroups' => array(array(
+      'Id' => $g['group']['Id'],
+      'NegativeKeywords' => array('Items' => $res['full']),
     ))));
     if (empty($r['ok'])) return $r;
     return array('ok' => true,
-      'done' => 'список минус-слов кампании «' . $c['campaign']['Name'] . '» — '
-                . count($list) . ' шт.',
+      'done' => 'минус-слова в группу «' . $g['group']['Name'] . '» кампании «'
+                . $g['campaign']['Name'] . '»: ' . implode(', ', $res['added']),
       'was' => count($had) . ' шт.',
-      'undo' => array('op' => 'negative_set',
-                      'args' => array('кампания' => $c['campaign']['Name'],
+      'undo' => array('op' => 'group_negative_set',
+                      'args' => array('кампания' => $g['campaign']['Name'],
+                                      'группа' => $g['group']['Name'],
                                       'слова' => implode('; ', $had))));
+  }
+
+  if ($op === 'group_regions_set') {
+    $regions = a_direct_arg($a, array('регионы', 'regions'));
+    if ($name === '' || $grp === '') return array('ok' => false, 'error' => 'нужны кампания и группа');
+    $ids = array();
+    foreach (preg_split('/[^0-9-]+/', $regions) as $x) {
+      if ($x !== '' && $x !== '-') $ids[] = (int)$x;
+    }
+    if (!$ids) return array('ok' => false, 'error' => 'регионы задаются номерами Директа, через запятую');
+    $g = a_direct_group($cfg, $name, $grp);
+    if (empty($g['ok'])) return $g;
+    $had = isset($g['group']['RegionIds']) ? $g['group']['RegionIds'] : array();
+    $r = a_direct_api($cfg, 'adgroups', 'update', array('AdGroups' => array(array(
+      'Id' => $g['group']['Id'], 'RegionIds' => $ids,
+    ))));
+    if (empty($r['ok'])) return $r;
+    return array('ok' => true,
+      'done' => 'регионы группы «' . $g['group']['Name'] . '» — ' . implode(', ', $ids),
+      'was' => implode(', ', $had),
+      'undo' => $had ? array('op' => 'group_regions_set',
+                             'args' => array('кампания' => $g['campaign']['Name'],
+                                             'группа' => $g['group']['Name'],
+                                             'регионы' => implode(',', $had))) : null);
+  }
+
+  /* ── фразы ──────────────────────────────────────────────────────────── */
+
+  if ($op === 'bid_set' || $op === 'bid_context_set') {
+    $value = a_direct_num($a, array('ставка', 'bid', 'значение', 'value'));
+    if ($value === null) return array('ok' => false, 'error' => 'не указана ставка');
+    if ($value < 1) return array('ok' => false, 'error' => 'ставка ниже рубля — отклонено');
+    if ($value > $lim['bid_max']) {
+      return array('ok' => false, 'error' => 'ставка выше ' . round($lim['bid_max'])
+                   . ' ₽ — такие ставки ставим руками');
+    }
+    if ($phr === '' && $kid <= 0) return array('ok' => false, 'error' => 'не указана фраза');
+    $k = a_direct_keyword($cfg, $name, $phr, $grp, $kid);
+    if (empty($k['ok'])) return $k;
+    $kw = $k['keyword'];
+    $search = $op === 'bid_set';
+    $wasRaw = $search
+            ? (isset($kw['Bid']) ? $kw['Bid'] / 1000000 : null)
+            : (isset($kw['ContextBid']) ? $kw['ContextBid'] / 1000000 : null);
+    if ($wasRaw !== null && $wasRaw > 0 && $value > $wasRaw * 3) {
+      return array('ok' => false, 'error' => 'больше чем втрое от нынешних ' . round($wasRaw, 2)
+                   . ' ₽ — такой скачок делаем руками');
+    }
+    $r = a_direct_bid_set($cfg, $kw['Id'], $search ? $value : null, $search ? null : $value);
+    if (empty($r['ok'])) return $r;
+    return array('ok' => true,
+      'done' => ($search ? 'ставка на поиске' : 'ставка в сетях') . ' по фразе «' . $kw['Keyword']
+                . '» — ' . round($value, 2) . ' ₽',
+      'was' => $wasRaw === null ? '' : round($wasRaw, 2) . ' ₽',
+      'undo' => $wasRaw === null ? null : array('op' => $op,
+                                                'args' => array('фраза_id' => (string)$kw['Id'],
+                                                                'ставка' => (string)round($wasRaw, 2))));
+  }
+
+  if ($op === 'keyword_pause' || $op === 'keyword_resume') {
+    if ($phr === '' && $kid <= 0) return array('ok' => false, 'error' => 'не указана фраза');
+    $k = a_direct_keyword($cfg, $name, $phr, $grp, $kid);
+    if (empty($k['ok'])) return $k;
+    $method = $op === 'keyword_pause' ? 'suspend' : 'resume';
+    $r = a_direct_api($cfg, 'keywords', $method,
+                      array('SelectionCriteria' => array('Ids' => array($k['keyword']['Id']))));
+    if (empty($r['ok'])) return $r;
+    return array('ok' => true,
+      'done' => ($op === 'keyword_pause' ? 'остановлена' : 'запущена')
+                . ' фраза «' . $k['keyword']['Keyword'] . '»',
+      'was' => isset($k['keyword']['State']) ? $k['keyword']['State'] : '',
+      'undo' => array('op' => $op === 'keyword_pause' ? 'keyword_resume' : 'keyword_pause',
+                      'args' => array('фраза_id' => (string)$k['keyword']['Id'])));
+  }
+
+  if ($op === 'keyword_add') {
+    $gid = (int)a_direct_num($a, array('группа_id', 'group_id'));
+    if ($phr === '') return array('ok' => false, 'error' => 'не указана фраза');
+    $gname = '';
+    if ($gid <= 0) {
+      if ($name === '' || $grp === '') return array('ok' => false, 'error' => 'нужны кампания и группа');
+      $g = a_direct_group($cfg, $name, $grp);
+      if (empty($g['ok'])) return $g;
+      $gid = $g['group']['Id'];
+      $gname = $g['group']['Name'];
+    }
+    $add = array('AdGroupId' => $gid, 'Keyword' => $phr);
+    $bid = a_direct_num($a, array('ставка', 'bid'));
+    if ($bid !== null) {
+      if ($bid < 1 || $bid > $lim['bid_max']) return array('ok' => false, 'error' => 'ставка вне границ');
+      $add['Bid'] = (int)round($bid * 1000000);
+    }
+    $r = a_direct_api($cfg, 'keywords', 'add', array('Keywords' => array($add)));
+    if (empty($r['ok'])) return $r;
+    $newId = isset($r['result']['AddResults'][0]['Id']) ? $r['result']['AddResults'][0]['Id'] : 0;
+    return array('ok' => true,
+      'done' => 'добавлена фраза «' . $phr . '»' . ($gname !== '' ? ' в группу «' . $gname . '»' : ''),
+      'was' => 'фразы не было',
+      'undo' => $newId ? array('op' => 'keyword_delete',
+                               'args' => array('фраза_id' => (string)$newId)) : null);
+  }
+
+  if ($op === 'keyword_delete') {
+    if ($phr === '' && $kid <= 0) return array('ok' => false, 'error' => 'не указана фраза');
+    $k = a_direct_keyword($cfg, $name, $phr, $grp, $kid);
+    if (empty($k['ok'])) return $k;
+    $kw = $k['keyword'];
+    $r = a_direct_api($cfg, 'keywords', 'delete',
+                      array('SelectionCriteria' => array('Ids' => array($kw['Id']))));
+    if (empty($r['ok'])) return $r;
+    $back = array('группа_id' => (string)$kw['AdGroupId'], 'фраза' => $kw['Keyword']);
+    if (isset($kw['Bid'])) $back['ставка'] = (string)round($kw['Bid'] / 1000000, 2);
+    return array('ok' => true,
+      'done' => 'удалена фраза «' . $kw['Keyword'] . '»',
+      'was' => 'ставка ' . (isset($kw['Bid']) ? round($kw['Bid'] / 1000000, 2) . ' ₽' : '—'),
+      'undo' => array('op' => 'keyword_add', 'args' => $back));
+  }
+
+  /* ── объявления ─────────────────────────────────────────────────────── */
+
+  if ($op === 'ad_text_set') {
+    $r0 = a_direct_ad($cfg, $a);
+    if (empty($r0['ok'])) return $r0;
+    $ad = $r0['ad'];
+    if (empty($ad['TextAd'])) {
+      return array('ok' => false, 'error' => 'это не текстово-графическое объявление — правим руками');
+    }
+    $old = $ad['TextAd'];
+    $set = array();
+    $map = array(
+      'Title'  => array('заголовок', 'title', 'заголовок1'),
+      'Title2' => array('заголовок2', 'title2'),
+      'Text'   => array('текст', 'text'),
+      'Href'   => array('ссылка', 'href'),
+    );
+    // Пределы Директа на длину: заголовок 56, второй 30, текст 81.
+    $max = array('Title' => 56, 'Title2' => 30, 'Text' => 81);
+    foreach ($map as $field => $keys) {
+      $v = a_direct_arg($a, $keys);
+      if ($v === '') continue;
+      if (isset($max[$field]) && mb_strlen($v) > $max[$field]) {
+        return array('ok' => false, 'error' => $field . ': ' . mb_strlen($v) . ' знаков, предел '
+                     . $max[$field]);
+      }
+      $set[$field] = $v;
+    }
+    if (!$set) return array('ok' => false, 'error' => 'не указано, что менять в объявлении');
+    $r = a_direct_api($cfg, 'ads', 'update', array('Ads' => array(array(
+      'Id' => $ad['Id'], 'TextAd' => $set,
+    ))));
+    if (empty($r['ok'])) return $r;
+    $backArgs = array('объявление' => (string)$ad['Id']);
+    $rus = array('Title' => 'заголовок', 'Title2' => 'заголовок2', 'Text' => 'текст', 'Href' => 'ссылка');
+    $parts = array();
+    foreach ($set as $field => $v) {
+      $parts[] = $rus[$field] . ': ' . $v;
+      if (isset($old[$field])) $backArgs[$rus[$field]] = $old[$field];
+    }
+    $wasParts = array();
+    foreach ($set as $field => $v) {
+      $wasParts[] = $rus[$field] . ': ' . (isset($old[$field]) ? $old[$field] : '—');
+    }
+    return array('ok' => true,
+      'done' => 'объявление № ' . $ad['Id'] . ' — ' . implode('; ', $parts)
+                . '. Правка уходит на модерацию Яндекса: пока её не пройдут, показы идут по старому тексту.',
+      'was' => implode('; ', $wasParts),
+      'undo' => count($backArgs) > 1 ? array('op' => 'ad_text_set', 'args' => $backArgs) : null);
+  }
+
+  if ($op === 'ad_pause' || $op === 'ad_resume') {
+    $r0 = a_direct_ad($cfg, $a);
+    if (empty($r0['ok'])) return $r0;
+    $ad = $r0['ad'];
+    $method = $op === 'ad_pause' ? 'suspend' : 'resume';
+    $r = a_direct_api($cfg, 'ads', $method,
+                      array('SelectionCriteria' => array('Ids' => array($ad['Id']))));
+    if (empty($r['ok'])) return $r;
+    return array('ok' => true,
+      'done' => ($op === 'ad_pause' ? 'остановлено' : 'запущено') . ' объявление № ' . $ad['Id'],
+      'was' => isset($ad['State']) ? $ad['State'] : '',
+      'undo' => array('op' => $op === 'ad_pause' ? 'ad_resume' : 'ad_pause',
+                      'args' => array('объявление' => (string)$ad['Id'])));
   }
 
   return array('ok' => false, 'error' => 'операция «' . $op . '» не входит в список разрешённых');
+}
+
+/**
+ * Сборка списка минус-слов. Директ принимает только полный набор: отправить
+ * одни новые — значит стереть все прежние. Поэтому дополнение и замена
+ * считаются здесь, в одном месте, а не в каждой операции по-своему.
+ */
+function a_direct_words($had, $words, $mode) {
+  $list = array_values(array_filter(array_map('trim', preg_split('/[,;\n]+/u', (string)$words))));
+  if ($mode === 'negative_set') {
+    return array('full' => $list, 'added' => $list, 'error' => '');
+  }
+  if (!$list) return array('error' => 'список слов пуст');
+  if (count($list) > 30) return array('error' => 'больше тридцати слов за раз — разбейте');
+  $full = $had;
+  $added = array();
+  foreach ($list as $w) {
+    $dup = false;
+    foreach ($full as $h) if (mb_strtolower($h) === mb_strtolower($w)) { $dup = true; break; }
+    if (!$dup) { $full[] = $w; $added[] = $w; }
+  }
+  if (!$added) return array('error' => 'эти слова уже в минусах');
+  if (count($full) > 1000) return array('error' => 'минус-слов и так под предел');
+  return array('full' => $full, 'added' => $added, 'error' => '');
+}
+
+/**
+ * Кусок промпта про исполнимые команды. Держим его в одном месте: синтаксис
+ * разбирает a_direct_parse, и если здесь написать иначе, агент начнёт
+ * выдавать строки, которые отклоняются на подходе.
+ */
+function a_direct_ops_help() {
+  return "В конце каждого блока добавь строку КОМАНДА. Если шаг выполняется одной из операций "
+    . "ниже — запиши её ровно в этом виде, одной строкой. Если нет — напиши «КОМАНДА: руками».\n"
+    . "Кампания:\n"
+    . "budget_set кампания=\"точное название\" значение=1500 — дневной бюджет, в рублях;\n"
+    . "campaign_pause кампания=\"...\" — остановить; campaign_resume кампания=\"...\" — запустить;\n"
+    . "negative_add кампания=\"...\" слова=\"слово; другое\" — минус-слова к уже имеющимся.\n"
+    . "Группа:\n"
+    . "group_negative_add кампания=\"...\" группа=\"...\" слова=\"...\" — минус-слова группы;\n"
+    . "group_regions_set кампания=\"...\" группа=\"...\" регионы=\"213,1\" — регионы показа номерами.\n"
+    . "Фраза:\n"
+    . "bid_set кампания=\"...\" фраза=\"точный текст фразы\" ставка=35 — ставка на поиске;\n"
+    . "bid_context_set кампания=\"...\" фраза=\"...\" ставка=12 — ставка в сетях;\n"
+    . "keyword_pause кампания=\"...\" фраза=\"...\" — остановить фразу; keyword_resume — вернуть;\n"
+    . "keyword_add кампания=\"...\" группа=\"...\" фраза=\"новая фраза\" ставка=20 — добавить;\n"
+    . "keyword_delete кампания=\"...\" фраза=\"...\" — удалить фразу.\n"
+    . "Объявление:\n"
+    . "ad_text_set объявление=12345 заголовок=\"...\" заголовок2=\"...\" текст=\"...\" — правка текста "
+    . "(заголовок до 56 знаков, второй до 30, текст до 81; номер объявления бери из данных, "
+    . "а если его там нет — вместо номера укажи кампания=\"...\" группа=\"...\", это сработает, "
+    . "только когда в группе одно объявление);\n"
+    . "ad_pause объявление=12345 — остановить объявление; ad_resume — вернуть.\n"
+    . "Других операций нет: любая иная строка в КОМАНДА будет отклонена. Названия кампаний, групп "
+    . "и фраз бери дословно из данных, не сокращай и не переводи. Границы: бюджет не ниже 300 ₽ и не "
+    . "больше чем вдвое за раз, ставка не выше 3000 ₽ и не больше чем втрое за раз, не более "
+    . "тридцати минус-слов за одну команду. Не предлагай того, что в эти границы не влезает.";
 }
 
 function a_direct_report($cfg, $from, $to, $type, $fields) {
@@ -2271,11 +2668,12 @@ if ($action === 'agent_rule') {
   exit;
 }
 
-// План действий. Пока агент только предлагает: ничего в Директе не меняется.
+// План действий. Агент предлагает, владелец соглашается, и только после этого
+// правка уходит в Директ: сам по себе агент ничего не меняет.
 // Журнал: список решений с датами. Отдаём как есть, разбирает его страница.
 if ($action === 'agent_log') {
   $log = a_read('agent-log', array());
-  $sum = array('ждёт правки' => 0, 'сделано' => 0, 'отклонено' => 0);
+  $sum = array('ждёт правки' => 0, 'сделано' => 0, 'отклонено' => 0, 'откатано' => 0);
   foreach ($log as $x) {
     $st = isset($x['status']) ? $x['status'] : '';
     if (isset($sum[$st])) $sum[$st]++;
@@ -2298,14 +2696,121 @@ if ($action === 'agent_done') {
 }
 
 /**
+ * Исполнение согласованной правки. Сюда попадает только то, на что владелец
+ * нажал «Согласен», и только команда из белого списка a_direct_apply.
+ *
+ * Два предохранителя помимо белого списка: запись должна быть согласована
+ * (иначе исполнять нечего) и за сутки проходит ограниченное число правок.
+ * Второе — не про недоверие агенту, а про цикл: ошибка в разборе ответа
+ * модели не должна за ночь перебрать весь кабинет.
+ */
+if ($action === 'agent_apply') {
+  if (empty($cfg['direct_token'])) {
+    echo json_encode(array('ok' => false, 'error' => 'нет direct_token: писать в Директ нечем'),
+                     JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $id = isset($data['id']) ? (string)$data['id'] : '';
+  if ($id === '') { echo json_encode(array('ok' => false, 'error' => 'нет записи')); exit; }
+
+  $log = a_read('agent-log', array());
+  $entry = null;
+  foreach ($log as $x) if (isset($x['id']) && $x['id'] === $id) { $entry = $x; break; }
+  if (!$entry) { echo json_encode(array('ok' => false, 'error' => 'запись не найдена')); exit; }
+  if (empty($entry['accept'])) {
+    echo json_encode(array('ok' => false, 'error' => 'эта правка не согласована'),
+                     JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  if (isset($entry['status']) && $entry['status'] === 'сделано') {
+    echo json_encode(array('ok' => false, 'error' => 'правка уже внесена'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $line = isset($entry['cmd']) ? trim((string)$entry['cmd']) : '';
+  if ($line === '') {
+    echo json_encode(array('ok' => false,
+      'error' => 'к этому шагу агент не дал исполнимой команды — правку вносим руками'),
+      JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
+  $lim = a_direct_limits($cfg);
+  $today = date('Y-m-d');
+  $n = 0;
+  foreach ($log as $x) {
+    if (!empty($x['applied_at']) && substr($x['applied_at'], 0, 10) === $today) $n++;
+  }
+  if ($n >= $lim['ops_day']) {
+    echo json_encode(array('ok' => false, 'error' => 'за сутки уже внесено ' . $n
+      . ' правок — это предел. Остальное завтра или руками.'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
+  $cmd = a_direct_parse($line);
+  if (!$cmd) {
+    echo json_encode(array('ok' => false, 'error' => 'команду не удалось разобрать: ' . $line),
+                     JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $res = a_direct_apply($cfg, $cmd);
+  if (empty($res['ok'])) {
+    a_agent_log_set($id, array('error' => $res['error'], 'tried_at' => date('c')));
+    echo json_encode(array('ok' => false, 'error' => $res['error']), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  a_log('Директ/правка: ' . $res['done'] . ($res['was'] !== '' ? ' (было: ' . $res['was'] . ')' : ''));
+  $log = a_agent_log_set($id, array(
+    'status' => 'сделано', 'done_at' => date('c'), 'applied_at' => date('c'),
+    'note' => $res['done'], 'was' => $res['was'], 'by' => 'агент',
+    'undo' => isset($res['undo']) ? $res['undo'] : null, 'error' => '',
+  ));
+  echo json_encode(array('ok' => true, 'done' => $res['done'], 'was' => $res['was'],
+                         'log' => array_reverse($log)), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+/**
+ * Возврат как было. Работает по команде, сохранённой при исполнении:
+ * прежнее значение известно, потому что мы читали объект перед правкой.
+ * Если вернуть нечем — так и говорим, а не делаем вид, что откатили.
+ */
+if ($action === 'agent_undo') {
+  $id = isset($data['id']) ? (string)$data['id'] : '';
+  if ($id === '') { echo json_encode(array('ok' => false, 'error' => 'нет записи')); exit; }
+  $log = a_read('agent-log', array());
+  $entry = null;
+  foreach ($log as $x) if (isset($x['id']) && $x['id'] === $id) { $entry = $x; break; }
+  if (!$entry) { echo json_encode(array('ok' => false, 'error' => 'запись не найдена')); exit; }
+  if (empty($entry['undo']) || empty($entry['undo']['op'])) {
+    echo json_encode(array('ok' => false,
+      'error' => 'прежнее значение не сохранено — вернуть автоматически нельзя'),
+      JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $res = a_direct_apply($cfg, $entry['undo']);
+  if (empty($res['ok'])) {
+    echo json_encode(array('ok' => false, 'error' => $res['error']), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  a_log('Директ/откат: ' . $res['done']);
+  $log = a_agent_log_set($id, array(
+    'status' => 'откатано', 'undo_at' => date('c'), 'undo' => null,
+    'note' => 'вернули как было: ' . $res['done'],
+  ));
+  echo json_encode(array('ok' => true, 'done' => $res['done'], 'log' => array_reverse($log)),
+                   JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+/**
  * Задача агенту своими словами. Он разбирает её по тем же цифрам и
  * принципам, что и остальные предложения, и возвращает конкретный план:
  * что именно поменять, где и на сколько.
  *
- * Выполняет правку человек: доступа на запись в Директ у агента нет.
- * Это намеренно — цена ошибки здесь измеряется деньгами, и прежде чем
- * отдавать руль, нужно накопить историю совпадений его предложений
- * с вашими решениями. Журнал для того и ведётся.
+ * К каждому шагу он прикладывает исполнимую команду. Нажмёте «Согласен
+ * и применить» — правка уйдёт в Директ, и в журнале останется, что именно
+ * изменилось и как было до того. Ни одна правка не уходит без согласия:
+ * цена ошибки здесь измеряется деньгами.
  */
 if ($action === 'agent_task') {
   $cfg = sfera_lead_config();
@@ -2339,7 +2844,8 @@ if ($action === 'agent_task') {
     . "ДЕЙСТВИЕ: что именно поменять — объект и новое значение, одной строкой.\n"
     . "ЦИФРА: показатель из данных, на котором держится шаг.\n"
     . "ПРИНЦИП: какому принципу владельца это отвечает.\n"
-    . "РИСК: чем обернётся, если шаг окажется неверным.\n\n"
+    . "РИСК: чем обернётся, если шаг окажется неверным.\n"
+    . a_direct_ops_help() . "\n\n"
     . "Если задача не решается по этим данным — так и напиши вместо выдуманного плана. "
     . "Если задача противоречит принципам владельца — скажи об этом прямо и объясни, в чём.";
 
@@ -2409,8 +2915,9 @@ if ($action === 'agent_plan') {
     . "(какую фразу минусовать, какую ставку снизить и на сколько, какую кампанию остановить).\n"
     . "ЦИФРА: показатель из данных, на котором держится решение.\n"
     . "ПРИНЦИП: какому принципу владельца это отвечает, дословной отсылкой к его ответу.\n"
-    . "РИСК: чем это может обернуться, если решение окажется неверным.\n\n"
-    . "Требования: не предлагай ничего по кампаниям из стоп-листа владельца. "
+    . "РИСК: чем это может обернуться, если решение окажется неверным.\n"
+    . a_direct_ops_help() . "\n\n"
+    . "Требования: по кампаниям из стоп-листа владельца предлагать можно, но в ДЕЙСТВИИ прямо пометь, что кампания в стоп-листе, и объясни, почему к ней всё равно стоит прикоснуться. "
     . "Не оценивай по заявкам те кампании, которые владелец назвал работающими вдолгую. "
     . "Если данных для действия не хватает — так и напиши вместо выдуманного совета. "
     . "Не давай советов, не опирающихся на конкретную цифру.";
@@ -2442,11 +2949,12 @@ if ($action === 'agent_plan') {
 // так профиль растёт из реальных решений, а не из абстрактных формулировок.
 /**
  * Журнал решений по агенту: что он предложил, что вы решили и что из этого
- * реально сделано. Нужен, потому что агент в Директ ничего не пишет сам —
- * правки делает человек, и без журнала через неделю не вспомнить, какие
- * из предложений дошли до дела, а какие остались на бумаге.
+ * реально ушло в Директ. Теперь правку вносит и сам агент — по согласию, —
+ * поэтому журнал стал единственным местом, где видно, что произошло в
+ * кабинете и чьей рукой: «агент» против отметки вручную.
  *
- * Запись: когда, предложение, решение, причина, состояние и когда закрыто.
+ * Запись: когда, предложение, решение, причина, команда, состояние, когда
+ * закрыто, прежнее значение и команда возврата.
  */
 function a_agent_log_add($entry) {
   $log = a_read('agent-log', array());
@@ -2483,13 +2991,18 @@ if ($action === 'agent_decide') {
   $plan['decisions'][] = array('act' => $act, 'accept' => $ok, 'why' => $why, 'at' => date('c'));
   a_write('agent-plan', $plan);
 
-  // Принятое предложение ждёт, пока вы внесёте правку в Директ: агент
-  // туда не пишет. Отклонённое закрывается сразу.
-  a_agent_log_add(array(
+  // Принятое предложение ждёт исполнения: либо нажмёте «Применить» и его
+  // внесёт агент, либо сделаете руками и отметите. Отклонённое закрывается сразу.
+  $cmd = isset($data['cmd']) ? trim((string)$data['cmd']) : '';
+  if (mb_strlen($cmd) > 600) $cmd = '';
+  // «руками» — это не команда, а признание, что операции под такой шаг нет.
+  if (preg_match('/^(руками|вручную|нет|—|-)$/ui', $cmd)) $cmd = '';
+  $logId = a_agent_log_add(array(
     'at' => date('c'), 'act' => $act, 'accept' => $ok, 'why' => $why,
     'status' => $ok ? 'ждёт правки' : 'отклонено',
     'done_at' => $ok ? '' : date('c'),
     'numbers' => isset($data['numbers']) ? mb_substr(trim((string)$data['numbers']), 0, 300) : '',
+    'cmd' => $ok ? $cmd : '',
   ));
 
   $p = a_agent_profile();
@@ -2500,7 +3013,8 @@ if ($action === 'agent_decide') {
     );
     a_agent_save($p);
   }
-  echo json_encode(array('ok' => true, 'rules' => $p['rules']), JSON_UNESCAPED_UNICODE);
+  echo json_encode(array('ok' => true, 'rules' => $p['rules'], 'id' => $logId),
+                   JSON_UNESCAPED_UNICODE);
   exit;
 }
 

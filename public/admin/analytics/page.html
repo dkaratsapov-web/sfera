@@ -173,8 +173,8 @@
     .jr--wait .jr__st span{color:var(--orange)}
     .jr--done .jr__st span{color:#0f9d58}
     .jr__note-txt{font-size:12.5px;color:var(--muted);margin-top:4px;font-style:italic}
-    .jr__act{display:flex;gap:8px;margin-top:9px}
-    .jr__note{flex:1;border:1px solid var(--line);border-radius:9px;padding:8px 11px;
+    .jr__act{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+    .jr__note{flex:1 1 180px;min-width:0;border:1px solid var(--line);border-radius:9px;padding:8px 11px;
       font:400 13px var(--font);color:var(--text);background:#fff}
     .jr__note:focus{outline:none;border-color:var(--orange)}
 
@@ -230,6 +230,15 @@
       font:inherit;font-size:13px;background:var(--mist);color:var(--text)}
     .act__why:focus{outline:none;border-color:var(--orange);background:#fff}
     .act__done{margin:11px 0 0 32px;font-size:13px;font-weight:700;color:var(--muted)}
+    .act__cmd{margin:10px 0 0 32px;padding:7px 11px;border:1px solid var(--line);border-radius:8px;
+      background:var(--mist);font:400 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      color:var(--muted);word-break:break-word;line-height:1.5}
+    .act__cmd b{font-weight:800;color:var(--text);font-family:var(--font)}
+    .jr--undone{border-left-color:var(--amber);background:#fffaf1}
+    .jr--undone .jr__st span{color:var(--amber)}
+    .jr__was{font-size:12.5px;color:var(--muted);margin-top:4px}
+    .jr__err{font-size:12.5px;color:var(--red);margin-top:5px;line-height:1.45}
+    .jr__by{font-weight:800;color:var(--green)}
     .pill--bad{background:#fdecea;color:var(--red)}
     .pill--good{background:#e7f6ee;color:var(--green)}
     .pill--warn{background:#fdf3e2;color:var(--amber)}
@@ -266,6 +275,7 @@
     .hint:hover{border-color:var(--line);color:var(--text)}
     .notice{background:#fdf3e2;border:1px solid #f2ddb4;color:#7a5300;border-radius:var(--radius-sm);
       padding:11px 14px;font-size:13px;margin-bottom:16px}
+    .notice--ok{background:#e7f6ee;border-color:#bfe6cf;color:#0b6b3a}
     .gate{max-width:380px;margin:15vh auto;background:var(--paper);border:1px solid var(--line);
       border-radius:var(--radius);padding:26px;box-shadow:var(--shadow);text-align:center}
     .gate h1{font-size:19px;font-weight:800;margin-bottom:6px}
@@ -285,6 +295,13 @@
       .tw{margin:0 -14px;padding:0 14px}
       .filters__note{margin-left:0;width:100%}
       .search{width:100%}
+      /* Отступ под номером шага на узком экране съедает всю строку:
+         кнопки «Согласен и применить» переставали помещаться. */
+      .act__row,.act__ask,.act__done,.act__cmd{padding-left:0;margin-left:0}
+      .act__ask .btn{flex:1 1 auto}
+      .jr__act .btn{flex:1 1 auto}
+      .askbar{flex-wrap:wrap}
+      .askbar input{min-width:0}
     }
   </style>
 </head>
@@ -868,7 +885,8 @@
      Сначала бриф — без принципов владельца советы будут из учебника. */
   var AG = { loaded: false, brief: {}, rules: [], questions: [], next: null,
              progress: { done: 0, total: 0 }, plan: null, busy: false, err: null, saving: false,
-             log: null, logSum: null, task: null, taskBusy: false };
+             log: null, logSum: null, task: null, taskBusy: false,
+             applying: null, msg: null };
 
   function agentLoad(cb) {
     post({ action: 'agent' }, function (d) {
@@ -881,6 +899,32 @@
         if (cb) cb(); else render();
       }, function () { if (cb) cb(); else render(); });
     }, function () { AG.loaded = true; AG.err = 'не удалось загрузить профиль'; render(); });
+  }
+
+  /* Исполнение согласованной правки. Ответ сервера показываем дословно:
+     и когда прошло, и когда Директ отказал — иначе не понять, что в кабинете. */
+  function agentApply(id) {
+    AG.applying = id; AG.err = null; AG.msg = null; render();
+    post({ action: 'agent_apply', id: id }, function (d) {
+      AG.applying = null; AG.msg = 'Внесено в Директ: ' + d.done
+        + (d.was ? ' (было: ' + d.was + ')' : '');
+      agentLoad();
+    }, function (d) {
+      AG.applying = null;
+      AG.err = 'Правка не прошла: ' + ((d && d.error) || 'Директ не ответил');
+      agentLoad();
+    });
+  }
+
+  function agentUndo(id) {
+    AG.applying = id; AG.err = null; AG.msg = null; render();
+    post({ action: 'agent_undo', id: id }, function (d) {
+      AG.applying = null; AG.msg = 'Вернули как было: ' + d.done; agentLoad();
+    }, function (d) {
+      AG.applying = null;
+      AG.err = 'Откат не прошёл: ' + ((d && d.error) || 'Директ не ответил');
+      agentLoad();
+    });
   }
 
   // Модель отвечает блоками ДЕЙСТВИЕ / ЦИФРА / ПРИНЦИП / РИСК — режем их
@@ -998,10 +1042,13 @@
 
     return '<div class="acts">' + blocks.map(function (b, i) {
       var pick = function (re) { var m = b.match(re); return m ? m[1].trim() : ''; };
-      var act  = pick(/ДЕЙСТВИЕ\s*:\s*([\s\S]*?)(?=\n\s*(?:ЦИФРА|ПРИНЦИП|РИСК)\s*:|$)/i);
-      var num  = pick(/ЦИФРА\s*:\s*([\s\S]*?)(?=\n\s*(?:ДЕЙСТВИЕ|ПРИНЦИП|РИСК)\s*:|$)/i);
-      var prin = pick(/ПРИНЦИП\s*:\s*([\s\S]*?)(?=\n\s*(?:ДЕЙСТВИЕ|ЦИФРА|РИСК)\s*:|$)/i);
-      var risk = pick(/РИСК\s*:\s*([\s\S]*?)(?=\n\s*(?:ДЕЙСТВИЕ|ЦИФРА|ПРИНЦИП)\s*:|$)/i);
+      var act  = pick(/ДЕЙСТВИЕ\s*:\s*([\s\S]*?)(?=\n\s*(?:ЦИФРА|ПРИНЦИП|РИСК|КОМАНДА)\s*:|$)/i);
+      var num  = pick(/ЦИФРА\s*:\s*([\s\S]*?)(?=\n\s*(?:ДЕЙСТВИЕ|ПРИНЦИП|РИСК|КОМАНДА)\s*:|$)/i);
+      var prin = pick(/ПРИНЦИП\s*:\s*([\s\S]*?)(?=\n\s*(?:ДЕЙСТВИЕ|ЦИФРА|РИСК|КОМАНДА)\s*:|$)/i);
+      var risk = pick(/РИСК\s*:\s*([\s\S]*?)(?=\n\s*(?:ДЕЙСТВИЕ|ЦИФРА|ПРИНЦИП|КОМАНДА)\s*:|$)/i);
+      // «руками» — честный ответ модели, что операции под такой шаг нет.
+      var cmd  = pick(/КОМАНДА\s*:\s*([^\n]*)/i).replace(/[.;]+$/, '').trim();
+      if (/^(руками|вручную|нет|—|-)$/i.test(cmd)) cmd = '';
       var d = done[act];
       return '<div class="act' + (d ? (d.accept ? ' act--yes' : ' act--no') : '') + '">'
         + '<div class="act__hd"><span class="act__n">' + (i + 1) + '</span>'
@@ -1009,12 +1056,17 @@
         + (num  ? '<p class="act__row"><i>Цифра</i>' + esc(num) + '</p>' : '')
         + (prin ? '<p class="act__row"><i>Принцип</i>' + esc(prin) + '</p>' : '')
         + (risk ? '<p class="act__row act__row--risk"><i>Риск</i>' + esc(risk) + '</p>' : '')
+        + (cmd && !d ? '<p class="act__cmd"><b>Агент выполнит</b> ' + esc(cmd) + '</p>' : '')
         + (d
             ? '<p class="act__done">' + (d.accept ? 'Принято' : 'Отклонено')
               + (d.why ? ' — ' + esc(d.why) : '') + '</p>'
             : '<div class="act__ask"><input class="act__why" placeholder="Почему? Ответ станет правилом агента" />'
               + '<button class="btn btn--ghost" data-act-no="' + esc(act) + '">Не надо</button>'
-              + '<button class="btn btn--primary" data-act-yes="' + esc(act) + '">Согласен</button></div>')
+              + '<button class="btn btn--ghost" data-act-yes="' + esc(act) + '" data-cmd="' + esc(cmd)
+              + '">Согласен, внесу сам</button>'
+              + (cmd ? '<button class="btn btn--primary" data-act-yes="' + esc(act) + '" data-cmd="'
+                  + esc(cmd) + '" data-go="1">Согласен и применить</button>' : '')
+              + '</div>')
         + '</div>';
     }).join('') + '</div>';
   }
@@ -1124,7 +1176,9 @@
       + '<button class="btn btn--primary" id="agPlan"' + (AG.busy ? ' disabled' : '') + '>'
       + (AG.busy ? '<span class="load"></span> Думает' : (AG.plan ? 'Пересобрать' : 'Собрать предложения')) + '</button>'
       + '</div></div>'
-      + '<p class="card__sub">Агент ничего не меняет в Директе — только предлагает и объясняет. '
+      + '<p class="card__sub">К каждому предложению агент прикладывает команду, которую умеет '
+      + 'выполнить сам. «Согласен и применить» — и правка уходит в Директ; «Согласен, внесу сам» — '
+      + 'запись просто ляжет в журнал. Без вашего нажатия в кабинете не меняется ничего. '
       + 'Ваш ответ на каждое предложение записывается в правила.</p>';
     if (AG.err) out += '<div class="notice">' + esc(AG.err) + '</div>';
     if (AG.busy && !AG.plan) out += '<p class="empty"><span class="load"></span> Смотрим цифры и ваши принципы…</p>';
@@ -1147,9 +1201,9 @@
               { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + '</span>' : '')
       + '</div></div>'
       + '<p class="card__sub">Напишите своими словами, что нужно сделать. Агент разберёт задачу '
-      + 'по вашим цифрам и принципам и вернёт конкретные шаги. Правку в Директ вносите вы: '
-      + 'доступа на запись у агента нет, и пока история его предложений не наберётся, '
-      + 'отдавать ему руль рано.</p>'
+      + 'по вашим цифрам и принципам и вернёт конкретные шаги — к каждому приложит команду, '
+      + 'которую умеет выполнить. Правка уходит в Директ только после вашего «Согласен '
+      + 'и применить», и каждую можно вернуть как было.</p>'
       + '<div class="ag-task">'
       + '<textarea class="ag-task__in" id="agTaskIn" rows="2" placeholder="Например: расход вырос, '
       + 'а заявок нет — посмотри, что резать в первую очередь"></textarea>'
@@ -1173,17 +1227,20 @@
       + (sum['ждёт правки'] ? '<span class="pill">ждут правки: ' + sum['ждёт правки'] + '</span>' : '')
       + (sum['сделано'] ? '<span class="pill pill--good">сделано: ' + sum['сделано'] + '</span>' : '')
       + (sum['отклонено'] ? '<span class="pill">отклонено: ' + sum['отклонено'] + '</span>' : '')
+      + (sum['откатано'] ? '<span class="pill pill--warn">откатано: ' + sum['откатано'] + '</span>' : '')
       + '</div></div>'
-      + '<p class="card__sub">Что агент предложил, что вы решили и что из этого внесено в Директ. '
-      + 'Агент сам ничего не правит, поэтому принятое ждёт вашей руки — отметьте, когда сделаете. '
-      + 'По этим записям потом и разбираем, что сработало.</p>';
+      + '<p class="card__sub">Что агент предложил, что вы решили и что из этого ушло в Директ. '
+      + 'Нажатая «Применить» — это правка в кабинете: здесь видно, что именно изменилось, как было '
+      + 'до того и можно ли вернуть. Ничего не уходит в Директ без вашего согласия.</p>';
+    if (AG.msg) out += '<div class="notice notice--ok">' + esc(AG.msg) + '</div>';
 
     if (!log.length) {
       return out + '<p class="empty">Пока пусто. Как только ответите на первое предложение, '
         + 'оно появится здесь.</p></div>';
     }
 
-    var ST = { 'ждёт правки': 'jr--wait', 'сделано': 'jr--done', 'отклонено': 'jr--no' };
+    var ST = { 'ждёт правки': 'jr--wait', 'сделано': 'jr--done', 'отклонено': 'jr--no',
+               'откатано': 'jr--undone' };
     var day = '';
     log.forEach(function (x) {
       var d = new Date(x.at);
@@ -1197,12 +1254,26 @@
         + (x.why ? ' — ' + esc(x.why) : '')
         + (x.done_at && x.status === 'сделано'
             ? ' · внесено ' + esc(new Date(x.done_at).toLocaleDateString('ru-RU',
-                { day: '2-digit', month: '2-digit' })) : '')
+                { day: '2-digit', month: '2-digit' }))
+              + (x.by === 'агент' ? ' <span class="jr__by">агентом</span>' : ' вами') : '')
         + '</p>'
         + (x.note ? '<p class="jr__note-txt">' + esc(x.note) + '</p>' : '')
+        + (x.was ? '<p class="jr__was">было: ' + esc(x.was) + '</p>' : '')
+        + (x.cmd ? '<p class="act__cmd" style="margin-left:0">' + esc(x.cmd) + '</p>' : '')
+        + (x.error ? '<p class="jr__err">Директ отказал: ' + esc(x.error) + '</p>' : '')
         + (x.status === 'ждёт правки'
             ? '<div class="jr__act"><input class="jr__note" placeholder="Что именно изменили — необязательно" />'
-              + '<button class="btn btn--primary" data-done="' + esc(x.id) + '">Внёс в Директ</button></div>'
+              + (x.cmd ? '<button class="btn btn--primary" data-apply="' + esc(x.id) + '"'
+                  + (AG.applying === x.id ? ' disabled' : '') + '>'
+                  + (AG.applying === x.id ? '<span class="load"></span> Вносит' : 'Применить')
+                  + '</button>' : '')
+              + '<button class="btn btn--ghost" data-done="' + esc(x.id) + '">Внёс сам</button></div>'
+            : '')
+        + (x.status === 'сделано' && x.undo && x.undo.op
+            ? '<div class="jr__act"><button class="btn btn--ghost" data-undo="' + esc(x.id) + '"'
+              + (AG.applying === x.id ? ' disabled' : '') + '>'
+              + (AG.applying === x.id ? '<span class="load"></span> Возвращает' : 'Вернуть как было')
+              + '</button></div>'
             : '')
         + '</div>';
     });
@@ -1412,13 +1483,20 @@
     if (yes || no) {
       var box = el.closest('.act'), why = box ? box.querySelector('.act__why') : null;
       var numEl = box ? box.querySelector('.act__row') : null;
+      var cmd = el.getAttribute('data-cmd') || '';
+      var go = el.getAttribute('data-go') === '1';
       post({ action: 'agent_decide', act: yes || no, accept: !!yes,
-             why: why ? why.value.trim() : '',
+             why: why ? why.value.trim() : '', cmd: cmd,
              numbers: numEl ? numEl.textContent.replace(/^Цифра/, '').trim() : '' },
-           function (d) { AG.rules = d.rules || AG.rules; agentLoad(); },
+           function (d) {
+             AG.rules = d.rules || AG.rules;
+             if (go && d.id) agentApply(d.id); else agentLoad();
+           },
            function () { AG.err = 'не удалось записать решение'; render(); });
       return;
     }
+    if (el.getAttribute('data-apply')) { agentApply(el.getAttribute('data-apply')); return; }
+    if (el.getAttribute('data-undo')) { agentUndo(el.getAttribute('data-undo')); return; }
     if (el.getAttribute('data-done')) {
       var row = el.closest('.jr');
       var note = row ? row.querySelector('.jr__note') : null;
