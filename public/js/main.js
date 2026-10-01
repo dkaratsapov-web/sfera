@@ -337,8 +337,16 @@ var points = [
     }
   } catch (e) {}
 
+  // Номер счётчика нужен и здесь, и ниже в целях по переходам.
+  var YM_COUNTER = 110089691;
+
   function collectForm(form) {
     var d = { form: form.getAttribute('data-form'), page: location.pathname };
+    // Номер посетителя в Метрике: по нему заявку можно связать с визитом
+    // и его настоящим источником — не на наших метках, а на данных Метрики.
+    try {
+      if (window.ym) ym(YM_COUNTER, 'getClientID', function (id) { d.ym_client_id = id; });
+    } catch (e) {}
     form.querySelectorAll('input, select, textarea').forEach(function (el) {
       if (!el.name) return;
       if (el.type === 'checkbox') { d[el.name] = el.checked ? 'да' : 'нет'; return; }
@@ -372,6 +380,20 @@ var points = [
   }
 
   // Переход на страницу «спасибо» (для цели в Метрике), back — вернуться откуда пришли
+  /**
+   * Цель в Метрику при заявке. Отправляется до перехода на «спасибо»,
+   * иначе страница успеет смениться. Две цели: общая и по виду формы —
+   * общая нужна Директу для оптимизации, вторая для разбора.
+   */
+  function reachLead(form) {
+    try {
+      if (!window.ym) return;
+      ym(YM_COUNTER, 'reachGoal', 'lead');
+      var kind = (form && form.getAttribute('data-form')) || '';
+      if (kind) ym(YM_COUNTER, 'reachGoal', 'lead_' + kind.replace(/[^a-z0-9_]/gi, '_'));
+    } catch (e) {}
+  }
+
   function goThankYou() {
     if (location.pathname.indexOf('/spasibo') === 0) return;
     var back = location.pathname + location.search + location.hash;
@@ -408,7 +430,7 @@ var points = [
       var btn = form.querySelector('button[type="submit"]');
       if (btn) btn.disabled = true;
       sendLead(collectForm(form),
-        function () { form.reset(); goThankYou(); },
+        function () { reachLead(form); form.reset(); goThankYou(); },
         function () { toast('Не удалось отправить. Позвоните нам: +7 (910) 531-95-08'); if (btn) btn.disabled = false; }
       );
     });
@@ -707,7 +729,7 @@ var points = [
         navEl.style.display = 'none';
         sendLead(
           { form: 'quiz', page: location.pathname, name: answers.name, phone: answers.phone, time: answers.time, answers: answers },
-          goThankYou,
+          function () { reachLead(null); goThankYou(); },
           function () { toast('Не удалось отправить. Позвоните нам: +7 (910) 531-95-08'); }
         );
       }
@@ -733,7 +755,7 @@ var points = [
      мессенджера страница реально ушла в фон (приложение/вкладка открылись)
      в течение 1.5 сек — это практический максимум «фактического перехода». */
   (function () {
-    var YM_ID = 110089691;
+    var YM_ID = YM_COUNTER;
     function goalFor(href) {
       if (!href) return null;
       if (/wa\.me|whatsapp/i.test(href)) return 'whatsapp_open';

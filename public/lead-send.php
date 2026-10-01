@@ -180,6 +180,9 @@ function sfera_lead_send($cfg, $data) {
   }
   // Первый источник приходит только когда он отличается от последнего:
   // видно, какой канал человека привёл, даже если заявку закрыл другой.
+  if (!empty($data['ym_client_id'])) {
+    $meta[] = array('🆔', 'Номер в Метрике', $clean($data['ym_client_id']));
+  }
   if (!empty($data['first_source'])) {
     $meta[] = array('🌱', 'Впервые пришёл с', $clean($data['first_source']));
   }

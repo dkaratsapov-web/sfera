@@ -926,6 +926,30 @@
         ], { q: state.q && state.q.mP, sort: 'cost', limit: 15,
              empty: 'Срез появится после следующего сбора.' }) + '</div>';
 
+    // Конверсии по целям Метрики: её атрибуция против наших меток.
+    var g = D.goals || {};
+    if (g.by_campaign && g.by_campaign.length) {
+      var names = [];
+      (g.goals || []).forEach(function (x) { if (names.indexOf(x.name) < 0) names.push(x.name); });
+      out += '<div class="card"><div class="card__hd"><h2>Заявки по целям Метрики</h2>'
+        + '<div class="card__tools"><span class="pill pill--good">всего ' + g.total + '</span></div></div>'
+        + '<p class="card__sub">Это цифры самой Метрики: она помнит визиты человека и засчитывает '
+        + 'заявку последнему значимому источнику. Наш журнал заявок считает по меткам в адресе, '
+        + 'поэтому числа расходятся — и обе цифры нужны: журнал говорит, что заявка была, '
+        + 'Метрика — чему её засчитать.</p>'
+        + '<table class="tbl"><thead><tr><th>Кампания</th>'
+        + names.map(function (n) { return '<th class="num">' + esc(n) + '</th>'; }).join('')
+        + '<th class="num">Всего</th></tr></thead><tbody>'
+        + g.by_campaign.map(function (c) {
+            return '<tr><td>' + esc(c.campaign) + '</td>'
+              + names.map(function (n) {
+                  return '<td class="num">' + (c.goals[n] || '—') + '</td>';
+                }).join('')
+              + '<td class="num"><b>' + c.total + '</b></td></tr>';
+          }).join('')
+        + '</tbody></table></div>';
+    }
+
     var pl = D.platforms || [];
     if (pl.length) {
       out += '<div class="card"><div class="card__hd"><h2>Поиск против сетей</h2></div>'
@@ -940,6 +964,30 @@
           ], { sort: 'visits', limit: 8, empty: 'Нет данных.' }) + '</div>';
     }
     return out;
+  }
+
+  // Разметка ответа модели: заголовки, списки и жирный текст. Модель
+  // отвечает размеченным текстом, и без разбора он читается сплошняком.
+  function aiHtml(t) {
+    var lines = String(t).split(/\n/), out = [], list = false;
+    lines.forEach(function (ln) {
+      ln = ln.trim();
+      var bold = function (x) { return esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); };
+      if (!ln) { if (list) { out.push('</ul>'); list = false; } return; }
+      if (/^#{1,4}\s+/.test(ln)) { if (list) { out.push('</ul>'); list = false; } out.push('<h3>' + bold(ln.replace(/^#{1,4}\s+/, '')) + '</h3>'); return; }
+      if (/^\d+[).]\s+\*{0,2}[А-ЯA-Z]/.test(ln) && ln.length < 80 && !/[.!?]$/.test(ln)) {
+        if (list) { out.push('</ul>'); list = false; }
+        out.push('<h3>' + bold(ln) + '</h3>'); return;
+      }
+      if (/^[-—•*]\s+/.test(ln)) {
+        if (!list) { out.push('<ul>'); list = true; }
+        out.push('<li>' + bold(ln.replace(/^[-—•*]\s+/, '')) + '</li>'); return;
+      }
+      if (list) { out.push('</ul>'); list = false; }
+      out.push('<p>' + bold(ln) + '</p>');
+    });
+    if (list) out.push('</ul>');
+    return out.join('');
   }
 
   function agentCards(text) {

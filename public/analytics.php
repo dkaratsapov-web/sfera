@@ -1196,6 +1196,15 @@ function a_collect($cfg, $days) {
     $snap['errors'][] = 'Метрика по Директу: ' . (isset($mdir['error']) ? $mdir['error'] : 'нет данных');
   }
 
+  // Конверсии по целям Метрики: атрибуция её собственная, и для Директа
+  // это единственный честный способ понять, какая кампания приносит заявки.
+  $goals = a_metrika_goals($cfg, $from, $to);
+  if (!empty($goals['ok'])) {
+    $snap['goals'] = $goals;
+  } else {
+    $snap['errors'][] = 'Цели Метрики: ' . (isset($goals['error']) ? $goals['error'] : 'нет данных');
+  }
+
   // Площадки РСЯ: сворачиваем по адресу площадки, чтобы было видно,
   // на каких сайтах откручивается бюджет и с каким результатом.
   if (!empty($places['ok'])) {
@@ -1305,6 +1314,72 @@ function a_metrika_ask($base, $cfg, $q, $label, &$err) {
   }
   $j = json_decode($body, true);
   return is_array($j) && isset($j['data']) ? $j : null;
+}
+
+/**
+ * Конверсии по целям из самой Метрики — та самая автоматическая атрибуция.
+ *
+ * Наш журнал заявок знает только метки, которые были в адресе: прямой заход
+ * после рекламного клика в нём уже не реклама. Метрика считает иначе — она
+ * помнит визиты человека и приписывает конверсию последнему значимому
+ * источнику. Поэтому цифры отсюда и из журнала расходятся, и обе нужны:
+ * журнал говорит, что заявка была, Метрика — чему её засчитать.
+ */
+function a_metrika_goals($cfg, $from, $to) {
+  if (empty($cfg['metrika_token']) || empty($cfg['metrika_counter'])) {
+    return array('ok' => false, 'error' => 'нет доступа к Метрике');
+  }
+  $base = 'https://api-metrika.yandex.net/stat/v1/data';
+  $counter = $cfg['metrika_counter'];
+  $err = '';
+
+  // какие цели вообще есть на счётчике
+  list($code, $body) = a_http('https://api-metrika.yandex.net/management/v1/counter/'
+    . rawurlencode($counter) . '/goals',
+    array('headers' => array('Authorization: OAuth ' . $cfg['metrika_token'])));
+  $goals = array();
+  if ($code === 200) {
+    $j = json_decode((string)$body, true);
+    foreach ((isset($j['goals']) ? $j['goals'] : array()) as $g) {
+      $goals[] = array('id' => $g['id'], 'name' => $g['name']);
+    }
+  } else {
+    a_log('Метрика/цели HTTP ' . $code . ' ' . mb_substr((string)$body, 0, 160));
+  }
+  if (!$goals) return array('ok' => false, 'error' => 'на счётчике нет целей', 'goals' => array());
+
+  // конверсии по кампаниям Директа — по модели атрибуции самой Метрики
+  $out = array('goals' => $goals, 'by_campaign' => array(), 'total' => 0);
+  foreach ($goals as $g) {
+    $q = array(
+      'ids' => $counter, 'date1' => $from, 'date2' => $to, 'lang' => 'ru', 'limit' => 100,
+      'dimensions' => 'ym:s:lastsignDirectClickOrderName',
+      'metrics' => 'ym:s:goal' . $g['id'] . 'reaches,ym:s:visits',
+      'filters' => "ym:s:lastsignTrafficSource=='ad'",
+      'sort' => '-ym:s:goal' . $g['id'] . 'reaches',
+      'attribution' => 'lastsign',
+    );
+    $j = a_metrika_ask($base, $cfg, $q, 'Метрика/цель ' . $g['id'], $err);
+    if ($j === null) continue;
+    foreach ($j['data'] as $r) {
+      $name = isset($r['dimensions'][0]['name']) ? $r['dimensions'][0]['name'] : '';
+      $n = (int)$r['metrics'][0];
+      if ($name === '' || $n === 0) continue;
+      if (!isset($out['by_campaign'][$name])) {
+        $out['by_campaign'][$name] = array('campaign' => $name, 'goals' => array(), 'total' => 0);
+      }
+      $out['by_campaign'][$name]['goals'][$g['name']] = $n;
+      $out['by_campaign'][$name]['total'] += $n;
+      $out['total'] += $n;
+    }
+  }
+  $out['by_campaign'] = array_values($out['by_campaign']);
+  usort($out['by_campaign'], function ($a, $b) {
+    $x = $b['total']; $y = $a['total'];
+    return $x == $y ? 0 : ($x > $y ? 1 : -1);
+  });
+  $out['ok'] = true;
+  return $out;
 }
 
 /* ── ИИ-аналитик: разбор цифр и ответы на вопросы ────────────────────────── */
@@ -1996,6 +2071,7 @@ if ($action === 'range') {
     'placements' => $latest && !empty($latest['placements']) ? $latest['placements'] : array(),
     'match' => $latest && !empty($latest['match']) ? $latest['match'] : array(),
     'audience' => $latest && !empty($latest['audience']) ? $latest['audience'] : array(),
+    'goals' => $latest && !empty($latest['goals']) ? $latest['goals'] : array(),
     'platforms' => $latest && !empty($latest['metrika_direct']['platforms']) ? $latest['metrika_direct']['platforms'] : array(),
     'rules' => $latest && !empty($latest['rules']) ? $latest['rules'] : array(),
     'errors' => $latest && !empty($latest['errors']) ? $latest['errors'] : array(),
