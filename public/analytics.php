@@ -232,8 +232,7 @@ function a_direct_api($cfg, $service, $method, $params) {
 function a_direct_campaign($cfg, $name) {
   $r = a_direct_api($cfg, 'campaigns', 'get', array(
     'SelectionCriteria' => array('States' => array('ON', 'OFF', 'SUSPENDED')),
-    'FieldNames' => array('Id', 'Name', 'State', 'Status'),
-    'TextCampaignFieldNames' => array('BiddingStrategy'),
+    'FieldNames' => array('Id', 'Name', 'State', 'Status', 'DailyBudget', 'NegativeKeywords'),
   ));
   if (empty($r['ok'])) return $r;
   $name = mb_strtolower(trim($name));
@@ -319,14 +318,54 @@ function a_direct_apply($cfg, $cmd) {
     $list = array_values(array_filter(array_map('trim', preg_split('/[,;]+/u', $words))));
     if (!$list) return array('ok' => false, 'error' => 'список слов пуст');
     if (count($list) > 30) return array('ok' => false, 'error' => 'больше тридцати слов за раз — разбейте');
+    // Директ принимает только полный список минус-слов: отправить одни новые —
+    // значит стереть все прежние. Поэтому читаем, что есть, и дописываем.
+    $had = isset($c['campaign']['NegativeKeywords']['Items'])
+         ? $c['campaign']['NegativeKeywords']['Items'] : array();
+    $full = $had;
+    $added = array();
+    foreach ($list as $w) {
+      $dup = false;
+      foreach ($full as $h) if (mb_strtolower($h) === mb_strtolower($w)) { $dup = true; break; }
+      if (!$dup) { $full[] = $w; $added[] = $w; }
+    }
+    if (!$added) return array('ok' => false, 'error' => 'эти слова уже в минусах');
+    if (count($full) > 1000) return array('ok' => false, 'error' => 'минус-слов в кампании и так под предел');
+    $r = a_direct_api($cfg, 'campaigns', 'update', array('Campaigns' => array(array(
+      'Id' => $c['campaign']['Id'],
+      'NegativeKeywords' => array('Items' => $full),
+    ))));
+    if (empty($r['ok'])) return $r;
+    return array('ok' => true,
+      'done' => 'минус-слова в кампанию «' . $c['campaign']['Name'] . '»: ' . implode(', ', $added),
+      'was' => count($had) . ' шт.',
+      'undo' => array('op' => 'negative_set',
+                      'args' => array('кампания' => $c['campaign']['Name'],
+                                      'слова' => implode('; ', $had))));
+  }
+
+  // Точная установка списка минус-слов. В предложениях агента не участвует:
+  // нужна только для возврата как было после negative_add.
+  if ($op === 'negative_set') {
+    if ($name === '') return array('ok' => false, 'error' => 'не указана кампания');
+    $words = isset($a['слова']) ? $a['слова'] : (isset($a['words']) ? $a['words'] : '');
+    $c = a_direct_campaign($cfg, $name);
+    if (empty($c['ok'])) return $c;
+    $list = array_values(array_filter(array_map('trim', preg_split('/[,;]+/u', $words))));
+    $had = isset($c['campaign']['NegativeKeywords']['Items'])
+         ? $c['campaign']['NegativeKeywords']['Items'] : array();
     $r = a_direct_api($cfg, 'campaigns', 'update', array('Campaigns' => array(array(
       'Id' => $c['campaign']['Id'],
       'NegativeKeywords' => array('Items' => $list),
     ))));
     if (empty($r['ok'])) return $r;
     return array('ok' => true,
-      'done' => 'минус-слова в кампанию «' . $c['campaign']['Name'] . '»: ' . implode(', ', $list),
-      'was' => '', 'undo' => null);
+      'done' => 'список минус-слов кампании «' . $c['campaign']['Name'] . '» — '
+                . count($list) . ' шт.',
+      'was' => count($had) . ' шт.',
+      'undo' => array('op' => 'negative_set',
+                      'args' => array('кампания' => $c['campaign']['Name'],
+                                      'слова' => implode('; ', $had))));
   }
 
   return array('ok' => false, 'error' => 'операция «' . $op . '» не входит в список разрешённых');
