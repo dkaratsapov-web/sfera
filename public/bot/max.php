@@ -129,9 +129,37 @@ function max_send($user_id, $text, $attachments = array()) {
   return max_req('POST', '/messages', array('user_id' => $user_id), $body); // [ПРОВЕРИТЬ] user_id vs chat_id
 }
 
+/**
+ * Канал бота. Если id не задан в конфиге, спрашиваем у API: у бота почти
+ * всегда один канал, и заставлять человека переписывать число руками незачем.
+ * Находку кладём рядом с конфигом, чтобы не ходить за ней каждый раз.
+ */
+function max_channel_id() {
+  global $CHAT_ID;
+  if ($CHAT_ID !== '') return $CHAT_ID;
+  $cache = dirname($_SERVER['DOCUMENT_ROOT']) . '/max-channel.txt';
+  if (file_exists($cache) && time() - filemtime($cache) < 86400) {
+    $id = trim((string)file_get_contents($cache));
+    if ($id !== '') return $id;
+  }
+  $r = max_req('GET', '/chats', array('count' => 50));
+  if (!empty($r['chats']) && is_array($r['chats'])) {
+    foreach ($r['chats'] as $c) {
+      if (isset($c['type']) && $c['type'] === 'channel') {
+        $id = (string)(isset($c['chat_id']) ? $c['chat_id'] : $c['id']);
+        @file_put_contents($cache, $id, LOCK_EX);
+        max_log('канал определён сам', $id);
+        return $id;
+      }
+    }
+  }
+  max_log('канал не найден: бот не состоит ни в одном канале');
+  return '';
+}
+
 // Проверка подписки: бот должен быть админом канала
 function max_is_subscribed($user_id) {
-  global $CHAT_ID;
+  $CHAT_ID = max_channel_id();
   if ($CHAT_ID === '') return false;
   $r = max_req('GET', '/chats/' . rawurlencode($CHAT_ID) . '/members', array('user_ids' => $user_id)); // [ПРОВЕРИТЬ]
   if (!is_array($r)) return false;
@@ -181,7 +209,16 @@ $type = isset($update['update_type']) ? $update['update_type'] : '';
 if ($type === 'message_created') {
   $uid = null;
   if (isset($update['message']['sender']['user_id'])) $uid = $update['message']['sender']['user_id'];
-  if ($uid !== null) max_send($uid, $T['welcome'], array(max_keyboard()));
+  if ($uid !== null) {
+    // В режиме отладки бот сразу называет служебные номера: иначе их
+    // приходится выискивать в журнале, а это лишний круг.
+    if ($DEBUG) {
+      max_send($uid, 'Отладка: ваш user_id ' . $uid
+        . ', канал бота ' . (max_channel_id() ?: 'не найден')
+        . ', подписка ' . (max_is_subscribed($uid) ? 'видна' : 'не видна') . '.');
+    }
+    max_send($uid, $T['welcome'], array(max_keyboard()));
+  }
 }
 elseif ($type === 'message_callback') {
   $cb  = isset($update['callback']) ? $update['callback'] : array();

@@ -180,9 +180,22 @@ if ($list) {
 }
 
 /* ── 3. Проверка подписки ───────────────────────────────────────────────── */
+if ($CHAT_ID === '' && $list) {
+  foreach ($list as $c) {
+    if (isset($c['type']) && $c['type'] === 'channel') {
+      $CHAT_ID = (string)(isset($c['chat_id']) ? $c['chat_id'] : $c['id']);
+      echo '<section class="ok"><h2>Канал определён сам</h2><p>В конфиге <code>max_chat_id</code> пуст, '
+         . 'поэтому берём единственный канал бота: <code>' . d_esc($CHAT_ID) . '</code>. '
+         . 'Бот делает так же, вписывать ничего не нужно — но если каналов станет несколько, '
+         . 'укажите нужный явно.</p></section>';
+      break;
+    }
+  }
+}
+
 if ($CHAT_ID === '') {
-  echo '<section class="bad"><h2>Канал не задан</h2><p>В конфиге нет <code>max_chat_id</code> — '
-     . 'возьмите его из таблицы выше.</p></section>';
+  echo '<section class="bad"><h2>Канал не найден</h2><p>Бот не состоит ни в одном канале — '
+     . 'добавьте его администратором, тогда он появится в таблице выше.</p></section>';
 } else {
   $members = d_req($working, 'GET', '/chats/' . rawurlencode($CHAT_ID) . '/members', $TOKEN, array('count' => 3), null, $auth);
   d_block('Участники канала — /chats/' . $CHAT_ID . '/members', $members,
@@ -210,12 +223,14 @@ if ($CHAT_ID === '') {
 $hookUrl = 'https://' . $_SERVER['HTTP_HOST'] . '/bot/max.php'
          . ($SECRET !== '' ? '?s=' . rawurlencode($SECRET) : '');
 
-if (isset($_GET['hook'])) {
-  $set = d_req($working, 'POST', '/subscriptions', $TOKEN, array(), array('url' => $hookUrl), $auth);
-  d_block('Установка вебхука', $set,
-    'Не прошло — проверьте, что адрес доступен снаружи по https и отвечает на POST.');
-}
 $subs = d_req($working, 'GET', '/subscriptions', $TOKEN, array(), null, $auth);
+$have = !empty($subs['json']['subscriptions']);
+if (isset($_GET['hook']) || !$have) {
+  $set = d_req($working, 'POST', '/subscriptions', $TOKEN, array(), array('url' => $hookUrl), $auth);
+  d_block('Установка вебхука' . ($have ? '' : ' (ставим сами — его не было)'), $set,
+    'Не прошло — проверьте, что адрес доступен снаружи по https и отвечает на POST.');
+  $subs = d_req($working, 'GET', '/subscriptions', $TOKEN, array(), null, $auth);
+}
 d_block('Текущие вебхуки — /subscriptions', $subs,
   'Пусто — бот не получает сообщения. Нажмите «Установить вебхук» наверху.');
 echo '<section class="ok"><h2>Адрес вебхука</h2><pre>' . d_esc($hookUrl) . '</pre></section>';
