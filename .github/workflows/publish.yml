@@ -1,0 +1,73 @@
+name: Публикация контента
+
+# Конвейер: карточки лежат в content/plan, согласование делает владелец
+# в админке, а этот workflow выкладывает согласованное в срок.
+# Без статуса «Согласовано» не уходит ничего — молчание согласием не считается.
+on:
+  schedule:
+    - cron: '17 * * * *'      # каждый час, в 17 минут
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: 'Сухой прогон: показать очередь, ничего не публикуя'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write              # статус публикации возвращается в репозиторий
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/great-einstein-1a4gau
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Разобрать очередь
+        id: run
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHANNEL: ${{ secrets.TG_CHANNEL }}
+          MAX_TOKEN: ${{ secrets.MAX_TOKEN }}
+          MAX_CHAT_ID: ${{ secrets.MAX_CHAT_ID }}
+        run: |
+          # По кнопке с галочкой — только разбор очереди. По расписанию —
+          # публикация, но лишь если токены заданы: иначе прогон останется сухим.
+          DRY=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry }}" = "true" ]; then
+            DRY="--dry"
+          fi
+          if [ -z "$TG_TOKEN" ] && [ -z "$MAX_TOKEN" ]; then
+            echo "Токены каналов не заданы — только разбор очереди."
+            echo "Добавьте секреты TG_TOKEN/TG_CHANNEL и MAX_TOKEN/MAX_CHAT_ID."
+            DRY="--dry"
+          fi
+          node scripts/publish-queue.mjs $DRY | tee /tmp/publish.log
+
+      - name: Вернуть статус в репозиторий
+        run: |
+          if git diff --quiet -- content/plan; then
+            echo "Карточки не менялись — коммитить нечего."
+            exit 0
+          fi
+          git config user.name 'sfera-bot'
+          git config user.email 'noreply@users.noreply.github.com'
+          git add content/plan
+          COUNT=$(git diff --cached --name-only | wc -l)
+          git commit -m "Публикация: отмечено вышедших — $COUNT
+
+          Статусы проставил публикатор очереди после выкладки в каналы."
+          git push origin HEAD:claude/great-einstein-1a4gau
+
+      - name: Итог
+        if: always()
+        run: |
+          echo '### Очередь публикаций' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          cat /tmp/publish.log >> $GITHUB_STEP_SUMMARY 2>/dev/null || echo 'нет данных' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY

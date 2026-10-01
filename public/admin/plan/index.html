@@ -23,6 +23,8 @@
       border:1px solid var(--line);border-radius:10px;padding:8px 13px;cursor:pointer;text-decoration:none;display:inline-block}
     .btn:hover{border-color:var(--ink)}
     .btn--accent{background:var(--ink);color:#fff;border-color:var(--ink)}
+    .btn--ok{background:#0f9d58;border-color:#0f9d58;color:#fff}
+    .btn--ok:hover{background:#0c8249;border-color:#0c8249}
     .btn--accent:hover{background:var(--indigo);border-color:var(--indigo)}
     .btn[disabled]{opacity:.5;cursor:default}
     .month{font-size:16px;font-weight:800;min-width:170px;text-align:center}
@@ -209,9 +211,14 @@
     { name: 'Сайт', color: '#0f9d58', soft: 'rgba(15,157,88,.13)' },
     { name: 'Другое', color: '#8a93ab', soft: 'rgba(138,147,171,.14)' }
   ];
-  var STATUSES = ['Идея', 'В работе', 'На согласовании', 'Готово к выходу', 'Запланировано', 'Опубликовано', 'Отложено'];
+  // «Согласовано» — единственный статус, по которому публикатор выкладывает
+  // карточку сам. Всё остальное он не трогает: молчание согласием не считается.
+  var STATUSES = ['Идея', 'В работе', 'На согласовании', 'Согласовано', 'Готово к выходу',
+                  'Запланировано', 'Опубликовано', 'Отклонено', 'Отложено'];
+  var AUTO = { Telegram: 1, MAX: 1 };   // площадки, куда робот умеет публиковать
   var STATUS_COLOR = {
     'Идея': '#8a93ab', 'В работе': '#2b36ff', 'На согласовании': '#ff9500',
+    'Согласовано': '#e8480f', 'Отклонено': '#c3c9d8',
     'Готово к выходу': '#0f9d58', 'Запланировано': '#00a99d', 'Опубликовано': '#15171f', 'Отложено': '#c3c9d8'
   };
   // ===== КОНЕЦ НАСТРОЕК =====
@@ -560,6 +567,11 @@
       '<input type="url" id="f-url" placeholder="https://dzen.ru/..." value="' + esc(it.url || '') + '" /></div>' +
       '<div class="row"><button class="btn btn--accent" id="save">Сохранить</button>' +
       '<button class="btn" id="publish">Опубликовано — сегодня</button></div>' +
+      (AUTO[it.platform] ? '<div class="row" style="margin-top:10px">' +
+        '<button class="btn btn--ok" id="approve">Согласовать — в эфир</button>' +
+        '<button class="btn" id="reject">Отклонить</button></div>' +
+        '<div class="note" style="margin-top:8px">После согласования публикатор выложит карточку ' +
+        'в ' + esc(it.platform) + ' в указанную дату. До этого ничего никуда не уходит.</div>' : '') +
       '<div class="row" style="margin-top:10px">' +
       '<a class="btn" href="' + editUrl(it) + '" target="_blank" rel="noopener">Открыть текст в редакторе</a>' +
       (it.url ? '<a class="btn" href="' + esc(it.url) + '" target="_blank" rel="noopener">Перейти к публикации</a>' : '') +
@@ -604,6 +616,18 @@
         url: document.getElementById('f-url').value.trim()
       });
     });
+    var approveBtn = document.getElementById('approve');
+    if (approveBtn) {
+      approveBtn.addEventListener('click', function () {
+        document.getElementById('f-status').value = 'Согласовано';
+        save(it, { status: 'Согласовано', date: toRu(document.getElementById('f-date').value) });
+      });
+      document.getElementById('reject').addEventListener('click', function () {
+        document.getElementById('f-status').value = 'Отклонено';
+        save(it, { status: 'Отклонено' });
+      });
+    }
+
     document.getElementById('publish').addEventListener('click', function () {
       var iso = key(new Date());
       document.getElementById('f-status').value = 'Опубликовано';
