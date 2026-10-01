@@ -131,10 +131,11 @@ def build(meta, sections):
                         '<td class="calc__val">%s</td><td class="calc__fill"></td></tr>'
                         % (' class="calc__total"' if total else '',
                            inline(name.lstrip('= ').strip()), inline(dep), inline(val)))
-        calc_html = ('<table class="calc"><thead><tr><th>Статья</th>'
+        calc_html = ('<table class="calc%s"><thead><tr><th>Статья</th>'
                      '<th>От чего зависит</th><th>Ориентир по рынку</th>'
                      '<th>Ваша цифра</th></tr></thead>'
-                     '<tbody>%s</tbody></table>' % ''.join(rows))
+                     '<tbody>%s</tbody></table>'
+                     % (' calc--tight' if len(rows) > 12 else '', ''.join(rows)))
     calcnote_html = ('<div class="callout">%s</div>' % inline(text_of(calcnote['body']))) if calcnote else ''
     calc_page = ''
     if calc:
@@ -248,6 +249,14 @@ b{font-weight:800}
 .calc__total td{background:#f6f7fb;border-top:1.6px solid #ff5a1f;border-bottom:0;padding-top:9px}
 .calc__total .calc__val{font-size:10pt}
 .calc__total .calc__fill:after{border-color:#ff5a1f}
+/* Длинный лист: строк больше дюжины — ужимаем, чтобы заметка под таблицей
+   не наехала на колонтитул. */
+.calc--tight td{padding:3.6px 8px}
+.calc--tight .calc__name{font-size:8.6pt}
+.calc--tight .calc__dep{font-size:7.5pt;line-height:1.32}
+.calc--tight .calc__val{font-size:8.4pt}
+.calc--tight .calc__fill:after{height:12px}
+.calc--tight .calc__total td{padding-top:7px}
 .check{list-style:none;margin:0;padding:0}
 .check li{display:flex;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px dashed #e2e5ee;
   font-size:10pt;page-break-inside:avoid}
