@@ -9,20 +9,29 @@
 
 Запуск:  python3 scripts/gen-lead-magnet.py [имя-исходника]
          без аргумента собирается plan-rns; для посевов в MAX —
-         magnit-magazin, magnit-ritejl, magnit-sklad-vybor, magnit-sklad
+         magnit-budget, magnit-magazin, magnit-ritejl, magnit-sklad-vybor,
+         magnit-sklad
 Зависимости: Chromium (печать в PDF); шрифт Manrope берётся из сборки Next.js
              (out/_next/static/media/*.woff2), поэтому сначала `npm run build`.
+             Для интерактивных полей в рабочем листе — pypdf и reportlab;
+             без них PDF соберётся, поля просто не появятся.
 """
 
 import base64
 import glob
 import html
+import io
+import json
 import os
 import re
 import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TITLE = ''
+SUBJECT = ''
+COLOR_INK = (0.07, 0.09, 0.23)     # тёмно-синий, как заголовки
+COLOR_LIGHT = (1, 1, 1)            # итог стоит на тёмной плашке
 NAME = sys.argv[1] if len(sys.argv) > 1 else 'plan-rns'
 SRC = os.path.join(ROOT, 'content', 'lead-magnets', NAME + '.md')
 OUT_DIR = os.path.join(ROOT, 'build')
@@ -77,6 +86,21 @@ def text_of(body):
     return ' '.join(l.strip() for l in body.split('\n') if l.strip())
 
 
+def money(text):
+    """Порядок суммы из строки вида «36–57 млн ₽», «до 2,5 млн ₽», «от 17 тыс. ₽».
+
+    Нужен только для длины полосы, поэтому у вилки берём середину, а «по
+    расчёту» и прочие слова без чисел честно дают ноль — полосы не будет.
+    """
+    t = text.replace('\u00a0', ' ').replace(',', '.')
+    nums = [float(x) for x in re.findall(r'\d+(?:\.\d+)?', t)]
+    if not nums:
+        return 0.0
+    mult = 1e6 if 'млн' in t else 1e3 if 'тыс' in t else 1.0
+    nums = nums[:2] if len(nums) > 1 and ('–' in t or '-' in t) else nums[:1]
+    return sum(nums) / len(nums) * mult
+
+
 def build(meta, sections):
     steps = [s for s in sections if s['kind'] == 'step']
     note = next((s for s in sections if s['kind'] == 'note'), None)
@@ -120,17 +144,57 @@ def build(meta, sections):
     calc = next((s for s in sections if s['kind'] == 'calc'), None)
     calcnote = next((s for s in sections if s['kind'] == 'calcnote'), None)
     calc_html = ''
+    struct_html = ''
     if calc:
-        rows = []
+        parsed = []
         for line in re.findall(r'^- (.+)$', calc['body'], flags=re.M):
             parts = [x.strip() for x in line.split('|')]
             name, dep = parts[0], parts[1] if len(parts) > 1 else ''
             val = parts[2] if len(parts) > 2 else ''
-            total = name.startswith('=')
+            parsed.append((name, dep, val, name.startswith('=')))
+
+        weights = [0 if t else money(v) for (n, d, v, t) in parsed]
+        # Доля считается от итоговой строки: «55 %» у коробки — это понятная
+        # величина, тогда как доля от самой дорогой статьи ничего не говорит.
+        base = next((money(v) for (n, d, v, t) in parsed if t), 0) or sum(weights)
+
+        rows = []
+        for (name, dep, val, total), w in zip(parsed, weights):
+            bar = ''
+            if base and w and not total:
+                share = 100.0 * w / base
+                if share >= 1:
+                    bar = '<b class="calc__share">%.0f&#8201;%%</b>' % share
             rows.append('<tr%s><td class="calc__name">%s</td><td class="calc__dep">%s</td>'
-                        '<td class="calc__val">%s</td><td class="calc__fill"></td></tr>'
+                        '<td class="calc__val">%s%s</td>'
+                        '<td class="calc__fill"><span class="calc__box" data-fill="%d"></span></td></tr>'
                         % (' class="calc__total"' if total else '',
-                           inline(name.lstrip('= ').strip()), inline(dep), inline(val)))
+                           inline(name.lstrip('= ').strip()), inline(dep), inline(val), bar,
+                           len(rows)))
+        # Структура бюджета: пять крупнейших статей плюс «прочее».
+        struct_html = ''
+        if base:
+            items = sorted(((n.lstrip('= ').strip(), w) for (n, d, v, t), w
+                            in zip(parsed, weights) if not t and w),
+                           key=lambda x: -x[1])
+            shades = ['#ff5a1f', '#ff8a5c', '#ffb092', '#ffd0bc', '#ffe6dc']
+            top5 = items[:5]
+            rest = sum(w for _, w in items[5:])
+            seg, leg = [], []
+            for i, (n, w) in enumerate(top5):
+                share = 100.0 * w / base
+                seg.append('<i style="width:%.1f%%;background:%s"></i>' % (share, shades[i]))
+                leg.append('<span><u style="background:%s"></u>%s&nbsp;<b>%.0f&#8201;%%</b></span>'
+                           % (shades[i], html.escape(n), share))
+            if rest:
+                share = 100.0 * rest / base
+                seg.append('<i style="width:%.1f%%;background:#c9cfe0"></i>' % share)
+                leg.append('<span><u style="background:#c9cfe0"></u>Остальные статьи&nbsp;'
+                           '<b>%.0f&#8201;%%</b></span>' % share)
+            struct_html = ('<div class="struct"><div class="struct__bar">%s</div>'
+                           '<div class="struct__legend">%s</div></div>'
+                           % (''.join(seg), ''.join(leg)))
+
         calc_html = ('<table class="calc%s"><thead><tr><th>Статья</th>'
                      '<th>От чего зависит</th><th>Ориентир по рынку</th>'
                      '<th>Ваша цифра</th></tr></thead>'
@@ -140,10 +204,10 @@ def build(meta, sections):
     calc_page = ''
     if calc:
         calc_page = ('<div class="page"><p class="eyebrow">%s</p><h2 class="h-page">%s</h2>'
-                     '%s%s%s</div>'
+                     '%s%s%s%s</div>'
                      % (html.escape(meta.get('calc_eyebrow', 'Примерный расчёт')),
                         html.escape(meta.get('calc_title', '')),
-                        calc_html, calcnote_html, runfoot('Расчёт')))
+                        struct_html, calc_html, calcnote_html, runfoot('Расчёт')))
 
     note_html = '<div class="callout">%s</div>' % inline(text_of(note['body'])) if note else ''
     items = re.findall(r'^- (.+)$', check['body'], flags=re.M) if check else []
@@ -156,7 +220,8 @@ def build(meta, sections):
     def steps_page(cards_html, last, n, count):
         tail = (note_html if last else '') + runfoot('Порядок и состав')
         title = html.escape(meta.get('steps_title', '')) + ('' if n == 0 else ' — продолжение')
-        tight = ' cards--tight' if count > 6 else ''
+        tight = (' cards--tight cards--dense' if count > 8
+                 else ' cards--tight' if count > 6 else '')
         return ('<div class="page"><p class="eyebrow">%s</p><h2 class="h-page">%s</h2>'
                 '<div class="cards%s">%s</div>%s</div>'
                 % (html.escape(meta.get('steps_eyebrow', '')), title, tight, cards_html, tail))
@@ -229,33 +294,64 @@ b{font-weight:800}
 .cards--tight .card h3{font-size:9.7pt;margin-bottom:1px}
 .cards--tight .card p{font-size:8.1pt;line-height:1.34}
 .cards--tight + .callout{padding:9px 14px;font-size:8.6pt}
+/* Десять карточек на листе: дальше ужимать некуда, но разносить их
+   по двум страницам хуже — порядок читается целиком, одним взглядом. */
+.cards--dense .card{padding:4.5px 11px;margin-bottom:2px;gap:9px;border-radius:8px}
+.cards--dense .card__num{flex:0 0 18px;height:18px;font-size:8.4pt;border-radius:5px;margin-top:1px}
+.cards--dense .card h3{font-size:9.3pt;margin-bottom:0}
+.cards--dense .card p{font-size:7.7pt;line-height:1.3}
+.cards--dense + .callout{padding:8px 13px;font-size:8.2pt;line-height:1.42}
+.calc--tight + .callout{padding:8px 13px;font-size:8.3pt;line-height:1.44;margin-top:5px}
 .callout{background:#f6f7fb;border-left:3px solid #ff5a1f;border-radius:0 10px 10px 0;padding:11px 15px;
   font-size:8.9pt;line-height:1.5;color:#3d4356;margin-top:8px}
 .callout b{color:#11163a}
 
-.calc{width:100%%;border-collapse:collapse;margin-bottom:5mm}
+.calc{width:100%%;border-collapse:collapse;margin-bottom:3mm}
 .calc th{text-align:left;font-size:7.6pt;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
   color:#6b7288;padding:0 8px 7px;border-bottom:1.6px solid #ff5a1f}
-.calc th:nth-child(3){width:34mm}
+.calc th:nth-child(3){width:38mm}
 .calc th:last-child{text-align:right;width:21mm}
 .calc td{padding:6px 8px;border-bottom:1px dashed #e2e5ee;vertical-align:top}
 .calc__name{font-size:9.1pt;font-weight:800;color:#11163a;width:40mm}
 .calc__dep{font-size:8pt;line-height:1.38;color:#3d4356}
-.calc__val{font-size:8.8pt;font-weight:800;color:#ff5a1f;width:34mm;line-height:1.35}
-.calc__fill{width:21mm}
-.calc__fill:after{content:'';display:block;height:15px;border:1px solid #d7dbe6;border-radius:5px;
-  background:#fbfbfd}
+.calc__val{font-size:8.8pt;font-weight:800;color:#ff5a1f;width:38mm;line-height:1.35}
+/* Вес статьи в бюджете: полоса длиной от самой дорогой строки. Так видно
+   без процентов, что коробка — половина сметы, а площадка — десятая часть. */
+.calc__share{display:inline-block;margin-left:6px;padding:1px 5px;border-radius:4px;
+  background:#fff0e9;font-size:7pt;font-weight:800;color:#d8471a;white-space:nowrap;vertical-align:1.5px}
+/* Структура бюджета одной полосой: доли статей видно до того, как
+   начнёшь читать таблицу. Одна шкала от насыщенного к светлому — это
+   части одного целого, а не разные сущности. */
+.struct{margin:0 0 4mm}
+.struct__bar{display:flex;height:11px;border-radius:6px;overflow:hidden;background:#eceff6}
+.struct__bar i{display:block;height:100%%}
+.struct__legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px}
+.struct__legend span{display:flex;align-items:center;gap:5px;font-size:7.6pt;color:#3d4356}
+.struct__legend u{width:8px;height:8px;border-radius:2.5px;text-decoration:none}
+.struct__legend b{color:#11163a;font-weight:800}
+.calc__fill{width:21mm;background:#fff8f4}
+.calc__box{display:block;height:15px;border:1px solid #ffc7ad;border-radius:5px;background:#fff}
+.calc tbody tr:nth-child(even) td{background:#fafbfd}
+.calc tbody tr:nth-child(even) .calc__fill{background:#fff5ef}
 .calc tbody tr:last-child td{border-bottom:0}
-.calc__total td{background:#f6f7fb;border-top:1.6px solid #ff5a1f;border-bottom:0;padding-top:9px}
-.calc__total .calc__val{font-size:10pt}
-.calc__total .calc__fill:after{border-color:#ff5a1f}
+.calc__total td{background:#11163a;border-top:0;border-bottom:0;padding-top:9px;padding-bottom:9px}
+.calc tbody tr.calc__total:nth-child(even) td{background:#11163a}
+.calc__total .calc__name{color:#fff}
+.calc__total .calc__dep{color:#aeb4c8}
+.calc__total .calc__val{font-size:10.4pt;color:#ff7a44}
+.calc__total td:first-child{border-radius:9px 0 0 9px}
+.calc__total td:last-child{border-radius:0 9px 9px 0}
+.calc tbody tr.calc__total .calc__fill{background:transparent}
+.calc__total .calc__box{border-color:#5b628a;background:#1b2250}
 /* Длинный лист: строк больше дюжины — ужимаем, чтобы заметка под таблицей
    не наехала на колонтитул. */
-.calc--tight td{padding:3.6px 8px}
+.calc--tight td{padding:3px 8px}
 .calc--tight .calc__name{font-size:8.6pt}
 .calc--tight .calc__dep{font-size:7.5pt;line-height:1.32}
 .calc--tight .calc__val{font-size:8.4pt}
-.calc--tight .calc__fill:after{height:12px}
+.calc--tight .calc__box{height:12px}
+.calc--tight .calc__bar{margin-top:2.5px}
+.calc--tight .calc__weight{height:2.2px}
 .calc--tight .calc__total td{padding-top:7px}
 .check{list-style:none;margin:0;padding:0}
 .check li{display:flex;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px dashed #e2e5ee;
@@ -338,6 +434,156 @@ b{font-weight:800}
     }
 
 
+# ── Интерактивные поля ────────────────────────────────────────────────────
+# Рабочий лист должен быть рабочим: цифры вписываются прямо в PDF, а итог
+# пересчитывается сам. Печать и ручка при этом никуда не деваются — поля
+# нарисованы поверх тех же рамок, что видны на бумаге.
+
+FIELD_JS = """
+var ids = %s;
+var sum = 0;
+for (var i = 0; i < ids.length; i++) {
+  var f = this.getField(ids[i]);
+  if (!f) continue;
+  var v = String(f.value).replace(/[^0-9.,-]/g, '').replace(',', '.');
+  var n = parseFloat(v);
+  if (!isNaN(n)) sum += n;
+}
+event.value = sum ? sum : '';
+"""
+
+
+def field_boxes(html_path):
+    """Координаты полей ввода в точках PDF: страница, x, y, ширина, высота.
+
+    Считает их сам браузер — верстка там же, где и рисуется лист, поэтому
+    поля ложатся ровно в рамки, а не рядом с ними.
+    """
+    probe = ("var out=[];document.querySelectorAll('[data-fill]').forEach(function(el){"
+             "var pg=el.closest('.page');var ps=[].slice.call(document.querySelectorAll('.page'));"
+             "var r=el.getBoundingClientRect(),p=pg.getBoundingClientRect();"
+             "out.push({page:ps.indexOf(pg),i:+el.dataset.fill,"
+             "x:r.left-p.left,y:r.top-p.top,w:r.width,h:r.height,pw:p.width,ph:p.height});});"
+             "document.title='FIELDS'+JSON.stringify(out);")
+    patched = html_path + '.probe.html'
+    src = open(html_path, encoding='utf-8').read()
+    open(patched, 'w', encoding='utf-8').write(
+        src.replace('</body>', '<script>' + probe + '</script></body>'))
+    res = subprocess.run([CHROME, '--headless', '--disable-gpu', '--no-sandbox', '--dump-dom',
+                          '--virtual-time-budget=5000', 'file://' + patched],
+                         capture_output=True, text=True)
+    os.remove(patched)
+    m = re.search(r'FIELDS(\[.*?\])</title>', res.stdout, flags=re.S)
+    return json.loads(m.group(1)) if m else []
+
+
+def add_fields(pdf_path, boxes):
+    """Накладывает на готовый PDF поля ввода и автосумму в строке итога.
+
+    Поля рисует reportlab отдельным листом, а переносим мы их аннотациями:
+    слияние содержимого страниц интерактивность не переносит.
+    """
+    try:
+        from pypdf import PdfReader, PdfWriter
+        from pypdf.generic import (NameObject, DictionaryObject, TextStringObject,
+                                   ArrayObject, BooleanObject)
+        from reportlab.pdfgen import canvas
+        from reportlab.lib.pagesizes import A4
+    except ImportError:
+        print('Поля не добавлены: нет pypdf или reportlab (pip install pypdf reportlab)')
+        return
+
+    by_page = {}
+    for b in boxes:
+        by_page.setdefault(b['page'], []).append(b)
+
+    reader = PdfReader(pdf_path)
+    writer = PdfWriter(clone_from=reader)
+    pw, ph = A4
+    all_fields = ArrayObject()
+    rows, total_name = [], None
+    acro_src = None
+
+    for n, items in sorted(by_page.items()):
+        if n >= len(writer.pages):
+            continue
+        items = sorted(items, key=lambda x: x['i'])
+        last_i = items[-1]['i']
+        buf = io.BytesIO()
+        c = canvas.Canvas(buf, pagesize=A4)
+        for b in items:
+            k = pw / b['pw']                       # пиксели страницы → точки PDF
+            name = 'row_%d' % b['i']
+            is_total = b['i'] == last_i
+            c.acroForm.textfield(
+                name=name, value='',
+                x=b['x'] * k + 1, y=ph - (b['y'] + b['h']) * k + 1,
+                width=b['w'] * k - 2, height=b['h'] * k - 2,
+                borderWidth=0, borderColor=None, fillColor=None,
+                textColor=_rl_color(COLOR_LIGHT if is_total else COLOR_INK),
+                fontSize=7.5, fontName='Helvetica-Bold',
+                tooltip='Ваша цифра', forceBorder=False)
+            (rows.append(name) if not is_total else None)
+            if is_total:
+                total_name = name
+        c.showPage()
+        c.save()
+        buf.seek(0)
+        ov = PdfReader(buf)
+        acro_src = acro_src or ov.trailer['/Root'].get('/AcroForm')
+        page = writer.pages[n]
+        page_ref = page.indirect_reference
+        annots = page.get(NameObject('/Annots'))
+        if annots is None:
+            annots = ArrayObject()
+            page[NameObject('/Annots')] = annots
+        for a in ov.pages[0].get('/Annots', []):
+            obj = a.get_object()
+            ref = writer._add_object(obj)
+            obj[NameObject('/P')] = page_ref
+            annots.append(ref)
+            all_fields.append(ref)
+
+    if not len(all_fields):
+        return
+
+    acro = DictionaryObject()
+    acro[NameObject('/Fields')] = all_fields
+    acro[NameObject('/NeedAppearances')] = BooleanObject(True)
+    if acro_src is not None:
+        src = acro_src.get_object()
+        for key in ('/DR', '/DA'):
+            if key in src:
+                acro[NameObject(key)] = src.raw_get(key)
+
+    # Автосумма: Acrobat считает итог сам, остальные просмотрщики просто
+    # дают заполнить поле руками — поэтому оно остаётся редактируемым.
+    if total_name:
+        js = FIELD_JS % json.dumps(rows)
+        for ref in all_fields:
+            obj = ref.get_object()
+            if obj.get('/T') == total_name:
+                obj[NameObject('/AA')] = DictionaryObject({
+                    NameObject('/C'): DictionaryObject({
+                        NameObject('/S'): NameObject('/JavaScript'),
+                        NameObject('/JS'): TextStringObject(js),
+                    })
+                })
+                acro[NameObject('/CO')] = ArrayObject([ref])
+
+    writer._root_object[NameObject('/AcroForm')] = writer._add_object(acro)
+    writer.add_metadata({'/Title': TITLE, '/Author': 'Проектная компания «Сфера»',
+                         '/Subject': SUBJECT, '/Creator': 'проектирование-под-ключ.рф'})
+    with open(pdf_path, 'wb') as fh:
+        writer.write(fh)
+    print('Поля ввода: %d%s' % (len(all_fields), ', автосумма в итоге' if total_name else ''))
+
+
+def _rl_color(rgb):
+    from reportlab.lib.colors import Color
+    return Color(*rgb)
+
+
 def main():
     if not os.path.exists(SRC):
         sys.exit('Нет исходника: ' + SRC)
@@ -351,6 +597,13 @@ def main():
                     '--no-pdf-header-footer', '--print-to-pdf=' + pdf_path,
                     '--virtual-time-budget=8000', 'file://' + html_path],
                    check=True, capture_output=True)
+    global TITLE, SUBJECT
+    TITLE = ' '.join(x for x in (meta.get('title_1'), meta.get('title_2'),
+                                 meta.get('title_3')) if x)
+    SUBJECT = meta.get('lead', '')
+    boxes = field_boxes(html_path)
+    if boxes:
+        add_fields(pdf_path, boxes)
     print('PDF: %s (%.0f КБ)' % (pdf_path, os.path.getsize(pdf_path) / 1024))
 
 
