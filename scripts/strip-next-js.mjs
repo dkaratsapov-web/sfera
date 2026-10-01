@@ -48,3 +48,13 @@ function strip(file) {
 
 walk(ROOT);
 console.log(`strip-next-js: обработано ${files} html, ${(before - after) / 1024 | 0} КБ HTML убрано (плюс не грузятся сами JS-чанки)`);
+
+// Ставки калькулятора кладём рядом с ботом: он считает по тем же цифрам,
+// что и страница на сайте, и источник у них один — content/calc-budget.json.
+const ratesSrc = 'content/calc-budget.json';
+const ratesDst = ROOT + '/bot/calc-rates.json';
+if (fs.existsSync(ratesSrc)) {
+  fs.mkdirSync(ROOT + '/bot', { recursive: true });
+  fs.copyFileSync(ratesSrc, ratesDst);
+  console.log('ставки калькулятора скопированы боту: ' + ratesDst);
+}

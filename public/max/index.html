@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Расчёт бюджета объекта — Сфера</title>
+<style>
+  :root{
+    --bg:#12141c; --card:#1b1e29; --card-2:#232736; --line:#2c3142;
+    --text:#f2f4f9; --muted:#9aa3bb; --accent:#ff5a1f; --accent-d:#e8480f;
+    --ok:#28c76f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));
+    background:var(--bg);color:var(--text);
+    font:15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+  h1{font-size:19px;line-height:1.25;margin:0 0 4px;font-weight:800}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 16px}
+
+  .card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
+  .lbl{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--muted);margin:0 0 9px}
+
+  .types{display:flex;gap:7px}
+  .types button{flex:1;padding:11px 4px;border:1px solid var(--line);border-radius:12px;
+    background:var(--card-2);color:var(--muted);font:700 13.5px inherit;cursor:pointer}
+  .types button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  .row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:0}
+  .row label{flex:1;font-size:14.5px}
+  .row label i{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:1px}
+  .row input[type=number]{width:104px;padding:10px;border:1px solid var(--line);border-radius:10px;
+    background:var(--card-2);color:var(--text);font:700 15px inherit;text-align:right}
+  .row input[type=number]:focus{outline:none;border-color:var(--accent)}
+
+  .sw{position:relative;width:46px;height:27px;flex:none}
+  .sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .sw i{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.18s}
+  .sw i:after{content:'';position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;
+    background:#fff;transition:.18s}
+  .sw input:checked + i{background:var(--accent)}
+  .sw input:checked + i:after{transform:translateX(19px)}
+
+  .bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--line);margin-bottom:9px}
+  .bar i{display:block;height:100%}
+  .legend{display:flex;flex-wrap:wrap;gap:5px 13px}
+  .legend span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+  .legend u{width:8px;height:8px;border-radius:2px;text-decoration:none}
+  .legend b{color:var(--text);font-weight:700}
+
+  .items{margin-top:12px}
+  .item{display:flex;justify-content:space-between;gap:12px;padding:9px 0;
+    border-bottom:1px solid var(--line);font-size:14px}
+  .item:last-child{border-bottom:0}
+  .item span{color:var(--muted)}
+  .item b{color:var(--text);font-weight:700;white-space:nowrap;font-size:13.5px}
+
+  .total{background:linear-gradient(135deg,#ff5a1f,#e8480f);border-radius:16px;padding:15px;margin-bottom:12px}
+  .total div + div{margin-top:11px;padding-top:11px;border-top:1px solid rgba(255,255,255,.25)}
+  .total span{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;
+    text-transform:uppercase;color:rgba(255,255,255,.8)}
+  .total b{display:block;font-size:20px;font-weight:800;color:#fff;margin-top:3px}
+
+  .note{font-size:12px;line-height:1.5;color:var(--muted);margin:0 0 14px}
+
+  .btn{display:block;width:100%;padding:15px;border:0;border-radius:14px;
+    font:800 15.5px inherit;cursor:pointer;margin-bottom:9px}
+  .btn--main{background:var(--accent);color:#fff}
+  .btn--main:active{background:var(--accent-d)}
+  .btn--ghost{background:var(--card-2);color:var(--text);border:1px solid var(--line)}
+
+  .form{display:none}
+  .form.is-open{display:block}
+  .form input[type=tel],.form input[type=text]{width:100%;padding:13px;margin-bottom:9px;
+    border:1px solid var(--line);border-radius:12px;background:var(--card-2);
+    color:var(--text);font:15px inherit}
+  .form input:focus{outline:none;border-color:var(--accent)}
+  .ok{display:none;text-align:center;padding:22px 14px}
+  .ok.is-open{display:block}
+  .ok b{display:block;font-size:17px;margin-bottom:6px}
+  .ok span{color:var(--muted);font-size:14px}
+  .err{color:#ff7a5c;font-size:13px;margin:0 0 9px;display:none}
+  .err.is-open{display:block}
+</style>
+</head>
+<body>
+
+<h1>Бюджет объекта</h1>
+<p class="sub">Цена за квадрат — это коробка. Посчитаем, во что обходится объект целиком.</p>
+
+<div id="app">
+  <div class="card">
+    <p class="lbl">Что строим</p>
+    <div class="types" id="types"></div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <label>Площадь здания<i>квадратных метров</i></label>
+      <input type="number" id="area" value="1500" min="50" step="50" inputmode="numeric">
+    </div>
+    <div class="row">
+      <label>Площадь участка<i>соток</i></label>
+      <input type="number" id="plot" value="100" min="1" step="10" inputmode="numeric">
+    </div>
+    <div class="row" id="docksRow">
+      <label>Ворот с доками<i>сколько машин одновременно</i></label>
+      <input type="number" id="docks" value="3" min="0" step="1" inputmode="numeric">
+    </div>
+    <div class="row">
+      <label>Мощность<i>киловатт</i></label>
+      <input type="number" id="power" value="250" min="0" step="10" inputmode="numeric">
+    </div>
+    <div class="row">
+      <label>Отапливаемое</label>
+      <span class="sw"><input type="checkbox" id="warm" checked><i></i></span>
+    </div>
+    <div class="row">
+      <label>Нужна экспертиза<i>зависит от объекта</i></label>
+      <span class="sw"><input type="checkbox" id="exp"><i></i></span>
+    </div>
+  </div>
+
+  <div class="total" id="total"></div>
+
+  <div class="card">
+    <p class="lbl">Из чего складывается</p>
+    <div class="bar" id="bar"></div>
+    <div class="legend" id="legend"></div>
+    <div class="items" id="items"></div>
+  </div>
+
+  <p class="note" id="note"></p>
+
+  <button class="btn btn--main" id="ask">Проверить расчёт с инженером</button>
+  <button class="btn btn--ghost" id="toSite">Открыть подробный расчёт на сайте</button>
+
+  <div class="card form" id="form">
+    <p class="lbl">Куда прислать разбор</p>
+    <p class="err" id="err"></p>
+    <input type="tel" id="phone" inputmode="tel" placeholder="Телефон" autocomplete="tel">
+    <input type="text" id="obj" placeholder="Кадастровый номер участка — если есть">
+    <button class="btn btn--main" id="send">Отправить расчёт</button>
+    <p class="note" style="margin:0">Отправляя, вы соглашаетесь с
+      <a href="https://проектирование-под-ключ.рф/politika-konfidencialnosti/" style="color:var(--accent)">политикой конфиденциальности</a>.</p>
+  </div>
+</div>
+
+<div class="ok" id="done">
+  <b>Расчёт отправлен</b>
+  <span>Инженер посмотрит цифры по вашему объекту и свяжется в рабочее время.</span>
+</div>
+
+<script src="/max/app.js?v=1" defer></script>
+</body>
+</html>
