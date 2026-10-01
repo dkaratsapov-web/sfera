@@ -92,6 +92,58 @@ function ya_http($url, $post = null) {
 
 $do = isset($_GET['do']) ? (string)$_GET['do'] : '';
 
+/* ── что настроено: открывается без входа, секретов не показывает ─────── */
+if ($do === 'check') {
+  header('Content-Type: text/html; charset=utf-8');
+  $found = '';
+  foreach ($CFG_PATHS as $p) { if (is_readable($p)) { $found = $p; break; } }
+  $redirect = ya_base() . '/admin/auth.php?do=back';
+  $e = function ($x) { return htmlspecialchars((string)$x, ENT_QUOTES, 'UTF-8'); };
+  $mask = function ($v) {
+    $v = (string)$v;
+    return $v === '' ? '— не задано' : 'задано, ' . strlen($v) . ' символов';
+  };
+  $list = isset($cfg['ya_allowed']) ? (array)$cfg['ya_allowed'] : array();
+  echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+     . '<title>Проверка входа</title><style>'
+     . 'body{margin:0;padding:24px;font:15px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;background:#f4f5f9;color:#15171f}'
+     . '.w{max-width:760px;margin:0 auto}h1{font-size:21px;margin:0 0 16px}'
+     . 'section{background:#fff;border:1px solid #e3e6ef;border-left:4px solid #0f9d58;border-radius:12px;'
+     . 'padding:14px 16px;margin-bottom:12px}section.bad{border-left-color:#e8480f}'
+     . 'h2{font-size:15px;margin:0 0 8px}table{border-collapse:collapse;width:100%;font-size:13.5px}'
+     . 'td{padding:6px 8px;border-bottom:1px solid #eceef5}td:first-child{color:#5c6374;width:40%}'
+     . 'code{background:#f4f5f9;padding:2px 6px;border-radius:5px;font-size:13px;word-break:break-all}'
+     . 'p{margin:0 0 8px}</style><div class="w"><h1>Проверка входа через Яндекс</h1>';
+
+  echo '<section class="' . ($found ? '' : 'bad') . '"><h2>Файл настроек</h2>'
+     . ($found ? '<p>Найден: <code>' . $e($found) . '</code></p>'
+               : '<p>Не найден ни по одному из путей. Проверено:</p><ul><li><code>'
+                 . implode('</code></li><li><code>', array_map($e, $CFG_PATHS)) . '</code></li></ul>')
+     . '</section>';
+
+  $ok = !empty($cfg['ya_client_id']) && !empty($cfg['ya_client_secret']) && $list;
+  echo '<section class="' . ($ok ? '' : 'bad') . '"><h2>Что в настройках</h2><table>'
+     . '<tr><td>ya_client_id</td><td>' . $e($mask(isset($cfg['ya_client_id']) ? $cfg['ya_client_id'] : '')) . '</td></tr>'
+     . '<tr><td>ya_client_secret</td><td>' . $e($mask(isset($cfg['ya_client_secret']) ? $cfg['ya_client_secret'] : '')) . '</td></tr>'
+     . '<tr><td>ya_cookie_secret</td><td>' . $e($mask(ya_secret($cfg))) . '</td></tr>'
+     . '<tr><td>ya_allowed</td><td>' . ($list ? $e(implode(', ', $list)) : '— пусто, никого не пустит') . '</td></tr>'
+     . '</table></section>';
+
+  echo '<section><h2>Адрес возврата</h2>'
+     . '<p>Именно эту строку мы отправляем Яндексу. В приложении на oauth.yandex.ru '
+     . 'она должна совпадать <b>посимвольно</b>:</p><p><code>' . $e($redirect) . '</code></p>'
+     . '<p style="font-size:13px;color:#5c6374">Домен у нас кириллический, и браузер '
+     . 'передаёт его в кодировке punycode — поэтому адрес выглядит так. Если в приложении '
+     . 'записан кириллический вариант, Яндекс вернёт ошибку несовпадения.</p></section>';
+
+  $me = ya_user($cfg);
+  echo '<section><h2>Сейчас</h2><p>'
+     . ($me !== '' ? 'Вошли как <code>' . $e($me) . '</code>' : 'Вход не выполнен')
+     . '</p><p><a href="/admin/auth.php">К странице входа</a></p></section>';
+  echo '</div>';
+  exit;
+}
+
 /* ── кто я: этим пользуются страницы админки ─────────────────────────── */
 if ($do === 'me') {
   header('Content-Type: application/json; charset=utf-8');
