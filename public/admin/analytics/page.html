@@ -371,7 +371,7 @@
       if (d && d.ok) done(d); else fail(d, x.status, x.responseText);
     };
     x.onerror = x.ontimeout = function () { fail(null, 0, ''); };
-    x.send(JSON.stringify(Object.assign({ key: key }, body)));
+    x.send(JSON.stringify(key ? Object.assign({ key: key }, body) : body));
   }
 
   /* ── дельта к предыдущему периоду ─────────────────────────────── */
@@ -1328,12 +1328,19 @@
     if (ta && ta.classList && ta.classList.contains('ag-text')) agSend(ta.getAttribute('data-ta'));
   });
 
-  $('logout').addEventListener('click', function () { logout(''); });
+  $('logout').addEventListener('click', function () {
+    if (!key) { location.href = '/admin/auth.php?do=out'; return; }
+    logout('');
+  });
 
   function enter(k) {
     key = k;
     post({ action: 'status' }, function (st) {
-      try { localStorage.setItem(KEY, k); } catch (e) {}
+      if (k) { try { localStorage.setItem(KEY, k); } catch (e) {} }
+      if (st.user) {
+        var lo = $('logout');
+        if (lo) { lo.textContent = 'Выйти · ' + st.user; lo.title = st.user; }
+      }
       aiAvailable = !!st.ai;
       $('boot').hidden = true;
       $('gate').hidden = true; $('app').hidden = false;
@@ -1364,9 +1371,30 @@
   var saved = null;
   try { saved = localStorage.getItem(KEY); } catch (e) {}
   var urlKey = new URLSearchParams(location.search).get('key');
+
+  // Если вход через Яндекс уже состоялся, ключ не нужен: запросы пройдут
+  // по той же куке, что открыла саму страницу.
+  function tryCookie(next) {
+    var x = new XMLHttpRequest();
+    x.open('GET', '/admin/auth.php?do=me', true);
+    x.timeout = 8000;
+    x.onload = function () {
+      var d = null;
+      try { d = JSON.parse(x.responseText); } catch (e) {}
+      if (d && d.ok) { enter(''); return; }
+      next();
+    };
+    x.onerror = x.ontimeout = next;
+    x.send();
+  }
+
   if (urlKey) { enter(urlKey); history.replaceState(null, '', location.pathname); }
-  else if (saved) enter(saved);
-  else { $('boot').hidden = true; $('gate').hidden = false; }
+  else {
+    tryCookie(function () {
+      if (saved) enter(saved);
+      else { $('boot').hidden = true; $('gate').hidden = false; }
+    });
+  }
 })();
 </script>
 </body>

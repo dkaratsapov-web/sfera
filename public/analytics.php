@@ -56,8 +56,18 @@ $HOME = dirname($_SERVER['DOCUMENT_ROOT']);
 $DIR  = $HOME . '/analytics';
 
 /* ── доступ ──────────────────────────────────────────────────────────────── */
+// Пускаем двумя путями: по входу через Яндекс (та же подписанная кука, что
+// у страниц админки) либо по ключу из конфига — он остаётся запасной дверью
+// и нужен сбору по расписанию, который никуда не «входит».
 $key = isset($cfg['analytics_key']) ? (string)$cfg['analytics_key'] : '';
-if ($key === '' || !isset($data['key']) || !hash_equals($key, (string)$data['key'])) {
+$byKey = $key !== '' && isset($data['key']) && hash_equals($key, (string)$data['key']);
+$byUser = '';
+$authLib = __DIR__ . '/admin/auth-lib.php';
+if (!$byKey && is_readable($authLib)) {
+  require_once $authLib;
+  $byUser = sfera_admin_user();
+}
+if (!$byKey && $byUser === '') {
   http_response_code(403);
   echo json_encode(array('ok'=>false,'error'=>'forbidden'), JSON_UNESCAPED_UNICODE);
   exit;
@@ -2113,6 +2123,7 @@ if ($action === 'status') {
     'wordstat_known' => a_count('wordstat'),
     'daily_days' => a_count('daily'),
     'ai' => !empty($cfg['yagpt_key']) && !empty($cfg['yagpt_folder']),
+    'user' => $byUser,
     'spent' => a_tokens_stat(),
   ), JSON_UNESCAPED_UNICODE);
   exit;
