@@ -39,7 +39,7 @@ function sfera_admin_user($cfg = null) {
   if (empty($_COOKIE[SFERA_ADMIN_COOKIE])) return '';
   $secret = sfera_admin_secret($cfg);
   if ($secret === '') return '';
-  $parts = explode('|', (string)$_COOKIE[SFERA_ADMIN_COOKIE]);
+  $parts = explode('|', rawurldecode((string)$_COOKIE[SFERA_ADMIN_COOKIE]));
   if (count($parts) !== 3) return '';
   list($email, $exp, $sig) = $parts;
   if ((int)$exp < time()) return '';

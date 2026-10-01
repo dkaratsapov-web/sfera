@@ -67,7 +67,7 @@ function ya_sign($cfg, $email, $exp) {
 /** Кто сейчас вошёл. Возвращает email или пустую строку. */
 function ya_user($cfg) {
   if (empty($_COOKIE[YA_COOKIE])) return '';
-  $parts = explode('|', (string)$_COOKIE[YA_COOKIE]);
+  $parts = explode('|', rawurldecode((string)$_COOKIE[YA_COOKIE]));
   if (count($parts) !== 3) return '';
   list($email, $exp, $sig) = $parts;
   if ((int)$exp < time()) return '';
@@ -90,12 +90,33 @@ function ya_base() {
   return $https . '://' . $_SERVER['HTTP_HOST'];
 }
 
+/**
+ * Ставим пропуск заголовком, а не setcookie с массивом настроек: массив
+ * понимает только PHP 7.3 и новее, а на хостинге версия может быть старше —
+ * тогда кука молча не ставилась бы, и вход ходил бы по кругу.
+ *
+ * Secure выставляем только на https: по http браузер такую куку выбросит,
+ * и вход опять же не состоялся бы.
+ */
+function ya_put_cookie($name, $value, $exp) {
+  $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')
+        || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443);
+  $parts = array(
+    $name . '=' . rawurlencode($value),
+    'Path=/',
+    'Expires=' . gmdate('D, d-M-Y H:i:s', $exp) . ' GMT',
+    'Max-Age=' . max(0, $exp - time()),
+    'HttpOnly',
+    'SameSite=Lax',
+  );
+  if ($https) $parts[] = 'Secure';
+  header('Set-Cookie: ' . implode('; ', $parts), false);
+}
+
 function ya_set_cookie($cfg, $email) {
   $exp = time() + YA_TTL;
-  setcookie(YA_COOKIE, ya_sign($cfg, $email, $exp), array(
-    'expires' => $exp, 'path' => '/', 'secure' => true,
-    'httponly' => true, 'samesite' => 'Lax',
-  ));
+  ya_put_cookie(YA_COOKIE, ya_sign($cfg, $email, $exp), $exp);
 }
 
 function ya_http($url, $post = null) {
@@ -157,6 +178,34 @@ if ($do === 'check') {
      . 'передаёт его в кодировке punycode — поэтому адрес выглядит так. Если в приложении '
      . 'записан кириллический вариант, Яндекс вернёт ошибку несовпадения.</p></section>';
 
+  // Разбор куки по косточкам: при цикле «вход → снова вход» виновата она,
+  // и важно понять, не ставится она или не читается.
+  $raw = isset($_COOKIE[YA_COOKIE]) ? (string)$_COOKIE[YA_COOKIE] : '';
+  echo '<section class="' . ($raw === '' ? 'bad' : '') . '"><h2>Пропуск в браузере</h2>';
+  if ($raw === '') {
+    echo '<p>Куки <code>' . YA_COOKIE . '</code> нет. Значит она либо не ставится, либо '
+       . 'браузер её не отдаёт.</p>'
+       . '<p>Проверьте, что сайт открыт по <b>https</b>: пропуск помечен как secure '
+       . 'и по http не сохраняется.</p>';
+  } else {
+    $parts = explode('|', $raw);
+    echo '<table><tr><td>частей в куке</td><td>' . count($parts) . ' (нужно 3)</td></tr>';
+    if (count($parts) === 3) {
+      list($em, $exp, $sig) = $parts;
+      $want = hash_hmac('sha256', $em . '|' . $exp, ya_secret($cfg));
+      echo '<tr><td>адрес</td><td><code>' . $e($em) . '</code></td></tr>'
+         . '<tr><td>срок</td><td>' . $e(date('d.m.Y H:i', (int)$exp))
+         . ((int)$exp < time() ? ' — <b>истёк</b>' : ' — действует') . '</td></tr>'
+         . '<tr><td>подпись</td><td>' . (hash_equals($want, $sig)
+             ? 'сходится' : '<b>не сходится</b> — секрет подписи изменился после входа') . '</td></tr>'
+         . '<tr><td>в списке доступа</td><td>' . (ya_allowed($cfg, $em) ? 'да' : '<b>нет</b>') . '</td></tr>';
+    }
+    echo '</table>';
+  }
+  echo '<p style="font-size:13px;color:#5c6374">Соединение: '
+     . (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : '<b>http — пропуск не сохранится</b>')
+     . '</p></section>';
+
   $me = ya_user($cfg);
   echo '<section><h2>Сейчас</h2><p>'
      . ($me !== '' ? 'Вошли как <code>' . $e($me) . '</code>' : 'Вход не выполнен')
@@ -179,8 +228,7 @@ if ($do === 'me') {
 
 /* ── выход ───────────────────────────────────────────────────────────── */
 if ($do === 'out') {
-  setcookie(YA_COOKIE, '', array('expires' => time() - 3600, 'path' => '/', 'secure' => true,
-                                 'httponly' => true, 'samesite' => 'Lax'));
+  ya_put_cookie(YA_COOKIE, '', time() - 3600);
   header('Location: /admin/auth.php');
   exit;
 }
@@ -226,7 +274,7 @@ if ($do === 'back') {
   ya_set_cookie($cfg, $email);
   $to = isset($_COOKIE['sfera_admin_to']) ? (string)$_COOKIE['sfera_admin_to'] : '/admin/';
   if (strpos($to, '/admin/') !== 0) $to = '/admin/';
-  setcookie('sfera_admin_to', '', array('expires' => time() - 3600, 'path' => '/'));
+  ya_put_cookie('sfera_admin_to', '', time() - 3600);
   header('Location: ' . $to);
   exit;
 }
@@ -238,7 +286,7 @@ if ($do === 'go') {
     '<p>Подробности — на <a href="/admin/auth.php?do=check">странице проверки</a>.</p>');
   $to = isset($_GET['to']) ? (string)$_GET['to'] : '/admin/';
   if (strpos($to, '/admin/') !== 0) $to = '/admin/';
-  setcookie('sfera_admin_to', $to, array('expires' => time() + 600, 'path' => '/', 'samesite' => 'Lax'));
+  ya_put_cookie('sfera_admin_to', $to, time() + 600);
   header('Location: https://oauth.yandex.ru/authorize?' . http_build_query(array(
     'response_type' => 'code', 'client_id' => $cfg['ya_client_id'],
     'redirect_uri' => ya_base() . '/admin/auth.php?do=back',
