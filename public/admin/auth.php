@@ -20,6 +20,27 @@
 
 header('X-Robots-Tag: noindex, nofollow', true);
 
+/** Короткая страница с объяснением. Без неё сообщения уходили голым
+ *  текстом, и браузер показывал их в неверной кодировке. */
+function ya_stop($code, $title, $text, $extra = '') {
+  http_response_code($code);
+  header('Content-Type: text/html; charset=utf-8');
+  $e = function ($x) { return htmlspecialchars((string)$x, ENT_QUOTES, 'UTF-8'); };
+  echo '<!doctype html><html lang="ru"><head><meta charset="utf-8">'
+     . '<meta name="viewport" content="width=device-width,initial-scale=1">'
+     . '<meta name="robots" content="noindex, nofollow"><title>' . $e($title) . '</title><style>'
+     . 'body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f5f9;padding:24px;'
+     . 'font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#15171f}'
+     . '.b{max-width:460px;background:#fff;border:1px solid #e3e6ef;border-radius:18px;padding:30px 28px;'
+     . 'box-shadow:0 18px 44px -26px rgba(20,24,60,.3)}'
+     . 'h1{margin:0 0 10px;font-size:20px;font-weight:800}p{margin:0 0 12px;color:#5c6374;font-size:14.5px}'
+     . 'code{background:#f4f5f9;padding:3px 7px;border-radius:6px;font-size:13.5px;color:#15171f;'
+     . 'word-break:break-all}a{color:#ff5a1f;font-weight:700;text-decoration:none}'
+     . '</style></head><body><div class="b"><h1>' . $e($title) . '</h1><p>' . $text . '</p>'
+     . $extra . '<p><a href="/admin/auth.php">Вернуться ко входу</a></p></div></body></html>';
+  exit;
+}
+
 $CFG_PATHS = array(
   dirname(dirname(dirname(__DIR__))) . '/lead.config.php',
   dirname(dirname(__DIR__)) . '/lead.config.php',
@@ -167,7 +188,7 @@ if ($do === 'out') {
 /* ── возврат от Яндекса ──────────────────────────────────────────────── */
 if ($do === 'back') {
   $code = isset($_GET['code']) ? (string)$_GET['code'] : '';
-  if ($code === '') { http_response_code(400); exit('Не пришёл код авторизации.'); }
+  if ($code === '') ya_stop(400, 'Яндекс не прислал код', 'Попробуйте войти ещё раз.');
 
   list($hc, $body) = ya_http('https://oauth.yandex.ru/token', http_build_query(array(
     'grant_type' => 'authorization_code', 'code' => $code,
@@ -175,7 +196,10 @@ if ($do === 'back') {
   )));
   $tok = json_decode((string)$body, true);
   if ($hc !== 200 || empty($tok['access_token'])) {
-    http_response_code(502); exit('Яндекс не выдал токен. Проверьте ID и секрет приложения.');
+    ya_stop(502, 'Яндекс не выдал токен',
+      'Скорее всего в настройках перепутаны <code>ya_client_id</code> и '
+      . '<code>ya_client_secret</code>.',
+      '<p>Что именно задано, видно на <a href="/admin/auth.php?do=check">странице проверки</a>.</p>');
   }
 
   list($ic, $info) = ya_http('https://login.yandex.ru/info?format=json&oauth_token='
@@ -186,12 +210,17 @@ if ($do === 'back') {
     $email = !empty($u['default_email']) ? $u['default_email']
            : (!empty($u['emails'][0]) ? $u['emails'][0] : '');
   }
-  if ($email === '') { http_response_code(502); exit('Не удалось получить адрес почты.'); }
+  if ($email === '') ya_stop(502, 'Не удалось узнать адрес почты',
+    'Приложению на oauth.yandex.ru нужно право «Доступ к адресу электронной почты».');
 
   if (!ya_allowed($cfg, $email)) {
-    http_response_code(403);
-    exit('Адрес ' . htmlspecialchars($email, ENT_QUOTES, 'UTF-8')
-         . ' не в списке доступа. Добавьте его в ya_allowed.');
+    ya_stop(403, 'Этот адрес не пускают',
+      'Вы вошли под <code>' . htmlspecialchars($email, ENT_QUOTES, 'UTF-8')
+      . '</code>, а в списке доступа его нет.',
+      '<p>Чтобы пустить, добавьте адрес в <code>ya_allowed</code> в файле '
+      . '<code>lead.config.php</code> — он лежит рядом с <code>public_html</code>:</p>'
+      . '<p><code>&#039;ya_allowed&#039; =&gt; array(&#039;'
+      . htmlspecialchars($email, ENT_QUOTES, 'UTF-8') . '&#039;),</code></p>');
   }
 
   ya_set_cookie($cfg, $email);
@@ -204,7 +233,9 @@ if ($do === 'back') {
 
 /* ── начать вход ─────────────────────────────────────────────────────── */
 if ($do === 'go') {
-  if (empty($cfg['ya_client_id'])) { http_response_code(500); exit('Не настроен ya_client_id.'); }
+  if (empty($cfg['ya_client_id'])) ya_stop(500, 'Вход не настроен',
+    'В <code>lead.config.php</code> нет <code>ya_client_id</code>.',
+    '<p>Подробности — на <a href="/admin/auth.php?do=check">странице проверки</a>.</p>');
   $to = isset($_GET['to']) ? (string)$_GET['to'] : '/admin/';
   if (strpos($to, '/admin/') !== 0) $to = '/admin/';
   setcookie('sfera_admin_to', $to, array('expires' => time() + 600, 'path' => '/', 'samesite' => 'Lax'));
