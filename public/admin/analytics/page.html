@@ -147,6 +147,37 @@
     .boot--err{color:var(--text);font-weight:600;text-align:left;
       background:#fff5f2;border:1px solid #ffd3c2;border-radius:12px;padding:16px 18px}
 
+    .ag-task{display:flex;gap:10px;align-items:flex-start}
+    .ag-task__in{flex:1;border:1px solid var(--line);border-radius:11px;padding:11px 13px;
+      font:400 14px var(--font);color:var(--text);background:#fff;resize:vertical;min-height:46px}
+    .ag-task__in:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,90,31,.12)}
+    .ag-task__q{margin:14px 0 10px;padding:9px 13px;background:var(--mist);border-radius:10px;
+      font-size:13.5px;font-weight:700;color:var(--text)}
+
+    /* ── Журнал правок ─────────────────────────────────────────────── */
+    .jr__day{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+      color:var(--muted-2);margin:16px 0 8px}
+    .jr__day:first-of-type{margin-top:4px}
+    .jr{border:1px solid var(--line);border-left-width:3px;border-radius:11px;
+      padding:11px 14px;margin-bottom:8px}
+    .jr--wait{border-left-color:var(--orange);background:#fffaf7}
+    .jr--done{border-left-color:#0f9d58;background:#f8fdfa}
+    .jr--no{border-left-color:#c3c9d8;background:#fafbfd}
+    .jr__hd{display:flex;gap:12px;align-items:baseline}
+    .jr__hd b{flex:1;font-size:14.5px;font-weight:700;color:var(--text);line-height:1.35}
+    .jr__hd i{font-style:normal;font-size:12px;color:var(--muted-2);
+      font-variant-numeric:tabular-nums;white-space:nowrap}
+    .jr__num{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.45}
+    .jr__st{font-size:12.5px;color:var(--muted);margin-top:6px}
+    .jr__st span{font-weight:800;color:var(--text)}
+    .jr--wait .jr__st span{color:var(--orange)}
+    .jr--done .jr__st span{color:#0f9d58}
+    .jr__note-txt{font-size:12.5px;color:var(--muted);margin-top:4px;font-style:italic}
+    .jr__act{display:flex;gap:8px;margin-top:9px}
+    .jr__note{flex:1;border:1px solid var(--line);border-radius:9px;padding:8px 11px;
+      font:400 13px var(--font);color:var(--text);background:#fff}
+    .jr__note:focus{outline:none;border-color:var(--orange)}
+
     /* ── Бриф: блоки, варианты, свои слова ──────────────────────────── */
     .ag-block{border:1px solid var(--line);border-radius:12px;margin-bottom:9px;overflow:hidden}
     .ag-block summary{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;
@@ -836,14 +867,19 @@
      Пока только советует: ни одного изменения в Директе не делает.
      Сначала бриф — без принципов владельца советы будут из учебника. */
   var AG = { loaded: false, brief: {}, rules: [], questions: [], next: null,
-             progress: { done: 0, total: 0 }, plan: null, busy: false, err: null, saving: false };
+             progress: { done: 0, total: 0 }, plan: null, busy: false, err: null, saving: false,
+             log: null, logSum: null, task: null, taskBusy: false };
 
   function agentLoad(cb) {
     post({ action: 'agent' }, function (d) {
       AG.loaded = true; AG.brief = d.brief || {}; AG.rules = d.rules || [];
       AG.questions = d.questions || []; AG.next = d.next || null;
       AG.progress = d.progress || AG.progress; AG.plan = d.plan || null;
-      if (cb) cb(); else render();
+      AG.task = d.task || null;
+      post({ action: 'agent_log' }, function (l) {
+        AG.log = l.log || []; AG.logSum = l.summary || null;
+        if (cb) cb(); else render();
+      }, function () { if (cb) cb(); else render(); });
     }, function () { AG.loaded = true; AG.err = 'не удалось загрузить профиль'; render(); });
   }
 
@@ -1031,6 +1067,8 @@
       + '<button class="btn btn--ghost" id="agRuleAdd">Добавить</button></div></div>';
 
     /* — план — */
+    out += viewAgentTask();
+
     out += '<div class="card"><div class="card__hd"><h2>Что предлагает агент</h2>'
       + '<div class="card__tools">'
       + (AG.plan && AG.plan.made ? '<span class="muted" style="font-size:12.5px">от '
@@ -1045,7 +1083,82 @@
     else if (AG.plan && AG.plan.text) out += agentCards(AG.plan.text);
     else out += '<p class="empty">Предложений пока нет. Ответьте хотя бы на четыре вопроса и нажмите «Собрать предложения».</p>';
     out += '</div>';
+
+    out += viewAgentLog();
     return out;
+  }
+
+  /* ── задача агенту ───────────────────────────────────────────────────
+     Поле для своих слов: агент разбирает задачу по тем же цифрам
+     и принципам и возвращает конкретные шаги. */
+  function viewAgentTask() {
+    var out = '<div class="card"><div class="card__hd"><h2>Задача агенту</h2>'
+      + '<div class="card__tools">'
+      + (AG.task && AG.task.made ? '<span class="muted" style="font-size:12.5px">разобрана '
+          + esc(new Date(AG.task.made).toLocaleString('ru-RU',
+              { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + '</span>' : '')
+      + '</div></div>'
+      + '<p class="card__sub">Напишите своими словами, что нужно сделать. Агент разберёт задачу '
+      + 'по вашим цифрам и принципам и вернёт конкретные шаги. Правку в Директ вносите вы: '
+      + 'доступа на запись у агента нет, и пока история его предложений не наберётся, '
+      + 'отдавать ему руль рано.</p>'
+      + '<div class="ag-task">'
+      + '<textarea class="ag-task__in" id="agTaskIn" rows="2" placeholder="Например: расход вырос, '
+      + 'а заявок нет — посмотри, что резать в первую очередь"></textarea>'
+      + '<button class="btn btn--primary" id="agTaskGo"' + (AG.taskBusy ? ' disabled' : '') + '>'
+      + (AG.taskBusy ? '<span class="load"></span> Разбирает' : 'Разобрать') + '</button>'
+      + '</div>';
+    if (AG.task && AG.task.text) {
+      out += '<p class="ag-task__q">' + esc(AG.task.task) + '</p>' + agentCards(AG.task.text);
+    }
+    return out + '</div>';
+  }
+
+  /* ── журнал решений ──────────────────────────────────────────────────
+     Агент в Директ ничего не пишет: правки вносит человек. Поэтому важно
+     видеть не только что решено, но и что из решённого дошло до дела. */
+  function viewAgentLog() {
+    var log = AG.log || [];
+    var sum = AG.logSum || {};
+    var out = '<div class="card"><div class="card__hd"><h2>Журнал правок</h2>'
+      + '<div class="card__tools">'
+      + (sum['ждёт правки'] ? '<span class="pill">ждут правки: ' + sum['ждёт правки'] + '</span>' : '')
+      + (sum['сделано'] ? '<span class="pill pill--good">сделано: ' + sum['сделано'] + '</span>' : '')
+      + (sum['отклонено'] ? '<span class="pill">отклонено: ' + sum['отклонено'] + '</span>' : '')
+      + '</div></div>'
+      + '<p class="card__sub">Что агент предложил, что вы решили и что из этого внесено в Директ. '
+      + 'Агент сам ничего не правит, поэтому принятое ждёт вашей руки — отметьте, когда сделаете. '
+      + 'По этим записям потом и разбираем, что сработало.</p>';
+
+    if (!log.length) {
+      return out + '<p class="empty">Пока пусто. Как только ответите на первое предложение, '
+        + 'оно появится здесь.</p></div>';
+    }
+
+    var ST = { 'ждёт правки': 'jr--wait', 'сделано': 'jr--done', 'отклонено': 'jr--no' };
+    var day = '';
+    log.forEach(function (x) {
+      var d = new Date(x.at);
+      var key = d.toLocaleDateString('ru-RU', { day: '2-digit', month: 'long', year: 'numeric' });
+      if (key !== day) { day = key; out += '<div class="jr__day">' + esc(key) + '</div>'; }
+      out += '<div class="jr ' + (ST[x.status] || '') + '">'
+        + '<div class="jr__hd"><b>' + esc(x.act) + '</b>'
+        + '<i>' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + '</i></div>'
+        + (x.numbers ? '<p class="jr__num">' + esc(x.numbers) + '</p>' : '')
+        + '<p class="jr__st"><span>' + esc(x.status) + '</span>'
+        + (x.why ? ' — ' + esc(x.why) : '')
+        + (x.done_at && x.status === 'сделано'
+            ? ' · внесено ' + esc(new Date(x.done_at).toLocaleDateString('ru-RU',
+                { day: '2-digit', month: '2-digit' })) : '')
+        + '</p>'
+        + (x.note ? '<p class="jr__note-txt">' + esc(x.note) + '</p>' : '')
+        + (x.status === 'ждёт правки'
+            ? '<div class="jr__act"><input class="jr__note" placeholder="Что именно изменили — необязательно" />'
+              + '<button class="btn btn--primary" data-done="' + esc(x.id) + '">Внёс в Директ</button></div>'
+            : '')
+        + '</div>';
+    });
+    return out + '</div>';
   }
 
   function viewAi() {
@@ -1204,7 +1317,7 @@
 
   /* ── события ──────────────────────────────────────────────────── */
   document.addEventListener('click', function (e) {
-    var el = e.target.closest ? e.target.closest('[data-tab],[data-days],[data-toggle],[data-sort],[data-more],[data-hint],[data-act-yes],[data-act-no],[data-rule-x],[data-chip],#aiRefresh,#aiSend,#agPlan,#agRuleAdd') : null;
+    var el = e.target.closest ? e.target.closest('[data-tab],[data-days],[data-toggle],[data-sort],[data-more],[data-hint],[data-act-yes],[data-act-no],[data-rule-x],[data-chip],[data-done],#aiRefresh,#aiSend,#agPlan,#agRuleAdd,#agTaskGo') : null;
     if (!el) return;
     if (el.dataset.tab) {
       tab = el.dataset.tab;
@@ -1250,9 +1363,35 @@
     var yes = el.getAttribute('data-act-yes'), no = el.getAttribute('data-act-no');
     if (yes || no) {
       var box = el.closest('.act'), why = box ? box.querySelector('.act__why') : null;
-      post({ action: 'agent_decide', act: yes || no, accept: !!yes, why: why ? why.value.trim() : '' },
+      var numEl = box ? box.querySelector('.act__row') : null;
+      post({ action: 'agent_decide', act: yes || no, accept: !!yes,
+             why: why ? why.value.trim() : '',
+             numbers: numEl ? numEl.textContent.replace(/^Цифра/, '').trim() : '' },
            function (d) { AG.rules = d.rules || AG.rules; agentLoad(); },
            function () { AG.err = 'не удалось записать решение'; render(); });
+      return;
+    }
+    if (el.getAttribute('data-done')) {
+      var row = el.closest('.jr');
+      var note = row ? row.querySelector('.jr__note') : null;
+      post({ action: 'agent_done', id: el.getAttribute('data-done'),
+             note: note ? note.value.trim() : '' },
+           function (d) { AG.log = d.log || AG.log; render(); },
+           function () { AG.err = 'не удалось отметить'; render(); });
+      return;
+    }
+    if (el.id === 'agTaskGo') {
+      var ta = $('agTaskIn');
+      var v = ta ? ta.value.trim() : '';
+      if (!v) { if (ta) ta.focus(); return; }
+      AG.taskBusy = true; AG.err = null; render();
+      post({ action: 'agent_task', task: v, from: state.from, to: state.to },
+        function (d) { AG.task = d.task; AG.taskBusy = false; agentLoad(); },
+        function (d) {
+          AG.taskBusy = false;
+          AG.err = (d && d.error) ? 'Агент не ответил: ' + d.error : 'Агент не ответил';
+          render();
+        });
       return;
     }
     if (el.id === 'aiSend') { var f = $('aiQ'); var v = f ? f.value.trim() : ''; if (v) { f.value = ''; aiAsk(v); } return; }

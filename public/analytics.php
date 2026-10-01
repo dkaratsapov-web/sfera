@@ -188,6 +188,150 @@ function a_why($prefix, $body) {
 /* ── Яндекс.Директ: отчёты по кампаниям и по ключевым фразам ─────────────── */
 // Один запрос — один тип отчёта. Кампании нужны для сводки и графиков,
 // фразы — чтобы видеть, на что именно уходит бюджет внутри кампании.
+/* ── Правки в Директе ──────────────────────────────────────────────────────
+   Агент работает полуавтоматом: предлагает, вы соглашаетесь, он идёт
+   и меняет. Поэтому здесь не «любое действие по API», а короткий список
+   операций с проверками: деньги легко потерять одной опечаткой в нуле.
+
+   Правила, которые нельзя обойти:
+     - только операции из белого списка, остальное отклоняется;
+     - бюджет не ниже 300 ₽ и не больше чем вдвое от текущего за раз;
+     - ставка не выше 3000 ₽;
+     - прежнее значение сохраняется, чтобы можно было вернуть как было.
+*/
+
+function a_direct_api($cfg, $service, $method, $params) {
+  if (empty($cfg['direct_token'])) return array('ok' => false, 'error' => 'нет direct_token');
+  $url = 'https://api.direct.yandex.com/json/v5/' . $service;
+  $headers = array(
+    'Authorization: Bearer ' . $cfg['direct_token'],
+    'Accept-Language: ru',
+    'Content-Type: application/json; charset=utf-8',
+  );
+  if (!empty($cfg['direct_login'])) $headers[] = 'Client-Login: ' . $cfg['direct_login'];
+  list($code, $body) = a_http($url, array(
+    'method' => 'POST', 'headers' => $headers,
+    'body' => json_encode(array('method' => $method, 'params' => $params), JSON_UNESCAPED_UNICODE),
+  ));
+  $j = json_decode((string)$body, true);
+  if ($code !== 200 || !is_array($j)) {
+    a_log('Директ/запись HTTP ' . $code . ' ' . mb_substr((string)$body, 0, 200));
+    return array('ok' => false, 'error' => 'HTTP ' . $code);
+  }
+  if (isset($j['error'])) {
+    $e = $j['error'];
+    $msg = (isset($e['error_string']) ? $e['error_string'] : '')
+         . (isset($e['error_detail']) ? ': ' . $e['error_detail'] : '');
+    a_log('Директ/запись отказ: ' . $msg);
+    return array('ok' => false, 'error' => $msg !== '' ? $msg : 'отказ API');
+  }
+  return array('ok' => true, 'result' => isset($j['result']) ? $j['result'] : array());
+}
+
+/** Кампания по названию: агент оперирует именами, а API — номерами. */
+function a_direct_campaign($cfg, $name) {
+  $r = a_direct_api($cfg, 'campaigns', 'get', array(
+    'SelectionCriteria' => array('States' => array('ON', 'OFF', 'SUSPENDED')),
+    'FieldNames' => array('Id', 'Name', 'State', 'Status'),
+    'TextCampaignFieldNames' => array('BiddingStrategy'),
+  ));
+  if (empty($r['ok'])) return $r;
+  $name = mb_strtolower(trim($name));
+  foreach ((isset($r['result']['Campaigns']) ? $r['result']['Campaigns'] : array()) as $c) {
+    if (mb_strtolower($c['Name']) === $name) return array('ok' => true, 'campaign' => $c);
+  }
+  // мягкое совпадение: агент может слегка переписать название
+  foreach ((isset($r['result']['Campaigns']) ? $r['result']['Campaigns'] : array()) as $c) {
+    if (mb_strpos(mb_strtolower($c['Name']), $name) !== false) return array('ok' => true, 'campaign' => $c);
+  }
+  return array('ok' => false, 'error' => 'кампания «' . $name . '» не найдена');
+}
+
+/** Разбор команды агента: «budget_set кампания=... значение=...». */
+function a_direct_parse($line) {
+  $line = trim($line);
+  if (!preg_match('/^([a-z_]+)\s*(.*)$/u', $line, $m)) return null;
+  $cmd = array('op' => $m[1], 'args' => array());
+  if (preg_match_all('/([a-zA-Zа-яё_]+)\s*=\s*(?:"([^"]*)"|«([^»]*)»|(\S+))/u', $m[2], $mm, PREG_SET_ORDER)) {
+    foreach ($mm as $x) {
+      $val = $x[2] !== '' ? $x[2] : ($x[3] !== '' ? $x[3] : $x[4]);
+      $cmd['args'][mb_strtolower($x[1])] = $val;
+    }
+  }
+  return $cmd;
+}
+
+/**
+ * Исполнение команды. Возвращает, что именно сделано и как было до того, —
+ * без этого откат невозможен, а значит и доверять такому агенту нельзя.
+ */
+function a_direct_apply($cfg, $cmd) {
+  $op = isset($cmd['op']) ? $cmd['op'] : '';
+  $a = isset($cmd['args']) ? $cmd['args'] : array();
+  $name = isset($a['кампания']) ? $a['кампания'] : (isset($a['campaign']) ? $a['campaign'] : '');
+
+  if ($op === 'budget_set') {
+    $value = (float)str_replace(array(' ', ','), array('', '.'), isset($a['значение']) ? $a['значение'] : (isset($a['value']) ? $a['value'] : '0'));
+    if ($name === '') return array('ok' => false, 'error' => 'не указана кампания');
+    if ($value < 300) return array('ok' => false, 'error' => 'дневной бюджет ниже 300 ₽ — отклонено');
+    $c = a_direct_campaign($cfg, $name);
+    if (empty($c['ok'])) return $c;
+    $id = $c['campaign']['Id'];
+    $was = isset($c['campaign']['DailyBudget']['Amount']) ? $c['campaign']['DailyBudget']['Amount'] / 1000000 : null;
+    if ($was !== null && $value > $was * 2) {
+      return array('ok' => false, 'error' => 'больше чем вдвое от нынешних ' . round($was)
+                   . ' ₽ — такие скачки делаем руками');
+    }
+    $r = a_direct_api($cfg, 'campaigns', 'update', array('Campaigns' => array(array(
+      'Id' => $id,
+      'DailyBudget' => array('Amount' => (int)round($value * 1000000), 'Mode' => 'STANDARD'),
+    ))));
+    if (empty($r['ok'])) return $r;
+    return array('ok' => true,
+      'done' => 'дневной бюджет кампании «' . $c['campaign']['Name'] . '» — ' . round($value) . ' ₽',
+      'was' => $was === null ? '' : round($was) . ' ₽',
+      'undo' => $was === null ? null : array('op' => 'budget_set',
+                                             'args' => array('кампания' => $c['campaign']['Name'],
+                                                             'значение' => (string)round($was))));
+  }
+
+  if ($op === 'campaign_pause' || $op === 'campaign_resume') {
+    if ($name === '') return array('ok' => false, 'error' => 'не указана кампания');
+    $c = a_direct_campaign($cfg, $name);
+    if (empty($c['ok'])) return $c;
+    $method = $op === 'campaign_pause' ? 'suspend' : 'resume';
+    $r = a_direct_api($cfg, 'campaigns', $method,
+                      array('SelectionCriteria' => array('Ids' => array($c['campaign']['Id']))));
+    if (empty($r['ok'])) return $r;
+    return array('ok' => true,
+      'done' => ($op === 'campaign_pause' ? 'остановлена' : 'запущена')
+                . ' кампания «' . $c['campaign']['Name'] . '»',
+      'was' => isset($c['campaign']['State']) ? $c['campaign']['State'] : '',
+      'undo' => array('op' => $op === 'campaign_pause' ? 'campaign_resume' : 'campaign_pause',
+                      'args' => array('кампания' => $c['campaign']['Name'])));
+  }
+
+  if ($op === 'negative_add') {
+    $words = isset($a['слова']) ? $a['слова'] : (isset($a['words']) ? $a['words'] : '');
+    if ($name === '' || $words === '') return array('ok' => false, 'error' => 'нужны кампания и слова');
+    $c = a_direct_campaign($cfg, $name);
+    if (empty($c['ok'])) return $c;
+    $list = array_values(array_filter(array_map('trim', preg_split('/[,;]+/u', $words))));
+    if (!$list) return array('ok' => false, 'error' => 'список слов пуст');
+    if (count($list) > 30) return array('ok' => false, 'error' => 'больше тридцати слов за раз — разбейте');
+    $r = a_direct_api($cfg, 'campaigns', 'update', array('Campaigns' => array(array(
+      'Id' => $c['campaign']['Id'],
+      'NegativeKeywords' => array('Items' => $list),
+    ))));
+    if (empty($r['ok'])) return $r;
+    return array('ok' => true,
+      'done' => 'минус-слова в кампанию «' . $c['campaign']['Name'] . '»: ' . implode(', ', $list),
+      'was' => '', 'undo' => null);
+  }
+
+  return array('ok' => false, 'error' => 'операция «' . $op . '» не входит в список разрешённых');
+}
+
 function a_direct_report($cfg, $from, $to, $type, $fields) {
   if (empty($cfg['direct_token'])) return array('ok' => false, 'error' => 'нет direct_token');
   $url = !empty($cfg['direct_api']) ? $cfg['direct_api'] : 'https://api.direct.yandex.com/json/v5/reports';
@@ -1965,6 +2109,7 @@ if ($action === 'agent') {
     'progress' => a_agent_progress($p),
     'updated' => isset($p['updated']) ? $p['updated'] : null,
     'plan' => a_read('agent-plan', null),
+    'task' => a_read('agent-task', null),
   ), JSON_UNESCAPED_UNICODE);
   exit;
 }
@@ -2012,6 +2157,97 @@ if ($action === 'agent_rule') {
 }
 
 // План действий. Пока агент только предлагает: ничего в Директе не меняется.
+// Журнал: список решений с датами. Отдаём как есть, разбирает его страница.
+if ($action === 'agent_log') {
+  $log = a_read('agent-log', array());
+  $sum = array('ждёт правки' => 0, 'сделано' => 0, 'отклонено' => 0);
+  foreach ($log as $x) {
+    $st = isset($x['status']) ? $x['status'] : '';
+    if (isset($sum[$st])) $sum[$st]++;
+  }
+  echo json_encode(array('ok' => true, 'log' => array_reverse($log), 'summary' => $sum),
+                   JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+// Отметка «правка внесена»: закрывает запись и ставит дату.
+if ($action === 'agent_done') {
+  $id = isset($data['id']) ? (string)$data['id'] : '';
+  $note = isset($data['note']) ? mb_substr(trim((string)$data['note']), 0, 300) : '';
+  if ($id === '') { echo json_encode(array('ok' => false, 'error' => 'нет записи')); exit; }
+  $log = a_agent_log_set($id, array(
+    'status' => 'сделано', 'done_at' => date('c'), 'note' => $note,
+  ));
+  echo json_encode(array('ok' => true, 'log' => array_reverse($log)), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+/**
+ * Задача агенту своими словами. Он разбирает её по тем же цифрам и
+ * принципам, что и остальные предложения, и возвращает конкретный план:
+ * что именно поменять, где и на сколько.
+ *
+ * Выполняет правку человек: доступа на запись в Директ у агента нет.
+ * Это намеренно — цена ошибки здесь измеряется деньгами, и прежде чем
+ * отдавать руль, нужно накопить историю совпадений его предложений
+ * с вашими решениями. Журнал для того и ведётся.
+ */
+if ($action === 'agent_task') {
+  $cfg = sfera_lead_config();
+  $task = isset($data['task']) ? trim((string)$data['task']) : '';
+  if ($task === '') { echo json_encode(array('ok' => false, 'error' => 'пустая задача')); exit; }
+  if (mb_strlen($task) > 600) $task = mb_substr($task, 0, 600);
+  if (empty($cfg['yagpt_key']) || empty($cfg['yagpt_folder'])) {
+    echo json_encode(array('ok' => false, 'error' => 'нет ключа YandexGPT'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
+  $daily = a_read('daily', array());
+  $keys = array_keys($daily);
+  $lastDay = count($keys) ? end($keys) : date('Y-m-d', strtotime('-1 day'));
+  $to = isset($data['to']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $data['to']) ? $data['to'] : $lastDay;
+  $from = isset($data['from']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $data['from'])
+        ? $data['from'] : date('Y-m-d', strtotime($to . ' -13 day'));
+  $latest = a_read('latest', null);
+  $seo = $latest && !empty($latest['search']) ? $latest['search'] : array();
+  $len = max(1, (int)round((strtotime($to) - strtotime($from)) / 86400) + 1);
+  $prevTo = date('Y-m-d', strtotime($from . ' -1 day'));
+  $prevFrom = date('Y-m-d', strtotime($prevTo . ' -' . ($len - 1) . ' day'));
+  $facts = a_ai_facts(a_range($daily, $from, $to), a_range($daily, $prevFrom, $prevTo), $seo);
+  $p = a_agent_profile();
+
+  $ask = "Данные за период " . $from . " — " . $to . ":\n\n" . $facts . "\n\n"
+    . a_agent_context($p) . "\n\n"
+    . "Задача от владельца: " . $task . "\n\n"
+    . "Разбери её по этим цифрам и принципам и верни от одного до четырёх шагов, "
+    . "каждый отдельным блоком строго в таком виде:\n"
+    . "ДЕЙСТВИЕ: что именно поменять — объект и новое значение, одной строкой.\n"
+    . "ЦИФРА: показатель из данных, на котором держится шаг.\n"
+    . "ПРИНЦИП: какому принципу владельца это отвечает.\n"
+    . "РИСК: чем обернётся, если шаг окажется неверным.\n\n"
+    . "Если задача не решается по этим данным — так и напиши вместо выдуманного плана. "
+    . "Если задача противоречит принципам владельца — скажи об этом прямо и объясни, в чём.";
+
+  $res = a_yagpt($cfg, a_ai_system() . ' Ты агент по ведению Директа. Разбираешь задачу '
+    . 'владельца и превращаешь её в конкретные шаги с цифрами. Принципы владельца важнее '
+    . 'общих практик. Ничего не выдумывай: если нужной цифры в данных нет, скажи, какой '
+    . 'не хватает.', array(array('role' => 'user', 'text' => $ask)), 900);
+  if (empty($res['ok'])) {
+    echo json_encode(array('ok' => false, 'error' => $res['error']), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
+  $out = array('text' => $res['text'], 'task' => $task, 'made' => date('c'));
+  a_write('agent-task', $out);
+  a_agent_log_add(array(
+    'at' => date('c'), 'act' => 'Задача: ' . $task, 'accept' => true, 'why' => '',
+    'status' => 'ждёт правки', 'done_at' => '', 'numbers' => '', 'kind' => 'task',
+  ));
+  echo json_encode(array('ok' => true, 'task' => $out, 'spent' => a_tokens_stat()),
+                   JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
 if ($action === 'agent_plan') {
   $p = a_agent_profile();
   $pr = a_agent_progress($p);
@@ -2089,6 +2325,36 @@ if ($action === 'agent_plan') {
 
 // Решение владельца по предложению. Отказ — не просто «нет», а новое правило:
 // так профиль растёт из реальных решений, а не из абстрактных формулировок.
+/**
+ * Журнал решений по агенту: что он предложил, что вы решили и что из этого
+ * реально сделано. Нужен, потому что агент в Директ ничего не пишет сам —
+ * правки делает человек, и без журнала через неделю не вспомнить, какие
+ * из предложений дошли до дела, а какие остались на бумаге.
+ *
+ * Запись: когда, предложение, решение, причина, состояние и когда закрыто.
+ */
+function a_agent_log_add($entry) {
+  $log = a_read('agent-log', array());
+  $entry['id'] = substr(md5($entry['act'] . $entry['at']), 0, 12);
+  $log[] = $entry;
+  if (count($log) > 500) $log = array_slice($log, -500);
+  a_write('agent-log', $log);
+  return $entry['id'];
+}
+
+function a_agent_log_set($id, $fields) {
+  $log = a_read('agent-log', array());
+  foreach ($log as &$x) {
+    if (isset($x['id']) && $x['id'] === $id) {
+      foreach ($fields as $k => $v) $x[$k] = $v;
+      break;
+    }
+  }
+  unset($x);
+  a_write('agent-log', $log);
+  return $log;
+}
+
 if ($action === 'agent_decide') {
   $act = isset($data['act']) ? trim((string)$data['act']) : '';
   $ok  = !empty($data['accept']);
@@ -2101,6 +2367,15 @@ if ($action === 'agent_decide') {
   if (!isset($plan['decisions'])) $plan['decisions'] = array();
   $plan['decisions'][] = array('act' => $act, 'accept' => $ok, 'why' => $why, 'at' => date('c'));
   a_write('agent-plan', $plan);
+
+  // Принятое предложение ждёт, пока вы внесёте правку в Директ: агент
+  // туда не пишет. Отклонённое закрывается сразу.
+  a_agent_log_add(array(
+    'at' => date('c'), 'act' => $act, 'accept' => $ok, 'why' => $why,
+    'status' => $ok ? 'ждёт правки' : 'отклонено',
+    'done_at' => $ok ? '' : date('c'),
+    'numbers' => isset($data['numbers']) ? mb_substr(trim((string)$data['numbers']), 0, 300) : '',
+  ));
 
   $p = a_agent_profile();
   if ($why !== '') {

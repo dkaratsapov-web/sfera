@@ -320,9 +320,17 @@ var points = [
   try {
     var qp = new URLSearchParams(location.search);
     var utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
-    if (utmKeys.some(function (k) { return qp.get(k); }) && !localStorage.getItem('lead_utm')) {
+    // Метки запоминаем дважды. Первый приход — чтобы знать, откуда человек
+    // вообще узнал о нас. Последний — чтобы заявка считалась по той же
+    // модели, что и визиты в Метрике: там «последний значимый источник».
+    // Раньше хранился только первый, и заявка после рекламного клика
+    // приписывалась тому каналу, с которого человек пришёл когда-то давно.
+    if (utmKeys.some(function (k) { return qp.get(k); })) {
       var u = {}; utmKeys.forEach(function (k) { if (qp.get(k)) u[k] = qp.get(k); });
       localStorage.setItem('lead_utm', JSON.stringify(u));
+      if (!localStorage.getItem('lead_utm_first')) {
+        localStorage.setItem('lead_utm_first', JSON.stringify(u));
+      }
     }
     if (document.referrer && document.referrer.indexOf(location.host) === -1 && !localStorage.getItem('lead_ref')) {
       localStorage.setItem('lead_ref', document.referrer);
@@ -340,6 +348,15 @@ var points = [
     try {
       var uu = localStorage.getItem('lead_utm');
       if (uu) { var uo = JSON.parse(uu); for (var k in uo) d[k] = uo[k]; }
+      // Первый источник кладём отдельным полем: по нему видно, какой канал
+      // приводит людей, даже если заявку закрыл другой.
+      var uf = localStorage.getItem('lead_utm_first');
+      if (uf) {
+        var fo = JSON.parse(uf);
+        if (fo.utm_source && fo.utm_source !== (JSON.parse(uu || '{}').utm_source || '')) {
+          d.first_source = fo.utm_source + (fo.utm_campaign ? ' / ' + fo.utm_campaign : '');
+        }
+      }
       var rr = localStorage.getItem('lead_ref');
       if (rr) d.referrer = rr;
     } catch (e) {}

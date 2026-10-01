@@ -178,6 +178,16 @@ function sfera_lead_send($cfg, $data) {
   foreach (array('utm_source','utm_medium','utm_campaign','utm_content','utm_term') as $u) {
     if (!empty($data[$u])) $meta[] = array('🎯', $u, $clean($data[$u]));
   }
+  // Первый источник приходит только когда он отличается от последнего:
+  // видно, какой канал человека привёл, даже если заявку закрыл другой.
+  if (!empty($data['first_source'])) {
+    $meta[] = array('🌱', 'Впервые пришёл с', $clean($data['first_source']));
+  }
+  // Расчёт из калькулятора или мини-приложения — чтобы менеджер видел цифры
+  // сразу, а не выспрашивал их заново.
+  if (!empty($data['raschet'])) {
+    $meta[] = array('🧮', 'Расчёт', $clean(mb_substr((string)$data['raschet'], 0, 900)));
+  }
   $meta[] = array('🕐', 'Дата', date('d.m.Y H:i'));
 
   // Переписка с ассистентом — отдельным блоком, она длиннее обычного поля.
