@@ -49,6 +49,23 @@ function strip(file) {
 walk(ROOT);
 console.log(`strip-next-js: обработано ${files} html, ${(before - after) / 1024 | 0} КБ HTML убрано (плюс не грузятся сами JS-чанки)`);
 
+// Clean-param для Яндекса: метки рекламы не меняют содержимое страницы,
+// но в отчётах и в индексе плодят копии одного адреса. Генератор robots
+// в Next такую директиву не умеет, поэтому дописываем её сами.
+const robots = ROOT + '/robots.txt';
+if (fs.existsSync(robots)) {
+  let r = fs.readFileSync(robots, 'utf8');
+  if (!r.includes('Clean-param:')) {
+    const params = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
+                    'yclid', 'ysclid', 'gclid', 'fbclid', '_openstat', 'from', 'etext',
+                    'erid', 'roistat'].join('&');
+    const line = 'Clean-param: ' + params + '\n';
+    r = r.includes('Host:') ? r.replace('Host:', line + '\nHost:') : r + '\n' + line;
+    fs.writeFileSync(robots, r);
+    console.log('robots.txt: добавлена склейка рекламных меток (Clean-param)');
+  }
+}
+
 // Ставки калькулятора кладём рядом с ботом: он считает по тем же цифрам,
 // что и страница на сайте, и источник у них один — content/calc-budget.json.
 const ratesSrc = 'content/calc-budget.json';

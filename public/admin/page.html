@@ -49,9 +49,17 @@
       transition:border-color .18s, color .18s, background .18s }
     .sf-btn:hover{ border-color:var(--sf-ink) }
     .sf-btn--go{ background:var(--sf-orange); border-color:var(--sf-orange); color:#fff }
+    .sf-btn--back{ font-weight:700 }
+    .sf-btn--back:hover{ border-color:var(--sf-orange); color:var(--sf-orange) }
     .sf-btn--go:hover{ background:var(--sf-orange-d); border-color:var(--sf-orange-d) }
 
     /* шапка самого Decap встаёт под нашу полосу */
+    /* Панель редактора записи закреплена сверху и попадала под нашу шапку —
+       вместе с кнопками «Сохранить», «Опубликовать» и выходом из записи.
+       Опускаем её на ту же высоту, что и шапку CMS. */
+    [class*="EditorToolbar"]{ top:52px !important }
+    [class*="EditorContainer"], [class*="EditorContent"]{ padding-top:0 !important }
+
     [class*="AppHeader"]{ top:52px !important; box-shadow:none !important;
       border-bottom:1px solid var(--sf-line) !important; background:#fff !important }
     [class*="AppHeader"] a, [class*="AppHeader"] button{ color:var(--sf-ink) !important }
@@ -305,13 +313,33 @@
       </svg>
       <span>сфера</span><b>контент</b>
     </a>
+    <!-- Выход из записи своей кнопкой: панель редактора у CMS закреплена
+         сверху и легко оказывается под чем-нибудь, а уйти из формы нужно
+         всегда. Кнопка появляется только когда запись открыта. -->
+    <a class="sf-btn sf-btn--back" id="sf-back" href="#/collections/articles" hidden>← К списку</a>
     <div class="sf-sp"></div>
     <a class="sf-btn" href="/admin/analytics/">Аналитика</a>
     <a class="sf-btn" href="/admin/plan/">Календарь</a>
+    <a class="sf-btn" href="/admin/auth.php?do=out">Выйти</a>
     <a class="sf-btn sf-btn--go" href="/" target="_blank" rel="noopener">Сайт ↗</a>
   </header>
 
   <script>
+  // Кнопка возврата к списку: показываем её, когда открыта запись, и ведём
+  // в ту коллекцию, из которой пришли.
+  (function () {
+    var back = document.getElementById('sf-back');
+    if (!back) return;
+    function sync() {
+      var h = location.hash || '';
+      var m = /#\/collections\/([\w-]+)\/(entries|new)/.exec(h);
+      back.hidden = !m;
+      if (m) back.setAttribute('href', '#/collections/' + m[1]);
+    }
+    window.addEventListener('hashchange', sync);
+    sync();
+  })();
+
   // Убираем свой экран, когда редактор действительно отрисовался: ждём
   // появления его разметки, а не просто события загрузки страницы.
   (function () {
