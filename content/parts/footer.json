@@ -29,6 +29,11 @@
       "quiz": true
     },
     {
+      "label": "Калькулятор бюджета",
+      "href": "/kalkulyator-byudzheta/",
+      "quiz": false
+    },
+    {
       "label": "Вопросы",
       "href": "/voprosy/",
       "quiz": false

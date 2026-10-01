@@ -81,6 +81,7 @@ export default function sitemap() {
     { url: DOMAIN + '/uslugi/vvod-v-ekspluataciyu/', lastModified: pageDate(DOMAIN + '/uslugi/vvod-v-ekspluataciyu/', today), changeFrequency: 'monthly', priority: 0.8 },
     { url: DOMAIN + '/proekty/', lastModified: pageDate(DOMAIN + '/proekty/', today), changeFrequency: 'monthly', priority: 0.8 },
     { url: DOMAIN + '/voprosy/', lastModified: pageDate(DOMAIN + '/voprosy/', today), changeFrequency: 'monthly', priority: 0.75 },
+    { url: DOMAIN + '/kalkulyator-byudzheta/', lastModified: pageDate(DOMAIN + '/kalkulyator-byudzheta/', today), changeFrequency: 'monthly', priority: 0.8 },
     { url: DOMAIN + '/kontakty/', lastModified: pageDate(DOMAIN + '/kontakty/', today), changeFrequency: 'monthly', priority: 0.6 },
     { url: DOMAIN + '/proektirovanie/magazina/', lastModified: pageDate(DOMAIN + '/proektirovanie/magazina/', today), changeFrequency: 'monthly', priority: 0.8 },
     { url: DOMAIN + '/proektirovanie/sklada/', lastModified: pageDate(DOMAIN + '/proektirovanie/sklada/', today), changeFrequency: 'monthly', priority: 0.8 },
