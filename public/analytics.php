@@ -1132,6 +1132,37 @@ function a_tokens_stat() {
                'calls' => isset($st[$m]['calls']) ? $st[$m]['calls'] : 0);
 }
 
+/**
+ * Запрос к Метрике с повтором по выборке.
+ *
+ * На больших периодах Метрика отвечает «Запрос слишком сложный»: строк
+ * в срезе больше, чем она готова пересчитать точно. Повторяем с выборкой —
+ * цифры становятся чуть грубее, но срез есть, а это лучше пустоты.
+ */
+function a_metrika_ask($base, $cfg, $q, $label, &$err) {
+  $try = function ($q) use ($base, $cfg) {
+    return a_http($base . '?' . http_build_query($q),
+                  array('headers' => array('Authorization: OAuth ' . $cfg['metrika_token'])));
+  };
+  list($code, $body) = $try($q);
+  if ($code === 400 && strpos((string)$body, 'слишком сложн') !== false) {
+    a_log($label . ': запрос слишком сложный, повтор с выборкой');
+    $q['accuracy'] = '0.1';
+    list($code, $body) = $try($q);
+    if ($code === 400) {                       // и выборки мало — берём грубее
+      $q['accuracy'] = 'low';
+      list($code, $body) = $try($q);
+    }
+  }
+  if ($code !== 200) {
+    a_log($label . ' HTTP ' . $code . ' ' . mb_substr((string)$body, 0, 160));
+    $err = a_why('HTTP ' . $code, $body);
+    return null;
+  }
+  $j = json_decode($body, true);
+  return is_array($j) && isset($j['data']) ? $j : null;
+}
+
 /* ── ИИ-аналитик: разбор цифр и ответы на вопросы ────────────────────────── */
 // Модель получает только те цифры, что собраны в снапшот, и работает строго
 // по ним. Своя копия вызова, а не общая с chat.php: виджет на сайте — рабочий
@@ -1342,15 +1373,8 @@ function a_metrika_audience($cfg, $from, $to) {
       'sort' => '-ym:s:visits',
     );
     if ($adsOnly) $q['filters'] = "ym:s:lastsignTrafficSource=='ad'";
-    list($code, $body) = a_http($base . '?' . http_build_query($q),
-      array('headers' => array('Authorization: OAuth ' . $cfg['metrika_token'])));
-    if ($code !== 200) {
-      a_log('Метрика/аудитория HTTP ' . $code . ' ' . mb_substr((string)$body, 0, 160));
-      $err = a_why('HTTP ' . $code, $body);
-      return null;
-    }
-    $j = json_decode($body, true);
-    if (!is_array($j) || !isset($j['data'])) return null;
+    $j = a_metrika_ask($base, $cfg, $q, 'Метрика/аудитория', $err);
+    if ($j === null) return null;
     $o = array();
     foreach ($j['data'] as $r) {
       $n = isset($r['dimensions'][0]['name']) ? $r['dimensions'][0]['name'] : '';
@@ -1407,15 +1431,8 @@ function a_metrika_direct($cfg, $from, $to) {
       // только рекламные визиты: без фильтра в срез попадёт вся посещаемость
       'filters' => "ym:s:lastsignTrafficSource=='ad'",
     );
-    list($code, $body) = a_http($base . '?' . http_build_query($q),
-      array('headers' => array('Authorization: OAuth ' . $cfg['metrika_token'])));
-    if ($code !== 200) {
-      a_log('Метрика/Директ HTTP ' . $code . ' ' . mb_substr((string)$body, 0, 200));
-      $err = a_why('HTTP ' . $code, $body);
-      return null;
-    }
-    $j = json_decode($body, true);
-    return is_array($j) && isset($j['data']) ? $j['data'] : null;
+    $j = a_metrika_ask($base, $cfg, $q, 'Метрика/Директ', $err);
+    return $j === null ? null : $j['data'];
   };
 
   $out = array();

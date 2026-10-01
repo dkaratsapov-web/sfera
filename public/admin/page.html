@@ -122,8 +122,15 @@
     input:focus, textarea:focus{ border-color:var(--sf-orange) !important;
       box-shadow:0 0 0 3px rgba(255,90,31,.14) !important }
 
+    /* Логотип и кнопку входа CMS прячем: вход у нас свой, а чужое имя
+       в середине раздела выглядит так, будто сайт что-то грузит из сети. */
+    [class*="AuthenticationPage"] img,
+    [class*="AuthenticationPage"] svg,
+    [class*="AuthenticationPage"] h1{ display:none !important }
+
     /* ── свой экран загрузки ───────────────────────────────────────── */
-    #sf-load{ position:fixed; inset:52px 0 0; z-index:9998; background:var(--sf-mist,#f4f5f9);
+    /* Экран входа CMS рисуется поверх всего, поэтому свой держим выше. */
+    #sf-load{ position:fixed; inset:0; z-index:100000; background:var(--sf-mist,#f4f5f9);
       display:grid; place-items:center; transition:opacity .35s ease }
     #sf-load.is-off{ opacity:0; pointer-events:none }
     .sf-load__box{ display:flex; flex-direction:column; align-items:center; gap:14px }
@@ -353,12 +360,15 @@
       setTimeout(function () { box.remove(); }, 400);
     }
     var tick = setInterval(function () {
-      var root = document.querySelector('#nc-root, [class*="AppMainContainer"], [class*="AppHeader"]');
-      if (root && root.offsetHeight > 0) { clearInterval(tick); hide(); }
+      // Признак рабочего интерфейса — навигация «Записи / Медиафайлы»
+      // или шапка коллекции. Контейнер #nc-root появляется куда раньше,
+      // ещё с экраном входа, и на него ориентироваться нельзя.
+      var ready = document.querySelector('[class*="AppHeaderNavLink"], [class*="CollectionTop"], [class*="EditorToolbar"]');
+      if (ready && ready.offsetHeight > 0) { clearInterval(tick); hide(); }
     }, 120);
     // Страховка: если разметка так и не опознается, экран всё равно уйдёт
     // через десять секунд — лучше показать как есть, чем держать заглушку.
-    setTimeout(function () { clearInterval(tick); hide(); }, 10000);
+    setTimeout(function () { clearInterval(tick); hide(); }, 20000);
   })();
   </script>
 </body>
