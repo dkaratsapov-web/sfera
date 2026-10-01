@@ -1,0 +1,224 @@
+<?php
+/**
+ * Диагностика MAX-бота. Подключается из max.php по ссылке
+ *   /bot/max.php?diag=<max_diag_key>
+ * и показывает, что на самом деле отвечает API: живой ли токен, какие
+ * чаты видит бот, виден ли в канале конкретный человек, стоит ли вебхук.
+ *
+ * Нужна потому, что документация MAX меняется, а бот молчит одинаково
+ * при любой причине: не тот адрес API, не те поля, нет прав в канале.
+ * Здесь каждый шаг показан с кодом ответа и сырым телом.
+ *
+ * Ключ задаётся в bot.config.php:  'max_diag_key' => '<случайная строка>'
+ * Без ключа режим выключен целиком.
+ *
+ * Ссылки:
+ *   ?diag=КЛЮЧ                     — проверить токен, чаты и вебхук
+ *   ?diag=КЛЮЧ&user=<id>           — плюс проверить подписку этого человека
+ *   ?diag=КЛЮЧ&hook=1              — установить вебхук на этот адрес
+ *   ?diag=КЛЮЧ&say=<id>            — отправить этому человеку тестовое сообщение
+ *   ?diag=КЛЮЧ&log=1               — показать последние строки журнала
+ */
+
+header('Content-Type: text/html; charset=utf-8');
+header('X-Robots-Tag: noindex');
+
+if ($DIAG_KEY === '' || !isset($_GET['diag']) || !hash_equals($DIAG_KEY, (string)$_GET['diag'])) {
+  http_response_code(403);
+  echo 'Диагностика недоступна: задайте max_diag_key в bot.config.php и откройте ссылку с этим ключом.';
+  exit;
+}
+
+/** Запрос к API напрямую, в обход настроек — чтобы перебрать адреса. */
+function d_req($base, $method, $path, $token, $query = array(), $body = null) {
+  $query['access_token'] = $token;
+  $url = rtrim($base, '/') . $path;
+  $url .= (strpos($url, '?') === false ? '?' : '&') . http_build_query($query);
+  $ch = curl_init($url);
+  curl_setopt_array($ch, array(
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_TIMEOUT => 20,
+    CURLOPT_CUSTOMREQUEST => $method,
+  ));
+  if ($body !== null) {
+    curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body, JSON_UNESCAPED_UNICODE));
+  }
+  $res = curl_exec($ch);
+  $out = array(
+    'code' => curl_getinfo($ch, CURLINFO_RESPONSE_CODE),
+    'err'  => curl_error($ch),
+    'raw'  => is_string($res) ? $res : '',
+    'json' => is_string($res) ? json_decode($res, true) : null,
+    'url'  => preg_replace('/access_token=[^&]+/', 'access_token=…', $url),
+  );
+  curl_close($ch);
+  return $out;
+}
+
+function d_esc($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+
+function d_block($title, $r, $hint = '') {
+  $ok = $r['code'] >= 200 && $r['code'] < 300;
+  echo '<section class="' . ($ok ? 'ok' : 'bad') . '">';
+  echo '<h2>' . d_esc($title) . ' <b>' . ($r['code'] ?: 'нет ответа') . '</b></h2>';
+  echo '<div class="url">' . d_esc($r['url']) . '</div>';
+  if ($r['err']) echo '<p class="err">Сеть: ' . d_esc($r['err']) . '</p>';
+  if ($hint && !$ok) echo '<p class="hint">' . $hint . '</p>';
+  $body = $r['raw'] === '' ? '(пусто)' : mb_substr($r['raw'], 0, 2500);
+  echo '<pre>' . d_esc($body) . '</pre></section>';
+}
+
+// Адреса, под которыми в разное время работал MAX Bot API. Перебираем,
+// чтобы не гадать, какой верен сейчас: отвечает — тот и верен.
+$BASES = array($BASE, 'https://botapi.max.ru', 'https://platform-api2.max.ru');
+$BASES = array_values(array_unique(array_filter($BASES)));
+
+?><!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Диагностика MAX-бота</title>
+<style>
+  body{margin:0;padding:24px;font:15px/1.55 -apple-system,Segoe UI,Roboto,sans-serif;color:#15171f;background:#f4f5f9}
+  .wrap{max-width:900px;margin:0 auto}
+  h1{font-size:22px;margin:0 0 6px}
+  .sub{color:#5c6374;margin:0 0 20px}
+  section{background:#fff;border:1px solid #e3e6ef;border-left-width:4px;border-radius:12px;padding:14px 16px;margin-bottom:12px}
+  section.ok{border-left-color:#0f9d58}
+  section.bad{border-left-color:#e8480f}
+  h2{font-size:15px;margin:0 0 6px;display:flex;gap:10px;align-items:center}
+  h2 b{font:700 12px/1 monospace;padding:3px 7px;border-radius:5px;background:#f4f5f9;color:#5c6374}
+  .url{font:12px/1.4 monospace;color:#8a93ab;word-break:break-all;margin-bottom:8px}
+  pre{margin:0;padding:10px 12px;background:#fafbfd;border-radius:8px;font:12px/1.5 monospace;
+      white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto}
+  .err{color:#e8480f;font-weight:700;margin:4px 0}
+  .hint{background:#fff6f2;border-radius:8px;padding:9px 11px;margin:6px 0;font-size:13.5px}
+  .links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+  .links a{display:inline-block;padding:8px 14px;border:1px solid #e3e6ef;border-radius:999px;
+    background:#fff;color:#15171f;text-decoration:none;font-weight:600;font-size:13.5px}
+  .links a:hover{border-color:#ff5a1f;color:#ff5a1f}
+  table{border-collapse:collapse;width:100%;font-size:13.5px}
+  td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #eceef5}
+  th{color:#8a93ab;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  code{background:#f4f5f9;padding:1px 5px;border-radius:4px;font-size:12.5px}
+</style></head><body><div class="wrap">
+<h1>Диагностика MAX-бота</h1>
+<p class="sub">Каждый шаг показан с кодом ответа и сырым телом — по ним видно, где именно обрывается цепочка.</p>
+
+<?php
+$self = '?diag=' . rawurlencode($_GET['diag']);
+echo '<div class="links">'
+  . '<a href="' . $self . '">Проверить заново</a>'
+  . '<a href="' . $self . '&hook=1">Установить вебхук</a>'
+  . '<a href="' . $self . '&log=1">Журнал</a>'
+  . '</div>';
+
+if ($TOKEN === '') {
+  echo '<section class="bad"><h2>Токен не задан</h2><p>В <code>bot.config.php</code> нет поля '
+     . '<code>max_token</code>. Токен берётся в кабинете бота MAX.</p></section></div></body></html>';
+  exit;
+}
+
+/* ── 1. Живой ли токен и какой адрес API отвечает ───────────────────────── */
+$working = null;
+foreach ($BASES as $base) {
+  $r = d_req($base, 'GET', '/me', $TOKEN);
+  d_block('Кто я — ' . $base . '/me', $r,
+    'Если тут 401 — токен неверный или устарел. Если 404 на всех адресах — '
+    . 'сменился адрес API, пришлите этот экран.');
+  if ($r['code'] >= 200 && $r['code'] < 300) { $working = $base; break; }
+}
+
+if (!$working) {
+  echo '<section class="bad"><h2>Ни один адрес API не ответил</h2>'
+     . '<p>Проверьте токен и то, что хостинг не блокирует исходящие запросы.</p>'
+     . '</section></div></body></html>';
+  exit;
+}
+if ($working !== $BASE) {
+  echo '<section class="bad"><h2>Адрес API отличается от настроенного</h2>'
+     . '<p>Отвечает <code>' . d_esc($working) . '</code>, а в конфиге <code>' . d_esc($BASE) . '</code>. '
+     . 'Добавьте в <code>bot.config.php</code>: <code>\'max_api_base\' => \'' . d_esc($working) . '\'</code></p>'
+     . '</section>';
+}
+
+/* ── 2. Чаты и каналы, которые видит бот ────────────────────────────────── */
+$chats = d_req($working, 'GET', '/chats', $TOKEN, array('count' => 50));
+d_block('Чаты и каналы бота — /chats', $chats,
+  'Пусто или ошибка — бот ещё не добавлен в канал администратором. '
+  . 'Без этого подписку проверить нельзя.');
+
+$list = isset($chats['json']['chats']) && is_array($chats['json']['chats']) ? $chats['json']['chats'] : array();
+if ($list) {
+  echo '<section class="ok"><h2>Что из этого канал</h2><table><tr><th>Название</th><th>Тип</th>'
+     . '<th>chat_id</th><th>Права бота</th></tr>';
+  foreach ($list as $c) {
+    $id = isset($c['chat_id']) ? $c['chat_id'] : (isset($c['id']) ? $c['id'] : '—');
+    $perm = isset($c['permissions']) ? implode(', ', (array)$c['permissions']) : '—';
+    echo '<tr><td>' . d_esc(isset($c['title']) ? $c['title'] : '—') . '</td>'
+       . '<td>' . d_esc(isset($c['type']) ? $c['type'] : '—') . '</td>'
+       . '<td><code>' . d_esc($id) . '</code></td>'
+       . '<td>' . d_esc($perm) . '</td></tr>';
+  }
+  echo '</table><p class="hint">Нужный <code>chat_id</code> впишите в <code>bot.config.php</code> '
+     . 'как <code>max_chat_id</code>.</p></section>';
+}
+
+/* ── 3. Проверка подписки ───────────────────────────────────────────────── */
+if ($CHAT_ID === '') {
+  echo '<section class="bad"><h2>Канал не задан</h2><p>В конфиге нет <code>max_chat_id</code> — '
+     . 'возьмите его из таблицы выше.</p></section>';
+} else {
+  $members = d_req($working, 'GET', '/chats/' . rawurlencode($CHAT_ID) . '/members', $TOKEN, array('count' => 3));
+  d_block('Участники канала — /chats/' . $CHAT_ID . '/members', $members,
+    'Ошибка прав — бот в канале не администратор либо у него нет доступа к списку участников. '
+    . 'Именно на этом месте и ломается проверка подписки.');
+
+  if (isset($_GET['user']) && $_GET['user'] !== '') {
+    $uid = preg_replace('/\D+/', '', (string)$_GET['user']);
+    $one = d_req($working, 'GET', '/chats/' . rawurlencode($CHAT_ID) . '/members', $TOKEN,
+                 array('user_ids' => $uid));
+    $found = !empty($one['json']['members']) && count($one['json']['members']) > 0;
+    d_block('Подписан ли ' . $uid . '?', $one);
+    echo '<section class="' . ($found ? 'ok' : 'bad') . '"><h2>Ответ по этому человеку</h2><p>'
+       . ($found ? '<b>Подписка видна.</b> Проверка работает — гейт можно включать.'
+                 : '<b>Подписки не видно.</b> Либо человек не подписан, либо бот не видит участников.')
+       . '</p></section>';
+  } else {
+    echo '<section class="ok"><h2>Проверить конкретного человека</h2>'
+       . '<p>Напишите боту любое сообщение, посмотрите свой <code>user_id</code> в журнале '
+       . 'и откройте <code>' . d_esc($self) . '&amp;user=ВАШ_ID</code></p></section>';
+  }
+}
+
+/* ── 4. Вебхук ──────────────────────────────────────────────────────────── */
+$hookUrl = 'https://' . $_SERVER['HTTP_HOST'] . '/bot/max.php'
+         . ($SECRET !== '' ? '?s=' . rawurlencode($SECRET) : '');
+
+if (isset($_GET['hook'])) {
+  $set = d_req($working, 'POST', '/subscriptions', $TOKEN, array(), array('url' => $hookUrl));
+  d_block('Установка вебхука', $set,
+    'Не прошло — проверьте, что адрес доступен снаружи по https и отвечает на POST.');
+}
+$subs = d_req($working, 'GET', '/subscriptions', $TOKEN);
+d_block('Текущие вебхуки — /subscriptions', $subs,
+  'Пусто — бот не получает сообщения. Нажмите «Установить вебхук» наверху.');
+echo '<section class="ok"><h2>Адрес вебхука</h2><pre>' . d_esc($hookUrl) . '</pre></section>';
+
+/* ── 5. Тестовое сообщение ──────────────────────────────────────────────── */
+if (isset($_GET['say']) && $_GET['say'] !== '') {
+  $uid = preg_replace('/\D+/', '', (string)$_GET['say']);
+  $msg = d_req($working, 'POST', '/messages', $TOKEN, array('user_id' => $uid),
+               array('text' => 'Проверка связи от бота «Сфера». Если вы это видите — отправка работает.'));
+  d_block('Тестовое сообщение для ' . $uid, $msg,
+    'Не ушло — возможно, человек ещё не писал боту первым.');
+}
+
+/* ── 6. Журнал ──────────────────────────────────────────────────────────── */
+if (isset($_GET['log'])) {
+  $text = file_exists($LOG) ? (string)file_get_contents($LOG) : '';
+  $tail = $text === '' ? '(журнал пуст — бот ещё ничего не получал)'
+                       : implode("\n", array_slice(explode("\n", trim($text)), -60));
+  echo '<section class="ok"><h2>Журнал бота</h2><pre>' . d_esc($tail) . '</pre></section>';
+}
+?>
+</div></body></html>

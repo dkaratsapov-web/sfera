@@ -18,8 +18,6 @@
  *   POST {base}/subscriptions?access_token=<TOKEN>  body: {"url":"https://ВАШ_ДОМЕН/bot/max.php"}
  */
 
-header('Content-Type: application/json; charset=utf-8');
-
 $cfgPath = dirname($_SERVER['DOCUMENT_ROOT']) . '/bot.config.php';
 $cfg = file_exists($cfgPath) ? (include $cfgPath) : array();
 
@@ -43,14 +41,43 @@ $T = array(
 );
 if (!empty($cfg['max_texts']) && is_array($cfg['max_texts'])) $T = array_merge($T, $cfg['max_texts']);
 
+$DIAG_KEY = isset($cfg['max_diag_key']) ? (string)$cfg['max_diag_key'] : '';
+$LOG      = dirname($_SERVER['DOCUMENT_ROOT']) . '/max-bot.log';
+$DEBUG    = !empty($cfg['max_debug']);
+
+/**
+ * Журнал бота: без него отладка вслепую. Пишем рядом с конфигом, вне корня
+ * сайта, и держим файл небольшим — он нужен для разбора последних событий,
+ * а не для вечного хранения.
+ */
+function max_log($label, $data = null) {
+  global $LOG;
+  $line = '[' . date('Y-m-d H:i:s') . '] ' . $label;
+  if ($data !== null) {
+    $line .= ' ' . (is_string($data) ? $data : json_encode($data, JSON_UNESCAPED_UNICODE));
+  }
+  if (@filesize($LOG) > 300000) @file_put_contents($LOG, '');
+  @file_put_contents($LOG, mb_substr($line, 0, 2000) . "\n", FILE_APPEND | LOCK_EX);
+}
+
+// Диагностика идёт до всех прочих проверок: именно ею выясняется, почему
+// бот молчит. Открывается в браузере и защищена отдельным ключом.
+if (isset($_GET['diag'])) {
+  require __DIR__ . '/max-diag.php';
+  exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(array('ok'=>false)); exit; }
+header('Content-Type: application/json; charset=utf-8');
 if ($SECRET !== '') {
   // Если задали секрет в URL вебхука (?s=...), проверяем его.
   if ((isset($_GET['s']) ? $_GET['s'] : '') !== $SECRET) { http_response_code(403); echo json_encode(array('ok'=>false)); exit; }
 }
 if ($TOKEN === '') { http_response_code(500); echo json_encode(array('ok'=>false,'error'=>'no_token')); exit; }
 
-$update = json_decode(file_get_contents('php://input', false, null, 0, 100000), true);
+$raw = file_get_contents('php://input', false, null, 0, 100000);
+$update = json_decode($raw, true);
+max_log('апдейт', mb_substr((string)$raw, 0, 1200));
 if (!is_array($update)) { echo json_encode(array('ok'=>true)); exit; }
 
 // --- HTTP-хелперы -------------------------------------------------------------
@@ -71,7 +98,15 @@ function max_req($method, $path, $query = array(), $body = null, $multipart = fa
       curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body));
     }
   }
-  $res = curl_exec($ch); curl_close($ch);
+  $res = curl_exec($ch);
+  $code = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+  $err = curl_error($ch);
+  curl_close($ch);
+  global $DEBUG;
+  if ($DEBUG || $code >= 400 || $err !== '') {
+    max_log($method . ' ' . ($absUrl !== null ? $absUrl : $path) . ' → ' . $code . ($err ? ' ошибка: ' . $err : ''),
+            is_string($res) ? mb_substr($res, 0, 600) : null);
+  }
   return json_decode($res, true);
 }
 
