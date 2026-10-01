@@ -30,10 +30,13 @@ if ($DIAG_KEY === '' || !isset($_GET['diag']) || !hash_equals($DIAG_KEY, (string
 }
 
 /** Запрос к API напрямую, в обход настроек — чтобы перебрать адреса. */
-function d_req($base, $method, $path, $token, $query = array(), $body = null) {
-  $query['access_token'] = $token;
+function d_req($base, $method, $path, $token, $query = array(), $body = null, $auth = 'bearer') {
   $url = rtrim($base, '/') . $path;
-  $url .= (strpos($url, '?') === false ? '?' : '&') . http_build_query($query);
+  if ($auth === 'query') $query['access_token'] = $token;
+  if (!empty($query)) $url .= (strpos($url, '?') === false ? '?' : '&') . http_build_query($query);
+  $headers = array();
+  if ($auth === 'bearer') $headers[] = 'Authorization: Bearer ' . $token;
+  if ($auth === 'plain')  $headers[] = 'Authorization: ' . $token;
   $ch = curl_init($url);
   curl_setopt_array($ch, array(
     CURLOPT_RETURNTRANSFER => true,
@@ -41,9 +44,10 @@ function d_req($base, $method, $path, $token, $query = array(), $body = null) {
     CURLOPT_CUSTOMREQUEST => $method,
   ));
   if ($body !== null) {
-    curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
+    $headers[] = 'Content-Type: application/json';
     curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body, JSON_UNESCAPED_UNICODE));
   }
+  if ($headers) curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
   $res = curl_exec($ch);
   $out = array(
     'code' => curl_getinfo($ch, CURLINFO_RESPONSE_CODE),
@@ -51,6 +55,7 @@ function d_req($base, $method, $path, $token, $query = array(), $body = null) {
     'raw'  => is_string($res) ? $res : '',
     'json' => is_string($res) ? json_decode($res, true) : null,
     'url'  => preg_replace('/access_token=[^&]+/', 'access_token=…', $url),
+    'auth' => $auth,
   );
   curl_close($ch);
   return $out;
@@ -120,12 +125,20 @@ if ($TOKEN === '') {
 
 /* ── 1. Живой ли токен и какой адрес API отвечает ───────────────────────── */
 $working = null;
+$auth = 'bearer';
+$AUTHS = array(
+  'bearer' => 'заголовок Authorization: Bearer',
+  'plain'  => 'заголовок Authorization без Bearer',
+  'query'  => 'параметр access_token в адресе (устаревший)',
+);
 foreach ($BASES as $base) {
-  $r = d_req($base, 'GET', '/me', $TOKEN);
-  d_block('Кто я — ' . $base . '/me', $r,
-    'Если тут 401 — токен неверный или устарел. Если 404 на всех адресах — '
-    . 'сменился адрес API, пришлите этот экран.');
-  if ($r['code'] >= 200 && $r['code'] < 300) { $working = $base; break; }
+  foreach ($AUTHS as $mode => $label) {
+    $r = d_req($base, 'GET', '/me', $TOKEN, array(), null, $mode);
+    d_block('Кто я — ' . $base . '/me · ' . $label, $r,
+      'Если тут 401 — либо токен неверный, либо способ авторизации не тот. '
+      . 'Перебираем все известные: достаточно, чтобы сработал один.');
+    if ($r['code'] >= 200 && $r['code'] < 300) { $working = $base; $auth = $mode; break 2; }
+  }
 }
 
 if (!$working) {
@@ -134,6 +147,9 @@ if (!$working) {
      . '</section></div></body></html>';
   exit;
 }
+echo '<section class="ok"><h2>Авторизация</h2><p>Работает: <code>' . d_esc($AUTHS[$auth])
+   . '</code>. Остальные запросы идут этим же способом.</p></section>';
+
 if ($working !== $BASE) {
   echo '<section class="bad"><h2>Адрес API отличается от настроенного</h2>'
      . '<p>Отвечает <code>' . d_esc($working) . '</code>, а в конфиге <code>' . d_esc($BASE) . '</code>. '
@@ -142,7 +158,7 @@ if ($working !== $BASE) {
 }
 
 /* ── 2. Чаты и каналы, которые видит бот ────────────────────────────────── */
-$chats = d_req($working, 'GET', '/chats', $TOKEN, array('count' => 50));
+$chats = d_req($working, 'GET', '/chats', $TOKEN, array('count' => 50), null, $auth);
 d_block('Чаты и каналы бота — /chats', $chats,
   'Пусто или ошибка — бот ещё не добавлен в канал администратором. '
   . 'Без этого подписку проверить нельзя.');
@@ -168,7 +184,7 @@ if ($CHAT_ID === '') {
   echo '<section class="bad"><h2>Канал не задан</h2><p>В конфиге нет <code>max_chat_id</code> — '
      . 'возьмите его из таблицы выше.</p></section>';
 } else {
-  $members = d_req($working, 'GET', '/chats/' . rawurlencode($CHAT_ID) . '/members', $TOKEN, array('count' => 3));
+  $members = d_req($working, 'GET', '/chats/' . rawurlencode($CHAT_ID) . '/members', $TOKEN, array('count' => 3), null, $auth);
   d_block('Участники канала — /chats/' . $CHAT_ID . '/members', $members,
     'Ошибка прав — бот в канале не администратор либо у него нет доступа к списку участников. '
     . 'Именно на этом месте и ломается проверка подписки.');
@@ -176,7 +192,7 @@ if ($CHAT_ID === '') {
   if (isset($_GET['user']) && $_GET['user'] !== '') {
     $uid = preg_replace('/\D+/', '', (string)$_GET['user']);
     $one = d_req($working, 'GET', '/chats/' . rawurlencode($CHAT_ID) . '/members', $TOKEN,
-                 array('user_ids' => $uid));
+                 array('user_ids' => $uid), null, $auth);
     $found = !empty($one['json']['members']) && count($one['json']['members']) > 0;
     d_block('Подписан ли ' . $uid . '?', $one);
     echo '<section class="' . ($found ? 'ok' : 'bad') . '"><h2>Ответ по этому человеку</h2><p>'
@@ -195,11 +211,11 @@ $hookUrl = 'https://' . $_SERVER['HTTP_HOST'] . '/bot/max.php'
          . ($SECRET !== '' ? '?s=' . rawurlencode($SECRET) : '');
 
 if (isset($_GET['hook'])) {
-  $set = d_req($working, 'POST', '/subscriptions', $TOKEN, array(), array('url' => $hookUrl));
+  $set = d_req($working, 'POST', '/subscriptions', $TOKEN, array(), array('url' => $hookUrl), $auth);
   d_block('Установка вебхука', $set,
     'Не прошло — проверьте, что адрес доступен снаружи по https и отвечает на POST.');
 }
-$subs = d_req($working, 'GET', '/subscriptions', $TOKEN);
+$subs = d_req($working, 'GET', '/subscriptions', $TOKEN, array(), null, $auth);
 d_block('Текущие вебхуки — /subscriptions', $subs,
   'Пусто — бот не получает сообщения. Нажмите «Установить вебхук» наверху.');
 echo '<section class="ok"><h2>Адрес вебхука</h2><pre>' . d_esc($hookUrl) . '</pre></section>';
@@ -208,7 +224,7 @@ echo '<section class="ok"><h2>Адрес вебхука</h2><pre>' . d_esc($hook
 if (isset($_GET['say']) && $_GET['say'] !== '') {
   $uid = preg_replace('/\D+/', '', (string)$_GET['say']);
   $msg = d_req($working, 'POST', '/messages', $TOKEN, array('user_id' => $uid),
-               array('text' => 'Проверка связи от бота «Сфера». Если вы это видите — отправка работает.'));
+               array('text' => 'Проверка связи от бота «Сфера». Если вы это видите — отправка работает.'), $auth);
   d_block('Тестовое сообщение для ' . $uid, $msg,
     'Не ушло — возможно, человек ещё не писал боту первым.');
 }

@@ -83,9 +83,11 @@ if (!is_array($update)) { echo json_encode(array('ok'=>true)); exit; }
 // --- HTTP-хелперы -------------------------------------------------------------
 function max_req($method, $path, $query = array(), $body = null, $multipart = false, $absUrl = null) {
   global $BASE, $TOKEN;
-  $query['access_token'] = $TOKEN;
+  // Токен передаётся заголовком: параметр access_token в адресе MAX больше
+  // не принимает — отвечает 401 «use Authorization header».
   $url = ($absUrl !== null ? $absUrl : ($BASE . $path));
-  $url .= (strpos($url, '?') === false ? '?' : '&') . http_build_query($query);
+  if (!empty($query)) $url .= (strpos($url, '?') === false ? '?' : '&') . http_build_query($query);
+  $headers = array('Authorization: Bearer ' . $TOKEN);
   $ch = curl_init($url);
   curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
   curl_setopt($ch, CURLOPT_TIMEOUT, 25);
@@ -94,10 +96,11 @@ function max_req($method, $path, $query = array(), $body = null, $multipart = fa
     if ($multipart) {
       curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
     } else {
-      curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
+      $headers[] = 'Content-Type: application/json';
       curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body));
     }
   }
+  curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
   $res = curl_exec($ch);
   $code = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
   $err = curl_error($ch);

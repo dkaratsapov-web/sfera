@@ -160,9 +160,10 @@ async function postMax(card) {
   const text = toPlain(card.body);
   let id = '';
   for (const part of chunks(text, 4000)) {
-    const res = await fetch(MAX_API + '/messages?access_token=' + encodeURIComponent(token)
-      + '&chat_id=' + encodeURIComponent(chat), {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+    // Токен — заголовком: параметр access_token в адресе MAX отклоняет.
+    const res = await fetch(MAX_API + '/messages?chat_id=' + encodeURIComponent(chat), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
       body: JSON.stringify({ text: part }),
     });
     const data = await res.json().catch(() => ({}));
