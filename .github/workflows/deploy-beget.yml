@@ -38,8 +38,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
 
-      - run: npm install
+      # Кеш сборки Next: со второго раза пересобираются только изменённые
+      # страницы, а не все сто двадцать.
+      - uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: next-${{ hashFiles('package-lock.json') }}-${{ hashFiles('app/**', 'lib/**', 'content/**') }}
+          restore-keys: next-${{ hashFiles('package-lock.json') }}-
+
+      - run: npm ci --prefer-offline --no-audit --no-fund
       - run: npm run build
 
       # Заливка через lftp — стабильнее с FTPS Beget, чем FTP-Deploy-Action
@@ -51,17 +60,25 @@ jobs:
           FTP_USER: ${{ secrets.BEGET_FTP_USER }}
           FTP_PASS: ${{ secrets.BEGET_FTP_PASSWORD }}
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          sudo apt-get install -y -qq lftp
+          # Заливка была узким местом: пятнадцать с половиной минут из
+          # шестнадцати уходили сюда. Виноваты не объёмы — 23 МБ в 449 файлах, —
+          # а то, что файлы шли по одному и каждая команда ждала ответа сервера.
+          # Теперь пять потоков и конвейер команд вместо пошагового диалога.
           lftp -c "
           set ftp:ssl-force true;
           set ftp:ssl-protect-data false;
           set ssl:verify-certificate no;
           set ftp:passive-mode true;
+          set ftp:sync-mode off;
+          set ftp:use-mlsd true;
           set ftp:use-site-utime false;
+          set ftp:use-site-utime2 true;
+          set mirror:parallel-transfer-count 5;
+          set mirror:use-pget-n 1;
           set net:max-retries 5;
           set net:timeout 25;
           set net:persist-retries 5;
           open -u \"$FTP_USER\",\"$FTP_PASS\" \"$FTP_HOST\";
-          mirror -R --no-perms --parallel=1 --ignore-time --verbose ./out/css/ /css/;
-          mirror -R --no-perms --parallel=1 --ignore-time --exclude '^cgi-bin/' --verbose ./out/ /;
+          mirror -R --no-perms --parallel=5 --ignore-time --exclude '^cgi-bin/' --verbose ./out/ /;
           "
