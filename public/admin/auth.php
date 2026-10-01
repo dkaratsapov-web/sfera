@@ -237,7 +237,7 @@ if (strpos($to, '/admin/') !== 0) $to = '/admin/';
     padding:32px 30px;box-shadow:0 18px 44px -26px rgba(20,24,60,.3)}
   .logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;color:#ff5a1f;
     margin-bottom:22px;letter-spacing:-.01em}
-  h1{margin:0 0 6px;font-size:21px;font-weight:800;letter-spacing:-.01em}
+  h1{margin:0 0 20px;font-size:21px;font-weight:800;letter-spacing:-.01em}
   p{margin:0 0 20px;color:#5c6374;font-size:14px}
   .btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
     border:0;border-radius:999px;padding:14px 22px;font:800 15px 'Manrope',sans-serif;
@@ -267,7 +267,6 @@ if (strpos($to, '/admin/') !== 0) $to = '/admin/';
   <a class="btn btn--ghost" href="/admin/auth.php?do=out">Выйти</a>
 <?php elseif ($ready): ?>
   <h1>Вход в админку</h1>
-  <p>Доступ по рабочей почте на Яндексе. Список тех, кому можно, задан в настройках сайта.</p>
   <a class="btn" href="/admin/auth.php?do=go&amp;to=<?= urlencode($to) ?>">Войти через Яндекс</a>
 <?php else: ?>
   <h1>Вход не настроен</h1>
