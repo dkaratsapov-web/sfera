@@ -750,7 +750,7 @@ function a_daily_merge($cfg, $from, $to, $direct, $criteria, $metrika, $leads, $
     if (!is_array($bucket) || count($bucket) <= $keep) return;
     uasort($bucket, function ($a, $b) use ($by) {
       $x = isset($a[$by]) ? $a[$by] : 0; $y = isset($b[$by]) ? $b[$by] : 0;
-      return $y <=> $x;
+      $x = $y; $y = $x; return $x == $y ? 0 : ($x > $y ? 1 : -1);
     });
     $bucket = array_slice($bucket, 0, $keep, true);
   };
@@ -1042,7 +1042,7 @@ function a_collect($cfg, $days) {
         $phr[$k]['clicks'] += $r['clicks'];
         $phr[$k]['cost'] += $r['cost'];
       }
-      usort($phr, function ($a, $b) { return $b['cost'] <=> $a['cost']; });
+      usort($phr, function ($a, $b) { $x = $b['cost']; $y = $a['cost']; return $x == $y ? 0 : ($x > $y ? 1 : -1); });
       $snap['match']['phrases'] = array_slice(
         a_match_rows(array_slice($phr, 0, 120),
                      isset($mdir['data']['phrases']) ? $mdir['data']['phrases'] : array(),
@@ -1066,7 +1066,7 @@ function a_collect($cfg, $days) {
       $pl[$k]['cost'] += $r['cost'];
       $pl[$k]['conversions'] += $r['conversions'];
     }
-    usort($pl, function ($a, $b) { return $b['cost'] <=> $a['cost']; });
+    usort($pl, function ($a, $b) { $x = $b['cost']; $y = $a['cost']; return $x == $y ? 0 : ($x > $y ? 1 : -1); });
     foreach ($pl as &$x) {
       $x['ctr'] = $x['impressions'] ? round(100 * $x['clicks'] / $x['impressions'], 2) : null;
       $x['cpc'] = $x['clicks'] ? round($x['cost'] / $x['clicks']) : null;
@@ -1480,7 +1480,7 @@ function a_match_rows($directRows, $metrikaRows, $nameKey) {
     $row['cpl'] = $row['leads'] ? round($row['cost'] / $row['leads']) : null;
     $out[] = $row;
   }
-  usort($out, function ($a, $b) { return $b['cost'] <=> $a['cost']; });
+  usort($out, function ($a, $b) { $x = $b['cost']; $y = $a['cost']; return $x == $y ? 0 : ($x > $y ? 1 : -1); });
   return $out;
 }
 

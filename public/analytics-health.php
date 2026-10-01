@@ -65,7 +65,7 @@ if (isset($_GET['compact'])) {
     if (!is_array($bucket) || count($bucket) <= $keep) return;
     uasort($bucket, function ($a, $b) use ($by) {
       $x = isset($a[$by]) ? $a[$by] : 0; $y = isset($b[$by]) ? $b[$by] : 0;
-      return $y <=> $x;
+      $x = $y; $y = $x; return $x == $y ? 0 : ($x > $y ? 1 : -1);
     });
     $bucket = array_slice($bucket, 0, $keep, true);
   };
@@ -121,17 +121,28 @@ if (isset($_GET['compact'])) {
   arsort($files);
 }
 
-/* ── разбор analytics.php на этой версии PHP ───────────────────────────── */
-$syntax = 'файла нет';
-$apath = __DIR__ . '/analytics.php';
-if (file_exists($apath)) {
-  try {
-    token_get_all(file_get_contents($apath), TOKEN_PARSE);
-    $syntax = 'разбирается без ошибок';
-  } catch (ParseError $e) {
-    $syntax = 'ОШИБКА РАЗБОРА: ' . $e->getMessage() . ' — строка ' . $e->getLine();
-  } catch (Throwable $e) {
-    $syntax = 'не проверить: ' . $e->getMessage();
+/* ── подходит ли код этой версии PHP ───────────────────────────────────── */
+// Файл с конструкцией новее, чем умеет сервер, не разбирается целиком —
+// и ответ приходит пустым, без единой строки объяснения. Поэтому ищем
+// такие конструкции прямо в тексте: это работает на любой версии.
+$modern = array(
+  '<' . '=>'            => array(70000, 'оператор <=>'),
+  '??'                  => array(70000, 'оператор ??'),
+  'Throwable'           => array(70000, 'Throwable'),
+  'str_contains('       => array(80000, 'str_contains'),
+  'str_starts_with('    => array(80000, 'str_starts_with'),
+  '?->'                 => array(80000, 'nullsafe ->'),
+);
+$syntax = array();
+foreach (array('analytics.php', 'lead-send.php') as $name) {
+  $f = __DIR__ . '/' . $name;
+  if (!file_exists($f)) continue;
+  $code = file_get_contents($f);
+  foreach ($modern as $needle => $info) {
+    if (strpos($code, $needle) !== false && PHP_VERSION_ID < $info[0]) {
+      $syntax[] = $name . ': ' . $info[1] . ' — нужен PHP '
+                . ($info[0] >= 80000 ? '8.0' : '7.0') . ' и новее';
+    }
   }
 }
 
@@ -204,11 +215,17 @@ $tail = file_exists($log)
   <?php endif; ?>
 </section>
 
-<section class="<?= strpos($syntax, 'ОШИБКА') === 0 ? 'bad' : '' ?>">
-  <h2>Разбор analytics.php</h2>
-  <p><?= h_esc($syntax) ?></p>
-  <?php if (strpos($syntax, 'ОШИБКА') === 0): ?>
-    <p>Файл не подходит этой версии PHP — поэтому ответ и приходит пустым.</p>
+<section class="<?= $syntax ? 'bad' : '' ?>">
+  <h2>Код и версия PHP</h2>
+  <?php if (!$syntax): ?>
+    <p>Весь код подходит этой версии PHP.</p>
+  <?php else: ?>
+    <p><b>Вот причина пустой пятисотой ошибки:</b> в коде есть конструкции новее,
+       чем понимает сервер. Такой файл не разбирается целиком, поэтому ответ приходит
+       пустым, без объяснения.</p>
+    <ul><?php foreach ($syntax as $x): ?><li><?= h_esc($x) ?></li><?php endforeach; ?></ul>
+    <p>Либо переключите версию PHP в панели хостинга, либо пришлите этот экран —
+       перепишу на совместимый синтаксис.</p>
   <?php endif; ?>
 </section>
 

@@ -118,7 +118,7 @@ elseif (isset($update['callback_query'])) {
   $user_id = $cq['from']['id'];
   $cq_id   = $cq['id'];
 
-  if (($cq['data'] ?? '') === 'check') {
+  if ((isset($cq['data']) ? $cq['data'] : '') === 'check') {
     if (is_subscribed($user_id)) {
       tg_call('answerCallbackQuery', array('callback_query_id' => $cq_id, 'text' => 'Подписка есть ✅ Отправляю файл…'));
       send_pdf($chat_id);
