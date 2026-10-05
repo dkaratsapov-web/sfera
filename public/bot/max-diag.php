@@ -444,14 +444,32 @@ if (isset($_GET['btn']) && $_GET['btn'] !== '' && isset($_GET['user']) && $_GET[
   d_block('Отправка кнопки типа «' . $bt . '»', $res,
     'Тип не принят. Попробуйте следующий из списка ниже.');
 }
-echo '<p class="hint">Отправить себе кнопку и посмотреть, что ответит API:</p><p>';
+/* Кому слать проверку. Номер из адреса, иначе — последний, кто писал боту:
+   требовать вписать его руками значит ставить лишний шаг там, где он
+   и так известен. */
+$btnUser = isset($_GET['user']) ? preg_replace('/\D+/', '', (string)$_GET['user']) : '';
+$btnUserFrom = 'из адреса';
+if ($btnUser === '') {
+  $users = sfera_state_read('bot-users.json');
+  $last = '';
+  foreach ($users as $k => $v) {
+    if (strpos($k, 'max:') !== 0) continue;
+    if ($last === '' || (isset($v['at']) && isset($users[$last]['at']) && $v['at'] > $users[$last]['at'])) $last = $k;
+  }
+  if ($last !== '') { $btnUser = substr($last, 4); $btnUserFrom = 'последний, кто писал боту'; }
+}
+echo '<p class="hint">Отправить себе кнопку и посмотреть, что ответит API. Получатель: <code>'
+   . d_esc($btnUser !== '' ? $btnUser : 'некому — боту ещё никто не писал')
+   . '</code> (' . $btnUserFrom . '; другого можно задать как <code>&amp;user=НОМЕР</code>)</p><p>';
 foreach (array('open_app', 'app', 'web_app', 'mini_app', 'open_mini_app', 'link') as $bt) {
-  echo '<a href="' . $self . '&user=' . rawurlencode(isset($_GET['user']) ? $_GET['user'] : '')
+  echo '<a href="' . $self . '&user=' . rawurlencode($btnUser)
      . '&btn=' . $bt . '" style="margin-right:8px"><code>' . $bt . '</code></a>';
 }
-echo '</p><p class="hint">Сначала добавьте в адрес свой номер: <code>&amp;user=ВАШ_ID</code> — '
-   . 'иначе отправлять некуда. Тип, который пройдёт и откроется внутри MAX, впишите '
-   . 'в <code>bot.config.php</code> как <code>max_app_button</code>.</p>'
+echo '</p><p class="hint">Жмите по очереди: каждая ссылка пришлёт в MAX кнопку своего типа. '
+   . 'Тот, который и пройдёт без ошибки, и откроется внутри MAX, впишите '
+   . 'в <code>bot.config.php</code> как <code>max_app_button</code>. Если ни один не откроется '
+   . 'внутри — значит MAX не умеет открывать приложение кнопкой в сообщении, и остаётся '
+   . 'кнопка «Открыть» внизу чата.</p>'
    . '<p class="hint">Адрес приложения в кнопке: <code>' . d_esc($appUrl) . '</code>. '
    . 'MAX сравнивает его со своей записью посимвольно, поэтому он должен совпадать '
    . 'с полем «Введите ссылку» в кабинете бота (Настройки → Мини-приложение) — '
