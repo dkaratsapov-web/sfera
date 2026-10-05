@@ -51,6 +51,9 @@ if (!empty($cfg['max_texts']) && is_array($cfg['max_texts'])) $T = array_merge($
 $DIAG_KEY = isset($cfg['max_diag_key']) ? (string)$cfg['max_diag_key'] : '';
 $LOG      = dirname($_SERVER['DOCUMENT_ROOT']) . '/max-bot.log';
 $DEBUG    = !empty($cfg['max_debug']);
+// Кому можно показывать служебные строки. Пусто — никому: отладка уходит
+// в журнал и на экран диагностики, а человек видит только приветствие.
+$ADMIN    = isset($cfg['max_admin_id']) ? (string)$cfg['max_admin_id'] : '';
 
 /**
  * Журнал бота: без него отладка вслепую. Пишем рядом с конфигом, вне корня
@@ -419,13 +422,16 @@ elseif ($type === 'message_created') {
   if ($uid !== null) {
     $txt = trim(max_text($update));
     if (preg_match('/^\/start\s+(\S+)/u', $txt, $m)) max_remember_start($uid, $m[1]);
-    // В режиме отладки бот сразу называет служебные номера: иначе их
-    // приходится выискивать в журнале, а это лишний круг.
+    /* Служебные номера нужны при настройке, но посетителю их показывать
+       нельзя: он пришёл за файлом, а не за user_id. Пишем в журнал всегда,
+       а сообщением шлём только тому, кто назван в конфиге админом. */
     if ($DEBUG) {
-      max_send($uid, 'Отладка: ваш user_id ' . $uid
-        . ', канал бота ' . (max_channel_id() ?: 'не найден')
+      $info = 'user_id ' . $uid
+        . ', канал ' . (max_channel_id() !== '' ? max_channel_id() : 'не найден')
         . ', подписка ' . (max_is_subscribed($uid) ? 'видна' : 'не видна')
-        . ', магнит ' . (max_magnet_for($uid) ?: 'не выбран') . '.');
+        . ', магнит ' . (max_magnet_for($uid) !== '' ? max_magnet_for($uid) : 'не выбран');
+      max_log('отладка', $info);
+      if ($ADMIN !== '' && (string)$uid === $ADMIN) max_send($uid, 'Отладка: ' . $info . '.');
     }
     max_greet($uid);
   }
