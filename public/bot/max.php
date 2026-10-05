@@ -260,8 +260,34 @@ function max_channel_id() {
   return '';
 }
 
-/** Запоминаем номер канала, если он попался в событии. */
+/**
+ * Запоминаем номер канала, если он попался в событии.
+ *
+ * Запоминаем только то, что точно является каналом или групповым чатом.
+ * Раньше условие было обратным — пропускали лишь явный «dialog», — и любое
+ * событие без указания типа перезаписывало номер канала номером личной
+ * переписки с ботом. После этого бот спрашивал у API, состоит ли человек
+ * в диалоге с самим собой, и отвечал «не вижу подписку» тому, кто подписан.
+ *
+ * Если номер канала задан в конфиге, не трогаем ничего: заданное руками
+ * всегда весомее пойманного из события.
+ */
 function max_remember_channel($update) {
+  global $CHAT_ID;
+  if ($CHAT_ID !== '') return;
+
+  $type = '';
+  foreach (array(
+    isset($update['chat']['type']) ? $update['chat']['type'] : null,
+    isset($update['message']['recipient']['chat_type']) ? $update['message']['recipient']['chat_type'] : null,
+    isset($update['chat_type']) ? $update['chat_type'] : null,
+  ) as $t) {
+    if (is_string($t) && $t !== '') { $type = strtolower($t); break; }
+  }
+  // Белый список: канал и групповой чат. Всё остальное, включая событие
+  // без типа, не запоминаем — ошибиться здесь стоит дороже, чем не узнать.
+  if ($type !== 'channel' && $type !== 'chat' && $type !== 'group') return;
+
   $chat = null;
   foreach (array('chat', 'message') as $k) {
     if (isset($update[$k]['chat_id'])) { $chat = $update[$k]['chat_id']; break; }
@@ -269,25 +295,30 @@ function max_remember_channel($update) {
   }
   if ($chat === null && isset($update['chat_id'])) $chat = $update['chat_id'];
   if ($chat === null) return;
-  $type = isset($update['chat']['type']) ? $update['chat']['type']
-        : (isset($update['message']['recipient']['chat_type']) ? $update['message']['recipient']['chat_type'] : '');
-  // Личная переписка с ботом — не канал, её запоминать не нужно.
-  if ($type === 'dialog') return;
+
   $f = max_channel_file();
   $known = file_exists($f) ? trim((string)file_get_contents($f)) : '';
   if ($known === (string)$chat) return;
   @file_put_contents($f, (string)$chat, LOCK_EX);
-  max_log('запомнили канал из события', array('chat_id' => $chat, 'type' => $type));
+  max_log('запомнили канал из события', array('chat_id' => $chat, 'type' => $type,
+                                              'было' => $known));
 }
 
 // Проверка подписки: бот должен быть админом канала
+/**
+ * Проверка подписки. Пишем в журнал каждый ответ: когда бот говорит
+ * «не вижу подписку» подписанному человеку, без этой строки причину
+ * искать негде — видно ли, какой канал спрашивали и что ответил API.
+ */
 function max_is_subscribed($user_id) {
   $CHAT_ID = max_channel_id();
-  if ($CHAT_ID === '') return false;
-  $r = max_req('GET', '/chats/' . rawurlencode($CHAT_ID) . '/members', array('user_ids' => $user_id)); // [ПРОВЕРИТЬ]
-  if (!is_array($r)) return false;
-  if (!empty($r['members']) && is_array($r['members'])) return count($r['members']) > 0;
-  return false;
+  if ($CHAT_ID === '') { max_log('подписка: номер канала неизвестен'); return false; }
+  $r = max_req('GET', '/chats/' . rawurlencode($CHAT_ID) . '/members', array('user_ids' => $user_id));
+  $ok = is_array($r) && !empty($r['members']) && is_array($r['members']) && count($r['members']) > 0;
+  max_log('подписка', array('канал' => $CHAT_ID, 'user' => $user_id,
+                            'виден' => $ok ? 'да' : 'нет',
+                            'ответ' => is_array($r) ? mb_substr(json_encode($r, JSON_UNESCAPED_UNICODE), 0, 300) : 'нет ответа'));
+  return $ok;
 }
 
 // Загрузка PDF в MAX и получение attachment-токена (3 шага)

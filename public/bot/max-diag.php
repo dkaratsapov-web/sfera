@@ -114,8 +114,27 @@ $self = '?diag=' . rawurlencode($_GET['diag']);
 echo '<div class="links">'
   . '<a href="' . $self . '">Проверить заново</a>'
   . '<a href="' . $self . '&hook=1">Установить вебхук</a>'
+  . '<a href="' . $self . '&forget=1">Забыть пойманный канал</a>'
   . '<a href="' . $self . '&log=1">Журнал</a>'
   . '</div>';
+
+/* Сброс пойманного номера канала. Нужен, когда в файл попал не тот чат:
+   бот тогда спрашивает у API про подписку не в том месте и отвечает
+   «не вижу подписку» человеку, который подписан. Без этой кнопки чинится
+   только файлом на сервере, а это лишний круг через хостинг. */
+if (isset($_GET['forget'])) {
+  $f = dirname($_SERVER['DOCUMENT_ROOT']) . '/max-channel.txt';
+  $was = file_exists($f) ? trim((string)file_get_contents($f)) : '';
+  $done = $was !== '' ? @unlink($f) : false;
+  echo '<section class="' . ($was === '' ? 'ok' : ($done ? 'ok' : 'bad')) . '">'
+     . '<h2>Пойманный канал</h2><p>'
+     . ($was === '' ? 'Файла не было — забывать нечего.'
+        : ($done ? 'Забыли номер <code>' . d_esc($was) . '</code>. Бот поймает канал заново '
+                   . 'из первого же события в нём: напишите что-нибудь в канал или добавьте '
+                   . 'туда бота заново.'
+                 : 'Не удалось удалить <code>' . d_esc($f) . '</code> — проверьте права.'))
+     . '</p></section>';
+}
 
 if ($TOKEN === '') {
   echo '<section class="bad"><h2>Токен не задан</h2><p>В <code>bot.config.php</code> нет поля '
@@ -258,6 +277,24 @@ if (isset($_GET['hook']) || !$have) {
 d_block('Текущие вебхуки — /subscriptions', $subs,
   'Пусто — бот не получает сообщения. Нажмите «Установить вебхук» наверху.');
 echo '<section class="ok"><h2>Адрес вебхука</h2><pre>' . d_esc($hookUrl) . '</pre></section>';
+
+/* ── 4.3. Какой номер канала бот использует сейчас ───────────────────────── */
+$chFile = dirname($_SERVER['DOCUMENT_ROOT']) . '/max-channel.txt';
+$chCaught = file_exists($chFile) ? trim((string)file_get_contents($chFile)) : '';
+$chCfg = isset($cfg['max_chat_id']) ? trim((string)$cfg['max_chat_id']) : '';
+$chUse = $chCfg !== '' ? $chCfg : $chCaught;
+echo '<section class="' . ($chUse !== '' ? 'ok' : 'bad') . '"><h2>Номер канала для проверки подписки</h2>'
+   . '<table><tr><th>Откуда</th><th>Значение</th></tr>'
+   . '<tr><td>конфиг <code>max_chat_id</code></td><td><code>'
+   . d_esc($chCfg !== '' ? $chCfg : '(пусто)') . '</code></td></tr>'
+   . '<tr><td>пойман из событий</td><td><code>'
+   . d_esc($chCaught !== '' ? $chCaught : '(пусто)') . '</code></td></tr>'
+   . '<tr><td><b>используется</b></td><td><code>'
+   . d_esc($chUse !== '' ? $chUse : '(нет)') . '</code></td></tr></table>'
+   . '<p class="hint">Именно у этого чата бот спрашивает, состоит ли в нём человек. '
+   . 'Если здесь номер личной переписки, а не канала, подписка не найдётся ни у кого: '
+   . 'нажмите «Забыть пойманный канал» и впишите верный номер в <code>max_chat_id</code>.</p>'
+   . '</section>';
 
 /* ── 4.4. Ссылка на канал ────────────────────────────────────────────────── */
 /* Пригласительная ссылка max.ru/join/<код> открывает карточку вступления:
