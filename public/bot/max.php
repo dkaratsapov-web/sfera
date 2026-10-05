@@ -245,30 +245,45 @@ function max_button_file() {
   return dirname($_SERVER['DOCUMENT_ROOT']) . '/max-button.txt';
 }
 
+/** Кандидаты в тип кнопки, открывающей приложение внутри MAX. */
+function max_app_button_types() {
+  return array('open_app', 'app', 'web_app', 'mini_app', 'open_mini_app');
+}
+
+/**
+ * Собрать кнопку заданного типа. Обычная ссылка живёт в поле url,
+ * приложение в разных API кладут то в url, то отдельным объектом —
+ * шлём оба, лишнее поле сервер игнорирует.
+ */
+function max_app_button($type, $text, $url) {
+  $btn = array('type' => $type, 'text' => $text, 'url' => $url);
+  if ($type !== 'link') $btn['web_app'] = array('url' => $url);
+  return array('type' => 'inline_keyboard',
+               'payload' => array('buttons' => array(array($btn))));
+}
+
 function max_send_open($uid, $text, $btnText, $url) {
   global $cfg;
   $known = file_exists(max_button_file()) ? trim((string)file_get_contents(max_button_file())) : '';
   $order = array();
   if (!empty($cfg['max_app_button'])) $order[] = (string)$cfg['max_app_button'];
   if ($known !== '') $order[] = $known;
-  $order[] = 'open_app';
-  $order[] = 'link';
+  foreach (max_app_button_types() as $t) $order[] = $t;
+  $order[] = 'link';   // работает всегда, поэтому стоит последней
 
   $tried = array();
   foreach ($order as $t) {
     if (in_array($t, $tried, true)) continue;
     $tried[] = $t;
-    $btn = array('type' => $t, 'text' => $btnText, 'url' => $url);
-    // У приложения адрес кладут отдельным полем — шлём оба, лишнее
-    // поле API игнорирует, а недостающее стоило бы ещё одного круга.
-    if ($t !== 'link') $btn['web_app'] = array('url' => $url);
-    $kb = array('type' => 'inline_keyboard', 'payload' => array('buttons' => array(array($btn))));
-    $r = max_send($uid, $text, array($kb));
+    $r = max_send($uid, $text, array(max_app_button($t, $btnText, $url)));
     // Отказ считаем только по явному признаку ошибки: если ответ непонятен,
     // считаем, что ушло, — второе сообщение человеку хуже молчания.
     $bad = !is_array($r) || isset($r['code']) || isset($r['error']);
     if (!$bad) {
-      if ($known !== $t) @file_put_contents(max_button_file(), $t, LOCK_EX);
+      /* Запоминаем только удачный тип приложения. Запасную ссылку не
+         запоминаем никогда: иначе один отказ в самом начале навсегда
+         запирает бота на внешнем браузере — ровно это и случилось. */
+      if ($t !== 'link' && $known !== $t) @file_put_contents(max_button_file(), $t, LOCK_EX);
       max_log('кнопка приложения: тип ' . $t);
       return true;
     }

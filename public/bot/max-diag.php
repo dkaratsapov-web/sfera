@@ -407,6 +407,48 @@ if ($seed) {
      . 'первая часть — магнит, вторая — канал закупа.</p></section>';
 }
 
+/* ── 4.7. Кнопка, открывающая приложение ─────────────────────────────────── */
+/* Какой тип кнопки MAX открывает мини-приложением, по документации из
+   разработки не выяснить. Поэтому здесь можно отправить себе кнопку любого
+   типа и посмотреть сырой ответ API: минута на проверку вместо догадок. */
+$btnFile = dirname($_SERVER['DOCUMENT_ROOT']) . '/max-button.txt';
+$btnKnown = file_exists($btnFile) ? trim((string)file_get_contents($btnFile)) : '';
+if (isset($_GET['btnforget'])) {
+  @unlink($btnFile);
+  $btnKnown = '';
+  echo '<section class="ok"><h2>Тип кнопки забыт</h2><p>Бот переберёт типы заново '
+     . 'при следующей выдаче.</p></section>';
+}
+echo '<section class="ok"><h2>Кнопка «Открыть расчёт»</h2>'
+   . '<p>Запомненный тип: <code>' . d_esc($btnKnown !== '' ? $btnKnown : '(не запомнен — перебирает заново)')
+   . '</code> · <a href="' . $self . '&btnforget=1">забыть</a></p>';
+
+$appUrl = (isset($cfg['site_url']) ? rtrim($cfg['site_url'], '/')
+           : 'https://xn-----6kchmccvcqimtidgflhe4b3i2g.xn--p1ai') . '/max/';
+if (isset($_GET['btn']) && $_GET['btn'] !== '' && isset($_GET['user']) && $_GET['user'] !== '') {
+  $bt = preg_replace('/[^a-z_]/', '', strtolower((string)$_GET['btn']));
+  $bu = preg_replace('/\D+/', '', (string)$_GET['user']);
+  $body = array('text' => 'Проверка кнопки типа «' . $bt . '». Если открывается внутри MAX — это он.',
+                'attachments' => array(array('type' => 'inline_keyboard',
+                  'payload' => array('buttons' => array(array(
+                    array('type' => $bt, 'text' => 'Открыть расчёт', 'url' => $appUrl,
+                          'web_app' => array('url' => $appUrl))))))));
+  $res = d_req($working, 'POST', '/messages', $TOKEN, array('user_id' => $bu), $body, $auth);
+  d_block('Отправка кнопки типа «' . $bt . '»', $res,
+    'Тип не принят. Попробуйте следующий из списка ниже.');
+}
+echo '<p class="hint">Отправить себе кнопку и посмотреть, что ответит API:</p><p>';
+foreach (array('open_app', 'app', 'web_app', 'mini_app', 'open_mini_app', 'link') as $bt) {
+  echo '<a href="' . $self . '&user=' . rawurlencode(isset($_GET['user']) ? $_GET['user'] : '')
+     . '&btn=' . $bt . '" style="margin-right:8px"><code>' . $bt . '</code></a>';
+}
+echo '</p><p class="hint">Сначала добавьте в адрес свой номер: <code>&amp;user=ВАШ_ID</code> — '
+   . 'иначе отправлять некуда. Тип, который пройдёт и откроется внутри MAX, впишите '
+   . 'в <code>bot.config.php</code> как <code>max_app_button</code>.</p>'
+   . '<p class="hint">Адрес приложения в кнопке: <code>' . d_esc($appUrl) . '</code>. '
+   . 'Он должен совпадать с тем, что зарегистрирован как мини-приложение в кабинете бота, '
+   . 'иначе MAX считает ссылку чужой и открывает её в браузере.</p></section>';
+
 /* ── 5. Тестовое сообщение ──────────────────────────────────────────────── */
 if (isset($_GET['say']) && $_GET['say'] !== '') {
   $uid = preg_replace('/\D+/', '', (string)$_GET['say']);

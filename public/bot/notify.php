@@ -107,6 +107,61 @@ function sfera_person($update) {
 }
 
 /**
+ * Телефон из события. Мессенджер отдаёт его только тогда, когда человек
+ * сам поделился контактом, и кладёт в разных местах: то отдельным полем,
+ * то строкой TEL внутри визитки. Ищем по всему событию — поля сверить
+ * с живой докой из разработки нечем.
+ */
+function sfera_phone_from($node, $depth = 0) {
+  if ($depth > 6) return '';
+  if (is_string($node)) {
+    // Строка визитки: ...TEL;...:+79105319508...
+    if (preg_match('/TEL[^:]*:\s*(\+?[0-9][0-9 ()\-]{9,})/i', $node, $m)) {
+      return sfera_phone_clean($m[1]);
+    }
+    return '';
+  }
+  if (!is_array($node)) return '';
+  foreach ($node as $k => $v) {
+    $kk = strtolower((string)$k);
+    if (($kk === 'phone' || $kk === 'phone_number' || $kk === 'tel') && is_scalar($v)) {
+      $p = sfera_phone_clean((string)$v);
+      if ($p !== '') return $p;
+    }
+    $deep = sfera_phone_from($v, $depth + 1);
+    if ($deep !== '') return $deep;
+  }
+  return '';
+}
+
+/** Телефон как есть, если в нём достаточно цифр. Иначе — пусто. */
+function sfera_phone_clean($raw) {
+  $d = preg_replace('/\D+/', '', (string)$raw);
+  if (strlen($d) < 10 || strlen($d) > 15) return '';
+  if (strlen($d) === 11 && ($d[0] === '8' || $d[0] === '7')) {
+    return '+7' . substr($d, 1);
+  }
+  if (strlen($d) === 10) return '+7' . $d;
+  return '+' . $d;
+}
+
+/**
+ * Заявка в общий журнал. Телефон из бота — такая же заявка, как с сайта,
+ * и должна попасть туда же: в почту, в Telegram и в журнал, по которому
+ * считается отдача каналов. Отдельная труба для бота означала бы, что
+ * половина заявок не видна в отчёте.
+ */
+function sfera_bot_lead($cfg, $fields) {
+  $lead = dirname($_SERVER['DOCUMENT_ROOT']) . '/public_html/lead-send.php';
+  if (!is_file($lead)) $lead = $_SERVER['DOCUMENT_ROOT'] . '/lead-send.php';
+  if (!is_file($lead)) return false;
+  require_once $lead;
+  if (!function_exists('sfera_lead_send')) return false;
+  $lcfg = sfera_lead_config();
+  return sfera_lead_send($lcfg, $fields);
+}
+
+/**
  * Чаты, которые бот видел. Списка чатов у API больше нет, а номер чата
  * для уведомлений откуда-то взять надо: записываем всё, что проходит
  * мимо, и показываем на экране диагностики — оттуда и копируется.
