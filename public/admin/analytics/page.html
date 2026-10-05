@@ -354,6 +354,7 @@
     <button class="tab" data-tab="seo">SEO</button>
     <button class="tab" data-tab="leads">Заявки</button>
     <button class="tab" data-tab="match">Стык</button>
+    <button class="tab" data-tab="seeding">Посевы</button>
     <button class="tab" data-tab="ai">ИИ-аналитик</button>
     <button class="tab" data-tab="agent">Агент</button>
   </div></nav>
@@ -382,6 +383,7 @@
     <section id="tab-leads" hidden></section>
     <section id="tab-match" hidden></section>
     <section id="tab-ai" hidden></section>
+    <section id="tab-seeding" hidden></section>
     <section id="tab-agent" hidden></section>
   </div>
 </div>
@@ -877,6 +879,76 @@
     return out;
   }
 
+  /* ── вкладка «Посевы» ──────────────────────────────────────────────────
+     Деньги, люди и заявки в одной таблице. Порознь ни одна из трёх цифр
+     ничего не значит: охват без переходов не говорит ни о чём, переходы
+     без заявок — тоже. Решение о второй волне принимается по цене заявки,
+     а не по просмотрам, которые показывает владелец канала. */
+  var SEED = { loaded: false, busy: false, rows: [], total: null, err: null };
+
+  function seedLoad() {
+    SEED.busy = true; render();
+    post({ action: 'seeding' }, function (d) {
+      SEED.busy = false; SEED.loaded = true;
+      SEED.rows = d.rows || []; SEED.total = d.total || null; SEED.err = null;
+      render();
+    }, function (d) {
+      SEED.busy = false; SEED.loaded = true;
+      SEED.err = (d && d.error) || 'не удалось загрузить';
+      render();
+    });
+  }
+
+  function viewSeeding() {
+    var out = '<div class="card"><div class="card__hd"><h2>Посевы в мессенджерах</h2>'
+      + '<div class="card__tools"><button class="btn btn--ghost" id="seedRefresh">Обновить</button></div></div>'
+      + '<p class="card__sub">Что заплатили за размещение, сколько человек дошло до бота, '
+      + 'сколько из них подписалось (без подписки бот файл не отдаёт) и сколько оставило '
+      + 'телефон. Заявки считаются по метке канала в ссылке и за всё время: человек '
+      + 'из поста может вернуться через месяц, и в недельное окно он не попадёт.</p>';
+
+    if (SEED.busy && !SEED.loaded) return out + '<p class="empty"><span class="load"></span> Собираем…</p></div>';
+    if (SEED.err) return out + '<div class="notice">' + esc(SEED.err) + '</div></div>';
+    if (!SEED.rows.length) {
+      return out + '<p class="empty">Переходов по ссылкам с кодом канала пока не было. '
+        + 'Строки появятся, как только посты выйдут и люди начнут приходить.</p></div>';
+    }
+
+    var t = SEED.total || {};
+    out += '<div class="kpis">'
+      + kpi('Потрачено', money(t.price), null, null, false, null, '#ff5a1f')
+      + kpi('Дошли до бота', fmt(t.people), null, null, false, 'человек', '#2b36ff')
+      + kpi('Подписались', fmt(t.took), null, null, false,
+            t.people ? Math.round(t.took * 100 / t.people) + ' % от пришедших' : null, '#0f9d58')
+      + kpi('Цена заявки', t.leads ? money(t.price / t.leads) : '—', null, null, false,
+            t.leads ? fmt(t.leads) + ' заявок' : 'заявок пока нет', '#d92d20')
+      + '</div>';
+
+    out += '<table class="tbl"><thead><tr><th>Канал</th><th class="num">Потрачено</th>'
+      + '<th class="num">Людей</th><th class="num">Цена перехода</th><th class="num">Подписались</th>'
+      + '<th class="num">Цена подписчика</th><th class="num">Заявки</th>'
+      + '<th class="num">Цена заявки</th></tr></thead><tbody>'
+      + SEED.rows.map(function (r) {
+          return '<tr><td>' + esc(r.name)
+            + (r.wave ? ' <span class="pill">волна ' + r.wave + '</span>' : '')
+            + '<i class="rules__from" style="display:block">' + esc(r.code) + '</i></td>'
+            + '<td class="num">' + (r.price ? money(r.price) : '—') + '</td>'
+            + '<td class="num">' + fmt(r.people) + (r.clicks > r.people
+                ? ' <span class="muted">(' + fmt(r.clicks) + ' нажатий)</span>' : '') + '</td>'
+            + '<td class="num">' + (r.cpp ? money(r.cpp) : '—') + '</td>'
+            + '<td class="num">' + fmt(r.took)
+            + (r.reached !== null ? ' <span class="muted">' + r.reached + '%</span>' : '') + '</td>'
+            + '<td class="num">' + (r.cps ? money(r.cps) : '—') + '</td>'
+            + '<td class="num"><b>' + fmt(r.leads) + '</b></td>'
+            + '<td class="num">' + (r.cpl ? money(r.cpl) : '—') + '</td></tr>';
+        }).join('')
+      + '</tbody></table>'
+      + '<p class="card__sub">«Людей» — разные человек, «нажатий» — сколько раз открывали '
+      + 'ссылку всего: один человек нажимает её и с телефона, и с компьютера. Пустая цена '
+      + 'значит, что считать ещё не из чего, а не что она нулевая.</p></div>';
+    return out;
+  }
+
   /* ── вкладка «ИИ-аналитик» ────────────────────────────────────── */
   var AI = { text: null, made: null, err: null, busy: false, chat: [], asking: false, spent: null, last: 0 };
 
@@ -1361,7 +1433,8 @@
   }
 
   /* ── отрисовка ────────────────────────────────────────────────── */
-  var VIEWS = { overview: viewOverview, direct: viewDirect, seo: viewSeo, leads: viewLeads, match: viewMatch, ai: viewAi, agent: viewAgent };
+  var VIEWS = { overview: viewOverview, direct: viewDirect, seo: viewSeo, leads: viewLeads,
+                match: viewMatch, seeding: viewSeeding, ai: viewAi, agent: viewAgent };
 
   function render() {
     if (!D) return;
@@ -1379,7 +1452,7 @@
     }
     $('notices').innerHTML = nt;
 
-    ['overview', 'direct', 'seo', 'leads', 'match', 'ai', 'agent'].forEach(function (t) {
+    ['overview', 'direct', 'seo', 'leads', 'match', 'seeding', 'ai', 'agent'].forEach(function (t) {
       var el = $('tab-' + t);
       if (!el) return;
       el.hidden = t !== tab;
@@ -1441,6 +1514,7 @@
     if (el.dataset.tab) {
       tab = el.dataset.tab;
       render();
+      if (tab === 'seeding' && !SEED.loaded && !SEED.busy) seedLoad();
       if (tab === 'ai' && D.ai !== false && !AI.text && !AI.busy) aiLoad(false, true);
       if (tab === 'agent' && D.ai !== false && !AG.loaded) agentLoad();
       return;
@@ -1459,6 +1533,7 @@
       agSend(qid);
       return;
     }
+    if (el.id === 'seedRefresh') { SEED.loaded = false; seedLoad(); return; }
     if (el.id === 'agPlan') {
       AG.busy = true; AG.err = null; render();
       post({ action: 'agent_plan', from: state.from, to: state.to, force: true }, function (d) {

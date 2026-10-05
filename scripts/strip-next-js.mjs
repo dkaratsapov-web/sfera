@@ -75,3 +75,20 @@ if (fs.existsSync(ratesSrc)) {
   fs.copyFileSync(ratesSrc, ratesDst);
   console.log('ставки калькулятора скопированы боту: ' + ratesDst);
 }
+
+/* Каналы посева — в сборку, чтобы админка знала, сколько за них заплачено.
+   Сам seeding.json туда класть незачем: там тексты постов и креативы,
+   а нужны только деньги и коды. */
+const seedSrc = 'content/max/seeding.json';
+const seedDst = ROOT + '/bot/seed-channels.json';
+if (fs.existsSync(seedSrc)) {
+  const src = JSON.parse(fs.readFileSync(seedSrc, 'utf8'));
+  const out = (src.channels || []).map((c) => ({
+    code: c.code, name: c.name, theme: c.theme, url: c.url,
+    price: c.price, reach: c.reach, subs: c.subs,
+    wave: c.wave || null, bought: c.bought || '', verdict: c.verdict || '',
+  }));
+  fs.mkdirSync(ROOT + '/bot', { recursive: true });
+  fs.writeFileSync(seedDst, JSON.stringify(out, null, 1));
+  console.log('каналы посева скопированы админке: ' + out.length + ' шт.');
+}

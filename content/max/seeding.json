@@ -16,7 +16,7 @@
       "theme": "Бизнес",
       "name": "Твой Бизнес",
       "url": "https://max.ru/yourbusinesss",
-      "subs": 4500,
+      "subs": 4523,
       "err": 29.8,
       "reach": 1300,
       "price": 3916.08,
@@ -27,7 +27,8 @@
       "post": "A",
       "format": "1/24",
       "cpv": 3.01,
-      "bought": "2026-10-05"
+      "bought": "2026-10-05",
+      "publish": "2026-10-06 11:00–12:00 МСК"
     },
     {
       "theme": "Бизнес",
@@ -45,7 +46,7 @@
       "theme": "Бизнес",
       "name": "Предприниматель",
       "url": "https://max.ru/predprinimatelya",
-      "subs": 9800,
+      "subs": 9812,
       "err": 31.7,
       "reach": 3100,
       "price": 7132.86,
@@ -56,7 +57,8 @@
       "post": "B",
       "format": "1/24",
       "cpv": 2.3,
-      "bought": "2026-10-05"
+      "bought": "2026-10-05",
+      "publish": "2026-10-06 11:00–12:00 МСК"
     },
     {
       "theme": "Инвестиции",

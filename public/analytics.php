@@ -3018,6 +3018,102 @@ if ($action === 'agent_decide') {
   exit;
 }
 
+/**
+ * Посевы: деньги против людей.
+ *
+ * Три источника сходятся здесь в одну таблицу. Сколько заплачено — из
+ * карточек каналов (их кладёт сборка). Сколько людей дошло до бота и
+ * сколько забрало обещанное — из счётчиков бота. Сколько оставило
+ * телефон — из общего журнала заявок, по метке канала.
+ *
+ * Порознь ни одна из трёх цифр ничего не значит: охват без переходов
+ * не говорит ни о чём, переходы без заявок — тоже.
+ */
+if ($action === 'seeding') {
+  $chans = array();
+  $f = $_SERVER['DOCUMENT_ROOT'] . '/bot/seed-channels.json';
+  if (is_readable($f)) {
+    $j = json_decode((string)file_get_contents($f), true);
+    if (is_array($j)) foreach ($j as $c) if (!empty($c['code'])) $chans[$c['code']] = $c;
+  }
+
+  $seed = array();
+  $sf = $HOME . '/bot-seeding.json';
+  if (is_readable($sf)) {
+    $j = json_decode((string)file_get_contents($sf), true);
+    if (is_array($j)) $seed = $j;
+  }
+
+  // Заявки по метке канала за всё время: посев живёт дольше отчётного окна,
+  // человек из поста может вернуться через месяц.
+  $leadsBy = array();
+  $lf = $HOME . '/leads.log';
+  if (is_readable($lf)) {
+    $fh = fopen($lf, 'r');
+    while (($line = fgets($fh)) !== false) {
+      if (!preg_match('/utm_campaign\s*:\s*([^|]+)/u', $line, $m)) continue;
+      $c = trim($m[1]);
+      if ($c === '') continue;
+      if (!isset($leadsBy[$c])) $leadsBy[$c] = 0;
+      $leadsBy[$c]++;
+    }
+    fclose($fh);
+  }
+
+  $rows = array();
+  $codes = array();
+  foreach ($seed as $x) if (!empty($x['source'])) $codes[$x['source']] = true;
+  foreach ($chans as $code => $c) if (!empty($c['wave'])) $codes[$code] = true;
+
+  foreach (array_keys($codes) as $code) {
+    $people = 0; $clicks = 0; $took = 0; $last = '';
+    foreach ($seed as $x) {
+      if (!isset($x['source']) || $x['source'] !== $code) continue;
+      $people += (int)$x['start'];
+      $clicks += isset($x['clicks']) ? (int)$x['clicks'] : (int)$x['start'];
+      $took   += (int)$x['sent'];
+      if (!isset($x['last'])) continue;
+      if ($last === '' || $x['last'] > $last) $last = $x['last'];
+    }
+    $c = isset($chans[$code]) ? $chans[$code] : array();
+    $price = isset($c['price']) ? (float)$c['price'] : 0;
+    $leads = isset($leadsBy[$code]) ? $leadsBy[$code] : 0;
+    $rows[] = array(
+      'code' => $code,
+      'name' => isset($c['name']) ? $c['name'] : $code,
+      'wave' => isset($c['wave']) ? $c['wave'] : null,
+      'price' => $price,
+      'reach' => isset($c['reach']) ? (int)$c['reach'] : 0,
+      'people' => $people, 'clicks' => $clicks, 'took' => $took, 'leads' => $leads,
+      'cpp'  => $people ? $price / $people : null,   // цена пришедшего
+      'cps'  => $took   ? $price / $took   : null,   // цена подписчика
+      'cpl'  => $leads  ? $price / $leads  : null,   // цена заявки
+      'reached' => $people ? round($took * 100 / $people) : null,
+      'last' => $last,
+    );
+  }
+  // Дороже — выше: разбирать посев начинают с того, где больше денег.
+  usort($rows, 'a_seed_cmp');
+
+  echo json_encode(array('ok' => true, 'rows' => $rows,
+    'total' => array(
+      'price'  => array_sum(array_map('a_seed_price', $rows)),
+      'people' => array_sum(array_map('a_seed_people', $rows)),
+      'took'   => array_sum(array_map('a_seed_took', $rows)),
+      'leads'  => array_sum(array_map('a_seed_leads', $rows)),
+    )), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+function a_seed_cmp($a, $b) {
+  if ($a['price'] == $b['price']) return 0;
+  return $a['price'] < $b['price'] ? 1 : -1;
+}
+function a_seed_price($r)  { return $r['price']; }
+function a_seed_people($r) { return $r['people']; }
+function a_seed_took($r)   { return $r['took']; }
+function a_seed_leads($r)  { return $r['leads']; }
+
 if ($action === 'wordstat') {
   // Ручной добор частотности из админки: на случай, когда нужно быстро
   // подтянуть фразы, не дожидаясь ночного сбора.
