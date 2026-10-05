@@ -325,10 +325,16 @@ echo '</section>';
 /* ── 4.5. Магниты и посевы ──────────────────────────────────────────────── */
 require_once __DIR__ . '/magnets.php';
 
-echo '<section class="ok"><h2>Лид-магниты</h2><table><tr><th>Код</th><th>Файл</th>'
-   . '<th>Название</th><th>Есть</th></tr>';
+echo '<section class="ok"><h2>Лид-магниты</h2><table><tr><th>Код</th><th>Чем отдаём</th>'
+   . '<th>Файл</th><th>Название</th><th>Готов</th></tr>';
 foreach (sfera_magnets($cfg) as $k => $m) {
-  echo '<tr><td><code>' . d_esc($k) . '</code></td><td><code>' . d_esc($m['file']) . '</code></td>'
+  // Магнит-ссылка готов и без файла — иначе по столбцу «готов» можно
+  // решить, что PDF залит, когда его там нет.
+  $how = $m['kind'] === 'link' ? 'ссылкой' : 'файлом';
+  $file = $m['file'] !== '' ? d_esc($m['file']) . ' — ' . (!empty($m['has_file']) ? 'есть' : '<b>нет</b>')
+                            : '—';
+  echo '<tr><td><code>' . d_esc($k) . '</code></td><td>' . $how . '</td>'
+     . '<td><code>' . $file . '</code></td>'
      . '<td>' . d_esc($m['title']) . '</td><td>' . ($m['ready'] ? 'да' : '<b>НЕТ</b>') . '</td></tr>';
 }
 echo '</table><p class="hint">Файлы лежат в <code>' . d_esc(sfera_magnets_dir($cfg))
