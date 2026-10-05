@@ -118,6 +118,11 @@ function sfera_magnet_url($cfg, $m, $platform, $source) {
   $q = array('utm_source' => $platform, 'utm_medium' => 'posev',
              'utm_campaign' => $source !== '' ? $source : 'bez-koda',
              'utm_content' => $m['key']);
+  /* У мини-приложения адрес должен совпадать с тем, что зарегистрирован
+     в кабинете бота, иначе MAX открывает его как обычную ссылку в браузере.
+     Поэтому метки уезжают за решётку: адрес остаётся прежним, а приложение
+     их всё равно читает. */
+  if ($app) return $url . '#' . http_build_query($q);
   return $url . (strpos($url, '?') === false ? '?' : '&') . http_build_query($q);
 }
 

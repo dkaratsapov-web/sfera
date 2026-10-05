@@ -12,7 +12,10 @@
     --ok:#28c76f;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));
+  /* В MAX приложение открывается и на телефоне, и во встроенном окне на
+     компьютере. Без ограничения ширины поля на мониторе растягиваются
+     через весь экран, и значение уезжает от подписи на полметра. */
+  body{margin:0 auto;max-width:520px;padding:14px 14px calc(14px + env(safe-area-inset-bottom));
     background:var(--bg);color:var(--text);
     font:15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
   h1{font-size:19px;line-height:1.25;margin:0 0 4px;font-weight:800}

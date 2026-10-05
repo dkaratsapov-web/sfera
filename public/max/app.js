@@ -145,7 +145,15 @@
   };
 
   function utm(k) {
-    try { return new URLSearchParams(location.search).get(k) || ''; } catch (e) { return ''; }
+    // Метки приходят либо обычным хвостом «?…», либо после «#» — в MAX
+    // адрес приложения должен совпадать с зарегистрированным, поэтому
+    // там метки уезжают в хэш.
+    try {
+      var q = new URLSearchParams(location.search).get(k);
+      if (q) return q;
+      var h = String(location.hash || '').replace(/^#/, '');
+      return new URLSearchParams(h).get(k) || '';
+    } catch (e) { return ''; }
   }
 
   $('send').onclick = function () {

@@ -35,10 +35,31 @@ function sfera_notify_max($cfg, $text) {
   return $code < 400;
 }
 
+/**
+ * Куда уже ходят заявки с сайта. Менеджер сидит в том же чате, и заводить
+ * ради бота второй — лишняя настройка, которую однажды забудут сделать.
+ * Поэтому по умолчанию берём адрес оттуда же, из lead.config.php.
+ */
+function sfera_lead_tg() {
+  $f = dirname($_SERVER['DOCUMENT_ROOT']) . '/lead.config.php';
+  $c = file_exists($f) ? (include $f) : array();
+  if (!is_array($c)) $c = array();
+  return array(
+    'token' => isset($c['tg_token']) ? (string)$c['tg_token'] : '',
+    'chat'  => !empty($c['tg_chat_id']) ? (string)$c['tg_chat_id'] : '-5596867756',
+  );
+}
+
 /** Отправка в Telegram: менеджер и так сидит там, дублировать удобно. */
 function sfera_notify_tg($cfg, $text) {
   $chat = isset($cfg['tg_notify_chat']) ? trim((string)$cfg['tg_notify_chat']) : '';
   $token = isset($cfg['tg_token']) ? (string)$cfg['tg_token'] : '';
+  // Не задано в конфиге ботов — идём туда, куда уже падают заявки с сайта.
+  if ($chat === '' || $token === '') {
+    $lead = sfera_lead_tg();
+    if ($chat === '') $chat = $lead['chat'];
+    if ($token === '') $token = $lead['token'];
+  }
   if ($chat === '' || $token === '') return false;
   $ch = curl_init('https://api.telegram.org/bot' . $token . '/sendMessage');
   curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
