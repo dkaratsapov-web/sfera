@@ -198,9 +198,17 @@ $chFile = dirname($_SERVER['DOCUMENT_ROOT']) . '/max-channel.txt';
 $known = file_exists($chFile) ? trim((string)file_get_contents($chFile)) : '';
 if ($known !== '') {
   if ($CHAT_ID === '') $CHAT_ID = $known;
-  echo '<section class="ok"><h2>Канал, пойманный из событий</h2><p><code>' . d_esc($known)
-     . '</code> — этим номером бот и пользуется. Если канал не тот, впишите нужный '
-     . 'в <code>bot.config.php</code> как <code>max_chat_id</code>.</p></section>';
+  /* Заданное руками весомее пойманного: если в конфиге есть номер, бот
+     берёт его, а пойманное не трогает. Раньше здесь было написано, что
+     пользуется именно пойманным, — после правки это неправда. */
+  $cfgCh = isset($cfg['max_chat_id']) ? trim((string)$cfg['max_chat_id']) : '';
+  echo '<section class="ok"><h2>Канал, пойманный из событий</h2><p><code>' . d_esc($known) . '</code> — '
+     . ($cfgCh !== ''
+        ? 'не используется: в конфиге задан <code>' . d_esc($cfgCh) . '</code>, он главнее. '
+          . 'Эта строка осталась от прежних событий и ни на что не влияет.'
+        : 'этим номером бот и пользуется. Если канал не тот, впишите нужный '
+          . 'в <code>bot.config.php</code> как <code>max_chat_id</code>.')
+     . '</p></section>';
 } elseif ($CHAT_ID === '') {
   echo '<section class="bad"><h2>Номер канала пока неизвестен</h2>'
      . '<p>Бот ещё не получал событий из канала. Убедитесь, что вебхук стоит (блок ниже), '
