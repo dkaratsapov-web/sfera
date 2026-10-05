@@ -23,6 +23,21 @@ function sfera_site($cfg) {
        : 'https://xn-----6kchmccvcqimtidgflhe4b3i2g.xn--p1ai';
 }
 
+/**
+ * Адрес мини-приложения — ровно тот, что зарегистрирован в кабинете бота.
+ *
+ * Это не каприз: MAX сравнивает адрес кнопки со своей записью посимвольно.
+ * В кабинете у нас кириллический домен, а остальные ссылки бот шлёт
+ * в punycode — и приложение переставало узнаваться, открываясь обычной
+ * ссылкой во внешнем браузере. Поэтому у него свой адрес, отдельно от
+ * прочих, и менять его можно только вместе с записью в кабинете.
+ */
+function sfera_app_base($cfg) {
+  return !empty($cfg['max_app_url'])
+       ? rtrim($cfg['max_app_url'], '/') . '/'
+       : 'https://проектирование-под-ключ.рф/max/';
+}
+
 /** Папка с PDF — вне корня сайта, прямой ссылкой файл не скачать. */
 function sfera_magnets_dir($cfg) {
   if (!empty($cfg['magnets_dir'])) return rtrim($cfg['magnets_dir'], '/');
@@ -111,7 +126,7 @@ function sfera_magnets($cfg) {
  */
 function sfera_magnet_url($cfg, $m, $platform, $source) {
   $app = $platform === 'max' && !empty($m['app_url']);
-  if ($app) $url = sfera_site($cfg) . $m['app_url'];
+  if ($app) $url = sfera_app_base($cfg);
   elseif (!empty($m['url'])) $url = $m['url'];
   elseif (!empty($m['path_url'])) $url = sfera_site($cfg) . $m['path_url'];
   else return '';

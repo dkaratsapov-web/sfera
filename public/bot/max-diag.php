@@ -431,8 +431,7 @@ echo '<section class="ok"><h2>Кнопка «Открыть расчёт»</h2>'
    . '<p>Запомненный тип: <code>' . d_esc($btnKnown !== '' ? $btnKnown : '(не запомнен — перебирает заново)')
    . '</code> · <a href="' . $self . '&btnforget=1">забыть</a></p>';
 
-$appUrl = (isset($cfg['site_url']) ? rtrim($cfg['site_url'], '/')
-           : 'https://xn-----6kchmccvcqimtidgflhe4b3i2g.xn--p1ai') . '/max/';
+$appUrl = sfera_app_base($cfg);
 if (isset($_GET['btn']) && $_GET['btn'] !== '' && isset($_GET['user']) && $_GET['user'] !== '') {
   $bt = preg_replace('/[^a-z_]/', '', strtolower((string)$_GET['btn']));
   $bu = preg_replace('/\D+/', '', (string)$_GET['user']);
@@ -454,8 +453,11 @@ echo '</p><p class="hint">Сначала добавьте в адрес свой
    . 'иначе отправлять некуда. Тип, который пройдёт и откроется внутри MAX, впишите '
    . 'в <code>bot.config.php</code> как <code>max_app_button</code>.</p>'
    . '<p class="hint">Адрес приложения в кнопке: <code>' . d_esc($appUrl) . '</code>. '
-   . 'Он должен совпадать с тем, что зарегистрирован как мини-приложение в кабинете бота, '
-   . 'иначе MAX считает ссылку чужой и открывает её в браузере.</p></section>';
+   . 'MAX сравнивает его со своей записью посимвольно, поэтому он должен совпадать '
+   . 'с полем «Введите ссылку» в кабинете бота (Настройки → Мини-приложение) — '
+   . 'включая то, кириллический домен там или punycode. Не совпал — ссылка считается '
+   . 'чужой и открывается в браузере. Менять через <code>max_app_url</code> '
+   . 'в <code>bot.config.php</code>.</p></section>';
 
 /* ── 5. Тестовое сообщение ──────────────────────────────────────────────── */
 if (isset($_GET['say']) && $_GET['say'] !== '') {
