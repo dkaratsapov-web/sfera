@@ -54,7 +54,9 @@ def bot_link(data, magnet, channel_code):
     в документ идёт заметная заглушка, а не выдуманная ссылка.
     """
     base = (data.get('bot') or {}).get('max', '')
-    code = '%s_%s' % (magnet, channel_code)
+    # Без канала код остаётся коротким: магнит известен, источник — нет,
+    # и записать его наугад в конкретный канал нельзя.
+    code = ('%s_%s' % (magnet, channel_code)) if channel_code else magnet
     if not base:
         return '<АДРЕС БОТА В MAX>?start=' + code
     return '%s?start=%s' % (base.rstrip('/'), code)
@@ -87,9 +89,20 @@ def first_link(data, post, channel, magnets):
 
 
 def channels_for(data, audience):
-    """Каналы под аудиторию, кроме отбракованных."""
-    return [c for c in data['channels']
+    """
+    Каналы под аудиторию, кроме отбракованных.
+
+    Если подходящих каналов не осталось, пост всё равно нужен: тема
+    утверждена, текст написан, канал под неё просто ещё не выбран.
+    Отдаём его с общей ссылкой — иначе готовая работа молча пропадёт
+    из пакета, а заказчик об этом не узнает.
+    """
+    live = [c for c in data['channels']
             if c['theme'] == audience and c.get('verdict') != 'не берём']
+    if live:
+        return live
+    return [{'name': 'канал под эту аудиторию ещё не выбран',
+             'url': '', 'code': ''}]
 
 
 def post_cta(data, magnet_key, magnets):
