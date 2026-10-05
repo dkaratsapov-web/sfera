@@ -259,6 +259,43 @@ d_block('Текущие вебхуки — /subscriptions', $subs,
   'Пусто — бот не получает сообщения. Нажмите «Установить вебхук» наверху.');
 echo '<section class="ok"><h2>Адрес вебхука</h2><pre>' . d_esc($hookUrl) . '</pre></section>';
 
+/* ── 4.5. Магниты и посевы ──────────────────────────────────────────────── */
+require_once __DIR__ . '/magnets.php';
+
+echo '<section class="ok"><h2>Лид-магниты</h2><table><tr><th>Код</th><th>Файл</th>'
+   . '<th>Название</th><th>Есть</th></tr>';
+foreach (sfera_magnets($cfg) as $k => $m) {
+  echo '<tr><td><code>' . d_esc($k) . '</code></td><td><code>' . d_esc($m['file']) . '</code></td>'
+     . '<td>' . d_esc($m['title']) . '</td><td>' . ($m['ready'] ? 'да' : '<b>НЕТ</b>') . '</td></tr>';
+}
+echo '</table><p class="hint">Файлы лежат в <code>' . d_esc(sfera_magnets_dir($cfg))
+   . '</code> — вне корня сайта. Магнит без файла бот не предложит: кнопка, '
+   . 'по которой приходит «файл недоступен», хуже отсутствия кнопки.</p></section>';
+
+/* Посевы: сколько человек пришло по коду и сколько получило файл. Это
+   единственная цифра, по которой видно отдачу закупленного канала, —
+   просмотры в чужом канале не говорят ни о чём. */
+$seed = sfera_state_read('bot-seeding.json');
+if ($seed) {
+  echo '<section class="ok"><h2>Посевы: кто пришёл и кто забрал</h2>'
+     . '<table><tr><th>Площадка</th><th>Канал посева</th><th>Магнит</th>'
+     . '<th>Пришли</th><th>Забрали</th><th>Дошло</th><th>Последний</th></tr>';
+  foreach ($seed as $row) {
+    $st = (int)$row['start']; $sn = (int)$row['sent'];
+    echo '<tr><td>' . d_esc($row['platform']) . '</td>'
+       . '<td><code>' . d_esc($row['source'] !== '' ? $row['source'] : 'без кода') . '</code></td>'
+       . '<td>' . d_esc($row['magnet'] !== '' ? $row['magnet'] : '—') . '</td>'
+       . '<td>' . $st . '</td><td>' . $sn . '</td>'
+       . '<td>' . ($st ? round($sn * 100 / $st) . '%' : '—') . '</td>'
+       . '<td>' . d_esc(substr((string)$row['last'], 0, 16)) . '</td></tr>';
+  }
+  echo '</table></section>';
+} else {
+  echo '<section class="ok"><h2>Посевы</h2><p class="hint">Переходов по ссылкам с кодом '
+     . 'пока не было. Код живёт в ссылке вида <code>?start=budget_dirclub</code>: '
+     . 'первая часть — магнит, вторая — канал закупа.</p></section>';
+}
+
 /* ── 5. Тестовое сообщение ──────────────────────────────────────────────── */
 if (isset($_GET['say']) && $_GET['say'] !== '') {
   $uid = preg_replace('/\D+/', '', (string)$_GET['say']);

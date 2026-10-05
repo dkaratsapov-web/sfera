@@ -20,6 +20,7 @@
 
 $cfgPath = dirname($_SERVER['DOCUMENT_ROOT']) . '/bot.config.php';
 $cfg = file_exists($cfgPath) ? (include $cfgPath) : array();
+require_once __DIR__ . '/magnets.php';
 
 $TOKEN    = isset($cfg['max_token'])       ? $cfg['max_token']       : '';
 $CHAT_ID  = isset($cfg['max_chat_id'])     ? $cfg['max_chat_id']     : '';           // id канала в MAX (число)
@@ -31,13 +32,16 @@ $DELIVERY = isset($cfg['max_delivery'])    ? $cfg['max_delivery']    : 'file';  
 $SECRET   = isset($cfg['max_webhook_secret']) ? $cfg['max_webhook_secret'] : '';
 
 $T = array(
-  'welcome'   => "Здравствуйте! 👋\n\nЗаберите бесплатный «Пошаговый план получения разрешения на строительство» — 10 шагов от участка до РНС + чек-лист.\n\n1) Подпишитесь на канал\n2) Нажмите «Проверить подписку»",
+  'welcome'   => "Здравствуйте! 👋\n\nВаш файл «%s» готов к отправке.\n\n1) Подпишитесь на канал\n2) Нажмите «Проверить подписку»",
   'btn_sub'   => "Подписаться на канал",
   'btn_check' => "Проверить подписку и забрать файл",
   'not_sub'   => "Пока не вижу подписку. Подпишитесь и нажмите кнопку ещё раз.",
-  'sent'      => "Готово! Ваш «Пошаговый план получения РНС» — во вложении. Вопросы по объекту: +7 (958) 295-01-62 · проектирование-под-ключ.рф",
-  'sent_link' => "Готово! Скачайте «Пошаговый план получения РНС»: %s",
+  'sent'      => "Готово! «%s» — во вложении. Вопросы по объекту: +7 (958) 295-01-62 · проектирование-под-ключ.рф",
+  'sent_link' => "Готово! Скачайте «%s»: %s",
   'err_file'  => "Файл временно недоступен. Напишите нам: +7 (958) 295-01-62.",
+  // Когда человек пришёл без кода — например, нашёл бота сам, — спрашиваем,
+  // что прислать. Угадывать нельзя: пришлём не то, и это хуже вопроса.
+  'pick'      => "Здравствуйте! 👋\n\nВыберите, что прислать — файл уйдёт сразу после подписки на канал.",
 );
 if (!empty($cfg['max_texts']) && is_array($cfg['max_texts'])) $T = array_merge($T, $cfg['max_texts']);
 
@@ -122,6 +126,58 @@ function max_keyboard() {
   )));
 }
 
+/**
+ * Выбор магнита. Показываем только те, чей файл реально лежит на сервере:
+ * кнопка, по которой приходит «файл временно недоступен», хуже отсутствия
+ * кнопки.
+ */
+function max_pick_keyboard() {
+  global $cfg;
+  $rows = array();
+  foreach (sfera_magnets($cfg) as $k => $m) {
+    if (empty($m['ready'])) continue;
+    $rows[] = array(array('type' => 'callback',
+                          'text' => mb_substr($m['title'], 0, 60),
+                          'payload' => 'pick_' . $k));
+  }
+  if (!$rows) return null;
+  return array('type' => 'inline_keyboard', 'payload' => array('buttons' => $rows));
+}
+
+/**
+ * Что прислать этому человеку. Порядок простой: код из ссылки, затем
+ * прошлый выбор, затем магнит по умолчанию. Если ни того ни другого нет
+ * и выбирать не из чего — вернём пустое, и бот спросит кнопками.
+ */
+function max_magnet_for($uid) {
+  global $cfg;
+  $u = sfera_user_get('max', $uid);
+  $key = isset($u['magnet']) ? $u['magnet'] : '';
+  $all = sfera_magnets($cfg);
+  if ($key !== '' && isset($all[$key]) && !empty($all[$key]['ready'])) return $key;
+  $def = sfera_magnet_default($cfg);
+  if (isset($all[$def]) && !empty($all[$def]['ready'])) return $def;
+  return '';
+}
+
+/**
+ * Запоминаем, за чем пришёл человек и из какого канала. Источник пишем
+ * только когда он действительно был в ссылке: пустой источник — это
+ * «неизвестно», и записывать его в конкретный канал нельзя.
+ */
+function max_remember_start($uid, $code) {
+  global $cfg;
+  $c = sfera_code_parse($code);
+  $all = sfera_magnets($cfg);
+  $fields = array();
+  if ($c['magnet'] !== '' && isset($all[$c['magnet']])) $fields['magnet'] = $c['magnet'];
+  if ($c['source'] !== '') $fields['source'] = $c['source'];
+  if ($fields) sfera_user_set('max', $uid, $fields);
+  sfera_seed_hit('max', $c['source'], isset($fields['magnet']) ? $fields['magnet'] : '', 'start');
+  max_log('старт', array('user' => $uid, 'код' => $code, 'разобрано' => $c));
+  return isset($fields['magnet']) ? $fields['magnet'] : '';
+}
+
 // Отправка текста (+ опц. вложения) пользователю
 function max_send($user_id, $text, $attachments = array()) {
   $body = array('text' => $text);
@@ -186,14 +242,13 @@ function max_is_subscribed($user_id) {
 }
 
 // Загрузка PDF в MAX и получение attachment-токена (3 шага)
-function max_upload_pdf() {
-  global $PDF;
+function max_upload_pdf($PDF, $as) {
   if (!is_file($PDF)) return null;
   // 1) получить URL для загрузки
   $u = max_req('POST', '/uploads', array('type' => 'file')); // [ПРОВЕРИТЬ]
   if (empty($u['url'])) return null;
   // 2) залить файл на выданный URL
-  $up = max_req('POST', '', array(), array('data' => new CURLFile($PDF, 'application/pdf', 'plan-polucheniya-RNS.pdf')), true, $u['url']);
+  $up = max_req('POST', '', array(), array('data' => new CURLFile($PDF, 'application/pdf', $as)), true, $u['url']);
   // 3) достать токен (в разных версиях API поле называется token/fileId) [ПРОВЕРИТЬ]
   $token = null;
   if (is_array($up)) {
@@ -205,47 +260,129 @@ function max_upload_pdf() {
   return array('type' => 'file', 'payload' => array('token' => $token));
 }
 
-function max_deliver($user_id) {
-  global $DELIVERY, $PDF_URL, $T;
-  if ($DELIVERY === 'link' && $PDF_URL !== '') {
-    max_send($user_id, sprintf($T['sent_link'], $PDF_URL));
+function max_deliver($user_id, $key) {
+  global $DELIVERY, $PDF_URL, $T, $cfg;
+  $all = sfera_magnets($cfg);
+  if ($key === '' || !isset($all[$key])) { max_send($user_id, $T['err_file']); return; }
+  $m = $all[$key];
+  $u = sfera_user_get('max', $user_id);
+  $src = isset($u['source']) ? $u['source'] : '';
+
+  // Ссылкой отдаём только то, что задано в конфиге отдельно: общая ссылка
+  // на один файл для семи магнитов не годится.
+  $url = '';
+  if (!empty($m['url'])) $url = $m['url'];
+  elseif ($key === sfera_magnet_default($cfg) && $PDF_URL !== '') $url = $PDF_URL;
+
+  if ($DELIVERY === 'link' && $url !== '') {
+    max_send($user_id, sprintf($T['sent_link'], $m['title'], $url));
+    sfera_seed_hit('max', $src, $key, 'sent');
     return;
   }
-  $att = max_upload_pdf();
+  $att = max_upload_pdf($m['path'], $m['as']);
   if ($att) {
-    max_send($user_id, $T['sent'], array($att));
-  } elseif ($PDF_URL !== '') {                 // мягкий фолбэк на ссылку
-    max_send($user_id, sprintf($T['sent_link'], $PDF_URL));
+    max_send($user_id, sprintf($T['sent'], $m['title']), array($att));
+    sfera_seed_hit('max', $src, $key, 'sent');
+  } elseif ($url !== '') {                     // мягкий фолбэк на ссылку
+    max_send($user_id, sprintf($T['sent_link'], $m['title'], $url));
+    sfera_seed_hit('max', $src, $key, 'sent');
   } else {
+    max_log('файл не ушёл', array('магнит' => $key, 'путь' => $m['path'],
+                                  'есть' => is_file($m['path']) ? 'да' : 'нет'));
     max_send($user_id, $T['err_file']);
   }
+}
+
+/**
+ * Приветствие: называем файл, за которым пришли. Если не знаем — спрашиваем.
+ */
+function max_greet($uid) {
+  global $T, $cfg;
+  $key = max_magnet_for($uid);
+  if ($key === '') {
+    $kb = max_pick_keyboard();
+    if ($kb) { max_send($uid, $T['pick'], array($kb)); return; }
+    max_send($uid, $T['err_file']);
+    return;
+  }
+  $all = sfera_magnets($cfg);
+  max_send($uid, sprintf($T['welcome'], $all[$key]['title']), array(max_keyboard()));
 }
 
 // --- Роутинг апдейтов ---------------------------------------------------------
 $type = isset($update['update_type']) ? $update['update_type'] : '';
 max_remember_channel($update);
 
-if ($type === 'message_created') {
-  $uid = null;
-  if (isset($update['message']['sender']['user_id'])) $uid = $update['message']['sender']['user_id'];
+/**
+ * Текст сообщения. В MAX он приходит то в body, то рядом — поля сверять
+ * с живой докой из сессии нечем, поэтому читаем все известные места.
+ */
+function max_text($update) {
+  foreach (array(
+    isset($update['message']['body']['text']) ? $update['message']['body']['text'] : null,
+    isset($update['message']['text']) ? $update['message']['text'] : null,
+    isset($update['text']) ? $update['text'] : null,
+  ) as $t) {
+    if (is_string($t) && $t !== '') return $t;
+  }
+  return '';
+}
+
+/** Пользователь события — тоже в разных местах у разных типов апдейтов. */
+function max_user($update) {
+  foreach (array(
+    isset($update['message']['sender']['user_id']) ? $update['message']['sender']['user_id'] : null,
+    isset($update['user']['user_id']) ? $update['user']['user_id'] : null,
+    isset($update['callback']['user']['user_id']) ? $update['callback']['user']['user_id'] : null,
+    isset($update['user_id']) ? $update['user_id'] : null,
+  ) as $u) {
+    if ($u !== null && $u !== '') return $u;
+  }
+  return null;
+}
+
+/* Переход по ссылке с кодом. MAX присылает такое отдельным событием
+   bot_started с полем payload, но тот же код может прийти и обычным
+   сообщением «/start budget_dirclub» — разбираем оба случая, потому что
+   проверить живую доку из сессии нечем. */
+if ($type === 'bot_started') {
+  $uid = max_user($update);
+  $code = isset($update['payload']) ? $update['payload'] : '';
+  if ($code === '' && isset($update['start_payload'])) $code = $update['start_payload'];
   if ($uid !== null) {
+    max_remember_start($uid, $code);
+    max_greet($uid);
+  }
+}
+elseif ($type === 'message_created') {
+  $uid = max_user($update);
+  if ($uid !== null) {
+    $txt = trim(max_text($update));
+    if (preg_match('/^\/start\s+(\S+)/u', $txt, $m)) max_remember_start($uid, $m[1]);
     // В режиме отладки бот сразу называет служебные номера: иначе их
     // приходится выискивать в журнале, а это лишний круг.
     if ($DEBUG) {
       max_send($uid, 'Отладка: ваш user_id ' . $uid
         . ', канал бота ' . (max_channel_id() ?: 'не найден')
-        . ', подписка ' . (max_is_subscribed($uid) ? 'видна' : 'не видна') . '.');
+        . ', подписка ' . (max_is_subscribed($uid) ? 'видна' : 'не видна')
+        . ', магнит ' . (max_magnet_for($uid) ?: 'не выбран') . '.');
     }
-    max_send($uid, $T['welcome'], array(max_keyboard()));
+    max_greet($uid);
   }
 }
 elseif ($type === 'message_callback') {
   $cb  = isset($update['callback']) ? $update['callback'] : array();
   $uid = isset($cb['user']['user_id']) ? $cb['user']['user_id'] : null;
   $payload = isset($cb['payload']) ? $cb['payload'] : '';
-  if ($uid !== null && $payload === 'check') {
+  if ($uid !== null && strpos($payload, 'pick_') === 0) {
+    $key = substr($payload, 5);
+    $all = sfera_magnets($cfg);
+    if (isset($all[$key])) sfera_user_set('max', $uid, array('magnet' => $key));
+    max_greet($uid);
+  }
+  elseif ($uid !== null && $payload === 'check') {
     if (max_is_subscribed($uid)) {
-      max_deliver($uid);
+      max_deliver($uid, max_magnet_for($uid));
     } else {
       max_send($uid, $T['not_sub'], array(max_keyboard()));
     }

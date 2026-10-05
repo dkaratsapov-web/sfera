@@ -22,6 +22,7 @@ header('Content-Type: application/json; charset=utf-8');
 // --- Загрузка конфига вне webroot -------------------------------------------
 $cfgPath = dirname($_SERVER['DOCUMENT_ROOT']) . '/bot.config.php';
 $cfg = file_exists($cfgPath) ? (include $cfgPath) : array();
+require_once __DIR__ . '/magnets.php';
 
 $TOKEN   = isset($cfg['tg_token'])       ? $cfg['tg_token']       : '';
 $CHANNEL = isset($cfg['tg_channel'])     ? $cfg['tg_channel']     : '@ProektSfera';   // @username или -100...
@@ -31,11 +32,12 @@ $SECRET  = isset($cfg['tg_webhook_secret']) ? $cfg['tg_webhook_secret'] : '';
 
 // Тексты (можно переопределить в конфиге -> 'tg_texts')
 $T = array(
-  'welcome'   => "Здравствуйте! 👋\n\nЗаберите бесплатный <b>«Пошаговый план получения разрешения на строительство»</b> — 10 шагов от участка до РНС + чек-лист готовности к подаче.\n\nЧтобы получить файл:\n1️⃣ Подпишитесь на наш канал\n2️⃣ Нажмите «Проверить подписку»",
+  'welcome'   => "Здравствуйте! 👋\n\nВаш файл <b>«%s»</b> готов к отправке.\n\nЧтобы получить:\n1️⃣ Подпишитесь на наш канал\n2️⃣ Нажмите «Проверить подписку»",
+  'pick'      => "Здравствуйте! 👋\n\nВыберите, что прислать — файл уйдёт сразу после подписки на канал.",
   'btn_sub'   => "📢 Подписаться на канал",
   'btn_check' => "✅ Проверить подписку и забрать файл",
   'not_sub'   => "Пока не вижу вашу подписку 🙈 Подпишитесь на канал и нажмите кнопку ещё раз.",
-  'sent'      => "Готово! 🎁 Ваш «Пошаговый план получения РНС» — во вложении.\n\nОстались вопросы по вашему объекту? Бесплатно проверим участок: +7 (958) 295-01-62 · проектирование-под-ключ.рф",
+  'sent'      => "Готово! 🎁 «%s» — во вложении.\n\nОстались вопросы по вашему объекту? Бесплатно проверим участок: +7 (958) 295-01-62 · проектирование-под-ключ.рф",
   'err_file'  => "Файл временно недоступен, мы уже чиним. Напишите нам: +7 (958) 295-01-62.",
 );
 if (!empty($cfg['tg_texts']) && is_array($cfg['tg_texts'])) $T = array_merge($T, $cfg['tg_texts']);
@@ -78,13 +80,60 @@ function kb_subscribe() {
   ));
 }
 
-function send_welcome($chat_id) {
-  global $T;
+/**
+ * Что прислать этому человеку: код из ссылки, прошлый выбор, магнит
+ * по умолчанию. Угадывать нельзя — пришлём не то, и это хуже вопроса.
+ */
+function tg_magnet_for($uid) {
+  global $cfg;
+  $u = sfera_user_get('tg', $uid);
+  $key = isset($u['magnet']) ? $u['magnet'] : '';
+  $all = sfera_magnets($cfg);
+  if ($key !== '' && isset($all[$key]) && !empty($all[$key]['ready'])) return $key;
+  $def = sfera_magnet_default($cfg);
+  if (isset($all[$def]) && !empty($all[$def]['ready'])) return $def;
+  return '';
+}
+
+/** Кнопки выбора: только магниты, чей файл действительно лежит на сервере. */
+function kb_pick() {
+  global $cfg;
+  $rows = array();
+  foreach (sfera_magnets($cfg) as $k => $m) {
+    if (empty($m['ready'])) continue;
+    $rows[] = array(array('text' => mb_substr($m['title'], 0, 60), 'callback_data' => 'pick_' . $k));
+  }
+  return $rows ? array('inline_keyboard' => $rows) : null;
+}
+
+function send_welcome($chat_id, $uid) {
+  global $T, $cfg;
+  $key = tg_magnet_for($uid);
+  if ($key === '') {
+    $kb = kb_pick();
+    if (!$kb) { tg_call('sendMessage', array('chat_id' => $chat_id, 'text' => $T['err_file'])); return; }
+    tg_call('sendMessage', array('chat_id' => $chat_id, 'text' => $T['pick'],
+      'parse_mode' => 'HTML', 'reply_markup' => $kb));
+    return;
+  }
+  $all = sfera_magnets($cfg);
   tg_call('sendMessage', array(
-    'chat_id' => $chat_id, 'text' => $T['welcome'],
+    'chat_id' => $chat_id, 'text' => sprintf($T['welcome'], $all[$key]['title']),
     'parse_mode' => 'HTML', 'disable_web_page_preview' => true,
     'reply_markup' => kb_subscribe(),
   ));
+}
+
+/** Запоминаем, за чем пришёл человек и из какого канала посева. */
+function tg_remember_start($uid, $code) {
+  global $cfg;
+  $c = sfera_code_parse($code);
+  $all = sfera_magnets($cfg);
+  $fields = array();
+  if ($c['magnet'] !== '' && isset($all[$c['magnet']])) $fields['magnet'] = $c['magnet'];
+  if ($c['source'] !== '') $fields['source'] = $c['source'];
+  if ($fields) sfera_user_set('tg', $uid, $fields);
+  sfera_seed_hit('tg', $c['source'], isset($fields['magnet']) ? $fields['magnet'] : '', 'start');
 }
 
 function is_subscribed($user_id) {
@@ -95,22 +144,34 @@ function is_subscribed($user_id) {
   return in_array($status, array('creator', 'administrator', 'member'), true);
 }
 
-function send_pdf($chat_id) {
-  global $PDF, $T;
-  if (!is_file($PDF)) { tg_call('sendMessage', array('chat_id'=>$chat_id,'text'=>$T['err_file'])); return; }
+function send_pdf($chat_id, $uid) {
+  global $T, $cfg;
+  $key = tg_magnet_for($uid);
+  $all = sfera_magnets($cfg);
+  if ($key === '' || !isset($all[$key]) || !is_file($all[$key]['path'])) {
+    tg_call('sendMessage', array('chat_id' => $chat_id, 'text' => $T['err_file']));
+    return;
+  }
+  $m = $all[$key];
   tg_call('sendDocument', array(
     'chat_id'  => $chat_id,
-    'document' => new CURLFile($PDF, 'application/pdf', 'plan-polucheniya-RNS.pdf'),
-    'caption'  => $T['sent'],
+    'document' => new CURLFile($m['path'], 'application/pdf', $m['as']),
+    'caption'  => sprintf($T['sent'], $m['title']),
     'parse_mode' => 'HTML',
   ), true);
+  $u = sfera_user_get('tg', $uid);
+  sfera_seed_hit('tg', isset($u['source']) ? $u['source'] : '', $key, 'sent');
 }
 
 // --- Роутинг апдейтов ---------------------------------------------------------
 if (isset($update['message'])) {
   $chat_id = $update['message']['chat']['id'];
-  // Любое сообщение/‑/start → показываем приветствие с кнопками.
-  send_welcome($chat_id);
+  $uid = isset($update['message']['from']['id']) ? $update['message']['from']['id'] : $chat_id;
+  // «/start budget_dirclub» из поста посева: код говорит, за каким файлом
+  // пришли и из какого канала.
+  $txt = isset($update['message']['text']) ? trim($update['message']['text']) : '';
+  if (preg_match('/^\/start\s+(\S+)/u', $txt, $m)) tg_remember_start($uid, $m[1]);
+  send_welcome($chat_id, $uid);
 }
 elseif (isset($update['callback_query'])) {
   $cq      = $update['callback_query'];
@@ -118,10 +179,18 @@ elseif (isset($update['callback_query'])) {
   $user_id = $cq['from']['id'];
   $cq_id   = $cq['id'];
 
-  if ((isset($cq['data']) ? $cq['data'] : '') === 'check') {
+  $data = isset($cq['data']) ? $cq['data'] : '';
+  if (strpos($data, 'pick_') === 0) {
+    $key = substr($data, 5);
+    $all = sfera_magnets($cfg);
+    if (isset($all[$key])) sfera_user_set('tg', $user_id, array('magnet' => $key));
+    tg_call('answerCallbackQuery', array('callback_query_id' => $cq_id));
+    send_welcome($chat_id, $user_id);
+  }
+  elseif ($data === 'check') {
     if (is_subscribed($user_id)) {
       tg_call('answerCallbackQuery', array('callback_query_id' => $cq_id, 'text' => 'Подписка есть ✅ Отправляю файл…'));
-      send_pdf($chat_id);
+      send_pdf($chat_id, $user_id);
     } else {
       tg_call('answerCallbackQuery', array('callback_query_id' => $cq_id, 'text' => $T['not_sub'], 'show_alert' => true));
     }

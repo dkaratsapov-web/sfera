@@ -44,6 +44,35 @@ def para(doc, text='', size=11, bold=False, color=INK, space_after=6,
     return p
 
 
+def bot_link(data, magnet, channel_code):
+    """
+    Ссылка в бота со стартовым кодом «магнит_канал».
+
+    Код — единственное, по чему потом видно, какой из закупленных каналов
+    привёл человека: просмотры в чужом канале об этом не говорят ничего.
+    Адрес бота заполняется один раз в seeding.json → bot.max; пока он пуст,
+    в документ идёт заметная заглушка, а не выдуманная ссылка.
+    """
+    base = (data.get('bot') or {}).get('max', '')
+    code = '%s_%s' % (magnet, channel_code)
+    if not base:
+        return '<АДРЕС БОТА В MAX>?start=' + code
+    return '%s?start=%s' % (base.rstrip('/'), code)
+
+
+def channels_for(data, audience):
+    """Каналы под аудиторию, кроме отбракованных."""
+    return [c for c in data['channels']
+            if c['theme'] == audience and c.get('verdict') != 'не берём']
+
+
+def post_text(data, post, channel):
+    """Текст поста под конкретный канал: с призывом и своей ссылкой."""
+    cta = data.get('cta', 'Забрать файл → {link}')
+    link = bot_link(data, post['magnet'], channel['code'])
+    return post['text'].rstrip() + '\n\n' + cta.replace('{link}', link)
+
+
 def creative_line(c):
     """Короткое описание креатива для дизайнера."""
     return '%s / «%s» / %s / плашка «%s» / фон %s' % (
@@ -105,6 +134,7 @@ def build_docx(data, path):
                     r.font.color.rgb = GREY
         doc.add_paragraph()
 
+        chan_list = channels_for(data, aud)
         for p in items:
             para(doc, '%s. %s' % (p['col'], p['topic']), size=14, bold=True,
                  space_after=3)
@@ -113,6 +143,17 @@ def build_docx(data, path):
 
             for block in p['text'].split('\n\n'):
                 para(doc, block, size=11, space_after=8)
+
+            # Ссылка своя у каждого канала: по коду в ней потом видно,
+            # кто привёл человека и за каким файлом он пришёл.
+            para(doc, 'Призыв — последней строкой, ссылка своя у каждого канала:',
+                 size=9.5, color=GREY, space_after=4)
+            for c in chan_list:
+                para(doc, '%s — %s' % (c['name'],
+                                       bot_link(data, p['magnet'], c['code'])),
+                     size=10, space_after=2)
+            para(doc, data.get('cta', '').replace('{link}', 'ссылка из списка выше'),
+                 size=10.5, color=GREY, italic=True, space_after=10)
 
             para(doc, 'Креатив: ' + creative_line(p['creative']), size=9.5,
                  color=GREY, italic=True, space_after=18)
@@ -135,9 +176,11 @@ def build_txt(data, path):
         for p in items:
             out += ['%s. %s' % (p['col'], p['topic']),
                     'Магнит: %s' % magnets[p['magnet']]['title'], '',
-                    p['text'], '',
-                    'Креатив: ' + creative_line(p['creative']),
-                    '-' * 60, '']
+                    'Креатив: ' + creative_line(p['creative']), '']
+            for c in channels_for(data, aud):
+                out += ['--- для канала «%s» (%s) ---' % (c['name'], c['url']), '',
+                        post_text(data, p, c), '']
+            out += ['-' * 60, '']
     with io.open(path, 'w', encoding='utf-8') as f:
         f.write('\n'.join(out))
 
