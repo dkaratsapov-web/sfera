@@ -427,7 +427,7 @@ if (isset($_GET['btnforget'])) {
   echo '<section class="ok"><h2>Тип кнопки забыт</h2><p>Бот переберёт типы заново '
      . 'при следующей выдаче.</p></section>';
 }
-echo '<section class="ok"><h2>Кнопка «Открыть расчёт»</h2>'
+echo '<section class="ok" id="btn"><h2>Кнопка «Открыть расчёт»</h2>'
    . '<p>Запомненный тип: <code>' . d_esc($btnKnown !== '' ? $btnKnown : '(не запомнен — перебирает заново)')
    . '</code> · <a href="' . $self . '&btnforget=1">забыть</a></p>';
 
@@ -463,11 +463,11 @@ echo '<p class="hint">Отправить себе кнопку и посмотр
    . '</code> (' . $btnUserFrom . '; другого можно задать как <code>&amp;user=НОМЕР</code>)</p><p>';
 foreach (array('open_app', 'app', 'web_app', 'mini_app', 'open_mini_app', 'link') as $bt) {
   echo '<a href="' . $self . '&user=' . rawurlencode($btnUser)
-     . '&btn=' . $bt . '" style="margin-right:8px"><code>' . $bt . '</code></a>';
+     . '&btn=' . $bt . '#btn" style="margin-right:8px"><code>' . $bt . '</code></a>';
 }
 echo '</p><p class="hint">Жмите по очереди: каждая ссылка пришлёт в MAX кнопку своего типа. '
    . 'Тот, который и пройдёт без ошибки, и откроется внутри MAX, впишите '
-   . 'в <code>bot.config.php</code> как <code>max_app_button</code>. Если ни один не откроется '
+   . 'в <code>bot.config.php</code> как <code>max_app_button</code>. <b>Проверено 05.10.2026 на живом боте:</b> MAX отклонил все пять типов приложения, прошла только <code>link</code> — значит открыть приложение кнопкой в сообщении нельзя, вход один: кнопка «Открыть» внизу чата. Если ни один не откроется '
    . 'внутри — значит MAX не умеет открывать приложение кнопкой в сообщении, и остаётся '
    . 'кнопка «Открыть» внизу чата.</p>'
    . '<p class="hint">Адрес приложения в кнопке: <code>' . d_esc($appUrl) . '</code>. '
