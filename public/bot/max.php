@@ -42,6 +42,9 @@ $T = array(
   // Когда человек пришёл без кода — например, нашёл бота сам, — спрашиваем,
   // что прислать. Угадывать нельзя: пришлём не то, и это хуже вопроса.
   'pick'      => "Здравствуйте! 👋\n\nВыберите, что прислать — файл уйдёт сразу после подписки на канал.",
+  // Расчёт отдаётся ссылкой, а не файлом: считать в живом калькуляторе
+  // удобнее, чем вписывать цифры в PDF.
+  'sent_calc' => "Готово! «%s» — по кнопке ниже.\n\nЦифры подставляете свои: площадь, тип объекта, регион. В конце расчёт можно сохранить или прислать нам на проверку.",
 );
 if (!empty($cfg['max_texts']) && is_array($cfg['max_texts'])) $T = array_merge($T, $cfg['max_texts']);
 
@@ -186,6 +189,49 @@ function max_send($user_id, $text, $attachments = array()) {
 }
 
 /**
+ * Кнопка, открывающая мини-приложение. Каким типом MAX открывает приложение
+ * внутри мессенджера, из сессии не проверить — доку закрывает прокси.
+ * Поэтому пробуем типы по очереди и запоминаем сработавший: со второго раза
+ * лишних запросов не будет. Обычная ссылка в конце очереди работает всегда,
+ * так что человек получит расчёт в любом случае.
+ */
+function max_button_file() {
+  return dirname($_SERVER['DOCUMENT_ROOT']) . '/max-button.txt';
+}
+
+function max_send_open($uid, $text, $btnText, $url) {
+  global $cfg;
+  $known = file_exists(max_button_file()) ? trim((string)file_get_contents(max_button_file())) : '';
+  $order = array();
+  if (!empty($cfg['max_app_button'])) $order[] = (string)$cfg['max_app_button'];
+  if ($known !== '') $order[] = $known;
+  $order[] = 'open_app';
+  $order[] = 'link';
+
+  $tried = array();
+  foreach ($order as $t) {
+    if (in_array($t, $tried, true)) continue;
+    $tried[] = $t;
+    $btn = array('type' => $t, 'text' => $btnText, 'url' => $url);
+    // У приложения адрес кладут отдельным полем — шлём оба, лишнее
+    // поле API игнорирует, а недостающее стоило бы ещё одного круга.
+    if ($t !== 'link') $btn['web_app'] = array('url' => $url);
+    $kb = array('type' => 'inline_keyboard', 'payload' => array('buttons' => array(array($btn))));
+    $r = max_send($uid, $text, array($kb));
+    // Отказ считаем только по явному признаку ошибки: если ответ непонятен,
+    // считаем, что ушло, — второе сообщение человеку хуже молчания.
+    $bad = !is_array($r) || isset($r['code']) || isset($r['error']);
+    if (!$bad) {
+      if ($known !== $t) @file_put_contents(max_button_file(), $t, LOCK_EX);
+      max_log('кнопка приложения: тип ' . $t);
+      return true;
+    }
+    max_log('кнопка типа ' . $t . ' не прошла', $r);
+  }
+  return false;
+}
+
+/**
  * Канал бота. Если id не задан в конфиге, спрашиваем у API: у бота почти
  * всегда один канал, и заставлять человека переписывать число руками незачем.
  * Находку кладём рядом с конфигом, чтобы не ходить за ней каждый раз.
@@ -262,11 +308,25 @@ function max_upload_pdf($PDF, $as) {
 
 function max_deliver($user_id, $key) {
   global $DELIVERY, $PDF_URL, $T, $cfg;
+  sfera_user_set('max', $user_id, array('sent' => $key, 'sent_at' => date('c')));
   $all = sfera_magnets($cfg);
   if ($key === '' || !isset($all[$key])) { max_send($user_id, $T['err_file']); return; }
   $m = $all[$key];
   $u = sfera_user_get('max', $user_id);
   $src = isset($u['source']) ? $u['source'] : '';
+
+  /* Магнит-ссылка: отдаём кнопкой. Метки в адресе те же, что ловит сайт,
+     поэтому заявка из расчёта приходит с названием канала посева. */
+  if ($m['kind'] === 'link') {
+    $link = sfera_magnet_url($cfg, $m, 'max', $src);
+    if ($link !== '' && max_send_open($user_id, sprintf($T['sent_calc'], $m['title']),
+                                      $m['btn'], $link)) {
+      sfera_seed_hit('max', $src, $key, 'sent');
+      return;
+    }
+    // Не открылось ни приложением, ни ссылкой — отдаём тем, что есть,
+    // вместо извинений: у расчёта рядом лежит тот же лист в PDF.
+  }
 
   // Ссылкой отдаём только то, что задано в конфиге отдельно: общая ссылка
   // на один файл для семи магнитов не годится.
@@ -368,6 +428,26 @@ elseif ($type === 'message_created') {
         . ', магнит ' . (max_magnet_for($uid) ?: 'не выбран') . '.');
     }
     max_greet($uid);
+  }
+}
+/* Вступление в канал. Человек из посева уходит подписываться и легко
+   не возвращается: кнопка «Проверить подписку» осталась в другом окне.
+   Поэтому, если мы помним, за каким файлом он приходил, отдаём сами —
+   возвращаться никуда не нужно.
+
+   Каким событием MAX сообщает о вступлении, из сессии не проверить, поэтому
+   реагируем на все похожие типы и на всякий случай ещё раз спрашиваем API,
+   видна ли подписка: без этого можно отдать файл тому, кто не подписывался. */
+elseif ($type === 'user_added' || $type === 'chat_member_updated'
+        || $type === 'chat_members_added' || $type === 'user_joined') {
+  $uid = max_user($update);
+  if ($uid === null && isset($update['user']['user_id'])) $uid = $update['user']['user_id'];
+  $u = $uid !== null ? sfera_user_get('max', $uid) : array();
+  $key = isset($u['magnet']) ? $u['magnet'] : '';
+  $already = isset($u['sent']) ? $u['sent'] : '';
+  max_log('вступление', array('тип' => $type, 'user' => $uid, 'ждал' => $key, 'уже' => $already));
+  if ($uid !== null && $key !== '' && $already !== $key && max_is_subscribed($uid)) {
+    max_deliver($uid, $key);
   }
 }
 elseif ($type === 'message_callback') {

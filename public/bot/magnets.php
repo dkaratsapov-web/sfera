@@ -16,6 +16,13 @@
  *   bot-seeding.json  — счётчики по кодам: сколько пришло и сколько получили.
  */
 
+/** Адрес сайта в punycode: кириллический домен в мессенджерах ломается. */
+function sfera_site($cfg) {
+  return !empty($cfg['site_url'])
+       ? rtrim($cfg['site_url'], '/')
+       : 'https://xn-----6kchmccvcqimtidgflhe4b3i2g.xn--p1ai';
+}
+
 /** Папка с PDF — вне корня сайта, прямой ссылкой файл не скачать. */
 function sfera_magnets_dir($cfg) {
   if (!empty($cfg['magnets_dir'])) return rtrim($cfg['magnets_dir'], '/');
@@ -35,10 +42,20 @@ function sfera_magnets($cfg) {
       'title' => 'Пошаговый план получения разрешения на строительство',
       'as'    => 'Plan-polucheniya-RNS.pdf',
     ),
+    /* Бюджет отдаём не файлом, а расчётом: считать в живом калькуляторе
+       удобнее, чем вписывать цифры в PDF, а в конце есть кнопка сохранить.
+       PDF рядом остаётся запасным вариантом — если страница не откроется. */
     'budget' => array(
+      'kind'  => 'link',
+      // В MAX открываем мини-приложение — оно под тёмную тему мессенджера
+      // и считает там же, не выкидывая человека в браузер. На сайте и в
+      // Telegram — обычная страница калькулятора.
+      'app_url'  => '/max/',
+      'path_url' => '/kalkulyator-byudzheta/',
       'file'  => 'magnit-budget.pdf',
-      'title' => 'Бюджет объекта: рабочий лист расчёта',
+      'title' => 'Бюджет объекта: расчёт по статьям',
       'as'    => 'Byudzhet-obekta-rabochiy-list.pdf',
+      'btn'   => 'Открыть расчёт',
     ),
     'retail' => array(
       'file'  => 'magnit-ritejl.pdf',
@@ -74,10 +91,34 @@ function sfera_magnets($cfg) {
   $dir = sfera_magnets_dir($cfg);
   foreach ($list as $k => $m) {
     $list[$k]['key'] = $k;
-    $list[$k]['path'] = $dir . '/' . $m['file'];
-    $list[$k]['ready'] = is_file($list[$k]['path']);
+    $list[$k]['kind'] = isset($m['kind']) ? $m['kind'] : 'file';
+    $list[$k]['btn'] = isset($m['btn']) ? $m['btn'] : 'Открыть';
+    $list[$k]['path'] = !empty($m['file']) ? $dir . '/' . $m['file'] : '';
+    $hasFile = $list[$k]['path'] !== '' && is_file($list[$k]['path']);
+    $hasLink = !empty($m['url']) || !empty($m['path_url']) || !empty($m['app_url']);
+    // Готов тот магнит, который есть чем отдать. У ссылки файла может
+    // не быть вовсе, и это не поломка.
+    $list[$k]['ready'] = $list[$k]['kind'] === 'link' ? $hasLink : $hasFile;
+    $list[$k]['has_file'] = $hasFile;
   }
   return $list;
+}
+
+/**
+ * Ссылка магнита с метками источника. Метки те же, что ловит main.js на
+ * сайте, поэтому заявка из расчёта приходит с названием канала посева —
+ * и в отчёте видно не просто «пришли из MAX», а из какого именно канала.
+ */
+function sfera_magnet_url($cfg, $m, $platform, $source) {
+  $app = $platform === 'max' && !empty($m['app_url']);
+  if ($app) $url = sfera_site($cfg) . $m['app_url'];
+  elseif (!empty($m['url'])) $url = $m['url'];
+  elseif (!empty($m['path_url'])) $url = sfera_site($cfg) . $m['path_url'];
+  else return '';
+  $q = array('utm_source' => $platform, 'utm_medium' => 'posev',
+             'utm_campaign' => $source !== '' ? $source : 'bez-koda',
+             'utm_content' => $m['key']);
+  return $url . (strpos($url, '?') === false ? '?' : '&') . http_build_query($q);
 }
 
 /** Магнит по умолчанию: с ним бот работал до посевов, им и остаётся. */

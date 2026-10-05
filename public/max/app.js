@@ -144,6 +144,10 @@
     else window.open(url, '_blank');
   };
 
+  function utm(k) {
+    try { return new URLSearchParams(location.search).get(k) || ''; } catch (e) { return ''; }
+  }
+
   $('send').onclick = function () {
     var phone = $('phone').value.trim();
     if (phone.replace(/\D/g, '').length < 11) {
@@ -155,12 +159,18 @@
     $('send').disabled = true;
     $('send').textContent = 'Отправляем…';
     var v = viewer();
-    fetch('https://проектирование-под-ключ.рф/lead-send.php', {
+    // Адрес относительный: мини-приложение открывается с нашего же домена,
+    // а кириллическое имя в части встроенных браузеров не разрешается.
+    fetch('/lead-send.php', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        form: 'max-miniapp', page: '/max/', phone: phone,
+        form: 'max-miniapp', page: '/max/' + location.search, phone: phone,
         object: $('obj').value.trim(), raschet: text(),
-        max_user: v.id ? v.id + (v.name ? ' · ' + v.name : '') : ''
+        max_user: v.id ? v.id + (v.name ? ' · ' + v.name : '') : '',
+        // Метки из ссылки бота: по ним в отчёте видно, какой канал посева
+        // привёл человека, а не просто «пришли из MAX».
+        utm_source: utm('utm_source'), utm_medium: utm('utm_medium'),
+        utm_campaign: utm('utm_campaign'), utm_content: utm('utm_content')
       })
     }).then(function (res) {
       if (!res.ok) throw new Error();

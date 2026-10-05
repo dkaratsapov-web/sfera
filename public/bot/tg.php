@@ -34,6 +34,7 @@ $SECRET  = isset($cfg['tg_webhook_secret']) ? $cfg['tg_webhook_secret'] : '';
 $T = array(
   'welcome'   => "Здравствуйте! 👋\n\nВаш файл <b>«%s»</b> готов к отправке.\n\nЧтобы получить:\n1️⃣ Подпишитесь на наш канал\n2️⃣ Нажмите «Проверить подписку»",
   'pick'      => "Здравствуйте! 👋\n\nВыберите, что прислать — файл уйдёт сразу после подписки на канал.",
+  'sent_calc' => "Готово! 🎁 «%s» — по кнопке ниже.\n\nЦифры подставляете свои: площадь, тип объекта, регион. В конце расчёт можно сохранить или прислать нам на проверку.",
   'btn_sub'   => "📢 Подписаться на канал",
   'btn_check' => "✅ Проверить подписку и забрать файл",
   'not_sub'   => "Пока не вижу вашу подписку 🙈 Подпишитесь на канал и нажмите кнопку ещё раз.",
@@ -148,19 +149,37 @@ function send_pdf($chat_id, $uid) {
   global $T, $cfg;
   $key = tg_magnet_for($uid);
   $all = sfera_magnets($cfg);
-  if ($key === '' || !isset($all[$key]) || !is_file($all[$key]['path'])) {
+  if ($key === '' || !isset($all[$key]) || empty($all[$key]['ready'])) {
     tg_call('sendMessage', array('chat_id' => $chat_id, 'text' => $T['err_file']));
     return;
   }
   $m = $all[$key];
+  $u = sfera_user_get('tg', $uid);
+  $src = isset($u['source']) ? $u['source'] : '';
+
+  // Расчёт отдаём ссылкой на калькулятор: считать в нём удобнее, чем
+  // вписывать цифры в PDF, а метки в адресе донесут канал посева до заявки.
+  if ($m['kind'] === 'link') {
+    $link = sfera_magnet_url($cfg, $m, 'tg', $src);
+    if ($link !== '') {
+      tg_call('sendMessage', array(
+        'chat_id' => $chat_id, 'text' => sprintf($T['sent_calc'], $m['title']),
+        'parse_mode' => 'HTML', 'disable_web_page_preview' => true,
+        'reply_markup' => array('inline_keyboard' => array(
+          array(array('text' => $m['btn'], 'url' => $link)),
+        )),
+      ));
+      sfera_seed_hit('tg', $src, $key, 'sent');
+      return;
+    }
+  }
   tg_call('sendDocument', array(
     'chat_id'  => $chat_id,
     'document' => new CURLFile($m['path'], 'application/pdf', $m['as']),
     'caption'  => sprintf($T['sent'], $m['title']),
     'parse_mode' => 'HTML',
   ), true);
-  $u = sfera_user_get('tg', $uid);
-  sfera_seed_hit('tg', isset($u['source']) ? $u['source'] : '', $key, 'sent');
+  sfera_seed_hit('tg', $src, $key, 'sent');
 }
 
 // --- Роутинг апдейтов ---------------------------------------------------------

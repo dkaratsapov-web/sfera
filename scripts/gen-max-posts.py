@@ -66,10 +66,17 @@ def channels_for(data, audience):
             if c['theme'] == audience and c.get('verdict') != 'не берём']
 
 
-def post_text(data, post, channel):
+def post_cta(data, magnet_key, magnets):
+    """Призыв зависит от того, что обещано: файл или расчёт."""
+    kind = magnets.get(magnet_key, {}).get('kind', 'file')
+    key = 'cta_link' if kind == 'link' else 'cta'
+    return data.get(key, 'Забрать файл → {link}')
+
+
+def post_text(data, post, channel, magnets):
     """Текст поста под конкретный канал: с призывом и своей ссылкой."""
-    cta = data.get('cta', 'Забрать файл → {link}')
     link = bot_link(data, post['magnet'], channel['code'])
+    cta = post_cta(data, post['magnet'], magnets)
     return post['text'].rstrip() + '\n\n' + cta.replace('{link}', link)
 
 
@@ -152,7 +159,7 @@ def build_docx(data, path):
                 para(doc, '%s — %s' % (c['name'],
                                        bot_link(data, p['magnet'], c['code'])),
                      size=10, space_after=2)
-            para(doc, data.get('cta', '').replace('{link}', 'ссылка из списка выше'),
+            para(doc, post_cta(data, p['magnet'], magnets).replace('{link}', 'ссылка из списка выше'),
                  size=10.5, color=GREY, italic=True, space_after=10)
 
             para(doc, 'Креатив: ' + creative_line(p['creative']), size=9.5,
@@ -179,7 +186,7 @@ def build_txt(data, path):
                     'Креатив: ' + creative_line(p['creative']), '']
             for c in channels_for(data, aud):
                 out += ['--- для канала «%s» (%s) ---' % (c['name'], c['url']), '',
-                        post_text(data, p, c), '']
+                        post_text(data, p, c, magnets), '']
             out += ['-' * 60, '']
     with io.open(path, 'w', encoding='utf-8') as f:
         f.write('\n'.join(out))
