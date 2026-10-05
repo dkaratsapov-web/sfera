@@ -146,7 +146,10 @@
   <div class="card form" id="form">
     <p class="lbl">Куда прислать разбор</p>
     <p class="err" id="err"></p>
-    <input type="tel" id="phone" inputmode="tel" placeholder="Телефон" autocomplete="tel">
+    <input type="text" id="name" placeholder="Как к вам обращаться" autocomplete="name"
+           autocapitalize="words" maxlength="60">
+    <input type="tel" id="phone" inputmode="numeric" placeholder="+7 (___) ___-__-__"
+           autocomplete="tel" maxlength="18">
     <input type="text" id="obj" placeholder="Кадастровый номер участка — если есть">
     <button class="btn btn--main" id="send">Отправить расчёт</button>
     <p class="note" style="margin:0">Отправляя, вы соглашаетесь с

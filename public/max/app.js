@@ -144,6 +144,56 @@
     else window.open(url, '_blank');
   };
 
+  /* Маска телефона.
+
+     Поле принимает только цифры и всегда начинается с +7: человек на
+     телефоне не должен думать, писать ему восьмёрку или семёрку, со
+     скобками или без. Вставку из буфера тоже разбираем — там прилетает
+     что угодно, от «8 910 …» до «+7(910)531-95-08».
+
+     Курсор после правки ставим в конец: это упрощение, но в этой форме
+     поле заполняют одним заходом, а не правят середину. */
+  function phoneDigits(v) {
+    var d = String(v).replace(/\D/g, '');
+    /* Семёрок в начале может оказаться сколько угодно: одна наша, из
+       маски, другая — если человек сам набрал или вставил «+7». Снимаем
+       все: российский номер без кода страны с семёрки не начинается —
+       мобильные идут с девятки, городские с тройки, четвёрки или восьмёрки. */
+    while (d.charAt(0) === '7') d = d.slice(1);
+    // Привычная восьмёрка перед номером — тоже код выхода, а не номер.
+    if (d.charAt(0) === '8') d = d.slice(1);
+    return d.slice(0, 10);
+  }
+
+  function phoneMask(v) {
+    var d = phoneDigits(v);
+    var out = '+7';
+    if (d.length) out += ' (' + d.slice(0, 3);
+    if (d.length >= 3) out += ') ' + d.slice(3, 6);
+    if (d.length >= 6) out += '-' + d.slice(6, 8);
+    if (d.length >= 8) out += '-' + d.slice(8, 10);
+    return out;
+  }
+
+  var phoneEl = $('phone');
+  function onPhone() {
+    var was = phoneEl.value;
+    var now = phoneMask(was);
+    if (now !== was) phoneEl.value = now;
+  }
+  phoneEl.addEventListener('input', onPhone);
+  phoneEl.addEventListener('focus', function () {
+    if (!phoneEl.value) phoneEl.value = '+7 ';
+  });
+  phoneEl.addEventListener('blur', function () {
+    if (phoneDigits(phoneEl.value).length === 0) phoneEl.value = '';
+  });
+  // Стирать +7 бессмысленно: он всё равно вернётся, а курсор прыгнет.
+  phoneEl.addEventListener('keydown', function (e) {
+    if ((e.key === 'Backspace' || e.key === 'Delete')
+        && phoneDigits(phoneEl.value).length === 0) e.preventDefault();
+  });
+
   function utm(k) {
     // Метки приходят либо обычным хвостом «?…», либо после «#» — в MAX
     // адрес приложения должен совпадать с зарегистрированным, поэтому
@@ -157,10 +207,18 @@
   }
 
   $('send').onclick = function () {
+    var name = $('name').value.trim();
     var phone = $('phone').value.trim();
-    if (phone.replace(/\D/g, '').length < 11) {
-      $('err').textContent = 'Введите телефон полностью — 11 цифр.';
+    if (phoneDigits(phone).length < 10) {
+      $('err').textContent = 'Введите номер полностью — десять цифр после +7.';
       $('err').classList.add('is-open');
+      $('phone').focus();
+      return;
+    }
+    if (name.length < 2) {
+      $('err').textContent = 'Напишите, как к вам обращаться.';
+      $('err').classList.add('is-open');
+      $('name').focus();
       return;
     }
     $('err').classList.remove('is-open');
@@ -172,7 +230,7 @@
     fetch('/lead-send.php', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        form: 'max-miniapp', page: '/max/' + location.search, phone: phone,
+        form: 'max-miniapp', page: '/max/' + location.search, phone: phone, name: name,
         object: $('obj').value.trim(), raschet: text(),
         max_user: v.id ? v.id + (v.name ? ' · ' + v.name : '') : '',
         // Метки из ссылки бота: по ним в отчёте видно, какой канал посева
