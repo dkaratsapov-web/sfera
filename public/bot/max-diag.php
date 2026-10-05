@@ -368,7 +368,18 @@ foreach (sfera_magnets($cfg) as $k => $m) {
      . '<td><code>' . $file . '</code></td>'
      . '<td>' . d_esc($m['title']) . '</td><td>' . ($m['ready'] ? 'да' : '<b>НЕТ</b>') . '</td></tr>';
 }
-echo '</table><p class="hint">Файлы лежат в <code>' . d_esc(sfera_magnets_dir($cfg))
+$def = sfera_magnet_default($cfg);
+$defAll = sfera_magnets($cfg);
+echo '</table><p class="hint">По умолчанию (когда человек пришёл без кода в ссылке): <code>'
+   . d_esc($def) . '</code> — '
+   . (isset($defAll[$def])
+      ? d_esc($defAll[$def]['title']) . (empty($defAll[$def]['ready'])
+          ? ' <b>— но он недоступен, бот спросит кнопками</b>' : '')
+      : '<b>такого кода нет в справочнике</b>')
+   . '. Меняется полем <code>magnet_default</code> в <code>bot.config.php</code>. '
+   . 'Если человек пришёл по ссылке за конкретным файлом, а файла нет, бот не подменяет '
+   . 'его этим: говорит прямо и предлагает выбрать.</p>';
+echo '<p class="hint">Файлы лежат в <code>' . d_esc(sfera_magnets_dir($cfg))
    . '</code> — вне корня сайта. Магнит без файла бот не предложит: кнопка, '
    . 'по которой приходит «файл недоступен», хуже отсутствия кнопки.</p></section>';
 
