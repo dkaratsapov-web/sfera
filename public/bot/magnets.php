@@ -70,7 +70,7 @@ function sfera_magnets($cfg) {
       'file'  => 'magnit-budget.pdf',
       'title' => 'Бюджет объекта: расчёт по статьям',
       'as'    => 'Byudzhet-obekta-rabochiy-list.pdf',
-      'btn'   => 'Открыть расчёт',
+      'btn'   => 'Открыть в браузере',
     ),
     'retail' => array(
       'file'  => 'magnit-ritejl.pdf',
