@@ -152,18 +152,35 @@ function max_pick_keyboard() {
 }
 
 /**
- * Что прислать этому человеку. Порядок простой: код из ссылки, затем
- * прошлый выбор, затем магнит по умолчанию. Если ни того ни другого нет
- * и выбирать не из чего — вернём пустое, и бот спросит кнопками.
+ * Что прислать этому человеку: код из ссылки, прошлый выбор, магнит
+ * по умолчанию.
+ *
+ * Подмена молчком запрещена. Если человек пришёл по ссылке за конкретным
+ * файлом, а файла на сервере нет, бот не присылает вместо него другой:
+ * пост обещал одно, прислать другое — обмануть на первом же касании.
+ * В таком случае возвращаем пустое, а max_greet объясняет, что случилось.
  */
 function max_magnet_for($uid) {
   global $cfg;
   $u = sfera_user_get('max', $uid);
   $key = isset($u['magnet']) ? $u['magnet'] : '';
   $all = sfera_magnets($cfg);
-  if ($key !== '' && isset($all[$key]) && !empty($all[$key]['ready'])) return $key;
+  if ($key !== '') {
+    return (isset($all[$key]) && !empty($all[$key]['ready'])) ? $key : '';
+  }
   $def = sfera_magnet_default($cfg);
   if (isset($all[$def]) && !empty($all[$def]['ready'])) return $def;
+  return '';
+}
+
+/** Обещанный, но недоступный файл — чтобы сказать о нём прямо. */
+function max_magnet_missing($uid) {
+  global $cfg;
+  $u = sfera_user_get('max', $uid);
+  $key = isset($u['magnet']) ? $u['magnet'] : '';
+  if ($key === '') return '';
+  $all = sfera_magnets($cfg);
+  if (isset($all[$key]) && empty($all[$key]['ready'])) return $all[$key]['title'];
   return '';
 }
 
@@ -425,8 +442,17 @@ function max_greet($uid) {
   global $T, $cfg;
   $key = max_magnet_for($uid);
   if ($key === '') {
+    $miss = max_magnet_missing($uid);
     $kb = max_pick_keyboard();
-    if ($kb) { max_send($uid, $T['pick'], array($kb)); return; }
+    if ($kb) {
+      $text = $miss !== ''
+        ? 'Здравствуйте! 👋' . "\n\n" . 'Файл «' . $miss . '» сейчас недоступен — '
+          . 'мы уже готовим его. Чтобы вы не ушли с пустыми руками, выберите, '
+          . 'что прислать взамен:'
+        : $T['pick'];
+      max_send($uid, $text, array($kb));
+      return;
+    }
     max_send($uid, $T['err_file']);
     return;
   }

@@ -90,7 +90,11 @@ function tg_magnet_for($uid) {
   $u = sfera_user_get('tg', $uid);
   $key = isset($u['magnet']) ? $u['magnet'] : '';
   $all = sfera_magnets($cfg);
-  if ($key !== '' && isset($all[$key]) && !empty($all[$key]['ready'])) return $key;
+  // Пришёл по ссылке за конкретным файлом, а файла нет — не подменяем
+  // молчком: пост обещал одно, прислать другое значит обмануть.
+  if ($key !== '') {
+    return (isset($all[$key]) && !empty($all[$key]['ready'])) ? $key : '';
+  }
   $def = sfera_magnet_default($cfg);
   if (isset($all[$def]) && !empty($all[$def]['ready'])) return $def;
   return '';
