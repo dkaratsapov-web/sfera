@@ -17,12 +17,17 @@
       "name": "Твой Бизнес",
       "url": "https://max.ru/yourbusinesss",
       "subs": 4500,
-      "err": 28.1,
-      "reach": 1265,
-      "price": 3916,
+      "err": 29.8,
+      "reach": 1300,
+      "price": 3916.08,
       "verdict": "берём",
       "note": "Живой ERR, нормальная цена отклика.",
-      "code": "yourbusinesss"
+      "code": "yourbusinesss",
+      "wave": 1,
+      "post": "A",
+      "format": "1/24",
+      "cpv": 3.01,
+      "bought": "2026-10-05"
     },
     {
       "theme": "Бизнес",
@@ -40,13 +45,18 @@
       "theme": "Бизнес",
       "name": "Предприниматель",
       "url": "https://max.ru/predprinimatelya",
-      "subs": 7700,
-      "err": 39.5,
-      "reach": 3042,
-      "price": 5734,
+      "subs": 9800,
+      "err": 31.7,
+      "reach": 3100,
+      "price": 7132.86,
       "verdict": "берём",
       "note": "Лучший канал в списке: 1,89 ₽ за заинтересованного при живом ERR.",
-      "code": "predprinimatelya"
+      "code": "predprinimatelya",
+      "wave": 1,
+      "post": "B",
+      "format": "1/24",
+      "cpv": 2.3,
+      "bought": "2026-10-05"
     },
     {
       "theme": "Инвестиции",
@@ -185,7 +195,7 @@
         ],
         "accent": 1,
         "sub": "Что в неё не входит и почему бюджет вырастает",
-        "badge": "Рабочий лист · PDF",
+        "badge": "Расчёт · в MAX",
         "theme": "dark"
       }
     },
@@ -204,7 +214,7 @@
         ],
         "accent": 1,
         "sub": "Пол, ворота, разворот фуры, пожаротушение, сроки",
-        "badge": "Рабочий лист · PDF",
+        "badge": "Расчёт · в MAX",
         "theme": "light"
       }
     },
@@ -223,7 +233,7 @@
         ],
         "accent": 1,
         "sub": "Сети, парковка по нормам, съезд с дороги",
-        "badge": "Структура затрат · PDF",
+        "badge": "Расчёт · в MAX",
         "theme": "dark"
       }
     },
