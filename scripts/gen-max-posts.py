@@ -60,6 +60,32 @@ def bot_link(data, magnet, channel_code):
     return '%s?start=%s' % (base.rstrip('/'), code)
 
 
+def app_link(data, magnet, channel_code):
+    """
+    Прямая ссылка в мини-приложение, мимо бота. Метки те же, что ловит сайт,
+    поэтому заявка из расчёта всё равно принесёт название канала посева.
+    """
+    base = data.get('app_url', '')
+    if not base:
+        return ''
+    q = 'utm_source=max&utm_medium=posev&utm_campaign=%s&utm_content=%s' % (channel_code, magnet)
+    return base + ('&' if '?' in base else '?') + q
+
+
+def first_link(data, post, channel, magnets):
+    """
+    Куда ведёт ссылка из рекламного поста. «bot» — через подписку: человек
+    платит подпиской за файл. «app» — сразу в расчёт: ценность видна за
+    минуту, подписку предлагаем после. Выбор у каждого магнита свой.
+    """
+    where = magnets.get(post['magnet'], {}).get('first_touch', 'bot')
+    if where == 'app':
+        link = app_link(data, post['magnet'], channel['code'])
+        if link:
+            return link, 'cta_app'
+    return bot_link(data, post['magnet'], channel['code']), None
+
+
 def channels_for(data, audience):
     """Каналы под аудиторию, кроме отбракованных."""
     return [c for c in data['channels']
@@ -75,8 +101,8 @@ def post_cta(data, magnet_key, magnets):
 
 def post_text(data, post, channel, magnets):
     """Текст поста под конкретный канал: с призывом и своей ссылкой."""
-    link = bot_link(data, post['magnet'], channel['code'])
-    cta = post_cta(data, post['magnet'], magnets)
+    link, forced = first_link(data, post, channel, magnets)
+    cta = data.get(forced) if forced else post_cta(data, post['magnet'], magnets)
     return post['text'].rstrip() + '\n\n' + cta.replace('{link}', link)
 
 
@@ -156,8 +182,7 @@ def build_docx(data, path):
             para(doc, 'Призыв — последней строкой, ссылка своя у каждого канала:',
                  size=9.5, color=GREY, space_after=4)
             for c in chan_list:
-                para(doc, '%s — %s' % (c['name'],
-                                       bot_link(data, p['magnet'], c['code'])),
+                para(doc, '%s — %s' % (c['name'], first_link(data, p, c, magnets)[0]),
                      size=10, space_after=2)
             para(doc, post_cta(data, p['magnet'], magnets).replace('{link}', 'ссылка из списка выше'),
                  size=10.5, color=GREY, italic=True, space_after=10)
