@@ -198,16 +198,32 @@ function sfera_user_get($platform, $uid) {
  * Их отношение и есть ответ на вопрос, стоил ли канал своих денег, —
  * просмотры в чужом канале об этом не говорят ничего.
  */
-function sfera_seed_hit($platform, $source, $magnet, $event) {
+function sfera_seed_hit($platform, $source, $magnet, $event, $uid = '') {
   if ($source === '' && $magnet === '') return;
   $all = sfera_state_read('bot-seeding.json');
   $k = $platform . '/' . ($source !== '' ? $source : 'без-кода') . '/' . ($magnet !== '' ? $magnet : '—');
   if (!isset($all[$k])) {
     $all[$k] = array('platform' => $platform, 'source' => $source, 'magnet' => $magnet,
-                     'start' => 0, 'sent' => 0, 'first' => date('c'), 'last' => '');
+                     'start' => 0, 'sent' => 0, 'clicks' => 0, 'seen' => array(),
+                     'first' => date('c'), 'last' => '');
   }
-  if ($event === 'start') $all[$k]['start']++;
-  if ($event === 'sent')  $all[$k]['sent']++;
+  if (!isset($all[$k]['clicks'])) $all[$k]['clicks'] = $all[$k]['start'];
+  if (!isset($all[$k]['seen']) || !is_array($all[$k]['seen'])) $all[$k]['seen'] = array();
+
+  if ($event === 'start') {
+    $all[$k]['clicks']++;
+    /* Людей считаем по одному разу. Один человек легко нажимает ссылку
+       дважды — с телефона и с компьютера, — и если считать нажатия,
+       отдача канала окажется завышенной ровно на эту разницу. Нажатия
+       тоже храним: по ним видно, насколько пост переоткрывают. */
+    $u = (string)$uid;
+    if ($u === '' || !in_array($u, $all[$k]['seen'], true)) {
+      $all[$k]['start']++;
+      if ($u !== '') $all[$k]['seen'][] = $u;
+      if (count($all[$k]['seen']) > 2000) $all[$k]['seen'] = array_slice($all[$k]['seen'], -2000);
+    }
+  }
+  if ($event === 'sent') $all[$k]['sent']++;
   $all[$k]['last'] = date('c');
   sfera_state_write('bot-seeding.json', $all);
 }

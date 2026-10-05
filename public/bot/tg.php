@@ -138,7 +138,7 @@ function tg_remember_start($uid, $code) {
   if ($c['magnet'] !== '' && isset($all[$c['magnet']])) $fields['magnet'] = $c['magnet'];
   if ($c['source'] !== '') $fields['source'] = $c['source'];
   if ($fields) sfera_user_set('tg', $uid, $fields);
-  sfera_seed_hit('tg', $c['source'], isset($fields['magnet']) ? $fields['magnet'] : '', 'start');
+  sfera_seed_hit('tg', $c['source'], isset($fields['magnet']) ? $fields['magnet'] : '', 'start', $uid);
 }
 
 function is_subscribed($user_id) {

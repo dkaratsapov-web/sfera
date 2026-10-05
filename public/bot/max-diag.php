@@ -398,17 +398,21 @@ $seed = sfera_state_read('bot-seeding.json');
 if ($seed) {
   echo '<section class="ok"><h2>Посевы: кто пришёл и кто забрал</h2>'
      . '<table><tr><th>Площадка</th><th>Канал посева</th><th>Магнит</th>'
-     . '<th>Пришли</th><th>Забрали</th><th>Дошло</th><th>Последний</th></tr>';
+     . '<th>Людей</th><th>Нажатий</th><th>Забрали</th><th>Дошло</th><th>Последний</th></tr>';
   foreach ($seed as $row) {
     $st = (int)$row['start']; $sn = (int)$row['sent'];
+    $cl = isset($row['clicks']) ? (int)$row['clicks'] : $st;
     echo '<tr><td>' . d_esc($row['platform']) . '</td>'
        . '<td><code>' . d_esc($row['source'] !== '' ? $row['source'] : 'без кода') . '</code></td>'
        . '<td>' . d_esc($row['magnet'] !== '' ? $row['magnet'] : '—') . '</td>'
-       . '<td>' . $st . '</td><td>' . $sn . '</td>'
+       . '<td><b>' . $st . '</b></td><td>' . $cl . '</td><td>' . $sn . '</td>'
        . '<td>' . ($st ? round($sn * 100 / $st) . '%' : '—') . '</td>'
        . '<td>' . d_esc(substr((string)$row['last'], 0, 16)) . '</td></tr>';
   }
-  echo '</table></section>';
+  echo '</table><p class="hint">«Людей» — сколько разных человек пришло по ссылке с этим кодом, '
+     . '«нажатий» — сколько раз её открывали всего: один человек нажимает и с телефона, '
+     . 'и с компьютера. Отдачу канала считайте по людям. «Забрали» — сколько получили '
+     . 'обещанное, то есть подписались: без подписки бот не отдаёт.</p></section>';
 } else {
   echo '<section class="ok"><h2>Посевы</h2><p class="hint">Переходов по ссылкам с кодом '
      . 'пока не было. Код живёт в ссылке вида <code>?start=budget_dirclub</code>: '

@@ -226,7 +226,7 @@ function max_remember_start($uid, $code) {
   if ($c['magnet'] !== '' && isset($all[$c['magnet']])) $fields['magnet'] = $c['magnet'];
   if ($c['source'] !== '') $fields['source'] = $c['source'];
   if ($fields) sfera_user_set('max', $uid, $fields);
-  sfera_seed_hit('max', $c['source'], isset($fields['magnet']) ? $fields['magnet'] : '', 'start');
+  sfera_seed_hit('max', $c['source'], isset($fields['magnet']) ? $fields['magnet'] : '', 'start', $uid);
   max_log('старт', array('user' => $uid, 'код' => $code, 'разобрано' => $c));
   return isset($fields['magnet']) ? $fields['magnet'] : '';
 }
