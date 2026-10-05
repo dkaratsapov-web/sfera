@@ -1,0 +1,116 @@
+<?php
+/**
+ * Уведомления о новых людях в боте.
+ *
+ * Зачем. Посев даёт цифры «пришли / забрали», но этого мало: менеджеру
+ * нужно видеть живого человека сразу — кто пришёл, из какого канала и за
+ * чем. Иначе разговор начинается через сутки, когда интерес уже остыл.
+ *
+ * Куда шлём: в чат MAX (max_notify_chat_id) и/или в Telegram
+ * (tg_notify_chat). Оба поля необязательные: пусто — просто не шлём.
+ * Телефонов здесь нет и быть не может — мессенджер их боту не отдаёт.
+ * Телефон приходит отдельно, когда человек сам оставляет его в расчёте,
+ * и попадает в общий журнал заявок с меткой канала.
+ */
+
+/** Отправка в чат MAX. Авторизация заголовком, как и везде в MAX. */
+function sfera_notify_max($cfg, $text) {
+  $chat = isset($cfg['max_notify_chat_id']) ? trim((string)$cfg['max_notify_chat_id']) : '';
+  $token = isset($cfg['max_token']) ? (string)$cfg['max_token'] : '';
+  if ($chat === '' || $token === '') return false;
+  $base = !empty($cfg['max_api_base']) ? rtrim($cfg['max_api_base'], '/') : 'https://botapi.max.ru';
+  $ch = curl_init($base . '/messages?chat_id=' . rawurlencode($chat));
+  curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+  curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+  curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
+  curl_setopt($ch, CURLOPT_HTTPHEADER, array('Authorization: ' . $token,
+                                             'Content-Type: application/json'));
+  curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array('text' => $text), JSON_UNESCAPED_UNICODE));
+  $res = curl_exec($ch);
+  $code = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+  curl_close($ch);
+  if (function_exists('max_log') && $code >= 400) {
+    max_log('уведомление в MAX не ушло → ' . $code, mb_substr((string)$res, 0, 300));
+  }
+  return $code < 400;
+}
+
+/** Отправка в Telegram: менеджер и так сидит там, дублировать удобно. */
+function sfera_notify_tg($cfg, $text) {
+  $chat = isset($cfg['tg_notify_chat']) ? trim((string)$cfg['tg_notify_chat']) : '';
+  $token = isset($cfg['tg_token']) ? (string)$cfg['tg_token'] : '';
+  if ($chat === '' || $token === '') return false;
+  $ch = curl_init('https://api.telegram.org/bot' . $token . '/sendMessage');
+  curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+  curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+  curl_setopt($ch, CURLOPT_POST, true);
+  curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
+  curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array(
+    'chat_id' => $chat, 'text' => $text, 'disable_web_page_preview' => true,
+  ), JSON_UNESCAPED_UNICODE));
+  $res = curl_exec($ch);
+  $code = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+  curl_close($ch);
+  return $code < 400;
+}
+
+/** Шлём туда, куда настроено. Молчание — не ошибка: поля необязательные. */
+function sfera_notify($cfg, $text) {
+  $a = sfera_notify_max($cfg, $text);
+  $b = sfera_notify_tg($cfg, $text);
+  return $a || $b;
+}
+
+/**
+ * Карточка человека. Имя у MAX приходит по-разному — собираем из того,
+ * что есть, и не выдумываем недостающее.
+ */
+function sfera_person($update) {
+  $src = null;
+  foreach (array('sender', 'user', 'from') as $k) {
+    if (isset($update['message'][$k]) && is_array($update['message'][$k])) { $src = $update['message'][$k]; break; }
+    if (isset($update[$k]) && is_array($update[$k])) { $src = $update[$k]; break; }
+  }
+  if ($src === null) return array('id' => '', 'name' => '', 'username' => '');
+  $name = '';
+  if (!empty($src['name'])) $name = $src['name'];
+  else {
+    $name = trim((isset($src['first_name']) ? $src['first_name'] : '') . ' '
+                 . (isset($src['last_name']) ? $src['last_name'] : ''));
+  }
+  return array(
+    'id' => isset($src['user_id']) ? $src['user_id'] : '',
+    'name' => $name,
+    'username' => isset($src['username']) ? $src['username'] : '',
+  );
+}
+
+/**
+ * Чаты, которые бот видел. Списка чатов у API больше нет, а номер чата
+ * для уведомлений откуда-то взять надо: записываем всё, что проходит
+ * мимо, и показываем на экране диагностики — оттуда и копируется.
+ */
+function sfera_seen_chat($update) {
+  $chat = null;
+  foreach (array('chat', 'message') as $k) {
+    if (isset($update[$k]['chat_id'])) { $chat = $update[$k]['chat_id']; break; }
+    if (isset($update[$k]['recipient']['chat_id'])) { $chat = $update[$k]['recipient']['chat_id']; break; }
+  }
+  if ($chat === null && isset($update['chat_id'])) $chat = $update['chat_id'];
+  if ($chat === null) return;
+  $type = '';
+  foreach (array(
+    isset($update['chat']['type']) ? $update['chat']['type'] : null,
+    isset($update['message']['recipient']['chat_type']) ? $update['message']['recipient']['chat_type'] : null,
+  ) as $t) {
+    if (is_string($t) && $t !== '') { $type = $t; break; }
+  }
+  $title = isset($update['chat']['title']) ? $update['chat']['title'] : '';
+  $all = sfera_state_read('max-chats.json');
+  $k = (string)$chat;
+  $all[$k] = array('chat_id' => $chat, 'type' => $type !== '' ? $type : (isset($all[$k]['type']) ? $all[$k]['type'] : ''),
+                   'title' => $title !== '' ? $title : (isset($all[$k]['title']) ? $all[$k]['title'] : ''),
+                   'last' => date('c'));
+  if (count($all) > 30) $all = array_slice($all, -30, null, true);
+  sfera_state_write('max-chats.json', $all);
+}

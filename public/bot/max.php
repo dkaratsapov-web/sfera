@@ -21,6 +21,7 @@
 $cfgPath = dirname($_SERVER['DOCUMENT_ROOT']) . '/bot.config.php';
 $cfg = file_exists($cfgPath) ? (include $cfgPath) : array();
 require_once __DIR__ . '/magnets.php';
+require_once __DIR__ . '/notify.php';
 
 $TOKEN    = isset($cfg['max_token'])       ? $cfg['max_token']       : '';
 $CHAT_ID  = isset($cfg['max_chat_id'])     ? $cfg['max_chat_id']     : '';           // id канала в MAX (число)
@@ -164,6 +165,31 @@ function max_magnet_for($uid) {
   $def = sfera_magnet_default($cfg);
   if (isset($all[$def]) && !empty($all[$def]['ready'])) return $def;
   return '';
+}
+
+/**
+ * Карточка нового человека в чат менеджеру. Один раз на человека: цифры
+ * в таблице посевов показывают масштаб, а живой человек нужен сразу —
+ * иначе разговор начинается через сутки, когда интерес остыл.
+ *
+ * Телефона здесь нет и быть не может: мессенджер его боту не отдаёт.
+ * Он приходит отдельно, когда человек оставляет его в расчёте.
+ */
+function max_notify_new($uid, $update, $magnet, $source) {
+  global $cfg;
+  $u = sfera_user_get('max', $uid);
+  if (!empty($u['notified'])) return;
+
+  $p = sfera_person($update);
+  $all = sfera_magnets($cfg);
+  $what = ($magnet !== '' && isset($all[$magnet])) ? $all[$magnet]['title'] : 'не указано';
+  $text = "Новый человек в боте\n"
+    . 'Имя: ' . ($p['name'] !== '' ? $p['name'] : 'не указано') . "\n"
+    . 'Номер в MAX: ' . $uid . ($p['username'] !== '' ? ' · @' . $p['username'] : '') . "\n"
+    . 'Пришёл за: ' . $what . "\n"
+    . 'Канал посева: ' . ($source !== '' ? $source : 'без кода — пришёл не из посева') . "\n"
+    . 'Подписка: ' . (max_is_subscribed($uid) ? 'есть' : 'пока нет');
+  if (sfera_notify($cfg, $text)) sfera_user_set('max', $uid, array('notified' => date('c')));
 }
 
 /**
@@ -343,6 +369,11 @@ function max_upload_pdf($PDF, $as) {
 function max_deliver($user_id, $key) {
   global $DELIVERY, $PDF_URL, $T, $cfg;
   sfera_user_set('max', $user_id, array('sent' => $key, 'sent_at' => date('c')));
+  $uu = sfera_user_get('max', $user_id);
+  $all0 = sfera_magnets($cfg);
+  sfera_notify($cfg, 'Забрал: ' . (isset($all0[$key]) ? $all0[$key]['title'] : $key)
+    . "\nНомер в MAX: " . $user_id
+    . "\nКанал посева: " . (isset($uu['source']) && $uu['source'] !== '' ? $uu['source'] : 'без кода'));
   $all = sfera_magnets($cfg);
   if ($key === '' || !isset($all[$key])) { max_send($user_id, $T['err_file']); return; }
   $m = $all[$key];
@@ -406,6 +437,7 @@ function max_greet($uid) {
 // --- Роутинг апдейтов ---------------------------------------------------------
 $type = isset($update['update_type']) ? $update['update_type'] : '';
 max_remember_channel($update);
+sfera_seen_chat($update);
 
 /**
  * Текст сообщения. В MAX он приходит то в body, то рядом — поля сверять
@@ -444,7 +476,9 @@ if ($type === 'bot_started') {
   $code = isset($update['payload']) ? $update['payload'] : '';
   if ($code === '' && isset($update['start_payload'])) $code = $update['start_payload'];
   if ($uid !== null) {
-    max_remember_start($uid, $code);
+    $mg = max_remember_start($uid, $code);
+    $uu = sfera_user_get('max', $uid);
+    max_notify_new($uid, $update, $mg, isset($uu['source']) ? $uu['source'] : '');
     max_greet($uid);
   }
 }
@@ -464,6 +498,9 @@ elseif ($type === 'message_created') {
       max_log('отладка', $info);
       if ($ADMIN !== '' && (string)$uid === $ADMIN) max_send($uid, 'Отладка: ' . $info . '.');
     }
+    $uu = sfera_user_get('max', $uid);
+    max_notify_new($uid, $update, isset($uu['magnet']) ? $uu['magnet'] : '',
+                   isset($uu['source']) ? $uu['source'] : '');
     max_greet($uid);
   }
 }

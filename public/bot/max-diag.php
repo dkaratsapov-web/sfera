@@ -305,6 +305,37 @@ echo '<section class="' . ($chUse !== '' ? 'ok' : 'bad') . '"><h2>Номер к�
    . 'нажмите «Забыть пойманный канал» и впишите верный номер в <code>max_chat_id</code>.</p>'
    . '</section>';
 
+/* ── 4.35. Чаты, которые видел бот ───────────────────────────────────────── */
+/* Списка чатов у API больше нет, а номер чата для уведомлений откуда-то
+   взять надо. Бот записывает всё, что проходит мимо, — отсюда и копируется. */
+require_once __DIR__ . '/notify.php';
+$seen = sfera_state_read('max-chats.json');
+echo '<section class="ok"><h2>Чаты, которые видел бот</h2>';
+if ($seen) {
+  echo '<table><tr><th>chat_id</th><th>Тип</th><th>Название</th><th>Последнее событие</th></tr>';
+  foreach ($seen as $c) {
+    echo '<tr><td><code>' . d_esc($c['chat_id']) . '</code></td>'
+       . '<td>' . d_esc($c['type'] !== '' ? $c['type'] : '—') . '</td>'
+       . '<td>' . d_esc($c['title'] !== '' ? $c['title'] : '—') . '</td>'
+       . '<td>' . d_esc(substr((string)$c['last'], 0, 16)) . '</td></tr>';
+  }
+  echo '</table>';
+} else {
+  echo '<p class="hint">Пока пусто — бот ещё не получал событий.</p>';
+}
+$notifyMax = isset($cfg['max_notify_chat_id']) ? trim((string)$cfg['max_notify_chat_id']) : '';
+$notifyTg  = isset($cfg['tg_notify_chat']) ? trim((string)$cfg['tg_notify_chat']) : '';
+echo '<p class="hint">Уведомления о новых людях уходят в '
+   . ($notifyMax !== '' ? 'чат MAX <code>' . d_esc($notifyMax) . '</code>' : '')
+   . ($notifyMax !== '' && $notifyTg !== '' ? ' и в ' : '')
+   . ($notifyTg !== '' ? 'Telegram <code>' . d_esc($notifyTg) . '</code>' : '')
+   . ($notifyMax === '' && $notifyTg === ''
+      ? '<b>никуда</b>: задайте <code>max_notify_chat_id</code> (номер из таблицы выше — '
+        . 'создайте чат, добавьте туда бота, напишите в чат что-нибудь и обновите эту страницу) '
+        . 'или <code>tg_notify_chat</code> в <code>bot.config.php</code>.'
+      : '.')
+   . '</p></section>';
+
 /* ── 4.4. Ссылка на канал ────────────────────────────────────────────────── */
 /* Пригласительная ссылка max.ru/join/<код> открывает карточку вступления:
    подписка в одно подтверждение, без листания ленты. Обычный адрес канала
