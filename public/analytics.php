@@ -868,7 +868,13 @@ function a_direct_criteria($cfg, $from, $to) {
 // к теме отношения не имеют, и увидеть это можно только отдельным отчётом —
 // в разрезе кампаний площадка не видна.
 function a_direct_placements($cfg, $from, $to) {
-  $r = a_direct_report($cfg, $from, $to, 'PLACEMENT_PERFORMANCE_REPORT',
+  /* Тип отчёта — CUSTOM_REPORT. Отдельного «отчёта по площадкам» в API
+     Директа нет: допустимые типы — ACCOUNT, CAMPAIGN, ADGROUP, AD,
+     CRITERIA, CUSTOM и SEARCH_QUERY. Поле Placement разрешено только
+     в CUSTOM_REPORT (в CRITERIA его нет вовсе). Раньше здесь стоял
+     выдуманный PLACEMENT_PERFORMANCE_REPORT, и запрос падал — а падал
+     он молча, поэтому таблица площадок просто всегда была пустой. */
+  $r = a_direct_report($cfg, $from, $to, 'CUSTOM_REPORT',
     array('Date', 'CampaignName', 'Placement', 'AdNetworkType',
           'Impressions', 'Clicks', 'Cost', 'Conversions'));
   if (empty($r['ok'])) return $r;
@@ -1921,6 +1927,20 @@ function a_ai_facts($r, $p, $seo) {
             . $x['clicks'] . '/' . ($x['ctr'] === null ? '—' : $x['ctr']) . '%';
     }
     $L[] = 'Площадки РСЯ (расход/показы/клики/CTR): ' . implode('; ', $pl) . '.';
+  } else {
+    /* Пустой срез и отсутствующий срез — разные вещи, и модель должна
+       отвечать по-разному: «сетевых показов не было» против «данные не
+       собрались». Без этой строки она просто говорит «в данных нет»,
+       и непонятно, то ли чистить нечего, то ли сбор сломан. */
+    $why = '';
+    if ($lt && !empty($lt['errors'])) {
+      foreach ($lt['errors'] as $e) {
+        if (mb_strpos($e, 'Площадки') !== false) { $why = ' Причина: ' . $e . '.'; break; }
+      }
+    }
+    $L[] = 'Площадки РСЯ: срез пуст — в последнем сборе площадок нет.' . $why
+         . ' Это может значить и что сетевых показов не было, и что отчёт не собрался;'
+         . ' списка площадок для запрета по этим данным составить нельзя.';
   }
   if (!empty($r['sources'])) {
     $L[] = 'Источники (визиты/отказы): ' . $line($r['sources'], function ($c) {
