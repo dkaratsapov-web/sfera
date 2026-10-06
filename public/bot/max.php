@@ -33,8 +33,8 @@ $DELIVERY = isset($cfg['max_delivery'])    ? $cfg['max_delivery']    : 'file';  
 $SECRET   = isset($cfg['max_webhook_secret']) ? $cfg['max_webhook_secret'] : '';
 
 $T = array(
-  'welcome'   => "Здравствуйте! 👋\n\nВаш файл «%s» готов к отправке.\n\n1) Подпишитесь на канал\n2) Нажмите «Проверить подписку»",
-  'btn_sub'   => "Подписаться на канал",
+  'welcome'   => "Здравствуйте! 👋\n\n«%s» — считает склад, магазин или производство по статьям затрат: коробка, пол под нагрузку, площадка, сети, документы.\n\nКак получить:\n1. Нажмите кнопку «Открыть калькулятор»\n2. Подпишитесь на наш канал\n3. Заберите калькулятор\n4. Посчитайте свой проект\n5. Сохраните расчёт в PDF",
+  'btn_sub'   => "Открыть калькулятор",
   'btn_check' => "Проверить подписку и забрать файл",
   'not_sub'   => "Пока не вижу подписку. Подпишитесь и нажмите кнопку ещё раз.",
   'sent'      => "Готово! «%s» — во вложении. Вопросы по объекту: +7 (958) 295-01-62 · проектирование-под-ключ.рф",
@@ -129,11 +129,21 @@ function max_req($method, $path, $query = array(), $body = null, $multipart = fa
 }
 
 // Клавиатура-вложение MAX (inline_keyboard)
+/**
+ * Клавиатура приветствия: одна кнопка.
+ *
+ * Она ведёт на подписку, но называется по тому, за чем человек пришёл, —
+ * «Открыть калькулятор». Подписка здесь не цель, а шаг по дороге, и
+ * называть кнопку шагом значит просить плату вперёд.
+ *
+ * Второй кнопки нет: расчёт уходит сам, как только бот видит вступление
+ * в канал. Если событие не дойдёт, страховка — любое сообщение боту:
+ * он проверит подписку и отдаст обещанное.
+ */
 function max_keyboard() {
   global $CH_URL, $T;
   return array('type' => 'inline_keyboard', 'payload' => array('buttons' => array(
-    array(array('type' => 'link',     'text' => $T['btn_sub'],   'url' => $CH_URL)),
-    array(array('type' => 'callback', 'text' => $T['btn_check'], 'payload' => 'check')),
+    array(array('type' => 'link', 'text' => $T['btn_sub'], 'url' => $CH_URL)),
   )));
 }
 
@@ -557,6 +567,17 @@ elseif ($type === 'message_created') {
     $uu = sfera_user_get('max', $uid);
     max_notify_new($uid, $update, isset($uu['magnet']) ? $uu['magnet'] : '',
                    isset($uu['source']) ? $uu['source'] : '');
+    /* Кнопки «проверить подписку» больше нет, и это накладывает
+       обязательство: человек, вернувшийся в бота после подписки, не должен
+       упереться в то же приветствие. Любое его сообщение — повод проверить
+       подписку и отдать обещанное. */
+    $want = max_magnet_for($uid);
+    $gotten = isset($uu['sent']) ? $uu['sent'] : '';
+    if ($want !== '' && $gotten !== $want && max_is_subscribed($uid)) {
+      max_deliver($uid, $want);
+      echo json_encode(array('ok' => true));
+      exit;
+    }
     max_greet($uid);
   }
 }

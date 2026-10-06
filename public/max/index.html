@@ -24,6 +24,9 @@
   .card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
   .lbl{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
     color:var(--muted);margin:0 0 9px}
+  /* На экране тип объекта виден по нажатой кнопке, а на листе кнопок нет —
+     без этой строки в PDF не поймёшь, склад считали или магазин. */
+  .printonly{display:none}
 
   .types{display:flex;gap:7px}
   .types button{flex:1;padding:11px 4px;border:1px solid var(--line);border-radius:12px;
@@ -89,6 +92,20 @@
   .ok span{color:var(--muted);font-size:14px}
   .err{color:#ff7a5c;font-size:13px;margin:0 0 9px;display:none}
   .err.is-open{display:block}
+
+  /* Печать — она же «сохранить в PDF». На листе нужен расчёт, а не кнопки
+     и не тёмная заливка: чёрный фон в PDF и читается плохо, и печатается
+     краской на всю страницу. */
+  @media print {
+    :root{--bg:#fff;--card:#fff;--card-2:#fff;--line:#d8dce6;--text:#111;--muted:#555}
+    body{background:#fff;color:#111;max-width:none;padding:0}
+    .btn,.form,.ok,.types{display:none !important}
+    .printonly{display:block !important;font-size:15px;font-weight:800;color:#111}
+    .card{break-inside:avoid;border:1px solid #d8dce6;margin-bottom:8px}
+    .total{background:#fff;color:#111;border:2px solid var(--accent)}
+    .total b,.total span{color:#111}
+    .lbl{color:#555}
+  }
 </style>
 </head>
 <body>
@@ -100,6 +117,7 @@
   <div class="card">
     <p class="lbl">Что строим</p>
     <div class="types" id="types"></div>
+    <p class="printonly" id="printType"></p>
   </div>
 
   <div class="card">
@@ -141,6 +159,7 @@
   <p class="note" id="note"></p>
 
   <button class="btn btn--main" id="ask">Проверить расчёт с инженером</button>
+  <button class="btn btn--ghost" id="savePdf">Сохранить расчёт в PDF</button>
   <button class="btn btn--ghost" id="toSite">Открыть подробный расчёт на сайте</button>
 
   <div class="card form" id="form">

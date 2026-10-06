@@ -118,6 +118,10 @@
       return '<div class="item"><span>' + x.n + '</span><b>' + pair(x.lo, x.hi) + '</b></div>';
     }).join('');
 
+    // На листе кнопок нет, поэтому выбранный тип пишем словами.
+    $('printType').textContent = r.type + ', ' + r.area + ' м², '
+      + (r.warm ? 'отапливаемое' : 'неотапливаемое');
+
     $('note').textContent = 'Площадка и проезды посчитаны как ' + r.pave + ' м². Без сетей воды, '
       + 'канализации и примыкания к дороге — их цену определяет расстояние до точки. '
       + R.note;
@@ -138,6 +142,11 @@
     $('form').classList.add('is-open');
     $('phone').focus();
   };
+  /* «Сохранить в PDF» — это печать с выбором «Сохранить как PDF»: так
+     устроено во всех браузерах и на телефоне тоже. Своего генератора
+     ради одной страницы заводить незачем. */
+  $('savePdf').onclick = function () { window.print(); };
+
   $('toSite').onclick = function () {
     var url = 'https://проектирование-под-ключ.рф/kalkulyator-byudzheta/';
     if (bridge && typeof bridge.openLink === 'function') bridge.openLink(url);
