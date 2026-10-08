@@ -118,8 +118,27 @@ if (isset($_GET['catchup'])) {
     max_deliver($uid, $want);
     $sent++;
   }
-  max_log('догоняющая проверка', array('ждали' => $waiting, 'спросили' => $checked, 'отдали' => $sent));
-  echo 'ждали ' . $waiting . ', спросили ' . $checked . ', отдали ' . $sent . "\n";
+  /* Число участников в ответе — не украшение. Когда «отдали 0», только по
+     нему видно, в чём дело: список пуст — не читается канал; список полный,
+     а выдачи нет — люди правда не подписаны. Без этой цифры разбор идёт
+     вслепую, а журнал бота виден не всегда. */
+  $members = max_members();
+  max_log('догоняющая проверка', array('ждали' => $waiting, 'спросили' => $checked,
+                                       'отдали' => $sent, 'в канале' => count($members)));
+  echo 'ждали ' . $waiting . ', спросили ' . $checked . ', отдали ' . $sent
+     . ', в канале видно ' . count($members) . ' человек';
+  if ($waiting && !$sent && $members) {
+    $peek = array_slice($members, 0, 3);
+    echo '; примеры из канала: ' . implode(',', $peek);
+    $w = array();
+    foreach ($all as $k => $u) {
+      if (strpos($k, 'max:') !== 0) continue;
+      if (count($w) >= 3) break;
+      $w[] = substr($k, 4);
+    }
+    echo '; примеры ждущих: ' . implode(',', $w);
+  }
+  echo "\n";
   exit;
 }
 
