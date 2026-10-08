@@ -17,14 +17,21 @@ jobs:
         env:
           URL: ${{ secrets.MAX_CATCHUP_URL }}
         run: |
+          # Итог печатаем не только в журнал, но и пометкой прогона: журнал
+          # виден лишь тому, кто его откроет, а пометка — сразу в списке.
           if [ -z "$URL" ]; then
-            echo "Секрет MAX_CATCHUP_URL не задан — пропускаем."
+            echo "::warning::Секрет MAX_CATCHUP_URL не задан — выдача не работает"
             exit 0
           fi
           code=$(curl -sS -o /tmp/out.txt -w '%{http_code}' --max-time 60 "$URL" || echo 000)
+          body=$(tr '\n' ' ' < /tmp/out.txt | cut -c1-200)
           echo "HTTP $code"
-          cat /tmp/out.txt
+          echo "$body"
           # Ошибка на одном прогоне не повод валить расписание: следующий
           # пойдёт через пять минут, а красный значок в истории мешает
           # замечать настоящие поломки.
-          [ "$code" = "200" ] || echo "::warning::догоняющая проверка не прошла, код $code"
+          if [ "$code" = "200" ]; then
+            echo "::notice::Догоняющая проверка: $body"
+          else
+            echo "::warning::Догоняющая проверка не прошла, код $code: $body"
+          fi
