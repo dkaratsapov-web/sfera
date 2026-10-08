@@ -12,10 +12,11 @@
 
 import io
 import os
+import re
 
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.shared import Pt, RGBColor
+from docx.shared import Cm, Pt, RGBColor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'content', 'kejs-sfera.md')
@@ -57,8 +58,29 @@ def main():
             para(doc, ' '.join(buf), size=11, after=9)
             del buf[:]
 
+    img_re = re.compile(r'^!\[(.*?)\]\((.+?)\)$')
+
     for ln in lines:
         t = ln.rstrip()
+        m = img_re.match(t)
+        if m:
+            flush()
+            cap, rel = m.group(1), m.group(2)
+            src = os.path.join(ROOT, 'build', rel)
+            if not os.path.isfile(src):
+                # Снимка нет — пишем об этом в документе, а не молчим:
+                # пустое место заметят поздно, а строку увидят сразу.
+                para(doc, '[нет снимка: %s — соберите python3 scripts/gen-case-shots.py]' % rel,
+                     size=10, color=GREY, after=10)
+                continue
+            # Телефон уже и выше: во всю ширину листа он выглядит нелепо.
+            width = Cm(7.5) if 'phone' in rel else Cm(16)
+            doc.add_picture(src, width=width)
+            doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
+            if cap:
+                para(doc, cap, size=9.5, color=GREY, after=14,
+                     align=WD_ALIGN_PARAGRAPH.CENTER)
+            continue
         if t.startswith('# '):
             flush()
             para(doc, t[2:], size=24, bold=True, after=2)
@@ -87,6 +109,10 @@ def main():
     for ln in lines:
         t = ln.rstrip()
         t = t.replace('**', '')
+        m = img_re.match(t)
+        if m:
+            plain.append('[снимок: %s]' % (m.group(1) or m.group(2)))
+            continue
         if t.startswith('## '):
             plain += ['', t[3:].upper(), '-' * len(t[3:])]
         elif t.startswith('# '):
