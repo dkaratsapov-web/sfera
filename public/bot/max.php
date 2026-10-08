@@ -33,7 +33,7 @@ $DELIVERY = isset($cfg['max_delivery'])    ? $cfg['max_delivery']    : 'file';  
 $SECRET   = isset($cfg['max_webhook_secret']) ? $cfg['max_webhook_secret'] : '';
 
 $T = array(
-  'welcome'   => "Здравствуйте! 👋\n\n«%s» — считает склад, магазин или производство по статьям затрат: коробка, пол под нагрузку, площадка, сети, документы.\n\nКак получить:\n1. Нажмите кнопку «Открыть калькулятор»\n2. Подпишитесь на наш канал\n3. Вернитесь сюда и нажмите «Я подписался»\n4. Посчитайте свой проект\n5. Сохраните расчёт в PDF",
+  'welcome'   => "Здравствуйте! 👋\n\n«%s» — считает склад, магазин или производство по статьям затрат: коробка, пол под нагрузку, площадка, сети, документы.\n\nКак получить:\n1. Нажмите кнопку «Открыть калькулятор»\n2. Подпишитесь на наш канал\n3. Калькулятор придёт сюда сам\n4. Посчитайте свой проект\n5. Сохраните расчёт в PDF",
   'btn_sub'   => "Открыть калькулятор",
   'btn_check' => "Я подписался — дайте калькулятор",
   'not_sub'   => "Пока не вижу вашу подписку. Подпишитесь на канал и нажмите кнопку ещё раз — или просто напишите сюда любое сообщение, я проверю сам.",
@@ -197,8 +197,7 @@ function max_req($method, $path, $query = array(), $body = null, $multipart = fa
 function max_keyboard() {
   global $CH_URL, $T;
   return array('type' => 'inline_keyboard', 'payload' => array('buttons' => array(
-    array(array('type' => 'link',     'text' => $T['btn_sub'],   'url' => $CH_URL)),
-    array(array('type' => 'callback', 'text' => $T['btn_check'], 'payload' => 'check')),
+    array(array('type' => 'link', 'text' => $T['btn_sub'], 'url' => $CH_URL)),
   )));
 }
 
@@ -448,14 +447,76 @@ function max_remember_channel($update) {
  * «не вижу подписку» подписанному человеку, без этой строки причину
  * искать негде — видно ли, какой канал спрашивали и что ответил API.
  */
+/**
+ * Все участники канала одним списком, с запасом в несколько минут.
+ *
+ * Зачем список, если есть запрос про одного. Запрос с фильтром user_ids
+ * на живом боте сорок раз подряд ответил «не состоит» про сорок человек,
+ * включая заведомо подписанных, — значит фильтр там работает не так, как
+ * мы думаем. А список участников без фильтра отдаётся верно, это видно
+ * на экране диагностики. Поэтому истина берётся из списка.
+ *
+ * Список кэшируется: догоняющая проверка обходит десятки человек за раз,
+ * и тянуть страницы заново для каждого — зря жечь квоту.
+ */
+function max_members($force = false) {
+  $f = dirname($_SERVER['DOCUMENT_ROOT']) . '/max-members.json';
+  $ttl = 300;
+  if (!$force && is_readable($f)) {
+    $c = json_decode((string)@file_get_contents($f), true);
+    if (is_array($c) && isset($c['at']) && (time() - $c['at']) < $ttl && isset($c['ids'])) {
+      return $c['ids'];
+    }
+  }
+  $CHAT_ID = max_channel_id();
+  if ($CHAT_ID === '') return array();
+
+  $ids = array();
+  $marker = null;
+  // Предел страниц — защита от бесконечного цикла, если marker вдруг
+  // перестанет меняться: лучше неполный список, чем вставший вебхук.
+  for ($page = 0; $page < 60; $page++) {
+    $q = array('count' => 100);
+    if ($marker !== null) $q['marker'] = $marker;
+    $r = max_req('GET', '/chats/' . rawurlencode($CHAT_ID) . '/members', $q);
+    if (!is_array($r) || empty($r['members'])) break;
+    foreach ($r['members'] as $m) {
+      if (isset($m['user_id'])) $ids[] = (string)$m['user_id'];
+    }
+    if (empty($r['marker'])) break;
+    if ($marker !== null && (string)$r['marker'] === (string)$marker) break;
+    $marker = $r['marker'];
+  }
+  @file_put_contents($f, json_encode(array('at' => time(), 'ids' => $ids)), LOCK_EX);
+  max_log('список участников обновлён', array('канал' => $CHAT_ID, 'человек' => count($ids)));
+  return $ids;
+}
+
 function max_is_subscribed($user_id) {
   $CHAT_ID = max_channel_id();
   if ($CHAT_ID === '') { max_log('подписка: номер канала неизвестен'); return false; }
+
+  // Сначала дешёвый путь — вдруг фильтр всё-таки работает.
   $r = max_req('GET', '/chats/' . rawurlencode($CHAT_ID) . '/members', array('user_ids' => $user_id));
-  $ok = is_array($r) && !empty($r['members']) && is_array($r['members']) && count($r['members']) > 0;
+  if (is_array($r) && !empty($r['members']) && count($r['members']) === 1
+      && isset($r['members'][0]['user_id'])
+      && (string)$r['members'][0]['user_id'] === (string)$user_id) {
+    max_log('подписка', array('user' => $user_id, 'виден' => 'да', 'как' => 'по фильтру'));
+    return true;
+  }
+
+  // Основной — по списку участников.
+  $ids = max_members();
+  $ok = in_array((string)$user_id, $ids, true);
+  // Пусто могло быть и потому, что список не собрался: тогда ответ «нет»
+  // был бы ложью. Пробуем один раз обновить принудительно.
+  if (!$ok && !$ids) {
+    $ids = max_members(true);
+    $ok = in_array((string)$user_id, $ids, true);
+  }
   max_log('подписка', array('канал' => $CHAT_ID, 'user' => $user_id,
                             'виден' => $ok ? 'да' : 'нет',
-                            'ответ' => is_array($r) ? mb_substr(json_encode($r, JSON_UNESCAPED_UNICODE), 0, 300) : 'нет ответа'));
+                            'как' => 'по списку', 'в списке' => count($ids)));
   return $ok;
 }
 
