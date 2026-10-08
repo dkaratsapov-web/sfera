@@ -286,7 +286,21 @@ $hookUrl = 'https://' . $_SERVER['HTTP_HOST'] . '/bot/max.php'
 $subs = d_req($working, 'GET', '/subscriptions', $TOKEN, array(), null, $auth);
 $have = !empty($subs['json']['subscriptions']);
 if (isset($_GET['hook']) || !$have) {
-  $set = d_req($working, 'POST', '/subscriptions', $TOKEN, array(), array('url' => $hookUrl), $auth);
+  /* Просим все типы событий явно. По умолчанию площадка может присылать
+     лишь часть, и тогда бот не узнаёт о вступлении в канал — а на этом
+     держится автоматическая выдача. Если список типов не примут, ставим
+     вебхук без него: лучше неполная подписка, чем никакой. */
+  $types = array('message_created', 'message_callback', 'message_edited',
+                 'bot_added', 'bot_removed', 'bot_started',
+                 'user_added', 'user_removed', 'chat_title_changed');
+  $set = d_req($working, 'POST', '/subscriptions', $TOKEN, array(),
+               array('url' => $hookUrl, 'update_types' => $types), $auth);
+  if ($set['code'] >= 400) {
+    $set2 = d_req($working, 'POST', '/subscriptions', $TOKEN, array(), array('url' => $hookUrl), $auth);
+    d_block('Вебхук со списком типов не принят — поставили без него', $set,
+      'Это не поломка: значит площадка список типов не принимает. Смотрите блок ниже.');
+    $set = $set2;
+  }
   d_block('Установка вебхука' . ($have ? '' : ' (ставим сами — его не было)'), $set,
     'Не прошло — проверьте, что адрес доступен снаружи по https и отвечает на POST.');
   $subs = d_req($working, 'GET', '/subscriptions', $TOKEN, array(), null, $auth);
@@ -343,6 +357,51 @@ echo '<p class="hint">Уведомления о новых людях уходя
         . 'или <code>tg_notify_chat</code> в <code>bot.config.php</code>.'
       : '.')
    . '</p></section>';
+
+/* ── 4.38. Кто ждёт расчёт ───────────────────────────────────────────────── */
+/* Самое важное на этой странице, когда «бот не отдаёт»: видно, кто пришёл,
+   видит ли бот его подписку и получил ли он обещанное. */
+$users = sfera_state_read('bot-users.json');
+$wait = array();
+foreach ($users as $k => $u) {
+  if (strpos($k, 'max:') !== 0) continue;
+  $want = isset($u['magnet']) ? $u['magnet'] : '';
+  if ($want === '') continue;
+  if (isset($u['sent']) && $u['sent'] === $want) continue;
+  $wait[substr($k, 4)] = $u;
+}
+echo '<section class="' . (count($wait) ? 'bad' : 'ok') . '"><h2>Ждут расчёт</h2>';
+if (!$wait) {
+  echo '<p class="hint">Никто не ждёт: все, кто приходил, своё получили.</p>';
+} else {
+  echo '<table><tr><th>Человек</th><th>Ждёт</th><th>Канал посева</th>'
+     . '<th>Пришёл</th><th>Подписка</th></tr>';
+  $n = 0;
+  foreach ($wait as $uid => $u) {
+    if (++$n > 10) break;                    // десяти хватит, чтобы понять картину
+    $sub = max_is_subscribed($uid);
+    echo '<tr><td><code>' . d_esc($uid) . '</code></td>'
+       . '<td>' . d_esc($u['magnet']) . '</td>'
+       . '<td>' . d_esc(isset($u['source']) && $u['source'] !== '' ? $u['source'] : '—') . '</td>'
+       . '<td>' . d_esc(substr((string)(isset($u['at']) ? $u['at'] : ''), 0, 16)) . '</td>'
+       . '<td>' . ($sub ? '<b>видна — отдадим на ближайшей проверке</b>' : 'не видна') . '</td></tr>';
+  }
+  echo '</table><p class="hint">Подписка видна, а расчёт не ушёл — значит догоняющая '
+     . 'проверка ещё не отработала. Запустить вручную: <a href="' . $self
+     . '&catchrun=1">обойти ожидающих сейчас</a>.</p>';
+}
+echo '</section>';
+
+if (isset($_GET['catchrun'])) {
+  $done = 0;
+  foreach ($wait as $uid => $u) {
+    if (!max_is_subscribed($uid)) continue;
+    max_deliver($uid, $u['magnet']);
+    $done++;
+  }
+  echo '<section class="ok"><h2>Обход выполнен</h2><p>Отдали расчёт: ' . $done
+     . '. Обновите страницу, чтобы увидеть список заново.</p></section>';
+}
 
 /* ── 4.4. Ссылка на канал ────────────────────────────────────────────────── */
 /* Пригласительная ссылка max.ru/join/<код> открывает карточку вступления:

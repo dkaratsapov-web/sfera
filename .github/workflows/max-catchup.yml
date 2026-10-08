@@ -1,0 +1,30 @@
+name: MAX — догоняющая выдача
+
+# Расчёт должен приходить сам, как только человек подписался на канал.
+# Событие о вступлении MAX боту не присылает, поэтому раз в несколько минут
+# мы обходим тех, кто ждёт, и спрашиваем у API сами. Адрес с ключом лежит
+# в секрете MAX_CATCHUP_URL — вида https://домен/bot/max.php?catchup=КЛЮЧ
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  catchup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Обойти ожидающих и отдать расчёт подписавшимся
+        env:
+          URL: ${{ secrets.MAX_CATCHUP_URL }}
+        run: |
+          if [ -z "$URL" ]; then
+            echo "Секрет MAX_CATCHUP_URL не задан — пропускаем."
+            exit 0
+          fi
+          code=$(curl -sS -o /tmp/out.txt -w '%{http_code}' --max-time 60 "$URL" || echo 000)
+          echo "HTTP $code"
+          cat /tmp/out.txt
+          # Ошибка на одном прогоне не повод валить расписание: следующий
+          # пойдёт через пять минут, а красный значок в истории мешает
+          # замечать настоящие поломки.
+          [ "$code" = "200" ] || echo "::warning::догоняющая проверка не прошла, код $code"
