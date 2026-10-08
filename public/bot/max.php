@@ -524,6 +524,20 @@ function max_is_subscribed($user_id) {
     return true;
   }
 
+  /* Владельцы и администраторы канала в списке участников не возвращаются:
+     номер владельца канала в нём отсутствовал, хотя подписка у него есть.
+     Поэтому админов спрашиваем отдельно — иначе бот отказывает тем, кто
+     канал и ведёт, и первая же проверка «на себе» выглядит поломкой. */
+  $adm = max_req('GET', '/chats/' . rawurlencode($CHAT_ID) . '/admins');
+  if (is_array($adm) && !empty($adm['admins'])) {
+    foreach ($adm['admins'] as $a) {
+      if (isset($a['user_id']) && (string)$a['user_id'] === (string)$user_id) {
+        max_log('подписка', array('user' => $user_id, 'виден' => 'да', 'как' => 'администратор канала'));
+        return true;
+      }
+    }
+  }
+
   // Основной — по списку участников.
   $ids = max_members();
   $ok = in_array((string)$user_id, $ids, true);
