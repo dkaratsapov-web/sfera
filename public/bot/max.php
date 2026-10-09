@@ -34,7 +34,7 @@ $DELIVERY = isset($cfg['max_delivery'])    ? $cfg['max_delivery']    : 'file';  
 $SECRET   = isset($cfg['max_webhook_secret']) ? $cfg['max_webhook_secret'] : '';
 
 $T = array(
-  'welcome'   => "Здравствуйте! 👋\n\n«%s» — считает склад, магазин или производство по статьям затрат: коробка, пол под нагрузку, площадка, сети, документы.\n\nКак получить:\n1. Нажмите кнопку «Открыть калькулятор»\n2. Подпишитесь на наш канал\n3. Калькулятор придёт сюда сам\n4. Посчитайте свой проект\n5. Сохраните расчёт в PDF",
+  'welcome'   => "Здравствуйте! 👋\n\n«%s» — считает склад, магазин или производство по статьям затрат: коробка, пол под нагрузку, площадка, сети, документы.\n\nРасчёт открывается кнопкой ниже: подставляете свою площадь и тип объекта, в конце сохраняете в PDF или присылаете нам на проверку.\n\nА на канале разбираем отказы, сроки и состав документации по реальным объектам — подпишитесь, если тема ваша.",
   'btn_sub'   => "Открыть калькулятор",
   'btn_check' => "Я подписался — дайте калькулятор",
   'not_sub'   => "Пока не вижу вашу подписку. Подпишитесь на канал и нажмите кнопку ещё раз — или просто напишите сюда любое сообщение, я проверю сам.",
@@ -68,7 +68,7 @@ $ADMIN    = isset($cfg['max_admin_id']) ? (string)$cfg['max_admin_id'] : '';
    которому обещали расчёт в оплаченном посте, не должен уходить ни с чем
    из-за чужого API. Выдача по слову помечается в журнале и в карточке
    менеджеру — видно, сколько их и не злоупотребляют ли. */
-$GATE     = isset($cfg['max_gate']) ? (string)$cfg['max_gate'] : 'soft';
+$GATE     = isset($cfg['max_gate']) ? (string)$cfg['max_gate'] : 'off';
 
 /**
  * Журнал бота: без него отладка вслепую. Пишем рядом с конфигом, вне корня
@@ -223,11 +223,31 @@ function max_req($method, $path, $query = array(), $body = null, $multipart = fa
  * работает рядом: событие о вступлении, любое сообщение боту и
  * догоняющая проверка по расписанию.
  */
+/**
+ * Клавиатура приветствия: расчёт и канал.
+ *
+ * Расчёт отдаётся сразу, без условий. Проверить подписку в MAX надёжно
+ * не выходит: нажатие кнопки-ссылки боту не приходит вовсе, событие
+ * о вступлении в канал площадка не шлёт, а список участников не
+ * показывает даже владельца канала. Держать на этом гейт значит не
+ * выдавать расчёт никому — что и происходило: сорок один человек из
+ * оплаченных постов ушёл ни с чем.
+ *
+ * Поэтому обмен теперь честный и в другую сторону: человек получает
+ * обещанное сразу, подписка предлагается рядом. Строгий режим никуда
+ * не делся — max_gate = strict возвращает его, когда проверка починится.
+ */
 function max_keyboard() {
-  global $CH_URL, $T;
-  return array('type' => 'inline_keyboard', 'payload' => array('buttons' => array(
-    array(array('type' => 'link', 'text' => $T['btn_sub'], 'url' => $CH_URL)),
-  )));
+  global $CH_URL, $T, $cfg;
+  $rows = array();
+  $all = sfera_magnets($cfg);
+  $def = sfera_magnet_default($cfg);
+  if (isset($all[$def]) && !empty($all[$def]['ready'])) {
+    $link = sfera_magnet_url($cfg, $all[$def], 'max', '');
+    if ($link !== '') $rows[] = array(array('type' => 'link', 'text' => 'Открыть расчёт', 'url' => $link));
+  }
+  $rows[] = array(array('type' => 'link', 'text' => $T['btn_sub'], 'url' => $CH_URL));
+  return array('type' => 'inline_keyboard', 'payload' => array('buttons' => $rows));
 }
 
 /**
@@ -640,13 +660,27 @@ function max_deliver($user_id, $key) {
 function max_greet($uid) {
   global $T, $cfg;
   $key = max_magnet_for($uid);
-  /* Уже подписан — значит просить нечего: отдаём сразу. Инструкция из
-     пяти шагов человеку, который всё выполнил ещё до прихода, выглядит
-     издевательством. */
+  /* В открытом режиме приветствие и есть выдача: одно сообщение, в нём
+     обе кнопки — расчёт и канал. Второго сообщения не будет, потому что
+     ждать от площадки нечего: нажатие ссылки боту не приходит. */
+  global $GATE;
+  if ($key !== '' && $GATE === 'off') {
+    $u = sfera_user_get('max', $uid);
+    $all0 = sfera_magnets($cfg);
+    max_send($uid, sprintf($T['welcome'], $all0[$key]['title']), array(max_keyboard()));
+    if ((isset($u['sent']) ? $u['sent'] : '') !== $key) {
+      sfera_user_set('max', $uid, array('sent' => $key, 'sent_at' => date('c')));
+      sfera_seed_hit('max', isset($u['source']) ? $u['source'] : '', $key, 'sent');
+    }
+    return;
+  }
   if ($key !== '') {
     $u = sfera_user_get('max', $uid);
     $gotten = isset($u['sent']) ? $u['sent'] : '';
-    if ($gotten !== $key && max_is_subscribed($uid)) { max_deliver($uid, $key); return; }
+    if ($gotten !== $key && max_is_subscribed($uid)) {
+      max_deliver($uid, $key);
+      return;
+    }
   }
   if ($key === '') {
     $miss = max_magnet_missing($uid);
