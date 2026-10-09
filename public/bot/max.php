@@ -22,6 +22,7 @@ $cfgPath = dirname($_SERVER['DOCUMENT_ROOT']) . '/bot.config.php';
 $cfg = file_exists($cfgPath) ? (include $cfgPath) : array();
 require_once __DIR__ . '/magnets.php';
 require_once __DIR__ . '/notify.php';
+require_once __DIR__ . '/ai.php';
 
 $TOKEN    = isset($cfg['max_token'])       ? $cfg['max_token']       : '';
 $CHAT_ID  = isset($cfg['max_chat_id'])     ? $cfg['max_chat_id']     : '';           // id канала в MAX (число)
@@ -59,6 +60,15 @@ $DEBUG    = !empty($cfg['max_debug']);
 // Кому можно показывать служебные строки. Пусто — никому: отладка уходит
 // в журнал и на экран диагностики, а человек видит только приветствие.
 $ADMIN    = isset($cfg['max_admin_id']) ? (string)$cfg['max_admin_id'] : '';
+/* Насколько строго держать подписку.
+   strict — только подтверждённая API;
+   soft   — плюс по слову человека: сказал «подписался» и API молчит — отдаём;
+   off    — отдаём всем.
+   По умолчанию soft: проверка подписки в MAX оказалась ненадёжной, а человек,
+   которому обещали расчёт в оплаченном посте, не должен уходить ни с чем
+   из-за чужого API. Выдача по слову помечается в журнале и в карточке
+   менеджеру — видно, сколько их и не злоупотребляют ли. */
+$GATE     = isset($cfg['max_gate']) ? (string)$cfg['max_gate'] : 'soft';
 
 /**
  * Журнал бота: без него отладка вслепую. Пишем рядом с конфигом, вне корня
@@ -724,17 +734,44 @@ elseif ($type === 'message_created') {
     $uu = sfera_user_get('max', $uid);
     max_notify_new($uid, $update, isset($uu['magnet']) ? $uu['magnet'] : '',
                    isset($uu['source']) ? $uu['source'] : '');
-    /* Кнопки «проверить подписку» больше нет, и это накладывает
-       обязательство: человек, вернувшийся в бота после подписки, не должен
-       упереться в то же приветствие. Любое его сообщение — повод проверить
-       подписку и отдать обещанное. */
+
     $want = max_magnet_for($uid);
     $gotten = isset($uu['sent']) ? $uu['sent'] : '';
-    if ($want !== '' && $gotten !== $want && max_is_subscribed($uid)) {
-      max_deliver($uid, $want);
+
+    /* Что человек вообще написал. Раньше любое сообщение означало одно и
+       то же, и на вопрос про цену приходило приветствие. Теперь просьбу
+       выдать обещанное отличаем от вопроса по делу. */
+    $ai = array('intent' => 'other', 'reply' => '', 'how' => '');
+    if ($txt !== '' && strpos($txt, '/start') !== 0) {
+      $ai = bot_ai_understand($cfg, $txt);
+      max_log('ИИ разобрал', array('user' => $uid, 'намерение' => $ai['intent'], 'как' => $ai['how']));
+    }
+
+    if ($want !== '' && $gotten !== $want) {
+      $subbed = max_is_subscribed($uid);
+      // Сказал, что подписался, а API молчит — верим человеку, но помечаем.
+      $trust = !$subbed && $ai['intent'] === 'give' && $GATE !== 'strict';
+      if ($subbed || $trust || $GATE === 'off') {
+        if ($trust) {
+          sfera_user_set('max', $uid, array('trusted' => date('c')));
+          max_log('выдано по слову человека', array('user' => $uid, 'магнит' => $want));
+          sfera_notify($cfg, "Расчёт выдан по слову человека\nНомер в MAX: " . $uid
+            . "\nПодписку API не подтвердил — проверьте канал, если таких много.");
+        }
+        max_deliver($uid, $want);
+        echo json_encode(array('ok' => true));
+        exit;
+      }
+    }
+
+    // Вопрос по делу — отвечаем на него, а не приветствием.
+    if ($ai['intent'] === 'ask' && $ai['reply'] !== '') {
+      $kb = ($want !== '' && $gotten !== $want) ? array(max_keyboard()) : array();
+      max_send($uid, $ai['reply'], $kb);
       echo json_encode(array('ok' => true));
       exit;
     }
+
     max_greet($uid);
   }
 }
