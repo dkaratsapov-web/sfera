@@ -22,6 +22,14 @@
   .sub{color:var(--muted);font-size:13.5px;margin:0 0 16px}
 
   .card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
+  /* Имя класса не .sub: так называется подзаголовок страницы, и общий
+     селектор превращал его в карточку. */
+  .chan{display:block;background:linear-gradient(135deg,#2a2f44,#1f2335);border:1px solid #3a4160;
+    border-radius:16px;padding:14px;margin-bottom:12px;text-decoration:none;color:var(--text)}
+  .chan__t{display:block;font-size:15px;font-weight:800;margin-bottom:3px}
+  .chan__d{display:block;font-size:13px;color:var(--muted);line-height:1.4;margin-bottom:11px}
+  .chan__b{display:block;background:var(--accent);color:#fff;border-radius:11px;padding:11px;
+    text-align:center;font-size:14.5px;font-weight:800}
   .lbl{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
     color:var(--muted);margin:0 0 9px}
   /* На экране тип объекта виден по нажатой кнопке, а на листе кнопок нет —
@@ -148,6 +156,15 @@
   </div>
 
   <div class="total" id="total"></div>
+
+  <!-- Подписку предлагаем после итога: человек уже увидел свои цифры,
+       и предложение читается как продолжение пользы, а не как плата
+       вперёд за то, чего ещё не показали. -->
+  <a class="chan" id="sub" href="#" target="_blank" rel="noopener" hidden>
+    <span class="chan__t"></span>
+    <span class="chan__d"></span>
+    <span class="chan__b">Подписаться</span>
+  </a>
 
   <div class="card">
     <p class="lbl">Из чего складывается</p>

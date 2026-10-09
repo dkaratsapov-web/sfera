@@ -261,6 +261,15 @@
 
   fetch('/bot/calc-rates.json').then(function (r) { return r.json(); }).then(function (d) {
     R = d; types(); render();
+    // Блок канала показываем, только если адрес задан в данных: пустая
+    // кнопка «подписаться», ведущая никуда, хуже её отсутствия.
+    if (d.channel && d.channel.url) {
+      var a = $('sub');
+      a.href = d.channel.url;
+      a.querySelector('.chan__t').textContent = d.channel.title || 'Канал компании';
+      a.querySelector('.chan__d').textContent = d.channel.text || '';
+      a.hidden = false;
+    }
   }).catch(function () {
     $('total').innerHTML = '<div><span>Не загрузились ставки</span><b>обновите страницу</b></div>';
   });
