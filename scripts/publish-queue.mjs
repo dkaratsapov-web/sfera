@@ -31,7 +31,10 @@ const DRY = process.argv.includes('--dry');
 // Адреса вынесены, чтобы конвейер можно было прогнать на заглушке,
 // не трогая живые каналы.
 const TG_API = process.env.TG_API_BASE || 'https://api.telegram.org/bot';
-const MAX_API = process.env.MAX_API_BASE || 'https://platform-api2.max.ru';
+// Адрес API — тот же, на котором работает бот: botapi.max.ru. Прежний
+// platform-api2 остался от первых проб и не отвечает, то есть публикация
+// в MAX молча не уходила бы.
+const MAX_API = process.env.MAX_API_BASE || 'https://botapi.max.ru';
 
 const TG_LIMIT = 4096;      // предел одного сообщения
 const TG_CAPTION = 1024;    // предел подписи к фотографии
