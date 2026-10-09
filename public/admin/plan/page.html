@@ -580,8 +580,16 @@
       '</div>' +
       '<div class="note" style="margin-top:14px">Изменения сохраняются коммитом в репозиторий. Сайт при этом не пересобирается — календарь на него не попадает.</div>' +
       (creatives(it).length ? '<div class="sect"><h4>Креативы — ' + creatives(it).length + '</h4><div class="creatives" id="cr"></div></div>' : '') +
-      '<div class="sect"><h4>Текст публикации</h4><div class="txt" id="txt">Загружаю…</div></div>';
+      '<div class="sect"><h4>Текст публикации</h4>' +
+      '<div class="row" style="margin-bottom:10px">' +
+      '<button class="btn" id="compose">Сочинить текст</button>' +
+      '<span class="note" id="composeNote" style="margin:0 0 0 10px">' +
+      'Напишет ИИ по теме и углу подачи. Публиковать не будет — текст ляжет в карточку ' +
+      'со статусом «На согласовании».</span></div>' +
+      '<div class="txt" id="txt">Загружаю…</div></div>';
     drawer.setAttribute('open', '');
+    var cb = document.getElementById('compose');
+    if (cb) cb.onclick = function () { compose(it); };
 
     // креативы подгружаем по одному, чтобы панель открывалась сразу
     var crBox = document.getElementById('cr');
@@ -645,6 +653,71 @@
   function msg(text, ok) {
     var el = document.getElementById('msg');
     if (el) el.innerHTML = '<div class="msg msg--' + (ok ? 'ok' : 'err') + '">' + esc(text) + '</div>';
+  }
+
+  /* Сочинение текста. Модель пишет, человек читает и решает: статус
+     ставится «На согласовании», а не «Согласовано». Между моделью
+     и каналом всегда стоит человек. */
+  function compose(it) {
+    var btn = document.getElementById('compose');
+    var note = document.getElementById('composeNote');
+    if (!btn) return;
+    btn.disabled = true;
+    btn.textContent = 'Сочиняю…';
+    note.textContent = 'Обычно занимает несколько секунд.';
+
+    fetch('/plan-ai.php', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ title: it.title, platform: it.platform,
+                             angle: it.angle || '', target: it.target || '' })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      btn.disabled = false;
+      btn.textContent = 'Сочинить заново';
+      if (!d.ok) { note.textContent = 'Не вышло: ' + (d.error || 'неизвестная причина'); return; }
+      note.textContent = d.chars + ' знаков. ' + (d.warn || 'Прочитайте и поправьте, прежде чем сохранять.');
+      var box = document.getElementById('txt');
+      box.innerHTML = '<textarea id="f-body" style="width:100%;min-height:320px;' +
+        'background:#fff;border:1px solid #e3e6ef;border-radius:10px;padding:12px;' +
+        'font:400 14px/1.6 inherit;color:#15171f"></textarea>' +
+        '<div class="row" style="margin-top:10px">' +
+        '<button class="btn btn--accent" id="saveBody">Сохранить в карточку</button></div>';
+      document.getElementById('f-body').value = d.text;
+      document.getElementById('saveBody').onclick = function () { saveBody(it); };
+    }).catch(function () {
+      btn.disabled = false;
+      btn.textContent = 'Сочинить текст';
+      note.textContent = 'Сеть не ответила. Попробуйте ещё раз.';
+    });
+  }
+
+  /* Сохранение тела карточки. Фронтматтер не трогаем, кроме статуса:
+     текст появился — значит карточка готова к чтению владельцем. */
+  function saveBody(it) {
+    var ta = document.getElementById('f-body');
+    if (!ta) return;
+    msg('Сохраняю текст…', true);
+    var body = ta.value;
+    var raw = it.raw;
+    var m = raw.match(/^---\n[\s\S]*?\n---\n?/);
+    var head = m ? m[0] : '';
+    raw = setField(head, 'status', 'На согласовании') + '\n' + body + '\n';
+
+    gh(DIR + '/' + it.file, {
+      method: 'PUT',
+      body: {
+        message: 'Календарь: текст сочинён — ' + (it.title || it.file),
+        content: b64(raw), sha: it.sha, branch: BRANCH
+      }
+    }).then(function (res) {
+      it.raw = raw;
+      it.sha = (res.content && res.content.sha) || it.sha;
+      it.status = 'На согласовании';
+      msg('Текст сохранён. Статус — «На согласовании»', true);
+      render();
+    }).catch(function (e) {
+      msg('Не сохранилось: ' + (e && e.message || e), false);
+    });
   }
 
   function save(it, fields) {
