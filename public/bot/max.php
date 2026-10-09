@@ -136,10 +136,23 @@ if (isset($_GET['catchup'])) {
      а выдачи нет — люди правда не подписаны. Без этой цифры разбор идёт
      вслепую, а журнал бота виден не всегда. */
   $members = max_members();
+  /* Что это за чат — в тот же ответ. Когда выдача стоит, это первое, что
+     надо знать: проверка может быть верной, но смотреть не в тот чат.
+     Через журнал бота это видно не всегда, а ответ прогона читается
+     откуда угодно. */
+  $chatId = max_channel_id();
+  $info = $chatId !== '' ? max_req('GET', '/chats/' . rawurlencode($chatId)) : null;
+  $title = is_array($info) && isset($info['title']) ? $info['title'] : '';
+  $ctype = is_array($info) && isset($info['type']) ? $info['type'] : '';
+  $pcount = is_array($info) && isset($info['participants_count']) ? (int)$info['participants_count'] : null;
   max_log('догоняющая проверка', array('ждали' => $waiting, 'спросили' => $checked,
-                                       'отдали' => $sent, 'в канале' => count($members)));
+                                       'отдали' => $sent, 'в канале' => count($members),
+                                       'чат' => $title, 'участников' => $pcount));
   echo 'ждали ' . $waiting . ', спросили ' . $checked . ', отдали ' . $sent
-     . ', в канале видно ' . count($members) . ' человек';
+     . ', в канале видно ' . count($members) . ' человек'
+     . '; чат ' . $chatId . ' «' . ($title !== '' ? $title : 'без названия') . '»'
+     . ($ctype !== '' ? ' тип ' . $ctype : '')
+     . ($pcount !== null ? ', участников по версии MAX ' . $pcount : ', участников не сказали');
   if ($waiting && !$sent && $members) {
     $peek = array_slice($members, 0, 3);
     echo '; примеры из канала: ' . implode(',', $peek);
