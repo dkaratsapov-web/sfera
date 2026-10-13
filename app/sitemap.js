@@ -1,6 +1,7 @@
 import { execSync } from 'child_process';
 import { existsSync } from 'fs';
 import { getAllArticles } from '../lib/getArticles';
+import { getCasePages, caseSlug } from '../lib/casePage';
 
 // Домен в punycode: именно так Next.js записывает canonical на страницах,
 // и в sitemap адрес должен совпадать с ним символ в символ. Кириллица в <loc>
@@ -27,6 +28,7 @@ function pageDate(url, fallback) {
 
 export default function sitemap() {
   const arts = getAllArticles();
+  const cases = getCasePages();
   const today = new Date().toISOString().slice(0, 10);
   return [
     { url: DOMAIN + '/', lastModified: pageDate(DOMAIN + '/', today), changeFrequency: 'monthly', priority: 1 },
@@ -97,6 +99,13 @@ export default function sitemap() {
     { url: DOMAIN + '/proektirovanie/sportkompleksa/', lastModified: pageDate(DOMAIN + '/proektirovanie/sportkompleksa/', today), changeFrequency: 'monthly', priority: 0.8 },
     { url: DOMAIN + '/politika-konfidencialnosti/', lastModified: pageDate(DOMAIN + '/politika-konfidencialnosti/', today), changeFrequency: 'yearly', priority: 0.2 },
     { url: DOMAIN + '/soglasie-na-obrabotku-personalnyh-dannyh/', lastModified: pageDate(DOMAIN + '/soglasie-na-obrabotku-personalnyh-dannyh/', today), changeFrequency: 'yearly', priority: 0.2 },
+    // Страницы реализованных кейсов: каждый объект — отдельный адрес
+    ...cases.map((c) => ({
+      url: DOMAIN + '/proekty/' + caseSlug(c) + '/',
+      lastModified: c.date || today,
+      changeFrequency: 'yearly',
+      priority: 0.6
+    })),
     // Опорные статьи (первые по порядку) получают больший приоритет
     ...arts.map((a) => ({
       url: DOMAIN + '/articles/' + a.slug + '/',

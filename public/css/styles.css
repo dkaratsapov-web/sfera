@@ -617,6 +617,14 @@ a.project:hover .project__more { text-decoration: underline; }
 .projects-all a:hover { color: var(--orange); }
 .why-card h3 { font-family: var(--display); font-size: 18px; font-weight: 600; color: var(--ink); margin-bottom: 0; line-height: 1.25; }
 .why-card p { color: var(--muted); font-size: 14px; line-height: 1.5; grid-column: 1 / -1; margin-top: 14px; }
+/* Текстовые блоки кейса: одна колонка вместо «иконка + текст», и длинные
+   кадастровые номера переносятся, иначе карточка распирает сетку на 320 px. */
+.why--case { grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
+.why-card--case { grid-template-columns: 1fr; align-content: start; min-width: 0; overflow-wrap: anywhere; }
+.why-card--case h3 { margin-bottom: 12px; }
+.why-card--case .case-check { margin: 0; }
+.why-card--case .section__desc { font-size: 14.5px; margin: 0; }
+.why-card--case .case-check + .section__desc { margin-top: 12px; }
 
 /* РНС — минималистичные цифры */
 .rns-figures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
