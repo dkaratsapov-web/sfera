@@ -11,7 +11,7 @@ const readJSON = (n) => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'con
 
 export const metadata = {
   title: 'Реализованные проекты и кейсы: разрешение на строительство и ввод объектов — СФЕРА',
-  description: 'Кейсы проектной компании «Сфера»: магазины, объекты дорожного сервиса и производственно-складские здания в Московской и Тверской областях — от проектной документации до разрешения на строительство и ввода в эксплуатацию.',
+  description: 'Кейсы проектной компании «Сфера»: магазины, склады, здания бытового обслуживания, объекты дорожного сервиса и производственно-складские здания в Московской и Тверской областях — от проектной документации до разрешения на строительство и ввода в эксплуатацию.',
   keywords: 'реализованные проекты, кейсы проектирования, примеры разрешений на строительство, проект магазина реализованный, производственно-складское здание проект, объект дорожного сервиса, ввод объекта в эксплуатацию кейс',
   alternates: { canonical: '/proekty/' },
   openGraph: {
@@ -51,8 +51,8 @@ export default function ProjectsPage() {
 
     <section class="section"><div class="container">
       <div class="section__head"><h2 class="h2">География и типы объектов</h2></div>
-      <p class="seo-note">В портфолио — торговые здания, объекты дорожного сервиса и производственно-складские комплексы площадью от 240 до 750 м² в Московской и Тверской областях. Часть объектов доведена до ввода в эксплуатацию, часть — до полученного разрешения на строительство. Работаем и с новыми объектами, и со сложными ситуациями: корректировкой проекта под фактически построенное здание и <a href="/articles/legalizaciya-samostroya/">легализацией самостроя</a>.</p>
-      <p class="seo-note">Получение разрешения на строительство по городам: <a href="/razreshenie-na-stroitelstvo/v-klinu/">Клин</a>, <a href="/razreshenie-na-stroitelstvo/v-istre/">Истра</a>, <a href="/razreshenie-na-stroitelstvo/v-egorievske/">Егорьевск</a>, <a href="/razreshenie-na-stroitelstvo/v-kolyubakino/">Колюбакино</a>, <a href="/razreshenie-na-stroitelstvo/v-lyubertsah/">Люберцы</a>, <a href="/razreshenie-na-stroitelstvo/v-kashine/">Кашин</a>, <a href="/razreshenie-na-stroitelstvo/v-solnechnogorske/">Солнечногорск</a>, <a href="/razreshenie-na-stroitelstvo/v-chehove/">Чехов</a>, <a href="/razreshenie-na-stroitelstvo/v-dmitrove/">Дмитров</a>. Разбираем процедуры подробно в <a href="/articles/">полезных статьях</a>, а короткие ответы на частые вопросы собраны в разделе <a href="/voprosy/">вопросов и ответов</a>.</p>
+      <p class="seo-note">В портфолио — торговые здания, объекты бытового обслуживания и дорожного сервиса, склады, производственно-складские и сельскохозяйственные объекты площадью от 240 до 1 331 м² в Московской и Тверской областях. Часть объектов доведена до ввода в эксплуатацию, часть — до полученного разрешения на строительство. Работаем и с новыми объектами, и со сложными ситуациями: корректировкой проекта под фактически построенное здание и <a href="/articles/legalizaciya-samostroya/">легализацией самостроя</a>.</p>
+      <p class="seo-note">Получение разрешения на строительство по городам: <a href="/razreshenie-na-stroitelstvo/v-klinu/">Клин</a>, <a href="/razreshenie-na-stroitelstvo/v-istre/">Истра</a>, <a href="/razreshenie-na-stroitelstvo/v-egorievske/">Егорьевск</a>, <a href="/razreshenie-na-stroitelstvo/v-kolyubakino/">Колюбакино</a>, <a href="/razreshenie-na-stroitelstvo/v-lyubertsah/">Люберцы</a>, <a href="/razreshenie-na-stroitelstvo/v-kashine/">Кашин</a>, <a href="/razreshenie-na-stroitelstvo/v-solnechnogorske/">Солнечногорск</a>, <a href="/razreshenie-na-stroitelstvo/v-chehove/">Чехов</a>, <a href="/razreshenie-na-stroitelstvo/v-dmitrove/">Дмитров</a>. Отдельные объекты реализованы в Сергиево-Посадском и Рузском муниципальных округах, а также в сельских поселениях округов Истра и Солнечногорск. Разбираем процедуры подробно в <a href="/articles/">полезных статьях</a>, а короткие ответы на частые вопросы собраны в разделе <a href="/voprosy/">вопросов и ответов</a>.</p>
       <div class="article-cta"><div><b>Хотите такой же результат по своему объекту?</b><span>Бесплатно проверим участок и скажем, что на нём можно построить и за какой срок.</span></div><button type="button" class="btn btn--orange" data-lead-open>Получить консультацию</button></div>
     </div></section>
   </main>`;
@@ -68,7 +68,7 @@ export default function ProjectsPage() {
       '@context': 'https://schema.org', '@type': 'ItemList', numberOfItems: cases.length,
       itemListElement: cases.map((c, i) => ({
         '@type': 'ListItem', position: i + 1, name: c.title,
-        url: DOMAIN.replace(/\/$/, '') + (c.page || '/proekty/')
+        url: DOMAIN.replace(/\/$/, '') + (c.page || '/proekty/#case-' + c.slug)
       }))
     }) + '</script>' +
     orgJsonLd() +

@@ -145,7 +145,15 @@
     var tagEl = card.querySelector('.project__tag');
     media.style.setProperty('--g1', g1);
     media.style.setProperty('--g2', g2);
-    media.innerHTML = img ? '<img src="' + img + '" alt="" onerror="this.style.display=\'none\'">' : '';
+    // Пока фотосъёмка объекта не готова, показываем ту же подпись, что и на карточке,
+    // иначе наверху окна висит пустая заливка.
+    if (img) {
+      media.classList.remove('project__img--soon');
+      media.innerHTML = '<img src="' + img + '" alt="" onerror="this.style.display=\'none\'">';
+    } else {
+      media.classList.add('project__img--soon');
+      media.innerHTML = '<span>Фотосъёмка объекта готовится</span>';
+    }
     var caseTag = document.getElementById('caseTag');
     caseTag.textContent = tagEl ? tagEl.textContent : '';
     caseTag.style.display = tagEl ? 'inline-block' : 'none';
