@@ -1904,6 +1904,251 @@ def cover_tipovoy():
     return ''.join(o)
 
 
+def cover_mgn():
+    """Доступность: пандус ведёт ко входу в здание, рядом парковочное
+    место со знаком и карточка с эмблемой доступности."""
+    ox, oy, sc = 902, 330, 1.0
+    o = []
+    o.append(shadow(900, 648, 300, 46, 0.11))
+    o.append(plate(-150, -140, 0, 300, 280, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    # здание
+    o.append(box(-96, -104, 0.7, 150, 150, 86, False, ox, oy, sc))
+    o.append(box(-96, -104, 86.7, 150, 150, 8, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    # входная площадка на отметке пола
+    o.append(plate(-96, 46, 24, 56, 34, '#e7eaf1', STROKE, 1.3, ox, oy, sc))
+    # пандус: наклонная лента от земли к площадке
+    P = lambda a, b, c: proj(a, b, c, ox, oy, sc)
+    ramp = [P(-40, 46, 24), P(-40, 80, 24), P(76, 80, 0.6), P(76, 46, 0.6)]
+    o.append(poly(ramp, ORANGE, ORANGE_D, 1.6, 0.9))
+    # поручни
+    o.append(line(P(-40, 46, 38), P(76, 46, 14), '#ffffff', 3.2, opacity=0.95))
+    o.append(line(P(-40, 80, 38), P(76, 80, 14), '#ffffff', 3.2, opacity=0.95))
+    for t in (0.0, 0.34, 0.68, 1.0):
+        x = -40 + (76 + 40) * t
+        z = 24 - 23.4 * t
+        o.append(line(P(x, 46, z), P(x, 46, z + 14), '#ffffff', 2.4, opacity=0.8))
+    # входной проём в фасаде, к которому ведёт пандус
+    door = [P(-40, 46, 24), P(-6, 46, 24), P(-6, 46, 56), P(-40, 46, 56)]
+    o.append(poly(door, '#ffffff', ORANGE, 2.6))
+    # парковочные места, ближнее — для МГН
+    o.append(plate(72, -60, 0.5, 64, 56, '#eceef4', STROKE, 1.3, ox, oy, sc))
+    o.append(plate(72, 2, 0.5, 64, 56, '#eceef4', STROKE, 1.3, ox, oy, sc))
+    o.append(iso_dash_rect(72, 2, 1.0, 64, 56, ORANGE, 3, '10 8', ox, oy, sc))
+    m = proj(104, 30, 2, ox, oy, sc)
+    o.append(circle(m[0], m[1] - 20, 17, '#ffffff', ORANGE, 3.4))
+    o.append(circle(m[0], m[1] - 26, 4.6, ORANGE))
+    o.append(path('M %.1f %.1f L %.1f %.1f L %.1f %.1f' % (m[0] - 6, m[1] - 20, m[0] - 6, m[1] - 12,
+                                                          m[0] + 5, m[1] - 12), 'none', ORANGE, 3))
+    # карточка с эмблемой доступности
+    o.append('<g transform="translate(120 228)">')
+    o.append('<rect x="-6" y="10" width="300" height="212" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="300" height="212" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append(circle(62, 70, 40, 'none', ORANGE, 4))
+    o.append(circle(62, 48, 9, ORANGE))
+    o.append(path('M 50 62 L 50 84 L 74 84', 'none', ORANGE, 5))
+    o.append(circle(66, 90, 15, 'none', ORANGE, 4.5))
+    o.append('<rect x="124" y="42" width="140" height="15" rx="7" fill="%s" opacity="0.8"/>' % ORANGE)
+    o.append('<rect x="124" y="72" width="116" height="10" rx="5" fill="%s" opacity="0.32"/>' % MUTED)
+    o.append('<rect x="124" y="94" width="138" height="10" rx="5" fill="%s" opacity="0.24"/>' % MUTED)
+    o.append(line((28, 136), (272, 136), MUTED, 1.6, opacity=0.2))
+    for i in range(3):
+        o.append(path('M %d %d l 7 8 l 14 -16' % (30, 158 + i * 22), 'none', ORANGE, 3.4))
+        o.append('<rect x="62" y="%d" width="%d" height="9" rx="4" fill="%s" opacity="0.3"/>'
+                 % (156 + i * 22, 182 - i * 26, MUTED))
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_lift():
+    """Лифт: разрез здания с шахтой на всю высоту, кабиной, приямком
+    внизу и надшахтным объёмом над кровлей."""
+    ox, oy, sc = 898, 300, 1.0
+    o = []
+    o.append(shadow(900, 660, 280, 44, 0.11))
+    o.append(plate(-140, -130, 0, 280, 260, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    # два этажа
+    o.append(box(-92, -96, 0.7, 150, 150, 70, False, ox, oy, sc))
+    o.append(box(-92, -96, 70.7, 150, 150, 70, False, ox, oy, sc))
+    o.append(box(-92, -96, 140.7, 150, 150, 8, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    # шахта: отдельный объём на всю высоту здания, с выходом над кровлей
+    o.append(box(58, -40, 0.9, 46, 46, 156, True, ox, oy, sc, sw=1.2))
+    o.append(box(54, -44, 156.9, 54, 54, 20, False, ox, oy, sc,
+                 top='#ffffff', left='#e7eaf1', right='#d3d8e4'))
+    # приямок — пунктирный объём ниже отметки пола
+    P = lambda a, b, c: proj(a, b, c, ox, oy, sc)
+    o.append(iso_dash_rect(58, -40, 0.4, 46, 46, ORANGE, 2.4, '8 7', ox, oy, sc))
+    for x in (58, 104):
+        o.append(line(P(x, 6, 0), P(x, 6, -26), ORANGE, 2.2, dash='6 6', opacity=0.8))
+    o.append(line(P(58, 6, -26), P(104, 6, -26), ORANGE, 2.2, dash='6 6', opacity=0.8))
+    o.append(line(P(104, -40, 0), P(104, -40, -26), ORANGE, 2.2, dash='6 6', opacity=0.8))
+    o.append(line(P(104, -40, -26), P(104, 6, -26), ORANGE, 2.2, dash='6 6', opacity=0.8))
+    # стрелка движения кабины
+    o.append(line((1104, 250), (1104, 470), ORANGE, 3, dash='12 9', opacity=0.85))
+    o.append(path('M 1092 268 l 12 -18 l 12 18', 'none', ORANGE, 3.4))
+    o.append(path('M 1092 452 l 12 18 l 12 -18', 'none', ORANGE, 3.4))
+    # карточка: кабина и этажи
+    o.append('<g transform="translate(104 222)">')
+    o.append('<rect x="-6" y="10" width="304" height="224" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="304" height="224" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="26" y="26" width="104" height="172" rx="10" fill="none" stroke="%s" stroke-width="2.6"/>' % MUTED)
+    o.append('<rect x="40" y="62" width="76" height="98" rx="7" fill="%s" opacity="0.16"/>' % ORANGE)
+    o.append('<rect x="40" y="62" width="76" height="98" rx="7" fill="none" stroke="%s" stroke-width="2.8"/>' % ORANGE)
+    o.append(line((78, 62), (78, 160), ORANGE, 2.2, dash='6 6', opacity=0.75))
+    o.append(line((26, 176), (130, 176), ORANGE, 2.4, dash='7 6', opacity=0.8))
+    for i in range(4):
+        y = 44 + i * 42
+        act = (i == 1)
+        o.append('<rect x="158" y="%d" width="%d" height="12" rx="6" fill="%s" opacity="%.2f"/>'
+                 % (y, 124 - i * 16, ORANGE if act else MUTED, 0.85 if act else 0.28))
+        o.append(line((146, y + 6), (152, y + 6), MUTED, 2.4, opacity=0.5))
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_moshchnost():
+    """Мощность: действующее здание, подстанция рядом и шкала, где
+    выделенная мощность уже закончилась, а нужно больше."""
+    ox, oy, sc = 918, 352, 1.0
+    o = []
+    o.append(shadow(910, 648, 288, 44, 0.11))
+    o.append(plate(-148, -132, 0, 296, 268, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    # действующее здание
+    o.append(box(-104, -92, 0.7, 150, 142, 78, False, ox, oy, sc))
+    o.append(box(-104, -92, 78.7, 150, 142, 8, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    # трансформаторная подстанция
+    o.append(box(70, 10, 0.7, 54, 48, 40, True, ox, oy, sc, sw=1.1))
+    o.append(box(70, 10, 40.7, 54, 48, 5, False, ox, oy, sc,
+                 top='#ffffff', left='#e7eaf1', right='#d3d8e4'))
+    # кабельная линия от подстанции к зданию
+    P = lambda a, b, c: proj(a, b, c, ox, oy, sc)
+    o.append(line(P(70, 34, 10), P(46, 34, 10), ORANGE, 3, dash='10 7', opacity=0.9))
+    o.append(path('M %.1f %.1f l 16 -8 l 0 16 Z' % (P(46, 34, 10)[0] - 2, P(46, 34, 10)[1]),
+                  ORANGE, None))
+    # опора ЛЭП
+    o.append(line(P(128, -70, 0), P(128, -70, 96), MUTED, 3))
+    o.append(line(P(112, -70, 84), P(144, -70, 84), MUTED, 2.6))
+    o.append(line(P(116, -70, 96), P(140, -70, 96), MUTED, 2.6))
+    # знак молнии над подстанцией
+    o.append(path('M 1116 236 l -26 44 l 18 0 l -10 36 l 30 -48 l -19 0 Z', ORANGE, ORANGE_D, 2))
+    # карточка: шкала мощности
+    o.append('<g transform="translate(112 232)">')
+    o.append('<rect x="-6" y="10" width="298" height="206" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="298" height="206" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="26" y="28" width="118" height="13" rx="6" fill="%s" opacity="0.4"/>' % MUTED)
+    # имеющаяся мощность
+    o.append('<rect x="26" y="62" width="246" height="26" rx="13" fill="%s" opacity="0.14"/>' % MUTED)
+    o.append('<rect x="26" y="62" width="150" height="26" rx="13" fill="%s"/>' % ORANGE)
+    # требуемая — пунктиром до конца
+    o.append('<rect x="176" y="62" width="96" height="26" rx="13" fill="none" stroke="%s" '
+             'stroke-width="2.4" stroke-dasharray="8 7"/>' % ORANGE)
+    o.append(line((176, 54), (176, 102), INK, 2.2, opacity=0.5))
+    o.append('<rect x="26" y="112" width="96" height="10" rx="5" fill="%s" opacity="0.3"/>' % MUTED)
+    o.append('<rect x="176" y="112" width="96" height="10" rx="5" fill="%s" opacity="0.45"/>' % ORANGE)
+    o.append(line((26, 142), (272, 142), MUTED, 1.6, opacity=0.2))
+    for i in range(2):
+        o.append(path('M %d %d l 7 8 l 14 -16' % (28, 166 + i * 24), 'none', ORANGE, 3.4))
+        o.append('<rect x="60" y="%d" width="%d" height="9" rx="4" fill="%s" opacity="0.3"/>'
+                 % (164 + i * 24, 196 - i * 40, MUTED))
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_ekologiya():
+    """Экология: объект внутри границ участка, потоки воздействия вокруг
+    и карточка с категориями негативного воздействия."""
+    ox, oy, sc = 906, 340, 1.0
+    o = []
+    o.append(shadow(900, 650, 292, 44, 0.11))
+    o.append(plate(-146, -136, 0, 292, 272, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    o.append(iso_dash_rect(-146, -136, 0.5, 292, 272, ORANGE, 3, '14 10', ox, oy, sc))
+    # здание с трубой
+    o.append(box(-92, -84, 0.7, 142, 136, 74, False, ox, oy, sc))
+    o.append(box(-92, -84, 74.7, 142, 136, 8, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    o.append(box(10, -60, 82.7, 20, 20, 44, True, ox, oy, sc, sw=0.9))
+    # выброс: дуги над трубой
+    top = proj(20, -50, 128, ox, oy, sc)
+    for i, r in enumerate((16, 26, 36)):
+        o.append(path('M %.1f %.1f a %d %d 0 0 1 %d 0' % (top[0] - r, top[1] - i * 16, r, r, r * 2),
+                      'none', ORANGE, 2.6, dash='7 6', opacity=0.75 - i * 0.18))
+    # сток воды: капля и стрелка к границе участка
+    o.append(path('M 1186 408 c 0 0 40 40 40 68 c 0 24 -18 40 -40 40 c -22 0 -40 -16 -40 -40 '
+                  'c 0 -28 40 -68 40 -68 Z', '#ffffff', ORANGE, 3))
+    o.append(path('M 1186 452 c -14 14 -20 28 -20 40', 'none', ORANGE, 2.4, opacity=0.5))
+    o.append(line((1150, 524), (1096, 556), ORANGE, 2.8, dash='9 7', opacity=0.85))
+    # контейнер для отходов
+    o.append(box(-134, 58, 0.7, 54, 46, 36, False, ox, oy, sc, sw=1.1,
+                 top='#ffffff', left='#e7eaf1', right='#d3d8e4'))
+    o.append(box(-138, 54, 36.7, 62, 54, 7, True, ox, oy, sc, sw=1.0))
+    # карточка: четыре категории воздействия
+    o.append('<g transform="translate(112 228)">')
+    o.append('<rect x="-6" y="10" width="292" height="212" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="292" height="212" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="26" y="26" width="104" height="13" rx="6" fill="%s" opacity="0.4"/>' % MUTED)
+    for i in range(4):
+        y = 60 + i * 36
+        act = (i == 3)
+        o.append('<rect x="26" y="%d" width="240" height="26" rx="8" fill="%s" opacity="%.2f"/>'
+                 % (y, ORANGE if act else MUTED, 0.16 if act else 0.07))
+        o.append('<rect x="38" y="%d" width="26" height="10" rx="5" fill="%s" opacity="%.2f"/>'
+                 % (y + 8, ORANGE if act else MUTED, 0.9 if act else 0.34))
+        o.append('<rect x="80" y="%d" width="%d" height="10" rx="5" fill="%s" opacity="%.2f"/>'
+                 % (y + 8, 150 - i * 22, ORANGE if act else MUTED, 0.5 if act else 0.24))
+        if act:
+            o.append('<rect x="26" y="%d" width="240" height="26" rx="8" fill="none" stroke="%s" '
+                     'stroke-width="2.4"/>' % (y, ORANGE))
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_servitut():
+    """Сервитут: здание на своём участке, а проезд к дороге идёт
+    полосой через соседний — она выделена пунктиром."""
+    ox, oy, sc = 892, 322, 1.0
+    o = []
+    o.append(shadow(900, 652, 300, 46, 0.11))
+    # соседний участок
+    o.append(plate(-170, -150, 0, 150, 300, '#eceef4', STROKE, 1.6, ox, oy, sc))
+    # свой участок
+    o.append(plate(-14, -150, 0, 170, 300, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    o.append(iso_dash_rect(-14, -150, 0.5, 170, 300, ORANGE, 3, '14 10', ox, oy, sc))
+    # здание на своём участке
+    o.append(box(16, -104, 0.7, 118, 128, 72, False, ox, oy, sc))
+    o.append(box(16, -104, 72.7, 118, 128, 8, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    # полоса проезда через соседний участок
+    P = lambda a, b, c: proj(a, b, c, ox, oy, sc)
+    strip = [P(-170, 56, 0.6), P(-14, 56, 0.6), P(-14, 112, 0.6), P(-170, 112, 0.6)]
+    o.append(poly(strip, ORANGE, None, 0, 0.16))
+    o.append(poly(strip, 'none', ORANGE, 2.8, extra='stroke-dasharray="12 9"'))
+    # стрелка движения к зданию
+    o.append(line(P(-160, 84, 2), P(-30, 84, 2), ORANGE, 3, dash='10 8', opacity=0.95))
+    a = P(-30, 84, 2)
+    o.append(path('M %.1f %.1f l -18 -10 l 2 18 Z' % (a[0] + 2, a[1]), ORANGE, None))
+    # дорога слева
+    o.append(plate(-230, -150, 0, 56, 300, '#e2e6ef', STROKE, 1.4, ox, oy, sc))
+    for y in range(-130, 131, 48):
+        o.append(line(P(-202, y, 1), P(-202, y + 24, 1), '#ffffff', 3.4, opacity=0.9))
+    # карточка: обременение в выписке
+    o.append('<g transform="translate(96 230)">')
+    o.append('<rect x="-6" y="10" width="284" height="208" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="284" height="208" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="26" y="26" width="128" height="13" rx="6" fill="%s" opacity="0.4"/>' % MUTED)
+    o.append(line((26, 56), (258, 56), MUTED, 1.6, opacity=0.2))
+    for i in range(3):
+        o.append('<rect x="26" y="%d" width="%d" height="10" rx="5" fill="%s" opacity="0.26"/>'
+                 % (74 + i * 26, 206 - i * 34, MUTED))
+    o.append('<rect x="26" y="152" width="232" height="30" rx="9" fill="%s" opacity="0.14"/>' % ORANGE)
+    o.append('<rect x="26" y="152" width="232" height="30" rx="9" fill="none" stroke="%s" stroke-width="2.4"/>' % ORANGE)
+    o.append('<rect x="40" y="162" width="18" height="10" rx="5" fill="%s"/>' % ORANGE)
+    o.append('<rect x="70" y="162" width="146" height="10" rx="5" fill="%s" opacity="0.45"/>' % ORANGE)
+    o.append('</g>')
+    return ''.join(o)
+
+
 SCENES = {
     'gpzu-gradostroitelnyy-plan': cover_gpzu,
     'razreshenie-na-vvod-v-ekspluataciyu': cover_vvod,
@@ -1941,6 +2186,11 @@ SCENES = {
     'razdel-zdaniya-na-pomeshcheniya': cover_razdel,
     'prisvoenie-adresa-obektu': cover_adres,
     'tipovoy-ili-individualnyy-proekt': cover_tipovoy,
+    'dostupnost-dlya-mgn': cover_mgn,
+    'lifty-i-podemnoe-oborudovanie': cover_lift,
+    'uvelichenie-moshchnosti-elektrosnabzheniya': cover_moshchnost,
+    'ekologicheskie-razdely-proekta': cover_ekologiya,
+    'servitut-i-dostup-k-uchastku': cover_servitut,
 }
 
 if __name__ == '__main__':
