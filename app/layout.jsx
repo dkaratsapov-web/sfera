@@ -36,6 +36,10 @@ export default function RootLayout({ children }) {
     <html lang="ru" className={`${manrope.variable}`}>
       <head>
         <meta name="yandex-verification" content="dd25e47bfaa20076" />
+        {/* Подтверждение прав на сайт в Дзене: ключ выдан в кабинете канала.
+            Нужен на главной странице, но стоит в общем layout — так он не
+            потеряется при пересборке и виден на любой странице. */}
+        <meta name="zen-verification" content="SdKGypgGlZwJsF99LFAXixgkVWDiJDXtEIrzwGt5cy7aOdIaFYmvfF8xz5OvAK2p" />
         <link rel="stylesheet" href="/css/styles.css?v=109" />
         <link rel="icon" type="image/png" href="/favicon.png?v=3" />
         <link rel="apple-touch-icon" href="/favicon.png?v=3" />
