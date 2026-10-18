@@ -5,6 +5,7 @@
 // инлайн-скрипты Метрики и загрузчик Callibri.
 import fs from 'fs';
 import path from 'path';
+import matter from 'gray-matter';
 
 const ROOT = 'out';
 let files = 0, before = 0, after = 0;
@@ -91,4 +92,70 @@ if (fs.existsSync(seedSrc)) {
   fs.mkdirSync(ROOT + '/bot', { recursive: true });
   fs.writeFileSync(seedDst, JSON.stringify(out, null, 1));
   console.log('каналы посева скопированы админке: ' + out.length + ' шт.');
+}
+
+/* Каталог сайта для бота-консультанта: услуги, кейсы, статьи и гео-страницы
+   одним файлом. Бот не умеет ходить по сайту, а отвечать «посмотрите на
+   сайте» — это не ответ. Собираем из готовой сборки: так в каталог попадает
+   ровно то, что действительно опубликовано. */
+{
+  const catalog = { built: new Date().toISOString().slice(0, 10), services: [], cases: [], articles: [], geo: [] };
+  const metaOf = (file) => {
+    const html = fs.readFileSync(file, 'utf8');
+    const t = /<title>([\s\S]*?)<\/title>/.exec(html);
+    const d = /<meta name="description" content="([^"]*)"/.exec(html);
+    const h = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html);
+    const clean = (s) => String(s || '').replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+    return { title: clean(t && t[1]), desc: clean(d && d[1]), h1: clean(h && h[1]) };
+  };
+  const scan = (dir, into, extra) => {
+    const base = ROOT + '/' + dir;
+    if (!fs.existsSync(base)) return;
+    for (const name of fs.readdirSync(base)) {
+      const file = base + '/' + name + '/index.html';
+      if (!fs.existsSync(file)) continue;
+      const m = metaOf(file);
+      if (!m.h1 && !m.title) continue;
+      into.push({ slug: name, url: '/' + dir + '/' + name + '/', title: m.h1 || m.title,
+                  desc: m.desc.slice(0, 260), ...(extra ? extra(name) : {}) });
+    }
+  };
+
+  scan('uslugi', catalog.services);
+  scan('articles', catalog.articles);
+
+  const geoDir = ROOT + '/razreshenie-na-stroitelstvo';
+  if (fs.existsSync(geoDir)) {
+    for (const name of fs.readdirSync(geoDir)) {
+      const file = geoDir + '/' + name + '/index.html';
+      if (!fs.existsSync(file)) continue;
+      const m = metaOf(file);
+      (name.startsWith('v-') ? catalog.geo : catalog.services).push({
+        slug: name, url: '/razreshenie-na-stroitelstvo/' + name + '/',
+        title: m.h1 || m.title, desc: m.desc.slice(0, 260),
+        kind: name.startsWith('v-') ? 'город' : 'тип объекта',
+      });
+    }
+  }
+
+  // Кейсы берём из исходников: там параметры объекта разложены по полям,
+  // а в готовой странице их пришлось бы выковыривать из вёрстки.
+  const casesDir = 'content/cases';
+  if (fs.existsSync(casesDir)) {
+    for (const name of fs.readdirSync(casesDir).filter((f) => f.endsWith('.md'))) {
+      const { data } = matter(fs.readFileSync(casesDir + '/' + name, 'utf8'));
+      catalog.cases.push({
+        slug: name.replace(/\.md$/, ''), title: data.title || '', url: data.page || '/proekty/',
+        tag: data.tag || '', lead: String(data.lead || '').slice(0, 260),
+        specs: (data.specs || []).map((s) => s.label + ': ' + s.value).slice(0, 8),
+      });
+    }
+  }
+
+  fs.mkdirSync(ROOT + '/bot', { recursive: true });
+  fs.writeFileSync(ROOT + '/bot/catalog.json', JSON.stringify(catalog, null, 1));
+  console.log('каталог для бота: услуг ' + catalog.services.length
+    + ', кейсов ' + catalog.cases.length + ', статей ' + catalog.articles.length
+    + ', городов ' + catalog.geo.length);
 }

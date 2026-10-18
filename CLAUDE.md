@@ -74,6 +74,15 @@ description, keywords, category, order, date, cover, faq), обложка сво
 Тексты ассистента — в `content/chat-assistant.json`, подробности —
 в `docs/ai-assistant.md`.
 
+**Второй бот в MAX — консультант.** `public/bot/max2.php`, свой токен
+`max2_token`. Отвечает по `chat-kb.json`, показывает кейсы и услуги из
+`bot/catalog.json` (собирается при сборке), считает бюджет по ставкам
+страницы расчёта, принимает заявку с ответом менеджера из Telegram.
+Владельцу и менеджерам отдаёт сводку, причём деньги видит только владелец.
+Там же автопубликация: контент на месяц грузится в `/admin/max/`, очередь
+лежит в `<домашняя папка>/max-queue/`, а `bot/publisher.php` по расписанию
+выкладывает то, чему пришло время. Подробности — `docs/max-bot-konsultant.md`.
+
 **Менеджер подключается к чату из Telegram.** Кнопка «Позвать менеджера»
 шлёт карточку диалога в Telegram, ответ reply на неё возвращается клиенту в
 виджет (вебхук `chat.php?tg=1`, секрет `tg_hook_secret` в конфиге). Диалоги
@@ -141,7 +150,7 @@ python3 scripts/gen-dzen-creatives.py  # креативы для Дзена
 python3 scripts/gen-dzen-pack.py       # пакет статей: Word, txt, картинки
 python3 scripts/gen-article-covers.py  # обложки статей сайта
 python3 scripts/gen-lead-magnet.py [имя]  # PDF-лид-магнит из content/lead-magnets/
-python3 scripts/gen-chat-kb.py         # база знаний чат-ассистента
+python3 scripts/gen-chat-kb.py         # база знаний чат-ассистента и ботов
 python3 scripts/gen-avatar.py          # аватарки каналов из фирменного лого
 python3 scripts/gen-max-seeding.py     # посевы в MAX: креативы и PDF для заказчика
 python3 scripts/gen-forms-report.py    # каталог форм сайта со скриншотами (PDF)

@@ -202,6 +202,9 @@ function max_req($method, $path, $query = array(), $body = null, $multipart = fa
   curl_setopt($ch, CURLOPT_CUSTOMREQUEST, $method);
   if ($body !== null) {
     if ($multipart) {
+      // Пустой Expect: иначе curl ждёт «100-continue», которого от
+      // загрузочного адреса может не прийти, и файл уходит в таймаут.
+      $headers[] = 'Expect:';
       curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
     } else {
       $headers[] = 'Content-Type: application/json';

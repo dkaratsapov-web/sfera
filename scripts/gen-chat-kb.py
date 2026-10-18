@@ -21,10 +21,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def plain(s):
-    """Снимает html-теги, сохраняя адрес первой ссылки."""
+    """Снимает html-теги и markdown-ссылки, оставляя читаемый текст."""
     s = re.sub(r'\s+', ' ', s or '').strip()
     s = re.sub(r'<a[^>]*>(.*?)</a>', r'\1', s)
     s = re.sub(r'<[^>]+>', '', s)
+    # Ссылка целиком: «[текст](/адрес)» → «текст». Снимать только скобки
+    # нельзя — адрес остаётся в тексте и приезжает в ответ ассистента
+    # хвостом вроде «разрешение на строительство(/articles/...)».
+    s = re.sub(r'\[([^\]]+)\]\([^)]*\)', r'\1', s)
     return s.strip()
 
 
@@ -67,7 +71,9 @@ def main():
         if not meta.get('title'):
             continue
         url = '/articles/%s/' % slug
-        intro = plain(re.sub(r'[#*_>`\[\]]', '', body.strip().split('\n\n')[0]))
+        # Ссылки схлопываем до разметки, иначе адрес останется в тексте.
+        intro = plain(body.strip().split('\n\n')[0])
+        intro = re.sub(r'[#*_>`]', '', intro).strip()
         items.append({
             'q': meta['title'],
             'a': (meta.get('description') or '') + (' ' + intro[:400] if intro else ''),

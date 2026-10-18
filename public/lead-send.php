@@ -152,6 +152,7 @@ function sfera_lead_send($cfg, $data) {
     'design-hub' => 'Хаб направлений проектирования',
     'uslugi-head' => 'Услуги — форма вверху страницы',
     'uslugi-hub' => 'Услуги — форма внизу страницы',
+    'max-bot'    => '🤖 Бот-консультант в MAX',
   );
   $formKey  = isset($data['form']) ? (string)$data['form'] : '';
   $formName = isset($formNames[$formKey]) ? $formNames[$formKey] : sfera_form_title($formKey);

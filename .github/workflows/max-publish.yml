@@ -1,0 +1,48 @@
+name: MAX — автопубликация из очереди
+
+# Контент на месяц вперёд владелец загружает в /admin/max/, а этот прогон
+# раз в несколько минут спрашивает сайт: не пора ли что-нибудь выложить.
+# Сама публикация идёт на стороне сайта — очередь и картинки лежат там,
+# в домашней папке хостинга, а не в репозитории.
+#
+# Секрет MAX_PUBLISH_URL — адрес вида https://домен/bot/publisher.php?run=КЛЮЧ
+# Ключ берётся из bot.config.php (max_publish_key).
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: 'Сухой прогон: показать очередь, ничего не публикуя'
+        type: boolean
+        default: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Выложить посты, которым пришло время
+        env:
+          URL: ${{ secrets.MAX_PUBLISH_URL }}
+          DRY: ${{ inputs.dry }}
+        run: |
+          if [ -z "$URL" ]; then
+            echo "::warning::Секрет MAX_PUBLISH_URL не задан — автопубликация не работает"
+            exit 0
+          fi
+          # Сухой прогон отличается одним параметром: run → dry.
+          if [ "$DRY" = "true" ]; then
+            URL=$(printf '%s' "$URL" | sed 's/[?&]run=/\&dry=/; s/^\(.*\)&dry=/\1?dry=/')
+          fi
+          code=$(curl -sS -o /tmp/out.txt -w '%{http_code}' --max-time 120 "$URL" || echo 000)
+          body=$(tr '\n' ' ' < /tmp/out.txt | cut -c1-250)
+          echo "HTTP $code"
+          cat /tmp/out.txt
+          # Красный значок бережём для настоящих поломок: следующий прогон
+          # через десять минут, а пропущенная минута ничего не ломает —
+          # пост выйдет на следующем круге.
+          if [ "$code" = "200" ]; then
+            echo "::notice::$body"
+          else
+            echo "::warning::Публикатор не ответил, код $code: $body"
+          fi
