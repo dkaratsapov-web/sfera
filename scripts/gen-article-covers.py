@@ -2149,6 +2149,238 @@ def cover_servitut():
     return ''.join(o)
 
 
+def cover_arkr():
+    """АР и КР: каркас с шагом колонн и размерной линией полезной высоты,
+    рядом карточка с двумя листами — архитектура и конструктив."""
+    ox, oy, sc = 912, 352, 1.0
+    o = []
+    o.append(shadow(905, 648, 290, 44, 0.11))
+    o.append(plate(-146, -128, 0, 292, 256, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    P = lambda a, b, c: proj(a, b, c, ox, oy, sc)
+    # ряд колонн с равным шагом
+    for i, x in enumerate((-96, -32, 32, 96)):
+        o.append(box(x - 7, -70, 0.7, 14, 14, 92, i == 1, ox, oy, sc, sw=0.9))
+        o.append(box(x - 7, 56, 0.7, 14, 14, 92, False, ox, oy, sc, sw=0.9))
+    # балки поверху
+    o.append(box(-103, -70, 92.7, 206, 14, 9, False, ox, oy, sc, sw=0.9,
+                 top='#ffffff', left='#e7eaf1', right='#d3d8e4'))
+    o.append(box(-103, 56, 92.7, 206, 14, 9, False, ox, oy, sc, sw=0.9,
+                 top='#ffffff', left='#e7eaf1', right='#d3d8e4'))
+    # шаг колонн пунктиром по земле
+    o.append(line(P(-96, 90, 1), P(-32, 90, 1), ORANGE, 2.6, dash='8 7'))
+    o.append(line(P(-96, 86, 1), P(-96, 94, 1), ORANGE, 2.4))
+    o.append(line(P(-32, 86, 1), P(-32, 94, 1), ORANGE, 2.4))
+    # размер полезной высоты справа
+    top = P(120, -70, 92); bot = P(120, -70, 0)
+    o.append(line(bot, top, ORANGE, 2.6, dash='9 7'))
+    o.append(path('M %.1f %.1f l -8 12 l 16 0 Z' % (top[0], top[1]), ORANGE))
+    o.append(path('M %.1f %.1f l -8 -12 l 16 0 Z' % (bot[0], bot[1]), ORANGE))
+    # карточка: два листа — АР и КР
+    o.append('<g transform="translate(104 224)">')
+    o.append('<rect x="-6" y="10" width="300" height="220" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="300" height="220" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    # лист архитектуры: план с помещениями
+    o.append('<rect x="24" y="26" width="118" height="168" rx="9" fill="none" stroke="%s" stroke-width="2"/>' % MUTED)
+    o.append('<rect x="38" y="44" width="42" height="56" rx="4" fill="%s" opacity="0.13"/>' % ORANGE)
+    o.append('<rect x="88" y="44" width="40" height="56" rx="4" fill="%s" opacity="0.07"/>' % MUTED)
+    o.append('<rect x="38" y="112" width="90" height="64" rx="4" fill="%s" opacity="0.07"/>' % MUTED)
+    # лист конструктива: сетка колонн
+    o.append('<rect x="158" y="26" width="118" height="168" rx="9" fill="none" stroke="%s" stroke-width="2"/>' % MUTED)
+    for gx in range(0, 3):
+        for gy in range(0, 4):
+            cx, cy = 182 + gx * 36, 54 + gy * 38
+            o.append(circle(cx, cy, 6, '#ffffff', ORANGE if (gx + gy) % 3 == 0 else MUTED, 2.6))
+    for gy in range(0, 4):
+        o.append(line((182, 54 + gy * 38), (254, 54 + gy * 38), MUTED, 1.4, opacity=0.4))
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_fundament():
+    """Фундамент: разрез грунта со слоями, сваи до плотного слоя
+    и отметка уровня воды."""
+    o = []
+    o.append(shadow(900, 640, 300, 40, 0.10))
+    # разрез: слои грунта
+    layers = (
+        (300, 64, '#e7eaf1'),
+        (364, 58, '#dfe3ec'),
+        (422, 86, '#eceef4'),
+        (508, 96, '#d3d8e4'),
+    )
+    for y, h, fill in layers:
+        o.append('<rect x="640" y="%d" width="600" height="%d" fill="%s" stroke="%s" stroke-width="1.6"/>'
+                 % (y, h, fill, STROKE))
+    # здание на поверхности: стена с проёмами и парапетом, чтобы разрез
+    # читался как дом, а не как белый прямоугольник
+    o.append('<rect x="760" y="196" width="340" height="104" fill="#ffffff" stroke="%s" stroke-width="2"/>' % STROKE)
+    o.append('<rect x="752" y="182" width="356" height="16" rx="3" fill="#f2f4f9" stroke="%s" stroke-width="1.8"/>' % STROKE)
+    for wx in (792, 872, 952, 1032):
+        o.append('<rect x="%d" y="222" width="42" height="44" rx="4" fill="%s" opacity="0.10" stroke="%s" stroke-width="1.6"/>'
+                 % (wx, MUTED, STROKE))
+    o.append(line((760, 300), (1100, 300), STROKE, 2.4))
+    # сваи до плотного слоя
+    for x in (800, 880, 960, 1040):
+        o.append('<rect x="%d" y="300" width="22" height="226" rx="3" fill="%s" stroke="%s" stroke-width="1.6"/>'
+                 % (x, ORANGE, ORANGE_D))
+    # уровень грунтовых вод
+    o.append(line((640, 408), (1240, 408), '#2b36ff', 2.4, dash='12 8', opacity=0.75))
+    o.append(path('M 664 396 l 10 -14 l 10 14 Z', '#2b36ff', None, opacity=0.75))
+    # подпись слоёв штриховкой
+    for i, (y, h, _f) in enumerate(layers):
+        for xx in range(652, 1240, 34):
+            o.append(line((xx, y + 10), (xx + 14, y + h - 10), '#c3c9d8', 1.1, opacity=0.5))
+    # карточка: что определяет выбор
+    o.append('<g transform="translate(96 232)">')
+    o.append('<rect x="-6" y="10" width="286" height="206" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="286" height="206" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="26" y="26" width="112" height="13" rx="6" fill="%s" opacity="0.4"/>' % MUTED)
+    for i in range(3):
+        y = 62 + i * 44
+        o.append(circle(40, y + 6, 11, 'none', ORANGE, 3))
+        o.append('<rect x="64" y="%d" width="%d" height="11" rx="5" fill="%s" opacity="0.7"/>'
+                 % (y, 176 - i * 30, ORANGE if i == 0 else MUTED))
+        o.append('<rect x="64" y="%d" width="%d" height="9" rx="4" fill="%s" opacity="0.24"/>'
+                 % (y + 18, 150 - i * 24, MUTED))
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_avtonom():
+    """Автономная инженерия: здание без линии от сети, рядом скважина,
+    ёмкость очистных и блок котельной."""
+    ox, oy, sc = 906, 344, 1.0
+    o = []
+    o.append(shadow(900, 650, 296, 44, 0.11))
+    o.append(plate(-148, -134, 0, 296, 268, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    P = lambda a, b, c: proj(a, b, c, ox, oy, sc)
+    # здание
+    o.append(box(-86, -70, 0.7, 132, 122, 72, False, ox, oy, sc))
+    o.append(box(-86, -70, 72.7, 132, 122, 8, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    # скважина: труба с оголовком, заметная на фоне здания
+    o.append(line(P(-120, 60, 0), P(-120, 60, 62), MUTED, 5))
+    o.append(box(-132, 48, 62, 24, 24, 18, True, ox, oy, sc, sw=1.0))
+    o.append(circle(proj(-120, 60, 0, ox, oy, sc)[0], proj(-120, 60, 0, ox, oy, sc)[1] + 6,
+                    26, 'none', ORANGE, 2.2, dash='7 6', opacity=0.7))
+    # очистные: горизонтальная ёмкость
+    o.append(box(72, 36, 0.7, 56, 34, 24, False, ox, oy, sc, sw=1.0,
+                 top='#ffffff', left='#e7eaf1', right='#d3d8e4'))
+    o.append(line(P(46, 52, 12), P(72, 52, 12), ORANGE, 3, dash='8 6'))
+    # котельная с трубой
+    o.append(box(62, -100, 0.7, 60, 52, 42, False, ox, oy, sc, sw=1.0))
+    o.append(box(84, -86, 42.7, 16, 16, 52, True, ox, oy, sc, sw=0.9))
+    o.append(line(P(66, -70, 16), P(46, -70, 16), ORANGE, 3, dash='8 6'))
+    # перечёркнутая линия к сети: от края участка к зданию
+    o.append(line((1206, 236), (1120, 300), MUTED, 3, dash='10 8', opacity=0.5))
+    o.append(circle(1163, 268, 22, '#ffffff', MUTED, 2.6, opacity=0.9))
+    o.append(line((1150, 255), (1176, 281), ORANGE, 3.4))
+    o.append(line((1176, 255), (1150, 281), ORANGE, 3.4))
+    # карточка: три ресурса
+    o.append('<g transform="translate(104 230)">')
+    o.append('<rect x="-6" y="10" width="292" height="206" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="292" height="206" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    for i in range(3):
+        y = 30 + i * 58
+        o.append('<rect x="24" y="%d" width="244" height="46" rx="10" fill="%s" opacity="0.06"/>' % (y, MUTED))
+        o.append(circle(50, y + 23, 13, 'none', ORANGE, 3))
+        o.append('<rect x="78" y="%d" width="%d" height="11" rx="5" fill="%s" opacity="0.72"/>'
+                 % (y + 10, 120 - i * 18, ORANGE))
+        o.append('<rect x="78" y="%d" width="%d" height="9" rx="4" fill="%s" opacity="0.26"/>'
+                 % (y + 27, 168 - i * 26, MUTED))
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_vynos():
+    """Вынос сетей: чужая трасса идёт через пятно застройки,
+    рядом новая трасса в обход пунктиром."""
+    ox, oy, sc = 898, 336, 1.0
+    o = []
+    o.append(shadow(900, 648, 300, 44, 0.11))
+    o.append(plate(-150, -136, 0, 300, 272, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    P = lambda a, b, c: proj(a, b, c, ox, oy, sc)
+    # пятно застройки
+    o.append(iso_dash_rect(-66, -58, 0.6, 140, 120, ORANGE, 3, '13 10', ox, oy, sc))
+    o.append(box(-66, -58, 0.7, 140, 120, 56, False, ox, oy, sc))
+    o.append(box(-66, -58, 56.7, 140, 120, 8, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    # старая трасса — сквозь пятно
+    o.append(line(P(-150, 20, 1), P(150, 20, 1), MUTED, 5, opacity=0.75))
+    for x in range(-140, 150, 44):
+        o.append(circle(P(x, 20, 1)[0], P(x, 20, 1)[1], 5, '#ffffff', MUTED, 2))
+    # охранная зона старой трассы
+    o.append(iso_dash_rect(-150, -4, 0.4, 300, 48, MUTED, 2, '7 7', ox, oy, sc))
+    # новая трасса в обход
+    pts = [P(-150, 20, 1), P(-108, 104, 1), P(108, 104, 1), P(150, 20, 1)]
+    d = 'M %.1f %.1f L %.1f %.1f L %.1f %.1f L %.1f %.1f' % (
+        pts[0][0], pts[0][1], pts[1][0], pts[1][1], pts[2][0], pts[2][1], pts[3][0], pts[3][1])
+    o.append(path(d, 'none', ORANGE, 4, dash='14 9'))
+    # крест на старой трассе под зданием
+    c = P(0, 20, 30)
+    o.append(circle(c[0], c[1], 24, '#ffffff', ORANGE, 3))
+    o.append(line((c[0] - 11, c[1] - 11), (c[0] + 11, c[1] + 11), ORANGE, 3.6))
+    o.append(line((c[0] + 11, c[1] - 11), (c[0] - 11, c[1] + 11), ORANGE, 3.6))
+    # карточка: где искать сети
+    o.append('<g transform="translate(96 228)">')
+    o.append('<rect x="-6" y="10" width="288" height="212" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="288" height="212" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="26" y="26" width="120" height="13" rx="6" fill="%s" opacity="0.4"/>' % MUTED)
+    o.append(line((26, 58), (262, 58), MUTED, 1.6, opacity=0.2))
+    for i in range(3):
+        y = 78 + i * 40
+        o.append('<rect x="26" y="%d" width="30" height="10" rx="5" fill="%s" opacity="0.8"/>' % (y, ORANGE))
+        o.append('<rect x="68" y="%d" width="%d" height="10" rx="5" fill="%s" opacity="0.3"/>'
+                 % (y, 190 - i * 32, MUTED))
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_antiterror():
+    """Защищённость объекта: здание с камерами и ограждением по периметру,
+    рядом карточка паспорта с печатью."""
+    ox, oy, sc = 916, 348, 1.0
+    o = []
+    o.append(shadow(905, 650, 290, 44, 0.11))
+    o.append(plate(-144, -130, 0, 288, 262, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    P = lambda a, b, c: proj(a, b, c, ox, oy, sc)
+    # ограждение по периметру
+    for x in range(-144, 145, 36):
+        o.append(line(P(x, -130, 0), P(x, -130, 20), MUTED, 2.2, opacity=0.8))
+        o.append(line(P(x, 132, 0), P(x, 132, 20), MUTED, 2.2, opacity=0.5))
+    o.append(line(P(-144, -130, 18), P(144, -130, 18), MUTED, 2, opacity=0.8))
+    # здание
+    o.append(box(-74, -62, 0.7, 136, 116, 70, False, ox, oy, sc))
+    o.append(box(-74, -62, 70.7, 136, 116, 8, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    # камеры на углах: мачта с корпусом и конусом обзора
+    for cx, cy in ((-74, -62), (62, -62)):
+        base = P(cx, cy, 78)
+        o.append(line(P(cx, cy, 70), P(cx, cy, 104), MUTED, 3))
+        tip = P(cx, cy, 104)
+        o.append('<rect x="%.1f" y="%.1f" width="26" height="12" rx="4" fill="%s" stroke="%s" stroke-width="1.6"/>'
+                 % (tip[0] - 4, tip[1] - 12, ORANGE, ORANGE_D))
+        o.append(path('M %.1f %.1f L %.1f %.1f L %.1f %.1f Z'
+                      % (tip[0] + 22, tip[1] - 6, tip[0] + 92, tip[1] + 34, tip[0] + 92, tip[1] - 30),
+                      ORANGE, None, opacity=0.14))
+    # шлагбаум на въезде
+    o.append(line(P(-10, 132, 0), P(-10, 132, 26), MUTED, 3))
+    bar = P(-10, 132, 24)
+    o.append(line((bar[0], bar[1]), (bar[0] + 76, bar[1] - 22), ORANGE, 5))
+    # карточка: паспорт с печатью
+    o.append('<g transform="translate(100 226)">')
+    o.append('<rect x="-6" y="10" width="290" height="214" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="290" height="214" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="26" y="26" width="150" height="15" rx="7" fill="%s" opacity="0.85"/>' % ORANGE)
+    o.append(line((26, 58), (264, 58), MUTED, 1.6, opacity=0.2))
+    for i in range(4):
+        o.append('<rect x="26" y="%d" width="%d" height="10" rx="5" fill="%s" opacity="%.2f"/>'
+                 % (76 + i * 24, 196 - i * 26, MUTED, 0.28 - i * 0.03))
+    o.append('</g>')
+    o.append(check_badge(348, 430, 46))
+    return ''.join(o)
+
+
 SCENES = {
     'gpzu-gradostroitelnyy-plan': cover_gpzu,
     'razreshenie-na-vvod-v-ekspluataciyu': cover_vvod,
@@ -2191,6 +2423,11 @@ SCENES = {
     'uvelichenie-moshchnosti-elektrosnabzheniya': cover_moshchnost,
     'ekologicheskie-razdely-proekta': cover_ekologiya,
     'servitut-i-dostup-k-uchastku': cover_servitut,
+    'arhitekturnye-i-konstruktivnye-resheniya': cover_arkr,
+    'vybor-tipa-fundamenta': cover_fundament,
+    'avtonomnye-inzhenernye-sistemy': cover_avtonom,
+    'vynos-setey-iz-pyatna-zastroyki': cover_vynos,
+    'antiterroristicheskaya-zashchishchennost': cover_antiterror,
 }
 
 if __name__ == '__main__':
