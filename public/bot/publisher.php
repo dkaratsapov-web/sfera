@@ -54,7 +54,8 @@ echo 'пора выходить: ' . count($due) . "\n";
 
 if ($DRY) {
   foreach ($due as $it) {
-    echo "\n— " . $it['at'] . '  ' . mb_substr(str_replace("\n", ' ', $it['text']), 0, 90) . '…'
+    echo "\n— " . $it['at'] . '  → ' . sfera_ch_names($it) . "\n   "
+       . mb_substr(str_replace("\n", ' ', $it['text']), 0, 90) . '…'
        . '  картинок: ' . count(sfera_q_media($it)) . "\n";
   }
   echo "\nсухой прогон: ничего не отправлено\n";
@@ -80,25 +81,36 @@ foreach ($due as $it) {
   if (!$fresh || (isset($fresh['status']) && $fresh['status'] !== 'waiting')) continue;
 
   $files = sfera_q_media($fresh);
-  $target = isset($fresh['target']) ? $fresh['target'] : '';
-  $res = array('ok' => false, 'mid' => '', 'error' => 'площадка не задана');
-
-  if ($target === 'tg') {
-    $res = sfera_post_tg($cfg, $fresh['text'], $files, isset($fresh['channel']) ? $fresh['channel'] : '');
-  } elseif ($target === 'both') {
-    $a = sfera_post_max($cfg, $fresh['text'], $files, isset($fresh['channel']) ? $fresh['channel'] : '');
-    $b = sfera_post_tg($cfg, $fresh['text'], $files);
-    $res = array('ok' => $a['ok'] || $b['ok'], 'mid' => $a['mid'],
-                 'error' => trim($a['error'] . ' ' . $b['error']));
-  } else {
-    $res = sfera_post_max($cfg, $fresh['text'], $files, isset($fresh['channel']) ? $fresh['channel'] : '');
+  /* Куда уходит пост, решает список каналов из справочника. Пост может
+     идти сразу в несколько: например, в канал MAX и в Telegram. Успехом
+     считаем доставку хотя бы в один — остальные ошибки пишем в карточку,
+     чтобы владелец видел, где не прошло. */
+  $targets = sfera_ch_for($fresh);
+  $res = array('ok' => false, 'mid' => '', 'error' => 'канал не выбран и нет канала по умолчанию');
+  if ($targets) {
+    $okAny = false; $mid = ''; $errs = array();
+    foreach ($targets as $ch) {
+      $chat = isset($ch['chat_id']) ? (string)$ch['chat_id'] : '';
+      $name = isset($ch['title']) ? $ch['title'] : $chat;
+      $one = (isset($ch['platform']) && $ch['platform'] === 'tg')
+           ? sfera_post_tg($cfg, $fresh['text'], $files, $chat)
+           : sfera_post_max($cfg, $fresh['text'], $files, $chat);
+      if ($one['ok']) {
+        $okAny = true;
+        if ($mid === '') $mid = $one['mid'];
+      } else {
+        $errs[] = $name . ': ' . $one['error'];
+      }
+    }
+    $res = array('ok' => $okAny, 'mid' => $mid, 'error' => implode('; ', $errs));
   }
 
   if ($res['ok']) {
     sfera_q_patch($fresh['id'], array('status' => 'posted', 'posted_at' => sfera_q_fmt(time()),
                                       'mid' => $res['mid'], 'error' => $res['error']));
     $ok++;
-    $lines[] = 'вышло: ' . mb_substr(str_replace("\n", ' ', $fresh['text']), 0, 60);
+    $lines[] = 'вышло в ' . sfera_ch_names($fresh) . ': '
+             . mb_substr(str_replace("\n", ' ', $fresh['text']), 0, 50);
     sfera_post_log('опубликовано', $fresh['id'] . ' ' . $fresh['at']);
   } else {
     /* Ошибку не прячем и пост не теряем: статус «error» выводит его

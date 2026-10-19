@@ -123,6 +123,81 @@ function sfera_q_stats() {
   return $s;
 }
 
+/* ── каналы публикации ────────────────────────────────────────────────────
+   Куда уходит пост, раньше решал конфиг: один канал MAX на всё. Так нельзя
+   вести несколько каналов и нельзя посмотреть в интерфейсе, куда именно
+   отправится материал. Поэтому список каналов хранится рядом с очередью
+   и правится в админке.
+   ─────────────────────────────────────────────────────────────────────── */
+
+function sfera_ch_file() { return sfera_q_dir() . '/channels.json'; }
+
+/**
+ * Список каналов. Если файла ещё нет, собираем его из конфига: канал MAX
+ * и канал Telegram, которые уже настроены у ботов. Так раздел открывается
+ * не пустым, а с тем, что реально работает.
+ */
+function sfera_ch_all() {
+  $f = sfera_ch_file();
+  if (is_readable($f)) {
+    $j = json_decode((string)file_get_contents($f), true);
+    if (isset($j['items']) && is_array($j['items'])) return $j['items'];
+  }
+  /* Конфиг читаем сами, не надеясь на post.php: очередь подключают и без
+     него — например, бот, когда показывает, что стоит в плане. */
+  if (!function_exists('sfera_post_cfg')) require_once __DIR__ . '/post.php';
+  $cfg = sfera_post_cfg();
+  $out = array();
+  if (!empty($cfg['max_chat_id'])) {
+    $out[] = array('key' => 'max-main', 'title' => 'Канал в MAX', 'platform' => 'max',
+                   'chat_id' => (string)$cfg['max_chat_id'], 'default' => true, 'note' => 'из конфига');
+  }
+  if (!empty($cfg['tg_channel'])) {
+    $out[] = array('key' => 'tg-main', 'title' => 'Канал в Telegram', 'platform' => 'tg',
+                   'chat_id' => (string)$cfg['tg_channel'], 'default' => false, 'note' => 'из конфига');
+  }
+  return $out;
+}
+
+function sfera_ch_save($items) {
+  $tmp = sfera_ch_file() . '.' . getmypid() . '.tmp';
+  $data = json_encode(array('items' => array_values($items), 'saved' => date('c')),
+                      JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+  if (@file_put_contents($tmp, $data) === false) return false;
+  return @rename($tmp, sfera_ch_file());
+}
+
+/** Канал по ключу. */
+function sfera_ch_get($key) {
+  foreach (sfera_ch_all() as $c) {
+    if (isset($c['key']) && $c['key'] === $key) return $c;
+  }
+  return null;
+}
+
+/** Каналы, в которые уходит пост. Пусто в карточке — канал по умолчанию. */
+function sfera_ch_for($item) {
+  $keys = isset($item['channels']) && is_array($item['channels']) ? $item['channels'] : array();
+  $all = sfera_ch_all();
+  $out = array();
+  if ($keys) {
+    foreach ($all as $c) {
+      if (in_array(isset($c['key']) ? $c['key'] : '', $keys, true)) $out[] = $c;
+    }
+    if ($out) return $out;
+  }
+  foreach ($all as $c) if (!empty($c['default'])) $out[] = $c;
+  if (!$out && $all) $out[] = $all[0];
+  return $out;
+}
+
+/** Человеческое перечисление каналов поста — для бота и уведомлений. */
+function sfera_ch_names($item) {
+  $names = array();
+  foreach (sfera_ch_for($item) as $c) $names[] = isset($c['title']) ? $c['title'] : $c['chat_id'];
+  return $names ? implode(', ', $names) : 'канал не выбран';
+}
+
 /** Картинки поста — абсолютными путями, только существующие. */
 function sfera_q_media($it) {
   $out = array();
@@ -200,7 +275,91 @@ if (!is_array($in)) $in = array();
 
 if ($action === 'list') {
   echo json_encode(array('ok' => true, 'items' => sfera_q_all(), 'stats' => sfera_q_stats(),
+                         'channels' => sfera_ch_all(),
                          'now' => sfera_q_fmt(time()), 'user' => $user), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+/* Сохранение списка каналов. Ключ канала генерируется один раз и дальше
+   не меняется: на него ссылаются посты в очереди. */
+if ($action === 'channels_save') {
+  $items = isset($in['items']) && is_array($in['items']) ? $in['items'] : array();
+  $clean = array();
+  $seen = array();
+  $hasDefault = false;
+  foreach ($items as $c) {
+    if (!is_array($c)) continue;
+    $chat = isset($c['chat_id']) ? trim((string)$c['chat_id']) : '';
+    $title = isset($c['title']) ? mb_substr(trim((string)$c['title']), 0, 80) : '';
+    if ($chat === '') continue;
+    $plat = (isset($c['platform']) && $c['platform'] === 'tg') ? 'tg' : 'max';
+    $key = isset($c['key']) && $c['key'] !== '' ? preg_replace('/[^a-z0-9\-]/i', '', (string)$c['key'])
+         : $plat . '-' . substr(md5($chat . microtime(true)), 0, 6);
+    if (isset($seen[$key])) continue;
+    $seen[$key] = true;
+    $def = !empty($c['default']) && !$hasDefault;
+    if ($def) $hasDefault = true;
+    $clean[] = array('key' => $key, 'title' => $title !== '' ? $title : $chat,
+                     'platform' => $plat, 'chat_id' => $chat, 'default' => $def,
+                     'note' => isset($c['note']) ? mb_substr((string)$c['note'], 0, 120) : '');
+  }
+  // Один канал обязан быть основным: иначе пост без явного выбора
+  // некуда отправлять.
+  if ($clean && !$hasDefault) $clean[0]['default'] = true;
+  $ok = sfera_ch_save($clean);
+  echo json_encode(array('ok' => $ok, 'items' => sfera_ch_all()), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+/* Проверка канала: спрашиваем у площадки, что это за чат и видит ли его
+   бот. Без этого название канала в списке — просто подпись, а ошибку
+   в номере видно только при первой неудачной публикации. */
+if ($action === 'channel_probe') {
+  require_once __DIR__ . '/post.php';
+  $cfg = sfera_post_cfg();
+  $chat = isset($in['chat_id']) ? trim((string)$in['chat_id']) : '';
+  $plat = (isset($in['platform']) && $in['platform'] === 'tg') ? 'tg' : 'max';
+  if ($chat === '') {
+    echo json_encode(array('ok' => false, 'error' => 'не указан номер канала'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  if ($plat === 'tg') {
+    $token = isset($cfg['tg_token']) ? (string)$cfg['tg_token'] : '';
+    if ($token === '') {
+      echo json_encode(array('ok' => false, 'error' => 'нет токена Telegram в конфиге'), JSON_UNESCAPED_UNICODE);
+      exit;
+    }
+    $r = sfera_post_req('', 'POST', 'https://api.telegram.org/bot' . $token . '/getChat',
+                        array('chat_id' => $chat));
+    if (empty($r['json']['ok'])) {
+      echo json_encode(array('ok' => false,
+        'error' => isset($r['json']['description']) ? $r['json']['description'] : ('ответ ' . $r['code'])),
+        JSON_UNESCAPED_UNICODE);
+      exit;
+    }
+    $c = $r['json']['result'];
+    echo json_encode(array('ok' => true,
+      'title' => isset($c['title']) ? $c['title'] : (isset($c['username']) ? '@' . $c['username'] : $chat),
+      'type' => isset($c['type']) ? $c['type'] : ''), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $token = sfera_post_max_token($cfg);
+  if ($token === '') {
+    echo json_encode(array('ok' => false, 'error' => 'нет токена MAX в конфиге'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $r = sfera_post_req($token, 'GET', sfera_post_max_base($cfg) . '/chats/' . rawurlencode($chat));
+  if ($r['code'] >= 400 || empty($r['json'])) {
+    echo json_encode(array('ok' => false,
+      'error' => isset($r['json']['message']) ? $r['json']['message'] : ('ответ ' . $r['code'])),
+      JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $c = $r['json'];
+  echo json_encode(array('ok' => true,
+    'title' => isset($c['title']) ? $c['title'] : $chat,
+    'type' => isset($c['type']) ? $c['type'] : '',
+    'members' => isset($c['participants_count']) ? $c['participants_count'] : null), JSON_UNESCAPED_UNICODE);
   exit;
 }
 
@@ -230,13 +389,21 @@ if ($action === 'save') {
       $clean[] = $old[$id];
       continue;
     }
+    // Каналы поста — ключами из справочника. Пустой список означает
+    // «канал по умолчанию»: так старые записи продолжают работать.
+    $chans = array();
+    if (isset($it['channels']) && is_array($it['channels'])) {
+      foreach ($it['channels'] as $k) {
+        $k = preg_replace('/[^a-z0-9\-]/i', '', (string)$k);
+        if ($k !== '') $chans[] = $k;
+      }
+    }
     $row = array(
       'id' => $id,
       'text' => mb_substr($text, 0, 8000),
       'media' => array_slice($media, 0, 4),
       'at' => $at,
-      'channel' => isset($it['channel']) ? trim((string)$it['channel']) : '',
-      'target' => isset($it['target']) ? trim((string)$it['target']) : '',
+      'channels' => array_slice(array_unique($chans), 0, 6),
       'status' => $status,
       'created' => isset($old[$id]['created']) ? $old[$id]['created'] : date('c'),
       'author' => isset($old[$id]['author']) ? $old[$id]['author'] : $user,
