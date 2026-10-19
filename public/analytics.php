@@ -797,9 +797,21 @@ function a_direct_report($cfg, $from, $to, $type, $fields) {
   // повторить тот же запрос. Имя отчёта постоянное, поэтому повтор забирает
   // уже готовый результат, а не плодит новые задания.
   $payload = json_encode($req, JSON_UNESCAPED_UNICODE);
-  $tries = 0; $code = 0; $body = '';
+  $tries = 0; $code = 0; $body = ''; $limited = 0;
   while ($tries < 6) {
     list($code, $body) = a_http($url, array('method' => 'POST', 'headers' => $headers, 'body' => $payload));
+    /* «Превышен лимит запросов метода» — не отказ, а просьба подождать.
+       Сбор идёт четырьмя отчётами подряд, и Директ не всегда успевает их
+       развести по времени; без паузы часть срезов просто не доезжает, и в
+       кабинете оказываются неполные цифры. */
+    if ($code === 400 && $limited < 3
+        && (strpos((string)$body, 'лимит запросов') !== false
+            || strpos((string)$body, 'Request limit') !== false)) {
+      $limited++;
+      a_log('Директ ' . $type . ': лимит запросов, пауза ' . ($limited * 10) . ' с');
+      sleep($limited * 10);
+      continue;
+    }
     if ($code !== 201 && $code !== 202) break;
     $tries++;
     sleep($tries < 3 ? 3 : 6);
@@ -890,6 +902,154 @@ function a_direct_placements($cfg, $from, $to) {
   return array('ok' => true, 'rows' => $rows);
 }
 
+/* ── Модель атрибуции ─────────────────────────────────────────────────────
+   Метрика считает источник визита по выбранной модели: кому засчитать
+   человека, который пришёл по рекламе, а заявку оставил через неделю с
+   прямого захода. В интерфейсе Метрики по умолчанию стоит автоматическая
+   модель, и кабинет обязан считать так же — иначе цифры здесь и там
+   расходятся, а доверия к отчёту нет.
+
+   Беда в том, что набор моделей у Метрики менялся: старые «первый переход»,
+   «последний значимый» и «последний переход из Директа» выведены, запросы
+   по ним отдают ближайшие аналоги. Поэтому имя модели не зашито: кабинет
+   один раз спрашивает у самой Метрики, какие из них она принимает, и
+   запоминает первую подошедшую. Если автоматическая недоступна, сбор не
+   падает — он откатывается на следующую по списку и честно пишет, по какой
+   модели посчитано.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/** Кандидаты по убыванию желаемости: первый принятый и станет рабочим. */
+function a_attr_candidates() {
+  return array(
+    array('code' => 'automatic',                  'title' => 'автоматическая'),
+    array('code' => 'cross_device_last_significant', 'dim' => 'crossDeviceLastSignificant',
+          'title' => 'последний значимый, кросс-девайс'),
+    array('code' => 'lastsign', 'dim' => 'lastsign', 'title' => 'последний значимый переход'),
+  );
+}
+
+function a_attr_file() { global $DIR; return $DIR . '/attribution.json'; }
+
+/** Префикс имени группировки для модели: ym:s:<префикс>TrafficSource. */
+function a_attr_dim_prefix($code) {
+  foreach (a_attr_candidates() as $c) {
+    if ($c['code'] === $code) return isset($c['dim']) ? $c['dim'] : $c['code'];
+  }
+  return $code;
+}
+
+/** Имя группировки с атрибуцией: a_dim('TrafficSource') → ym:s:automaticTrafficSource. */
+function a_dim($suffix, $cfg = null) {
+  $code = a_attr_code($cfg);
+  return 'ym:s:' . a_attr_dim_prefix($code) . $suffix;
+}
+
+/** Параметры запроса, задающие модель. Отдельно от имени: метрики целей
+    (ym:s:goalXreaches) модель в имени не несут, им нужен параметр. */
+function a_attr_param($cfg = null) {
+  return array('attribution' => a_attr_code($cfg));
+}
+
+/**
+ * Какая модель используется. Проверка идёт не чаще раза в неделю: ответ
+ * площадки не меняется от запроса к запросу, а лишние обращения съедают
+ * лимит метода.
+ */
+function a_attr_code($cfg = null, $force = false) {
+  static $code = null;
+  if ($code !== null && !$force) return $code;
+
+  $f = a_attr_file();
+  if (!$force && is_readable($f)) {
+    $j = json_decode((string)file_get_contents($f), true);
+    if (isset($j['code']) && isset($j['checked'])
+        && strtotime($j['checked']) > time() - 7 * 86400) {
+      $code = $j['code'];
+      return $code;
+    }
+  }
+  if ($cfg === null || empty($cfg['metrika_token'])) {
+    // Без токена проверить нечего: отдаём то, что сохранено, иначе последний
+    // кандидат — он поддерживается дольше всех.
+    $saved = is_readable($f) ? json_decode((string)file_get_contents($f), true) : null;
+    $code = isset($saved['code']) ? $saved['code'] : 'lastsign';
+    return $code;
+  }
+  $probe = a_attr_probe($cfg);
+  $code = $probe['code'];
+  return $code;
+}
+
+/** Спросить у Метрики, какую модель она принимает. */
+function a_attr_probe($cfg) {
+  $counter = !empty($cfg['metrika_counter']) ? $cfg['metrika_counter'] : '110089691';
+  $base = !empty($cfg['metrika_api']) ? $cfg['metrika_api'] : 'https://api-metrika.yandex.net/stat/v1/data';
+  $day = date('Y-m-d', time() - 86400);
+  $tried = array();
+  $chosen = null;
+
+  // Если модель задана в конфиге — проверяем только её: это осознанный выбор
+  // владельца, и подменять его молча нельзя.
+  $list = a_attr_candidates();
+  if (!empty($cfg['metrika_attribution'])) {
+    $want = (string)$cfg['metrika_attribution'];
+    $only = array();
+    foreach ($list as $c) if ($c['code'] === $want) $only[] = $c;
+    if (!$only) $only[] = array('code' => $want, 'title' => $want);
+    $list = array_merge($only, $list);
+  }
+
+  foreach ($list as $c) {
+    if (isset($tried[$c['code']])) continue;
+    $q = array(
+      'ids' => $counter, 'date1' => $day, 'date2' => $day, 'limit' => 1, 'lang' => 'ru',
+      'dimensions' => 'ym:s:' . (isset($c['dim']) ? $c['dim'] : $c['code']) . 'TrafficSource',
+      'metrics' => 'ym:s:visits',
+      'attribution' => $c['code'],
+    );
+    list($code, $body) = a_http($base . '?' . http_build_query($q),
+      array('headers' => array('Authorization: OAuth ' . $cfg['metrika_token'])));
+    $tried[$c['code']] = $code === 200 ? 'принята' : ('HTTP ' . $code . ' ' . mb_substr(a_why('', $body), 0, 90));
+    if ($code === 200) { $chosen = $c; break; }
+    a_log('Атрибуция ' . $c['code'] . ': ' . $tried[$c['code']]);
+  }
+  if (!$chosen) {
+    $all = a_attr_candidates();
+    $chosen = $all[count($all) - 1];
+  }
+  /* Если модель сменилась, уже собранные дни посчитаны по прежней. Молчать
+     об этом нельзя: половина истории в одной логике, половина в другой — и
+     сравнение периодов начнёт врать. */
+  $prev = a_read('attribution', array());
+  $was = isset($prev['code']) ? $prev['code'] : '';
+  $data = array('code' => $chosen['code'], 'title' => $chosen['title'],
+                'checked' => date('c'), 'tried' => $tried);
+  if ($was !== '' && $was !== $chosen['code']) {
+    $data['changed_from'] = $was;
+    $data['changed_at'] = date('c');
+    a_log('Атрибуция сменилась: ' . $was . ' → ' . $chosen['code']);
+  }
+  a_write('attribution', $data);
+  a_log('Атрибуция: ' . $chosen['code']);
+  return $data;
+}
+
+/** Что показать в интерфейсе: код, название и когда проверяли. */
+function a_attr_info($cfg = null) {
+  $code = a_attr_code($cfg);
+  $f = a_attr_file();
+  $j = is_readable($f) ? json_decode((string)file_get_contents($f), true) : null;
+  if (!is_array($j)) $j = array();
+  $title = isset($j['title']) ? $j['title'] : '';
+  if ($title === '') {
+    foreach (a_attr_candidates() as $c) if ($c['code'] === $code) $title = $c['title'];
+  }
+  return array('code' => $code, 'title' => $title !== '' ? $title : $code,
+               'checked' => isset($j['checked']) ? $j['checked'] : '',
+               'changed_from' => isset($j['changed_from']) ? $j['changed_from'] : '',
+               'tried' => isset($j['tried']) ? $j['tried'] : array());
+}
+
 /* ── Яндекс.Метрика: визиты, отказы и цели по дням ───────────────────────── */
 function a_metrika($cfg, $from, $to) {
   if (empty($cfg['metrika_token'])) return array('ok' => false, 'error' => 'нет metrika_token');
@@ -902,7 +1062,8 @@ function a_metrika($cfg, $from, $to) {
   // например, дата × полный URL на выросшем сайте. В этом случае просим у неё
   // выборку вместо полного пересчёта — цифры чуть грубее, но срез есть.
   $ask = function ($params, $retry = true) use ($base, $cfg, $counter, &$last, &$ask) {
-    $q = array_merge(array('ids' => $counter, 'date1' => '', 'date2' => '', 'limit' => 500, 'lang' => 'ru'), $params);
+    $q = array_merge(array('ids' => $counter, 'date1' => '', 'date2' => '', 'limit' => 500, 'lang' => 'ru',
+                           'attribution' => a_attr_code($cfg)), $params);
     list($code, $body) = a_http($base . '?' . http_build_query($q),
       array('headers' => array('Authorization: OAuth ' . $cfg['metrika_token'])));
     if ($code === 400 && $retry && strpos((string)$body, 'слишком сложн') !== false) {
@@ -941,11 +1102,40 @@ function a_metrika($cfg, $from, $to) {
                            'bounce' => round($r['metrics'][2], 1), 'duration' => (int)$r['metrics'][3]);
   }
 
-  $bySource = $ask(array('date1' => $from, 'date2' => $to, 'dimensions' => 'ym:s:lastsignTrafficSource',
+  $bySource = $ask(array('date1' => $from, 'date2' => $to, 'dimensions' => a_dim('TrafficSource', $cfg),
                          'metrics' => 'ym:s:visits,ym:s:bounceRate', 'sort' => '-ym:s:visits'));
   if ($bySource) foreach ($bySource['data'] as $r) {
     $out['sources'][] = array('source' => $r['dimensions'][0]['name'],
                               'visits' => (int)$r['metrics'][0], 'bounce' => round($r['metrics'][1], 1));
+  }
+
+  /* Достижения целей по дням. Без них «заявки» в кабинете — это только наш
+     журнал форм: он не знает ни звонков, ни визитов, где человек вернулся
+     позже. Метрика считает по своей модели, и сверять надо именно с ней. */
+  $goals = a_metrika_goal_list($cfg);
+  if ($goals) {
+    $out['goals'] = array();
+    foreach ($goals as $g) $out['goals'][] = array('id' => $g['id'], 'name' => $g['name']);
+    // Метрик в одном запросе ограниченное число, поэтому цели идут пачками.
+    $chunk = array();
+    foreach ($goals as $g) $chunk[] = $g;
+    $packs = array_chunk($chunk, 8);
+    foreach ($packs as $pack) {
+      $metrics = array();
+      foreach ($pack as $g) $metrics[] = 'ym:s:goal' . $g['id'] . 'reaches';
+      $r = $ask(array('date1' => $from, 'date2' => $to, 'dimensions' => 'ym:s:date',
+                      'metrics' => implode(',', $metrics), 'sort' => 'ym:s:date', 'limit' => 400));
+      if (!$r || empty($r['data'])) continue;
+      foreach ($r['data'] as $row) {
+        $date = $row['dimensions'][0]['name'];
+        foreach ($pack as $i => $g) {
+          $n = isset($row['metrics'][$i]) ? (int)$row['metrics'][$i] : 0;
+          if ($n === 0) continue;
+          $out['goals_by_day'][] = array('date' => $date, 'id' => $g['id'],
+                                         'name' => $g['name'], 'reaches' => $n);
+        }
+      }
+    }
   }
 
   $byPage = $ask(array('date1' => $from, 'date2' => $to, 'dimensions' => 'ym:pv:URLPathFull',
@@ -957,7 +1147,7 @@ function a_metrika($cfg, $from, $to) {
 
   // Те же срезы, но с датой: без них произвольный период на странице собрать
   // не из чего — суммы выше посчитаны только за период сбора.
-  $srcRows = $askByDay(array('dimensions' => 'ym:s:lastsignTrafficSource',
+  $srcRows = $askByDay(array('dimensions' => a_dim('TrafficSource', $cfg),
                              'metrics' => 'ym:s:visits,ym:s:bounceRate',
                              'sort' => '-ym:s:visits', 'limit' => 100), 'source', 'date');
   foreach ($srcRows as $r) {
@@ -1220,7 +1410,7 @@ function a_daily_merge($cfg, $from, $to, $direct, $criteria, $metrika, $leads, $
       'direct' => array('impressions' => 0, 'clicks' => 0, 'cost' => 0.0, 'conversions' => 0,
                         'campaigns' => array(), 'campaign_ids' => array(), 'groups' => array(), 'phrases' => array()),
       'metrika' => array('visits' => 0, 'users' => 0, 'bounce' => null, 'duration' => 0,
-                         'sources' => array(), 'pages' => array()),
+                         'sources' => array(), 'pages' => array(), 'goals' => array()),
       'leads' => array(),
       'search' => null,
     );
@@ -1300,6 +1490,16 @@ function a_daily_merge($cfg, $from, $to, $direct, $criteria, $metrika, $leads, $
       if (!isset($reset[$r['date']])) { $daily[$r['date']]['metrika']['pages'] = array(); $reset[$r['date']] = true; }
       $daily[$r['date']]['metrika']['pages'][$r['page']] = array('views' => $r['views'], 'users' => $r['users']);
     }
+    /* Достижения целей — по дням, иначе произвольный период на странице
+       собрать не из чего. День пересобирается целиком: повторный сбор за
+       тот же отрезок не должен удваивать конверсии. */
+    $reset = array();
+    foreach ((isset($m['goals_by_day']) ? $m['goals_by_day'] : array()) as $r) {
+      $touch($daily, $r['date']);
+      if (!isset($reset[$r['date']])) { $daily[$r['date']]['metrika']['goals'] = array(); $reset[$r['date']] = true; }
+      $daily[$r['date']]['metrika']['goals'][(string)$r['id']] =
+        array('name' => $r['name'], 'reaches' => (int)$r['reaches']);
+    }
   }
 
   // Заявки: телефоны в хранилище не кладём — для аналитики они не нужны
@@ -1356,8 +1556,10 @@ function a_range($daily, $from, $to) {
   $out = array(
     'from' => $from, 'to' => $to,
     'total' => array('impressions' => 0, 'clicks' => 0, 'cost' => 0.0, 'conversions' => 0,
-                     'visits' => 0, 'users' => 0, 'leads' => 0, 'shows' => 0, 'search_clicks' => 0),
+                     'visits' => 0, 'users' => 0, 'leads' => 0, 'shows' => 0, 'search_clicks' => 0,
+                     'goals' => 0),
     'days' => array(), 'campaigns' => array(), 'groups' => array(), 'phrases' => array(),
+    'goals' => array(),
     'sources' => array(), 'pages' => array(), 'forms' => array(), 'lead_pages' => array(),
     'campaign_ids' => array(),
   );
@@ -1393,6 +1595,16 @@ function a_range($daily, $from, $to) {
     $out['total']['visits'] += isset($mm['visits']) ? $mm['visits'] : 0;
     $out['total']['users'] += isset($mm['users']) ? $mm['users'] : 0;
     $out['total']['leads'] += count($ll);
+    /* Достижения целей считаем отдельно от заявок журнала: это две разные
+       величины. Журнал знает только отправленные формы, Метрика — ещё и то,
+       что настроено целью, и приписывает конверсию по своей модели. */
+    foreach ((isset($mm['goals']) ? $mm['goals'] : array()) as $gid => $gv) {
+      if (!isset($out['goals'][$gid])) {
+        $out['goals'][$gid] = array('id' => $gid, 'name' => $gv['name'], 'reaches' => 0);
+      }
+      $out['goals'][$gid]['reaches'] += (int)$gv['reaches'];
+      $out['total']['goals'] += (int)$gv['reaches'];
+    }
     if ($ss) { $out['total']['shows'] += $ss['shows']; $out['total']['search_clicks'] += $ss['clicks'];
                if ($ss['pos'] !== null) { $psum += $ss['pos'] * max(1, $ss['shows']); $pn += max(1, $ss['shows']); } }
     if (!empty($mm['visits']) && $mm['bounce'] !== null) { $bsum += $mm['bounce'] * $mm['visits']; $bn += $mm['visits']; }
@@ -1421,6 +1633,8 @@ function a_range($daily, $from, $to) {
       'visits_search' => $chDay['search'],
       'visits_direct' => $chDay['direct'],
       'leads' => count($ll),
+      'goals' => array_sum(array_map(function ($g) { return (int)$g['reaches']; },
+                                     isset($mm['goals']) ? $mm['goals'] : array())),
       'leads_ads' => $leadsDay['ads'],
       'leads_other' => $leadsDay['other'] + $leadsDay['unknown'],
       'shows' => $ss ? $ss['shows'] : 0);
@@ -1508,6 +1722,14 @@ function a_range($daily, $from, $to) {
   usort($src, function ($a, $b) { return $b['visits'] - $a['visits']; });
   $out['sources'] = $src;
 
+  // Цели — списком, от частых к редким, и конверсия Метрики к визитам:
+  // именно её владелец видит в самой Метрике и с ней сверяет кабинет.
+  $gl = array_values($out['goals']);
+  usort($gl, function ($a, $b) { return $b['reaches'] - $a['reaches']; });
+  $out['goals'] = $gl;
+  $out['total']['cr_goals'] = $out['total']['visits']
+    ? round(100 * $out['total']['goals'] / $out['total']['visits'], 2) : null;
+
   $pg = array();
   foreach ($out['pages'] as $k => $v) $pg[] = array_merge(array('page' => $k), $v);
   usort($pg, function ($a, $b) { return $b['views'] - $a['views']; });
@@ -1523,6 +1745,11 @@ function a_collect($cfg, $days) {
   $to = date('Y-m-d', strtotime('-1 day'));
   $from = date('Y-m-d', strtotime('-' . $days . ' day'));
 
+  /* Модель атрибуции выясняем до первого запроса: от неё зависят имена
+     группировок во всех срезах Метрики. Проверка идёт не чаще раза в
+     неделю и результат сохраняется. */
+  $attr = a_attr_info($cfg);
+
   $direct = a_direct($cfg, $from, $to);
   $criteria = a_direct_criteria($cfg, $from, $to);
   $places = a_direct_placements($cfg, $from, $to);
@@ -1531,7 +1758,20 @@ function a_collect($cfg, $days) {
   // Вебмастер отдаёт данные с задержкой в пару дней — берём период с запасом
   $search = a_webmaster($cfg, date('Y-m-d', strtotime($from . ' -3 day')), $to);
 
-  $snap = array('from' => $from, 'to' => $to, 'collected' => date('c'), 'errors' => array());
+  $snap = array('from' => $from, 'to' => $to, 'collected' => date('c'), 'errors' => array(),
+                'attribution' => $attr);
+  /* Если автоматическая модель площадке не подошла, об этом надо сказать
+     вслух: цифры кабинета в этом случае считаются иначе, чем в Метрике
+     по умолчанию, и расхождение не должно выглядеть ошибкой сбора. */
+  if ($attr['code'] !== 'automatic') {
+    $snap['errors'][] = 'Атрибуция: автоматическая модель недоступна, считаем по «'
+                      . $attr['title'] . '»';
+  }
+  if (!empty($attr['changed_from'])) {
+    $snap['errors'][] = 'Атрибуция сменилась на «' . $attr['title']
+      . '». Дни, собранные раньше, посчитаны по прежней модели — чтобы сравнение '
+      . 'периодов было честным, пересоберите нужный отрезок кнопкой «Обновить данные».';
+  }
 
   // Директ: сворачиваем по кампаниям и по дням
   if (!empty($direct['ok'])) {
@@ -1759,6 +1999,32 @@ function a_metrika_ask($base, $cfg, $q, $label, &$err) {
 }
 
 /**
+ * Цели счётчика. Список спрашиваем один раз за запуск: он меняется редко,
+ * а метод управления считается в тех же лимитах, что и отчёты.
+ */
+function a_metrika_goal_list($cfg) {
+  static $cache = null;
+  if ($cache !== null) return $cache;
+  $cache = array();
+  if (empty($cfg['metrika_token']) || empty($cfg['metrika_counter'])) return $cache;
+  $mgmt = !empty($cfg['metrika_mgmt']) ? rtrim($cfg['metrika_mgmt'], '/')
+        : 'https://api-metrika.yandex.net/management/v1';
+  list($code, $body) = a_http($mgmt . '/counter/'
+    . rawurlencode($cfg['metrika_counter']) . '/goals',
+    array('headers' => array('Authorization: OAuth ' . $cfg['metrika_token'])));
+  if ($code === 200) {
+    $j = json_decode((string)$body, true);
+    foreach ((isset($j['goals']) ? $j['goals'] : array()) as $g) {
+      if (!isset($g['id'])) continue;
+      $cache[] = array('id' => $g['id'], 'name' => isset($g['name']) ? $g['name'] : ('цель ' . $g['id']));
+    }
+  } else {
+    a_log('Метрика/цели HTTP ' . $code . ' ' . mb_substr((string)$body, 0, 160));
+  }
+  return $cache;
+}
+
+/**
  * Конверсии по целям из самой Метрики — та самая автоматическая атрибуция.
  *
  * Наш журнал заявок знает только метки, которые были в адресе: прямой заход
@@ -1775,19 +2041,7 @@ function a_metrika_goals($cfg, $from, $to) {
   $counter = $cfg['metrika_counter'];
   $err = '';
 
-  // какие цели вообще есть на счётчике
-  list($code, $body) = a_http('https://api-metrika.yandex.net/management/v1/counter/'
-    . rawurlencode($counter) . '/goals',
-    array('headers' => array('Authorization: OAuth ' . $cfg['metrika_token'])));
-  $goals = array();
-  if ($code === 200) {
-    $j = json_decode((string)$body, true);
-    foreach ((isset($j['goals']) ? $j['goals'] : array()) as $g) {
-      $goals[] = array('id' => $g['id'], 'name' => $g['name']);
-    }
-  } else {
-    a_log('Метрика/цели HTTP ' . $code . ' ' . mb_substr((string)$body, 0, 160));
-  }
+  $goals = a_metrika_goal_list($cfg);
   if (!$goals) return array('ok' => false, 'error' => 'на счётчике нет целей', 'goals' => array());
 
   // конверсии по кампаниям Директа — по модели атрибуции самой Метрики
@@ -1795,11 +2049,11 @@ function a_metrika_goals($cfg, $from, $to) {
   foreach ($goals as $g) {
     $q = array(
       'ids' => $counter, 'date1' => $from, 'date2' => $to, 'lang' => 'ru', 'limit' => 100,
-      'dimensions' => 'ym:s:lastsignDirectClickOrderName',
+      'dimensions' => a_dim('DirectClickOrderName', $cfg),
       'metrics' => 'ym:s:goal' . $g['id'] . 'reaches,ym:s:visits',
-      'filters' => "ym:s:lastsignTrafficSource=='ad'",
+      'filters' => a_dim('TrafficSource', $cfg) . "=='ad'",
       'sort' => '-ym:s:goal' . $g['id'] . 'reaches',
-      'attribution' => 'lastsign',
+      'attribution' => a_attr_code($cfg),
     );
     $j = a_metrika_ask($base, $cfg, $q, 'Метрика/цель ' . $g['id'], $err);
     if ($j === null) continue;
@@ -2047,7 +2301,7 @@ function a_metrika_audience($cfg, $from, $to) {
       'metrics' => 'ym:s:visits,ym:s:bounceRate,ym:s:pageDepth',
       'sort' => '-ym:s:visits',
     );
-    if ($adsOnly) $q['filters'] = "ym:s:lastsignTrafficSource=='ad'";
+    if ($adsOnly) $q['filters'] = a_dim('TrafficSource', $cfg) . "=='ad'";
     $j = a_metrika_ask($base, $cfg, $q, 'Метрика/аудитория', $err);
     if ($j === null) return null;
     $o = array();
@@ -2104,7 +2358,8 @@ function a_metrika_direct($cfg, $from, $to) {
       'metrics' => 'ym:s:visits,ym:s:bounceRate,ym:s:pageDepth,ym:s:avgVisitDurationSeconds',
       'sort' => '-ym:s:visits',
       // только рекламные визиты: без фильтра в срез попадёт вся посещаемость
-      'filters' => "ym:s:lastsignTrafficSource=='ad'",
+      'filters' => a_dim('TrafficSource', $cfg) . "=='ad'",
+      'attribution' => a_attr_code($cfg),
     );
     $j = a_metrika_ask($base, $cfg, $q, 'Метрика/Директ', $err);
     return $j === null ? null : $j['data'];
@@ -2127,11 +2382,11 @@ function a_metrika_direct($cfg, $from, $to) {
     return $o;
   };
 
-  $camp = $ask('ym:s:lastsignDirectClickOrderName', 200);
+  $camp = $ask(a_dim('DirectClickOrderName', $cfg), 200);
   if ($camp !== null) $out['campaigns'] = $pack($camp);
-  $phr = $ask('ym:s:lastsignDirectPhrase', 300);
+  $phr = $ask(a_dim('DirectPhrase', $cfg), 300);
   if ($phr !== null) $out['phrases'] = $pack($phr);
-  $plat = $ask('ym:s:lastsignDirectPlatformType', 20);
+  $plat = $ask(a_dim('DirectPlatformType', $cfg), 20);
   if ($plat !== null) $out['platforms'] = $pack($plat);
 
   if (!$out) return array('ok' => false, 'error' => $err !== '' ? $err : 'срез по Директу не отдался');
@@ -2532,6 +2787,9 @@ if ($action === 'range') {
     'rules' => $latest && !empty($latest['rules']) ? $latest['rules'] : array(),
     'errors' => $latest && !empty($latest['errors']) ? $latest['errors'] : array(),
     'collected' => $latest && !empty($latest['collected']) ? $latest['collected'] : null,
+    // По какой модели Метрика приписывала источник: цифры кабинета сверяют
+    // с Метрикой, и модель должна быть видна, а не подразумеваться.
+    'attribution' => a_attr_info($cfg),
     'available' => array('from' => count($keys) ? $keys[0] : null, 'to' => $lastDay, 'days' => count($keys)),
   ), JSON_UNESCAPED_UNICODE);
   exit;

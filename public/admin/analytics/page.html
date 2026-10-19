@@ -405,6 +405,14 @@
   var money = function (n) { return n === null || n === undefined || isNaN(n) ? '—' : fmt(Math.round(n)) + ' ₽'; };
   var pct = function (n) { return n === null || n === undefined || isNaN(n) ? '—' : fmt(n, 2) + ' %'; };
   var iso = function (d) { return d.toISOString().slice(0, 10); };
+  /* Модель атрибуции Метрики: по ней считается, какому источнику засчитан
+     визит и конверсия. Показываем прямо у цифр — иначе сверять кабинет
+     с Метрикой приходится вслепую. */
+  function attrNote() {
+    var a = D && D.attribution;
+    if (!a || !a.title) return 'атрибуция Метрики';
+    return 'атрибуция: ' + a.title;
+  }
   var short = function (s) { return String(s || '').slice(5).replace('-', '.'); };
 
   function post(body, done, fail) {
@@ -614,14 +622,37 @@
     var r = D.range, p = D.prev, t = r.total, pt = p.total;
     var out = '<div class="kpis">'
       + kpi('Расход', money(t.cost), t.cost, pt.cost, true, null, '#ff5a1f')
-      + kpi('Заявки', fmt(t.leads), t.leads, pt.leads, false, null, '#0f9d58')
+      + kpi('Заявки', fmt(t.leads), t.leads, pt.leads, false, 'формы сайта, наш журнал', '#0f9d58')
       + kpi('Цена заявки', money(t.cpl), t.cpl, pt.cpl, true, null, '#d92d20')
       + kpi('Визиты', fmt(t.visits), t.visits, pt.visits, false, null, '#2b36ff')
+      + kpi('Цели Метрики', fmt(t.goals), t.goals, pt.goals, false, attrNote(), '#7b5cff')
       + kpi('Клики (Директ)', fmt(t.clicks), t.clicks, pt.clicks, false, 'CTR ' + pct(t.ctr))
       + kpi('Показы в поиске', fmt(t.shows), t.shows, pt.shows, false, t.pos ? 'позиция ' + fmt(t.pos, 1) : null)
-      + kpi('Конверсия сайта', pct(t.cr), t.cr, pt.cr, false, 'все заявки к визитам')
+      + kpi('Конверсия сайта', pct(t.cr), t.cr, pt.cr, false, 'заявки журнала к визитам')
+      + kpi('Конверсия по целям', pct(t.cr_goals), t.cr_goals, pt.cr_goals, false, 'как считает Метрика')
       + kpi('Отказы', pct(t.bounce), t.bounce, pt.bounce, true)
       + '</div>';
+
+    /* Сверка с Метрикой. Журнал и Метрика считают разное, и расхождение
+       нормально — ненормально его не видеть: по нему сразу понятно, то ли
+       цель отвалилась, то ли форма шлёт мимо счётчика. */
+    if (r.goals && r.goals.length) {
+      out += '<div class="card"><div class="card__hd"><h2>Цели Метрики</h2>'
+        + '<span class="card__tools muted" style="font-size:12.5px">' + esc(attrNote()) + '</span></div>'
+        + '<table class="tbl"><thead><tr><th>Цель</th><th class="num">Достижения</th>'
+        + '<th class="num">Конверсия</th></tr></thead><tbody>'
+        + r.goals.map(function (g) {
+            var cr = t.visits ? Math.round(10000 * g.reaches / t.visits) / 100 : null;
+            return '<tr><td>' + esc(g.name) + '</td><td class="num">' + fmt(g.reaches) + '</td>'
+              + '<td class="num">' + pct(cr) + '</td></tr>';
+          }).join('')
+        + '</tbody></table>'
+        + '<p class="muted" style="margin-top:10px;font-size:12.5px">'
+        + 'Заявок в журнале за тот же период: ' + fmt(t.leads)
+        + '. Журнал знает только отправленные формы сайта, Метрика — все настроенные цели '
+        + 'и приписывает их по своей модели. Поэтому цифры расходятся; одинаковыми они быть не обязаны.'
+        + '</p></div>';
+    }
 
     var labels = r.days.map(function (d) { return d.date; });
     out += '<div class="card"><div class="card__hd"><h2>Динамика по дням</h2></div>'
@@ -1443,7 +1474,8 @@
       + ' · в базе ' + D.available.days + ' дн.';
     if (D.collected) {
       var c = new Date(D.collected);
-      $('collected').textContent = 'Данные собраны ' + c.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      $('collected').textContent = 'Данные собраны ' + c.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+      + ' · ' + attrNote();
     }
     var nt = '';
     if (D.errors && D.errors.length) {
