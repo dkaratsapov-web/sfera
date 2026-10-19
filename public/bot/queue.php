@@ -199,6 +199,98 @@ function sfera_ch_names($item) {
 }
 
 /**
+ * Автоимпорт пачки из сборки.
+ *
+ * Контент на месяц готовится в репозитории (content/max/posts) и приезжает
+ * на хостинг вместе с сайтом: public/bot/import/plan-<месяц>.json и картинки
+ * рядом. Здесь пачка сама становится очередью — руками ничего переносить
+ * не нужно.
+ *
+ * Посты кладутся ЧЕРНОВИКАМИ: публикатор берёт только те, что «ждут выхода»,
+ * поэтому ничего не уедет в канал, пока владелец не просмотрит и не
+ * согласует. Повторный импорт исключён журналом: каждый пост помечен своим
+ * uid, и однажды принятый uid больше не добавляется — даже если пост
+ * потом удалили из очереди намеренно.
+ */
+function sfera_q_import_log() { return sfera_q_dir() . '/imported.json'; }
+
+function sfera_q_imported() {
+  $f = sfera_q_import_log();
+  if (!is_readable($f)) return array();
+  $j = json_decode((string)file_get_contents($f), true);
+  return isset($j['uids']) && is_array($j['uids']) ? $j['uids'] : array();
+}
+
+function sfera_q_autoimport() {
+  $root = isset($_SERVER['DOCUMENT_ROOT']) ? $_SERVER['DOCUMENT_ROOT'] : dirname(dirname(__DIR__));
+  $dir = $root . '/bot/import';
+  if (!is_dir($dir)) return array('added' => 0, 'packs' => array());
+
+  $seen = sfera_q_imported();
+  $list = sfera_q_all();
+  $have = array();
+  foreach ($list as $it) if (isset($it['uid']) && $it['uid'] !== '') $have[$it['uid']] = true;
+
+  $added = 0; $packs = array();
+  $files = glob($dir . '/plan-*.json');
+  if (!$files) return array('added' => 0, 'packs' => array());
+  sort($files);
+  foreach ($files as $f) {
+    $j = json_decode((string)file_get_contents($f), true);
+    if (!isset($j['posts']) || !is_array($j['posts'])) continue;
+    $n = 0;
+    foreach ($j['posts'] as $p) {
+      $uid = isset($p['uid']) ? preg_replace('/[^a-z0-9\-]/i', '', (string)$p['uid']) : '';
+      if ($uid === '' || in_array($uid, $seen, true) || isset($have[$uid])) continue;
+
+      /* Картинку кладём в хранилище очереди: папка сборки при следующей
+         выкладке перезапишется, а пост должен остаться с картинкой. */
+      $media = array();
+      $img = isset($p['image']) ? basename((string)$p['image']) : '';
+      if ($img !== '' && is_readable($dir . '/media/' . $img)) {
+        $dest = 'imp-' . $img;
+        if (!is_readable(sfera_q_dir() . '/media/' . $dest)) {
+          @copy($dir . '/media/' . $img, sfera_q_dir() . '/media/' . $dest);
+        }
+        if (is_readable(sfera_q_dir() . '/media/' . $dest)) $media[] = $dest;
+      }
+
+      /* Ставим все заведённые каналы: пачка готовится для обоих, и пустой
+         выбор отправил бы её только в канал по умолчанию. Снять лишний
+         канал в карточке — одно нажатие, вспомнить про забытый — нет. */
+      $chans = array();
+      foreach (sfera_ch_all() as $c) if (isset($c['key'])) $chans[] = $c['key'];
+
+      $list[] = array(
+        'id' => sfera_q_id(),
+        'uid' => $uid,
+        'text' => mb_substr((string)(isset($p['text']) ? $p['text'] : ''), 0, 8000),
+        'media' => $media,
+        'at' => isset($p['at']) ? (string)$p['at'] : '',
+        'per_channel' => false,
+        'variants' => array(),
+        'channels' => $chans,
+        'status' => 'draft',
+        'created' => date('c'),
+        'author' => 'пачка ' . basename($f),
+        'posted_at' => '', 'mid' => '', 'error' => '',
+      );
+      $seen[] = $uid;
+      $added++; $n++;
+    }
+    if ($n) $packs[] = basename($f) . ': ' . $n;
+  }
+
+  if ($added) {
+    sfera_q_save($list);
+    @file_put_contents(sfera_q_import_log(),
+      json_encode(array('uids' => array_values($seen), 'saved' => date('c')),
+                  JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+  }
+  return array('added' => $added, 'packs' => $packs);
+}
+
+/**
  * Текст поста для конкретного канала.
  *
  * Один и тот же пост в MAX и в Telegram часто должен звучать по-разному:
@@ -302,8 +394,11 @@ $in = json_decode((string)file_get_contents('php://input', false, null, 0, 20000
 if (!is_array($in)) $in = array();
 
 if ($action === 'list') {
+  // Пачку подхватываем при открытии раздела: отдельная кнопка «проверить,
+  // не приехал ли контент» — лишний шаг, о котором все забывают.
+  $imp = sfera_q_autoimport();
   echo json_encode(array('ok' => true, 'items' => sfera_q_all(), 'stats' => sfera_q_stats(),
-                         'channels' => sfera_ch_all(),
+                         'channels' => sfera_ch_all(), 'imported' => $imp,
                          'now' => sfera_q_fmt(time()), 'user' => $user), JSON_UNESCAPED_UNICODE);
   exit;
 }
@@ -504,6 +599,9 @@ if ($action === 'save') {
 
     $row = array(
       'id' => $id,
+      // uid ставит автоимпорт; он держит пост привязанным к пачке,
+      // чтобы тот же материал не приехал второй раз.
+      'uid' => isset($old[$id]['uid']) ? $old[$id]['uid'] : '',
       'text' => mb_substr($text, 0, 8000),
       'media' => array_slice($media, 0, 4),
       'at' => $at,

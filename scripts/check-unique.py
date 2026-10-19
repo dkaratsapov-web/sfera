@@ -32,6 +32,7 @@ AREAS = (
     ('дзен', 'content/dzen/*.md'),
     ('vc', 'content/vc/*.md'),
     ('лид-магниты', 'content/lead-magnets/*.md'),
+    ('каналы', 'content/max/posts/*.md'),
 )
 
 

@@ -74,6 +74,9 @@
 
     /* список постов */
     .queue{max-height:calc(100vh - 230px);overflow:auto}
+    .dbar{padding:11px 13px;background:rgba(255,90,31,.07);border-bottom:1px solid var(--line);font-size:12.5px}
+    .dbar b{display:block;margin-bottom:7px}
+    .dbar[hidden]{display:none}
     .qi{display:block;width:100%;text-align:left;font:inherit;background:transparent;border:0;border-bottom:1px solid var(--line);
       padding:10px 13px;cursor:pointer}
     .qi:hover{background:var(--mist)}
@@ -226,6 +229,7 @@
   <div class="work">
     <div class="panel">
       <div class="panel__hd"><b>Очередь</b><span class="grow"></span><span class="note" id="qCount"></span></div>
+      <div id="draftBar" hidden></div>
       <div class="queue" id="list"></div>
     </div>
 
@@ -762,7 +766,28 @@
       + (st.error ? '<div class="stat"><b style="color:var(--red)">' + st.error + '</b><span>с ошибкой</span></div>' : '');
   }
 
-  function renderAll() { renderList(); renderEditor(); renderSim(); }
+  /* Пачка приезжает черновиками, и их надо согласовать — иначе контент
+     лежит мёртвым грузом. Плашка показывает, сколько ждёт решения, и
+     переводит всё разом: по одному это тридцать кликов. */
+  function renderDrafts() {
+    var box = $('draftBar');
+    var n = items.filter(function (x) { return x.status === 'draft'; }).length;
+    box.hidden = !n;
+    if (!n) return;
+    box.className = 'dbar';
+    box.innerHTML = '<b>Черновиков: ' + n + '</b>'
+      + '<span class="note">Пришли с пачкой контента. В канал не уйдут, пока не согласуете.</span>'
+      + '<div style="margin-top:8px"><button class="btn btn--sm btn--accent" id="okAll">Согласовать все</button></div>';
+    $('okAll').addEventListener('click', function () {
+      if (!confirm('Перевести ' + n + ' черновиков в «ждёт выхода»? Даты и каналы останутся как есть.')) return;
+      items.forEach(function (x) { if (x.status === 'draft') x.status = 'waiting'; });
+      dirty = true;
+      renderAll();
+      save();
+    });
+  }
+
+  function renderAll() { renderList(); renderEditor(); renderSim(); renderDrafts(); }
 
   function load() {
     fetch(API + '?action=list').then(function (r) { return r.json(); }).then(function (r) {
@@ -777,6 +802,9 @@
       renderChans();
       renderAll();
       note('Очередь на ' + (r.now || '') + ' · вход: ' + (r.user || ''));
+      if (r.imported && r.imported.added) {
+        toast('Пришла пачка контента: ' + r.imported.added + ' постов черновиками', 'ok');
+      }
     }).catch(function () { note('нет связи с сервером'); });
   }
 

@@ -1,247 +1,195 @@
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Тексты постов для посевов в MAX — в Word и в блокнот.
+Креативы и пачка постов для каналов MAX и Telegram.
 
-Берёт content/max/seeding.json и собирает документ, из которого тексты
-копируются в размещение как есть: по аудиториям, с указанием темы,
-лид-магнита и описания креатива к каждому посту.
+Посты лежат в content/max/posts/*.md: фронтматтер (время выхода, формат,
+заголовок, сцена) и текст поста. Скрипт рисует к каждому картинку и
+собирает пачку, которую хостинг сам заливает в очередь публикаций.
 
-Запуск: python3 scripts/gen-max-posts.py
-Зависимости: pip install python-docx
+На выходе:
+  public/bot/import/media/<дата>.jpg   картинки
+  public/bot/import/plan-<месяц>.json  пачка для автоимпорта
+
+Картинка подчинена формату поста: разбор и инструкция — светлые, цифра,
+ошибка и кейс — тёмные. Лента не должна выглядеть однообразной лентой
+одинаковых плашек, иначе её перестают замечать.
+
+Запуск:  python3 scripts/gen-max-posts.py
+Зависимости: playwright + Chromium, шрифт Manrope из сборки (npm run build).
 """
 
+import base64
+import glob
+import html
 import io
 import json
 import os
+import re
+import sys
 
-from docx import Document
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.shared import Pt, RGBColor
+from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, 'content', 'max', 'seeding.json')
-OUT = os.path.join(ROOT, 'build')
+SRC = os.path.join(ROOT, 'content', 'max', 'posts')
+OUT = os.path.join(ROOT, 'public', 'bot', 'import')
+MEDIA = os.path.join(OUT, 'media')
+CHROME = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'
+LOGO = os.path.join(ROOT, 'public', 'assets', 'logo-mark.png')
+SIZE = (1200, 750)
 
-ORDER = ['Бизнес', 'Инвестиции', 'Экономика и ВЭД', 'Логистика']
-INK = RGBColor(0x1A, 0x1A, 0x1A)
-GREY = RGBColor(0x6B, 0x6B, 0x6B)
-ACCENT = RGBColor(0xE2, 0x62, 0x1B)
-
-
-def para(doc, text='', size=11, bold=False, color=INK, space_after=6,
-         align=None, italic=False):
-    p = doc.add_paragraph()
-    r = p.add_run(text)
-    r.font.size = Pt(size)
-    r.font.bold = bold
-    r.font.italic = italic
-    r.font.color.rgb = color
-    r.font.name = 'Georgia' if size >= 14 else 'Calibri'
-    p.paragraph_format.space_after = Pt(space_after)
-    p.paragraph_format.space_before = Pt(0)
-    if align:
-        p.alignment = align
-    return p
+E = lambda s: html.escape(str(s))
 
 
-def bot_link(data, magnet, channel_code):
-    """
-    Ссылка в бота со стартовым кодом «магнит_канал».
-
-    Код — единственное, по чему потом видно, какой из закупленных каналов
-    привёл человека: просмотры в чужом канале об этом не говорят ничего.
-    Адрес бота заполняется один раз в seeding.json → bot.max; пока он пуст,
-    в документ идёт заметная заглушка, а не выдуманная ссылка.
-    """
-    base = (data.get('bot') or {}).get('max', '')
-    # Без канала код остаётся коротким: магнит известен, источник — нет,
-    # и записать его наугад в конкретный канал нельзя.
-    code = ('%s_%s' % (magnet, channel_code)) if channel_code else magnet
-    if not base:
-        return '<АДРЕС БОТА В MAX>?start=' + code
-    return '%s?start=%s' % (base.rstrip('/'), code)
+def data_uri(path, mime):
+    with open(path, 'rb') as fh:
+        return 'data:%s;base64,%s' % (mime, base64.b64encode(fh.read()).decode())
 
 
-def app_link(data, magnet, channel_code):
-    """
-    Прямая ссылка в мини-приложение, мимо бота. Метки те же, что ловит сайт,
-    поэтому заявка из расчёта всё равно принесёт название канала посева.
-    """
-    base = data.get('app_url', '')
-    if not base:
+def font_uri():
+    """Шрифт берём из сборки Next: один и тот же на сайте и на картинках."""
+    try:
+        from fontTools.ttLib import TTFont
+    except ImportError:
         return ''
-    q = 'utm_source=max&utm_medium=posev&utm_campaign=%s&utm_content=%s' % (channel_code, magnet)
-    return base + ('&' if '?' in base else '?') + q
-
-
-def first_link(data, post, channel, magnets):
-    """
-    Куда ведёт ссылка из рекламного поста. «bot» — через подписку: человек
-    платит подпиской за файл. «app» — сразу в расчёт: ценность видна за
-    минуту, подписку предлагаем после. Выбор у каждого магнита свой.
-    """
-    where = magnets.get(post['magnet'], {}).get('first_touch', 'bot')
-    if where == 'app':
-        link = app_link(data, post['magnet'], channel['code'])
-        if link:
-            return link, 'cta_app'
-    return bot_link(data, post['magnet'], channel['code']), None
-
-
-def channels_for(data, audience):
-    """
-    Каналы под аудиторию, кроме отбракованных.
-
-    Если подходящих каналов не осталось, пост всё равно нужен: тема
-    утверждена, текст написан, канал под неё просто ещё не выбран.
-    Отдаём его с общей ссылкой — иначе готовая работа молча пропадёт
-    из пакета, а заказчик об этом не узнает.
-    """
-    live = [c for c in data['channels']
-            if c['theme'] == audience and c.get('verdict') != 'не берём']
-    if live:
-        return live
-    return [{'name': 'канал под эту аудиторию ещё не выбран',
-             'url': '', 'code': ''}]
-
-
-def post_cta(data, magnet_key, magnets):
-    """Призыв зависит от того, что обещано: файл или расчёт."""
-    kind = magnets.get(magnet_key, {}).get('kind', 'file')
-    key = 'cta_link' if kind == 'link' else 'cta'
-    return data.get(key, 'Забрать файл → {link}')
-
-
-def post_text(data, post, channel, magnets):
-    """Текст поста под конкретный канал: с призывом и своей ссылкой."""
-    link, forced = first_link(data, post, channel, magnets)
-    cta = data.get(forced) if forced else post_cta(data, post['magnet'], magnets)
-    return post['text'].rstrip() + '\n\n' + cta.replace('{link}', link)
-
-
-def creative_line(c):
-    """Короткое описание креатива для дизайнера."""
-    return '%s / «%s» / %s / плашка «%s» / фон %s' % (
-        c['eyebrow'], ' '.join(c['lines']), c['sub'], c['badge'],
-        'тёмный' if c.get('theme') == 'dark' else 'светлый')
-
-
-def build_docx(data, path):
-    doc = Document()
-    st = doc.styles['Normal']
-    st.font.name = 'Calibri'
-    st.font.size = Pt(11)
-
-    para(doc, 'Посевы в MAX', size=22, bold=True, space_after=2)
-    para(doc, 'Тексты постов под утверждённые темы', size=13, color=GREY,
-         space_after=14)
-    para(doc, 'Двенадцать постов: по три на каждую из четырёх аудиторий. '
-              'Текст копируется в размещение как есть. К каждому посту указаны '
-              'тема из таблицы, лид-магнит и описание креатива для дизайнера.',
-         size=10.5, color=GREY, space_after=4)
-    para(doc, 'Цены, сроки в цифрах и доходность в текстах не называются: такие '
-              'данные берутся только из документов заказчика. Посты обещают '
-              'структуру расчёта — её магниты и дают.',
-         size=10.5, color=GREY, space_after=16)
-
-    magnets = {m['key']: m for m in data['magnets']}
-    groups = {}
-    for p in data['posts']:
-        groups.setdefault(p['audience'], []).append(p)
-
-    for ai, aud in enumerate(ORDER):
-        items = groups.get(aud, [])
-        if not items:
+    best, best_cyr = None, 0
+    for f in glob.glob(os.path.join(ROOT, 'out', '_next', 'static', 'media', '*.woff2')):
+        try:
+            cmap = TTFont(f).getBestCmap()
+        except Exception:
             continue
-        if ai:
-            doc.add_page_break()
-
-        para(doc, aud.upper(), size=10, bold=True, color=ACCENT, space_after=4)
-
-        chans = [c['name'] for c in data['channels']
-                 if c['theme'] == aud and c.get('verdict') != 'не берём']
-        if chans:
-            para(doc, 'Каналы: ' + ', '.join(chans), size=10, color=GREY,
-                 space_after=10)
-
-        keys = []
-        for p in items:
-            if p['magnet'] not in keys:
-                keys.append(p['magnet'])
-        for k in keys:
-            m = magnets[k]
-            para(doc, 'Лид-магнит: %s' % m['title'], size=11, bold=True,
-                 space_after=3)
-            for line in m['inside']:
-                q = doc.add_paragraph(line, style='List Bullet')
-                q.paragraph_format.space_after = Pt(1)
-                for r in q.runs:
-                    r.font.size = Pt(10)
-                    r.font.color.rgb = GREY
-        doc.add_paragraph()
-
-        chan_list = channels_for(data, aud)
-        for p in items:
-            para(doc, '%s. %s' % (p['col'], p['topic']), size=14, bold=True,
-                 space_after=3)
-            para(doc, 'Магнит: %s' % magnets[p['magnet']]['title'], size=9.5,
-                 color=GREY, space_after=10)
-
-            for block in p['text'].split('\n\n'):
-                para(doc, block, size=11, space_after=8)
-
-            # Ссылка своя у каждого канала: по коду в ней потом видно,
-            # кто привёл человека и за каким файлом он пришёл.
-            para(doc, 'Призыв — последней строкой, ссылка своя у каждого канала:',
-                 size=9.5, color=GREY, space_after=4)
-            for c in chan_list:
-                para(doc, '%s — %s' % (c['name'], first_link(data, p, c, magnets)[0]),
-                     size=10, space_after=2)
-            para(doc, post_cta(data, p['magnet'], magnets).replace('{link}', 'ссылка из списка выше'),
-                 size=10.5, color=GREY, italic=True, space_after=10)
-
-            para(doc, 'Креатив: ' + creative_line(p['creative']), size=9.5,
-                 color=GREY, italic=True, space_after=18)
-
-    doc.save(path)
+        cyr = sum(1 for c in cmap if 0x400 <= c <= 0x4FF)
+        if cyr > best_cyr:
+            best, best_cyr = f, cyr
+    return data_uri(best, 'font/woff2') if best and best_cyr >= 60 else ''
 
 
-def build_txt(data, path):
-    magnets = {m['key']: m for m in data['magnets']}
-    groups = {}
-    for p in data['posts']:
-        groups.setdefault(p['audience'], []).append(p)
+FONT = font_uri()
+LOGO_URI = data_uri(LOGO, 'image/png')
 
-    out = ['ПОСЕВЫ В MAX. ТЕКСТЫ ПОСТОВ', '']
-    for aud in ORDER:
-        items = groups.get(aud, [])
-        if not items:
+# Сцена задаёт не только цвет, но и подпись-ярлык: по ленте должно быть
+# видно, что это за пост, ещё до чтения первой строки.
+SCENES = {
+    'number': dict(theme='dark',  label='цифра',        accent='#ff5a1f'),
+    'stop':   dict(theme='dark',  label='так не надо',  accent='#ff4d4d'),
+    'case':   dict(theme='dark',  label='объект',       accent='#11c2a7'),
+    'doc':    dict(theme='light', label='разбор',       accent='#2b36ff'),
+    'clock':  dict(theme='light', label='сроки',        accent='#2b36ff'),
+    'list':   dict(theme='light', label='по пунктам',   accent='#ff5a1f'),
+    'calc':   dict(theme='light', label='расчёт',       accent='#ff5a1f'),
+    'ask':    dict(theme='light', label='вопрос',       accent='#11c2a7'),
+    'note':   dict(theme='light', label='из практики',  accent='#5c6374'),
+}
+
+CSS = """
+@font-face{font-family:'Manrope';src:url('%s') format('woff2');font-weight:200 800;font-display:block}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Manrope','DejaVu Sans',sans-serif;-webkit-font-smoothing:antialiased}
+.slide{position:relative;overflow:hidden;width:%dpx;height:%dpx;padding:56px 62px;
+  display:flex;flex-direction:column;justify-content:space-between}
+.slide:before{content:'';position:absolute;inset:0;background-size:44px 44px}
+.slide > *{position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:12px;font-size:26px;font-weight:800}
+.brand img{width:32px;height:32px}
+.badge{display:inline-block;border-radius:99px;padding:9px 22px;font-size:15px;font-weight:800;
+  letter-spacing:.14em;text-transform:uppercase;margin-bottom:24px}
+h1{font-size:66px;line-height:1.06;font-weight:800;letter-spacing:-.02em}
+.foot{display:flex;justify-content:space-between;align-items:flex-end;padding-top:18px;font-size:17px}
+.deco{position:absolute;z-index:1}
+/* тёмная */
+.t-dark .slide{background:#131c40}
+.t-dark .slide:before{background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px)}
+.t-dark h1{color:#fff}
+.t-dark .brand{color:#ff5a1f}
+.t-dark .foot{color:#8f99bd;border-top:1px solid rgba(255,255,255,.16)}
+.t-dark .deco{right:-170px;top:-190px;width:700px;height:700px;border-radius:50%%;
+  background:radial-gradient(circle,rgba(255,90,31,.2),transparent 66%%)}
+/* светлая */
+.t-light .slide{background:#f7f6f3}
+.t-light .slide:before{background-image:linear-gradient(rgba(43,54,255,.05) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(43,54,255,.05) 1px,transparent 1px)}
+.t-light h1{color:#11163a}
+.t-light .brand{color:#ff5a1f}
+.t-light .foot{color:#8b91a4;border-top:1px solid #e2e5ee}
+.t-light .deco{right:-60px;bottom:-80px;width:420px;height:300px;
+  background-image:linear-gradient(rgba(255,90,31,.34) 2px,transparent 2px),
+  linear-gradient(90deg,rgba(255,90,31,.34) 2px,transparent 2px);background-size:105px 75px;
+  border-top:2px solid rgba(255,90,31,.34);border-left:2px solid rgba(255,90,31,.34)}
+""" % (FONT, SIZE[0], SIZE[1])
+
+
+def card_html(title, scene):
+    s = SCENES.get(scene, SCENES['doc'])
+    dark = s['theme'] == 'dark'
+    # Длинный заголовок кегль уменьшает: обрезанное слово выглядит браком.
+    size = 66 if len(title) <= 34 else (54 if len(title) <= 52 else 44)
+    badge = ('background:rgba(255,255,255,.08);color:%s;border:2px solid %s'
+             if dark else 'background:#fff;color:%s;border:2px solid %s') % (s['accent'], s['accent'])
+    return """<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>%s
+h1{font-size:%dpx}
+.badge{%s}
+</style></head><body class="t-%s"><div class="slide">
+  <div class="deco"></div>
+  <div class="brand"><img src="%s" alt=""><span>сфера</span></div>
+  <div><span class="badge">%s</span><h1>%s</h1></div>
+  <div class="foot"><span>Проектирование и разрешения на строительство</span>
+    <span>проектирование-под-ключ.рф</span></div>
+</div></body></html>""" % (CSS, size, badge, s['theme'], LOGO_URI, E(s['label']), E(title))
+
+
+def read_posts():
+    out = []
+    for f in sorted(glob.glob(os.path.join(SRC, '*.md'))):
+        raw = io.open(f, encoding='utf-8').read()
+        m = re.match(r'^---\n(.*?)\n---\n(.*)$', raw, re.S)
+        if not m:
+            print('  пропускаю без фронтматтера:', os.path.basename(f))
             continue
-        out += ['=' * 60, aud.upper(), '=' * 60, '']
-        for p in items:
-            out += ['%s. %s' % (p['col'], p['topic']),
-                    'Магнит: %s' % magnets[p['magnet']]['title'], '',
-                    'Креатив: ' + creative_line(p['creative']), '']
-            for c in channels_for(data, aud):
-                out += ['--- для канала «%s» (%s) ---' % (c['name'], c['url']), '',
-                        post_text(data, p, c, magnets), '']
-            out += ['-' * 60, '']
-    with io.open(path, 'w', encoding='utf-8') as f:
-        f.write('\n'.join(out))
+        head, body = m.group(1), m.group(2).strip()
+        def fld(k, dflt=''):
+            mm = re.search(r'^%s:\s*"?(.*?)"?\s*$' % k, head, re.M)
+            return mm.group(1) if mm else dflt
+        out.append(dict(file=os.path.basename(f), at=fld('at'), fmt=fld('format'),
+                        title=fld('title'), scene=fld('scene', 'doc'), text=body))
+    return out
 
 
 def main():
-    data = json.load(io.open(SRC, encoding='utf-8'))
-    if not os.path.isdir(OUT):
-        os.makedirs(OUT)
-    docx_path = os.path.join(OUT, 'posty-max.docx')
-    txt_path = os.path.join(OUT, 'posty-max.txt')
-    build_docx(data, docx_path)
-    build_txt(data, txt_path)
-    print('Готово: %s' % docx_path)
-    print('        %s' % txt_path)
-    print('Постов: %d' % len(data['posts']))
+    posts = read_posts()
+    if not posts:
+        print('нет постов в', SRC)
+        return 1
+    os.makedirs(MEDIA, exist_ok=True)
+
+    with sync_playwright() as pw:
+        br = pw.chromium.launch(executable_path=CHROME)
+        pg = br.new_page(viewport={'width': SIZE[0], 'height': SIZE[1]},
+                         device_scale_factor=1)
+        for p in posts:
+            name = p['file'].replace('.md', '.jpg')
+            pg.set_content(card_html(p['title'], p['scene']), wait_until='load')
+            pg.wait_for_timeout(120)
+            pg.screenshot(path=os.path.join(MEDIA, name), type='jpeg', quality=88)
+            p['image'] = name
+        br.close()
+
+    # Месяц берём из первой даты: пачка — это календарный месяц, и имя
+    # файла должно говорить, какой именно, иначе импорт не отличить.
+    month = posts[0]['file'][:7]
+    pack = {
+        'month': month,
+        'note': 'Пачка постов для каналов. Импортируется в очередь черновиками.',
+        'posts': [dict(uid=p['file'].replace('.md', ''), at=p['at'], text=p['text'],
+                       image=p['image'], title=p['title'], format=p['fmt']) for p in posts],
+    }
+    path = os.path.join(OUT, 'plan-%s.json' % month)
+    io.open(path, 'w', encoding='utf-8').write(
+        json.dumps(pack, ensure_ascii=False, indent=1))
+    print('постов: %d, картинки: %s' % (len(posts), MEDIA))
+    print('пачка:', path)
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

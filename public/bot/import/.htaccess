@@ -1,0 +1,9 @@
+# Пачки контента нужны только серверу: очередь читает их с диска.
+# По HTTP наружу не отдаём — это черновики, которые ещё не вышли.
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>
