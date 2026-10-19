@@ -75,6 +75,9 @@ body > #nc-root, body > .notif__container { padding-left: 0; }
 
 @media (max-width: 900px) {
   body { padding-left: 0; }
+  /* Кнопка разделов висит в левом верхнем углу, поэтому на узком экране
+     заголовку страницы нужно место: иначе бургер ложится прямо на него. */
+  body[data-sfa] > .wrap { padding-top: 54px; }
   #sf-hd { left: 0 !important; padding-left: 58px !important; }
   #sf-load { left: 0 !important; }
   .sfa { transform: translateX(-100%); transition: transform .22s ease; box-shadow: 0 0 40px rgba(10,12,40,.18); }

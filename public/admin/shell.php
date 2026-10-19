@@ -75,7 +75,7 @@ function sfera_admin_page_shell($file, $active = '') {
   if (!is_readable($file)) { http_response_code(404); exit('Страница не найдена.'); }
   $html = (string)file_get_contents($file);
 
-  $head = '<link rel="stylesheet" href="/admin/shell.css?v=3" />';
+  $head = '<link rel="stylesheet" href="/admin/shell.css?v=4" />';
   if (strpos($html, '</head>') !== false) {
     $html = preg_replace('~</head>~', $head . "\n</head>", $html, 1);
   }
@@ -85,7 +85,7 @@ function sfera_admin_page_shell($file, $active = '') {
   } else {
     $html = $panel . $html;
   }
-  $html = str_replace('</body>', '<script src="/admin/shell.js?v=3"></script></body>', $html);
+  $html = str_replace('</body>', '<script src="/admin/shell.js?v=4"></script></body>', $html);
 
   header('Content-Type: text/html; charset=utf-8');
   header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');

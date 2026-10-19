@@ -10,63 +10,42 @@
     *{box-sizing:border-box;margin:0;padding:0}
     :root{
       --ink:#15171f;--muted:#5c6374;--line:#e3e6ef;--mist:#f4f5f9;--paper:#fff;
-      --indigo:#2b36ff;--orange:#ff5a1f;--green:#0f9d58;--red:#d93025;
+      --indigo:#2b36ff;--orange:#ff5a1f;--green:#0f9d58;--red:#d93025;--tg:#0088cc;
       --font:'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
     }
     body{font-family:var(--font);color:var(--ink);background:var(--mist);line-height:1.5;-webkit-font-smoothing:antialiased}
-    .wrap{max-width:1100px;margin:0 auto;padding:20px 20px 90px}
+    .wrap{max-width:1500px;margin:0 auto;padding:20px 20px 86px}
     .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
     h1{font-size:23px;font-weight:800;letter-spacing:-.01em}
     .grow{flex:1}
-    .lead{color:var(--muted);font-size:14px;margin-bottom:16px;max-width:760px}
+    .lead{color:var(--muted);font-size:14px;margin-bottom:14px;max-width:780px}
+
     .btn{font:inherit;font-size:13.5px;font-weight:700;color:var(--ink);background:var(--paper);
       border:1px solid var(--line);border-radius:10px;padding:8px 13px;cursor:pointer;text-decoration:none;display:inline-block}
     .btn:hover{border-color:var(--ink)}
     .btn--accent{background:var(--ink);color:#fff;border-color:var(--ink)}
     .btn--accent:hover{background:var(--indigo);border-color:var(--indigo)}
-    .btn--ok{background:var(--green);border-color:var(--green);color:#fff}
     .btn--sm{font-size:12.5px;padding:5px 9px}
-    .btn[disabled]{opacity:.5;cursor:default}
+    .btn--ghost{background:transparent}
+    .btn--danger{color:var(--red);border-color:#f3cfcd}
+    .btn--danger:hover{border-color:var(--red)}
+    .btn[disabled]{opacity:.45;cursor:default}
 
-    .stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-    .stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:120px}
-    .stat b{display:block;font-size:20px;font-weight:800}
+    .stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+    .stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:9px 14px;min-width:116px}
+    .stat b{display:block;font-size:19px;font-weight:800}
     .stat span{font-size:12px;color:var(--muted)}
 
-    .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-    .card.is-posted{opacity:.62}
-    .card.is-error{border-color:var(--red)}
-    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
-    .row > *{min-width:0}
     label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
     textarea,input[type="text"],select{font:inherit;font-size:14px;width:100%;border:1px solid var(--line);
       border-radius:10px;padding:9px 11px;background:#fdfdff;color:var(--ink)}
-    textarea{min-height:120px;resize:vertical;line-height:1.5}
+    textarea{min-height:230px;resize:vertical;line-height:1.55}
     textarea:focus,input:focus,select:focus{outline:none;border-color:var(--indigo)}
-    .when{max-width:190px}
-    .where{max-width:190px}
-    .meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
-    .tag{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;
-      padding:3px 9px;border-radius:999px;background:var(--mist);color:var(--muted)}
-    .tag--wait{background:rgba(43,54,255,.1);color:var(--indigo)}
-    .tag--posted{background:rgba(15,157,88,.12);color:var(--green)}
-    .tag--error{background:rgba(217,48,37,.12);color:var(--red)}
-    .tag--draft{background:var(--mist);color:var(--muted)}
-    .imgs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-    .imgs figure{position:relative;width:104px}
-    .imgs img{width:104px;height:66px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
-    .imgs button{position:absolute;top:3px;right:3px;border:0;border-radius:6px;background:rgba(0,0,0,.6);
-      color:#fff;font:inherit;font-size:11px;cursor:pointer;padding:1px 6px}
-    .hint{font-size:12px;color:var(--muted);margin-top:6px}
-    .err{color:var(--red);font-size:12.5px;margin-top:6px}
-    .bar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);
-      padding:11px 20px;display:flex;gap:10px;align-items:center;z-index:5}
-    .bar .grow{flex:1}
     .note{font-size:12.5px;color:var(--muted)}
-    .empty{background:var(--paper);border:1px dashed var(--line);border-radius:14px;padding:26px;text-align:center;color:var(--muted)}
+    .err{color:var(--red);font-size:12.5px;margin-top:6px}
 
-    /* справочник каналов */
-    .chans{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:16px}
+    /* ── справочник каналов ─────────────────────────────────────────── */
+    .chans{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px}
     .chans summary{cursor:pointer;font-size:14.5px;display:flex;gap:10px;align-items:center}
     .chans summary::-webkit-details-marker{display:none}
     .chans summary::before{content:'▸';font-size:13px;color:var(--muted)}
@@ -74,26 +53,128 @@
     .chans__body{padding-top:12px}
     .ch{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
     .ch:first-child{border-top:0}
-    .ch input[type="text"]{flex:1 1 180px;min-width:120px}
-    .ch .plat{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;
-      padding:3px 9px;border-radius:999px;background:var(--mist);color:var(--muted);white-space:nowrap}
-    .ch .plat--max{background:rgba(43,54,255,.1);color:var(--indigo)}
-    .ch .plat--tg{background:rgba(0,136,204,.12);color:#0088cc}
+    .ch input[type="text"]{flex:1 1 170px;min-width:110px}
     .ch label.def{display:flex;gap:5px;align-items:center;font-size:12.5px;font-weight:700;color:var(--muted);margin:0;white-space:nowrap}
     .ch .res{font-size:12px;flex-basis:100%}
     .ch .res--ok{color:var(--green)}
     .ch .res--bad{color:var(--red)}
+    .plat{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;
+      padding:3px 9px;border-radius:999px;background:var(--mist);color:var(--muted);white-space:nowrap;font-style:normal}
+    .plat--max{background:rgba(43,54,255,.1);color:var(--indigo)}
+    .plat--tg{background:rgba(0,136,204,.12);color:var(--tg)}
 
-    /* выбор каналов в карточке поста */
-    .pick{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    /* ── рабочая область ────────────────────────────────────────────── */
+    .work{display:grid;grid-template-columns:276px minmax(0,1fr) 352px;gap:14px;align-items:start}
+    .sim{position:sticky;top:14px}
+    .work > *{min-width:0}
+    .panel{background:var(--paper);border:1px solid var(--line);border-radius:14px}
+    .panel__hd{padding:11px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+    .panel__hd b{font-size:14px}
+    .panel__bd{padding:14px}
+
+    /* список постов */
+    .queue{max-height:calc(100vh - 230px);overflow:auto}
+    .qi{display:block;width:100%;text-align:left;font:inherit;background:transparent;border:0;border-bottom:1px solid var(--line);
+      padding:10px 13px;cursor:pointer}
+    .qi:hover{background:var(--mist)}
+    .qi.is-on{background:rgba(43,54,255,.07);box-shadow:inset 3px 0 0 var(--indigo)}
+    .qi__top{display:flex;gap:7px;align-items:center;margin-bottom:3px}
+    .qi__at{font-size:12.5px;font-weight:800}
+    .qi__txt{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .qi__ch{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+    .dot{width:7px;height:7px;border-radius:50%;flex:0 0 7px}
+    .dot--wait{background:var(--indigo)}
+    .dot--posted{background:var(--green)}
+    .dot--error{background:var(--red)}
+    .dot--draft{background:#c3c8d6}
+    .mini{font-size:10.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;
+      padding:2px 6px;border-radius:5px;background:var(--mist);color:var(--muted)}
+    .mini--max{background:rgba(43,54,255,.1);color:var(--indigo)}
+    .mini--tg{background:rgba(0,136,204,.12);color:var(--tg)}
+    .mini--var{background:rgba(255,90,31,.12);color:var(--orange)}
+
+    /* редактор */
+    .fields{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+    .fields > div{flex:1 1 150px;min-width:0}
+    .pick{display:flex;gap:7px;flex-wrap:wrap}
     .pick label{display:inline-flex;gap:6px;align-items:center;margin:0;font-size:12.5px;font-weight:700;
       border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;color:var(--ink);background:#fdfdff}
     .pick label:hover{border-color:var(--ink)}
-    .pick input:checked + span{color:var(--indigo)}
-    .pick .hintdef{font-size:12px;color:var(--muted);align-self:center}
-    @media (max-width:640px){
-      .when,.where{max-width:none;flex:1 1 140px}
-      .wrap{padding:16px 14px 100px}
+    .pick label.is-on{border-color:var(--indigo);background:rgba(43,54,255,.06)}
+    .seg{display:inline-flex;background:var(--mist);border-radius:10px;padding:3px;gap:3px}
+    .seg button{font:inherit;font-size:12.5px;font-weight:700;border:0;background:transparent;color:var(--muted);
+      border-radius:8px;padding:6px 12px;cursor:pointer}
+    .seg button.is-on{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(10,12,40,.12)}
+    .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+    .tabs button{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:var(--paper);
+      color:var(--muted);border-radius:9px;padding:6px 11px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+    .tabs button.is-on{border-color:var(--ink);color:var(--ink)}
+    .tabs button b{font-size:10.5px;font-weight:800;color:var(--orange)}
+    .counter{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:7px;font-size:12px;color:var(--muted)}
+    .counter .over{color:var(--red);font-weight:700}
+    .imgs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .imgs figure{position:relative;width:100px}
+    .imgs img{width:100px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
+    .imgs button{position:absolute;top:3px;right:3px;border:0;border-radius:6px;background:rgba(0,0,0,.6);
+      color:#fff;font:inherit;font-size:11px;cursor:pointer;padding:1px 6px}
+    .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+
+    /* ── симулятор ──────────────────────────────────────────────────── */
+    .sim__tabs{display:flex;gap:6px;padding:11px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+    .sim__tabs button{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:var(--paper);
+      color:var(--muted);border-radius:9px;padding:5px 10px;cursor:pointer}
+    .sim__tabs button.is-on{border-color:var(--ink);color:var(--ink)}
+    .phone{margin:14px auto;width:320px;max-width:100%;border:9px solid #10131c;border-radius:34px;overflow:hidden;
+      background:#fff;box-shadow:0 14px 34px rgba(10,12,40,.16)}
+    .phone__status{height:24px;background:#10131c;color:#fff;font-size:10.5px;display:flex;align-items:center;
+      justify-content:space-between;padding:0 14px 3px;font-weight:700}
+    .phone__hd{display:flex;align-items:center;gap:9px;padding:9px 12px;border-bottom:1px solid rgba(0,0,0,.08)}
+    .phone__hd i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;
+      font-style:normal;font-size:13px;font-weight:800;flex:0 0 32px}
+    .phone__hd b{font-size:13.5px;display:block;line-height:1.25}
+    .phone__hd span{font-size:11px;opacity:.6}
+    .feed{padding:12px 10px 18px;min-height:330px;max-height:62vh;overflow:auto}
+    .bub{background:#fff;border-radius:12px;padding:8px 10px 6px;margin-bottom:9px;max-width:92%;
+      box-shadow:0 1px 2px rgba(0,0,0,.12);position:relative;word-wrap:break-word;overflow-wrap:anywhere}
+    .bub__who{font-size:12px;font-weight:800;margin-bottom:3px}
+    .bub__txt{font-size:13px;line-height:1.45;white-space:pre-wrap}
+    .bub__txt a{color:var(--tg);text-decoration:none}
+    .bub__img{width:100%;border-radius:9px;display:block;margin-bottom:6px}
+    .bub__ft{font-size:10.5px;color:#8a93ab;text-align:right;margin-top:3px}
+    .bub__n{position:absolute;top:-8px;right:8px;font-size:10px;font-weight:800;background:var(--ink);color:#fff;
+      border-radius:6px;padding:1px 6px}
+    /* Telegram */
+    .sim--tg .feed{background:#cfe6d7 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><circle cx='15' cy='15' r='5' fill='%23ffffff' opacity='.18'/><circle cx='45' cy='40' r='7' fill='%23ffffff' opacity='.14'/></svg>")}
+    .sim--tg .phone__hd{background:#fff}
+    .sim--tg .phone__hd i{background:var(--tg)}
+    .sim--tg .bub__who{color:var(--tg)}
+    /* MAX */
+    .sim--max .feed{background:#eef0f6}
+    .sim--max .phone__hd{background:#fff}
+    .sim--max .phone__hd i{background:linear-gradient(135deg,#7b5cff,#2b36ff)}
+    .sim--max .bub{background:#fff;border-radius:14px}
+    .sim--max .bub__who{color:var(--indigo)}
+    .sim__note{padding:0 14px 14px;font-size:12px;color:var(--muted)}
+
+    .bar{position:fixed;left:232px;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);
+      padding:10px 20px;display:flex;gap:10px;align-items:center;z-index:900}
+    .bar .grow{flex:1}
+    .empty{background:var(--paper);border:1px dashed var(--line);border-radius:14px;padding:26px;text-align:center;color:var(--muted)}
+    .toast{position:fixed;left:50%;bottom:66px;transform:translateX(-50%);background:var(--ink);color:#fff;
+      border-radius:11px;padding:9px 15px;font-size:13px;font-weight:700;z-index:1000;max-width:88vw}
+    .toast--bad{background:var(--red)}
+    .toast--ok{background:var(--green)}
+
+    @media (max-width:1250px){
+      .work{grid-template-columns:240px minmax(0,1fr)}
+      .sim{grid-column:1 / -1}
+      .phone{margin:14px auto}
+    }
+    @media (max-width:900px){
+      .work{grid-template-columns:1fr}
+      .queue{max-height:300px}
+      .bar{left:0}
+      .wrap{padding:16px 14px 96px}
     }
   </style>
 </head>
@@ -105,10 +186,9 @@
     <button class="btn" id="add">+ Пост</button>
   </div>
   <p class="lead">
-    Загрузите посты на месяц вперёд — бот выложит каждый в своё время и в тот канал,
-    который вы выбрали: в MAX, в Telegram или сразу в оба.
-    Время московское, очередь проверяется раз в несколько минут.
-    Опубликованные посты не редактируются: это уже факт, а не план.
+    Пост можно отправить одинаковым во все каналы или написать для каждого свой текст —
+    в MAX и в Telegram у аудитории разные привычки. Справа видно, как пост будет выглядеть
+    на самой площадке: с картинкой, разбивкой на сообщения и ссылками. Время московское.
   </p>
 
   <details class="chans" id="chansBox">
@@ -116,9 +196,12 @@
     <div class="chans__body">
       <p class="note" style="margin-bottom:10px">
         Канал с пометкой «основной» используется, когда в посте ничего не выбрано.
-        Номер канала в MAX виден на экране диагностики бота, в Telegram — это @имя канала
-        или числовой идентификатор. Кнопка «Проверить» спрашивает у площадки, что это за
-        канал и видит ли его бот.
+        Номер канала в MAX виден на экране диагностики бота; в Telegram это @имя канала,
+        а для группы — числовой идентификатор со знаком минус (его покажет бот
+        <b>@getmyid_bot</b>, если добавить его в группу, или бот «Get My ID», который
+        уже сидит в рабочих чатах). «Проверить» спрашивает у площадки, что это за чат
+        и видит ли его бот, «Тест» отправляет туда короткое сообщение — сразу видно,
+        что право писать есть. Бот должен состоять в канале или группе.
       </p>
       <div id="chansList"></div>
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
@@ -131,7 +214,23 @@
   </details>
 
   <div class="stats" id="stats"></div>
-  <div id="list"></div>
+
+  <div class="work">
+    <div class="panel">
+      <div class="panel__hd"><b>Очередь</b><span class="grow"></span><span class="note" id="qCount"></span></div>
+      <div class="queue" id="list"></div>
+    </div>
+
+    <div class="panel" id="editor">
+      <div class="panel__hd"><b id="edTitle">Пост</b><span class="grow"></span><span class="note" id="edState"></span></div>
+      <div class="panel__bd" id="edBody"></div>
+    </div>
+
+    <div class="panel sim sim--tg" id="sim">
+      <div class="sim__tabs" id="simTabs"></div>
+      <div id="simBody"></div>
+    </div>
+  </div>
 
   <div class="bar">
     <span class="note" id="note">Загружаю…</span>
@@ -139,26 +238,84 @@
     <button class="btn btn--accent" id="save">Сохранить очередь</button>
   </div>
 </div>
-
+<input type="file" id="file" accept="image/*" hidden />
 <script>
 (function () {
   var API = '/bot/queue.php';
-  var items = [];
-  var channels = [];
-  var dirty = false;
-  var chDirty = false;
+  var items = [], channels = [], sel = null, simKey = '', edKey = '', dirty = false, chDirty = false;
 
   var $ = function (id) { return document.getElementById(id); };
-  var note = function (t) { $('note').textContent = t; };
-
+  function note(t) { $('note').textContent = t; }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
     });
   }
+  function toast(t, kind) {
+    var el = document.createElement('div');
+    el.className = 'toast' + (kind ? ' toast--' + kind : '');
+    el.textContent = t;
+    document.body.appendChild(el);
+    setTimeout(function () { el.remove(); }, 4200);
+  }
 
-  /* Дата по умолчанию у нового поста — следующий свободный день в 10:00.
-     Так пачка на месяц набирается подряд, без ручного ввода каждой даты. */
+  /* ── то же, что делает post.php перед отправкой ─────────────────────
+     Превью обязано врать как можно меньше: лимиты, разбивка на сообщения
+     и судьба разметки здесь повторяют серверный код. Иначе картинка
+     в кабинете и пост в канале разойдутся, и доверять превью будет нельзя. */
+  function chunks(text, limit) {
+    var out = [], buf = '';
+    String(text).split('\n\n').forEach(function (para) {
+      var tryS = buf === '' ? para : buf + '\n\n' + para;
+      if (tryS.length > limit) {
+        if (buf !== '') out.push(buf);
+        buf = para.length > limit ? para.slice(0, limit) : para;
+      } else { buf = tryS; }
+    });
+    if (buf.trim() !== '') out.push(buf);
+    return out.length ? out : [''];
+  }
+  function toPlain(md) {
+    return String(md).replace(/^#{1,6}\s+/gm, '')
+      .replace(/\*\*(.+?)\*\*/gs, '$1')
+      .replace(/\[(.+?)\]\((https?:[^)]+)\)/gs, '$1 — $2')
+      .replace(/\n{3,}/g, '\n\n').trim();
+  }
+  function toTgHtml(md) {
+    var lines = String(md).split('\n').map(function (line) {
+      var m = line.match(/^#{2,4}\s+(.*)$/);
+      return m ? '<b>' + esc(m[1]) + '</b>' : esc(line);
+    });
+    return lines.join('\n')
+      .replace(/\*\*(.+?)\*\*/gs, '<b>$1</b>')
+      .replace(/\[(.+?)\]\((https?:[^)]+)\)/gs, '<a>$1</a>')
+      .replace(/\n{3,}/g, '\n\n');
+  }
+
+  function textFor(it, key) {
+    if (!it.per_channel) return it.text || '';
+    var v = (it.variants || {})[key];
+    return v && String(v.text).trim() !== '' ? v.text : (it.text || '');
+  }
+  function mediaFor(it, key) {
+    var v = (it.variants || {})[key];
+    if (it.per_channel && v && v.media && v.media.length) return v.media;
+    return it.media || [];
+  }
+  function chanOf(key) {
+    for (var i = 0; i < channels.length; i++) if (channels[i].key === key) return channels[i];
+    return null;
+  }
+  /* Каналы поста: пустой выбор означает канал по умолчанию — так же,
+     как это понимает публикатор. */
+  function targets(it) {
+    var keys = it.channels || [];
+    var out = channels.filter(function (c) { return keys.indexOf(c.key) >= 0; });
+    if (out.length) return out;
+    var def = channels.filter(function (c) { return c.default; });
+    return def.length ? def : channels.slice(0, 1);
+  }
+
   function nextSlot() {
     var used = {};
     items.forEach(function (it) { if (it.at) used[it.at.slice(0, 10)] = 1; });
@@ -170,303 +327,500 @@
     }
     return '';
   }
-
-  function tagOf(st) {
-    if (st === 'posted') return '<span class="tag tag--posted">опубликовано</span>';
-    if (st === 'error') return '<span class="tag tag--error">ошибка</span>';
-    if (st === 'draft') return '<span class="tag tag--draft">черновик</span>';
-    return '<span class="tag tag--wait">ждёт выхода</span>';
+  function byId(id) {
+    for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i];
+    return null;
   }
+  function current() { return sel ? byId(sel) : null; }
 
-  /* Куда уйдёт пост. Показываем все каналы чекбоксами: выбрать можно
-     несколько, а пустой выбор означает канал по умолчанию — об этом
-     написано рядом, чтобы «ничего не выбрано» не читалось как «никуда». */
-  function pickHtml(it, i, posted) {
-    if (!channels.length) {
-      return '<div class="pick"><span class="hintdef">Каналы не настроены — '
-        + 'раскройте «Каналы публикации» вверху страницы.</span></div>';
-    }
-    var sel = it.channels || [];
-    var def = channels.filter(function (c) { return c.default; })[0];
-    var out = channels.map(function (c) {
-      var on = sel.indexOf(c.key) >= 0;
-      return '<label><input type="checkbox" data-ch="' + i + '" value="' + esc(c.key) + '"'
-        + (on ? ' checked' : '') + (posted ? ' disabled' : '') + ' />'
-        + '<span>' + esc(c.title) + '</span>'
-        + '<i class="plat plat--' + c.platform + '">' + (c.platform === 'tg' ? 'TG' : 'MAX') + '</i></label>';
-    }).join('');
-    if (!sel.length) {
-      out += '<span class="hintdef">по умолчанию — ' + esc(def ? def.title : 'не задан') + '</span>';
-    }
-    return '<div class="pick">' + out + '</div>';
-  }
-
-  function renderChannels() {
-    var box = $('chansList');
-    if (!channels.length) {
-      box.innerHTML = '<p class="note">Пока ни одного канала. Добавьте — и посты будет куда отправлять.</p>';
-    } else {
-      box.innerHTML = channels.map(function (c, i) {
-        return '<div class="ch">'
-          + '<i class="plat plat--' + c.platform + '">' + (c.platform === 'tg' ? 'Telegram' : 'MAX') + '</i>'
-          + '<input type="text" data-cf="title" data-ci="' + i + '" value="' + esc(c.title) + '" placeholder="Название канала" />'
-          + '<input type="text" data-cf="chat_id" data-ci="' + i + '" value="' + esc(c.chat_id) + '" placeholder="'
-          + (c.platform === 'tg' ? '@канал или -100…' : 'номер чата') + '" />'
-          + '<label class="def"><input type="radio" name="chdef" data-cdef="' + i + '"'
-          + (c.default ? ' checked' : '') + ' /> основной</label>'
-          + '<button class="btn btn--sm" data-cprobe="' + i + '">Проверить</button>'
-          + '<button class="btn btn--sm" data-cdel="' + i + '">Удалить</button>'
-          + '<span class="res" data-cres="' + i + '">' + (c.note ? esc(c.note) : '') + '</span>'
-          + '</div>';
-      }).join('');
-    }
-    var names = channels.map(function (c) { return c.title; }).join(', ');
-    $('chansSum').textContent = channels.length
-      ? '— ' + channels.length + ': ' + names
-      : '— не настроены';
-  }
-
-  function render() {
+  /* ── список очереди ─────────────────────────────────────────────── */
+  function renderList() {
     var box = $('list');
     if (!items.length) {
-      box.innerHTML = '<div class="empty">Очередь пуста. Нажмите «+ Пост» и добавьте материалы на месяц вперёд.</div>';
+      box.innerHTML = '<div style="padding:18px;text-align:center" class="note">'
+        + 'Очередь пуста. Нажмите «+ Пост».</div>';
+      $('qCount').textContent = '';
       return;
     }
-    box.innerHTML = items.map(function (it, i) {
-      var posted = it.status === 'posted';
-      var imgs = (it.media || []).map(function (m) {
-        return '<figure><img src="' + API + '?action=media&name=' + encodeURIComponent(m) + '" alt="" />'
-          + (posted ? '' : '<button data-del-img="' + i + '" data-name="' + esc(m) + '">×</button>') + '</figure>';
+    $('qCount').textContent = items.length + ' шт.';
+    box.innerHTML = items.map(function (it) {
+      var st = it.status || 'waiting';
+      var first = String(it.text || '').replace(/[#*]/g, '').replace(/\n/g, ' ').trim();
+      var chips = targets(it).map(function (c) {
+        return '<span class="mini mini--' + c.platform + '">' + (c.platform === 'tg' ? 'TG' : 'MAX') + '</span>';
       }).join('');
-      return '<div class="card ' + (posted ? 'is-posted' : '') + (it.status === 'error' ? ' is-error' : '') + '">'
-        + '<div class="row">'
-        + '<div class="grow"><label>Текст поста</label>'
-        + '<textarea data-f="text" data-i="' + i + '"' + (posted ? ' readonly' : '') + '>' + esc(it.text) + '</textarea></div>'
-        + '</div>'
-        + '<div class="row" style="margin-top:10px">'
-        + '<div class="when"><label>Когда выйдет (МСК)</label>'
-        + '<input type="text" data-f="at" data-i="' + i + '" value="' + esc(it.at) + '" placeholder="25.11.2026 10:00"' + (posted ? ' readonly' : '') + ' /></div>'
-        + '<div class="where"><label>Статус</label><select data-f="status" data-i="' + i + '"' + (posted ? ' disabled' : '') + '>'
-        + '<option value="waiting"' + (it.status === 'waiting' ? ' selected' : '') + '>Ждёт выхода</option>'
-        + '<option value="draft"' + (it.status === 'draft' ? ' selected' : '') + '>Черновик</option>'
-        + (it.status === 'error' ? '<option value="error" selected>Ошибка</option>' : '')
-        + (posted ? '<option value="posted" selected>Опубликовано</option>' : '')
-        + '</select></div>'
-        + '</div>'
-        + pickHtml(it, i, posted)
-        + (imgs ? '<div class="imgs">' + imgs + '</div>' : '')
-        + '<div class="meta">' + tagOf(it.status)
-        + '<span class="note" data-count="' + i + '">' + esc(it.text.length) + ' знаков</span>'
-        + (posted && it.posted_at ? '<span class="note">вышло ' + esc(it.posted_at) + '</span>' : '')
-        + (posted ? '' : '<label class="btn btn--sm">+ Картинка<input type="file" accept="image/*" data-up="' + i + '" hidden /></label>')
-        + (posted ? '' : '<button class="btn btn--sm" data-del="' + i + '">Удалить</button>')
-        + '</div>'
-        + (it.error ? '<div class="err">' + esc(it.error) + '</div>' : '')
-        + '</div>';
+      if (it.per_channel) chips += '<span class="mini mini--var">свой текст</span>';
+      return '<button class="qi' + (it.id === sel ? ' is-on' : '') + '" data-open="' + esc(it.id) + '">'
+        + '<span class="qi__top"><i class="dot dot--' + st + '"></i>'
+        + '<b class="qi__at">' + esc(it.at || 'без даты') + '</b></span>'
+        + '<div class="qi__txt">' + esc(first.slice(0, 48) || 'пустой пост') + '</div>'
+        + '<div class="qi__ch">' + chips + '</div></button>';
     }).join('');
   }
 
-  function stats() {
-    var s = { waiting: 0, posted: 0, error: 0, draft: 0 };
-    items.forEach(function (it) { s[it.status] = (s[it.status] || 0) + 1; });
-    var next = items.filter(function (it) { return it.status === 'waiting' && it.at; })
-                    .map(function (it) { return it.at; }).sort(function (a, b) {
-                      return a.split(' ')[0].split('.').reverse().join('') > b.split(' ')[0].split('.').reverse().join('') ? 1 : -1;
-                    })[0] || '—';
-    $('stats').innerHTML =
-      '<div class="stat"><b>' + s.waiting + '</b><span>ждут выхода</span></div>'
-      + '<div class="stat"><b>' + s.posted + '</b><span>опубликовано</span></div>'
-      + (s.error ? '<div class="stat"><b style="color:var(--red)">' + s.error + '</b><span>с ошибкой</span></div>' : '')
-      + (s.draft ? '<div class="stat"><b>' + s.draft + '</b><span>черновиков</span></div>' : '')
-      + '<div class="stat"><b style="font-size:15px;padding-top:4px">' + next + '</b><span>следующий пост</span></div>';
-  }
-
-  function touch() { dirty = true; note('Есть несохранённые правки'); stats(); }
-
-  document.addEventListener('input', function (e) {
-    var f = e.target.getAttribute('data-f');
-    if (!f) return;
-    var i = +e.target.getAttribute('data-i');
-    items[i][f] = e.target.value;
-    // Счётчик обновляем точечно: полная перерисовка во время набора
-    // отнимает фокус и сбрасывает курсор в начало поля.
-    if (f === 'text') {
-      var c = document.querySelector('[data-count="' + i + '"]');
-      if (c) c.textContent = e.target.value.length + ' знаков';
-    }
-    touch();
-  });
-  document.addEventListener('change', function (e) {
-    var f = e.target.getAttribute('data-f');
-    if (f) { items[+e.target.getAttribute('data-i')][f] = e.target.value; touch(); render(); return; }
-    var ch = e.target.getAttribute('data-ch');
-    if (ch !== null) {
-      var it = items[+ch];
-      it.channels = it.channels || [];
-      var k = e.target.value;
-      var at = it.channels.indexOf(k);
-      if (e.target.checked && at < 0) it.channels.push(k);
-      if (!e.target.checked && at >= 0) it.channels.splice(at, 1);
-      touch(); render(); return;
-    }
-    var cdef = e.target.getAttribute('data-cdef');
-    if (cdef !== null) {
-      channels.forEach(function (c, i) { c.default = (i === +cdef); });
-      chDirty = true; note('Каналы изменены — сохраните их'); renderChannels(); return;
-    }
-    var up = e.target.getAttribute('data-up');
-    if (up !== null && e.target.files && e.target.files[0]) upload(+up, e.target.files[0]);
-  });
-
-  document.addEventListener('input', function (e) {
-    var cf = e.target.getAttribute('data-cf');
-    if (!cf) return;
-    channels[+e.target.getAttribute('data-ci')][cf] = e.target.value;
-    chDirty = true;
-    note('Каналы изменены — сохраните их');
-  });
-  document.addEventListener('click', function (e) {
-    var cdel = e.target.getAttribute('data-cdel');
-    if (cdel !== null) {
-      var used = items.filter(function (it) {
-        return (it.channels || []).indexOf(channels[+cdel].key) >= 0;
-      }).length;
-      if (used && !confirm('Этот канал выбран в ' + used + ' постах. Всё равно удалить?')) return;
-      channels.splice(+cdel, 1);
-      chDirty = true; renderChannels(); render(); note('Каналы изменены — сохраните их');
+  /* ── редактор ───────────────────────────────────────────────────── */
+  function renderEditor() {
+    var it = current();
+    var body = $('edBody');
+    if (!it) {
+      $('edTitle').textContent = 'Пост';
+      $('edState').textContent = '';
+      body.innerHTML = '<div class="empty">Выберите пост слева или добавьте новый.</div>';
       return;
     }
-    var cpr = e.target.getAttribute('data-cprobe');
-    if (cpr !== null) { probe(+cpr); return; }
+    var posted = it.status === 'posted';
+    $('edTitle').textContent = posted ? 'Опубликовано' : (it.status === 'error' ? 'Ошибка публикации' : 'Пост');
+    $('edState').textContent = it.at || '';
 
-    var del = e.target.getAttribute('data-del');
-    if (del !== null) {
-      if (!confirm('Удалить пост из очереди?')) return;
-      items.splice(+del, 1); touch(); render(); return;
-    }
-    var di = e.target.getAttribute('data-del-img');
-    if (di !== null) {
-      var name = e.target.getAttribute('data-name');
-      items[+di].media = (items[+di].media || []).filter(function (m) { return m !== name; });
-      touch(); render();
-    }
-  });
+    var tg = targets(it);
+    if (!edKey || !tg.filter(function (c) { return c.key === edKey; }).length) edKey = tg.length ? tg[0].key : '';
 
-  function addChannel(platform) {
-    channels.push({ key: '', title: '', platform: platform, chat_id: '',
-                    default: channels.length === 0, note: '' });
-    chDirty = true;
-    $('chansBox').open = true;
-    renderChannels();
-    note('Заполните канал и сохраните');
+    var picks = channels.map(function (c) {
+      var on = (it.channels || []).indexOf(c.key) >= 0;
+      return '<label class="' + (on ? 'is-on' : '') + '">'
+        + '<input type="checkbox" data-ch="' + esc(c.key) + '"' + (on ? ' checked' : '')
+        + (posted ? ' disabled' : '') + ' /><span>' + esc(c.title) + '</span>'
+        + '<i class="plat plat--' + c.platform + '">' + (c.platform === 'tg' ? 'TG' : 'MAX') + '</i></label>';
+    }).join('');
+    if (!channels.length) picks = '<span class="note">Каналы не настроены — раскройте «Каналы публикации» вверху.</span>';
+
+    var tabs = '';
+    if (it.per_channel) {
+      tabs = '<div class="tabs">' + tg.map(function (c) {
+        var v = (it.variants || {})[c.key];
+        var changed = v && String(v.text || '').trim() !== '' && v.text !== it.text;
+        return '<button data-edtab="' + esc(c.key) + '" class="' + (c.key === edKey ? 'is-on' : '') + '">'
+          + esc(c.title) + (changed ? ' <b>•</b>' : '') + '</button>';
+      }).join('') + '</div>';
+    }
+
+    var text = it.per_channel ? ((it.variants || {})[edKey] || {}).text || '' : (it.text || '');
+    var media = it.per_channel ? (((it.variants || {})[edKey] || {}).media || []) : (it.media || []);
+
+    body.innerHTML =
+      '<div class="fields">'
+      + '<div><label>Время выхода</label><input type="text" id="fAt" value="' + esc(it.at || '')
+      + '" placeholder="25.10.2026 10:00"' + (posted ? ' disabled' : '') + ' /></div>'
+      + '<div><label>Состояние</label><select id="fSt"' + (posted ? ' disabled' : '') + '>'
+      + '<option value="waiting"' + (it.status === 'waiting' ? ' selected' : '') + '>ждёт выхода</option>'
+      + '<option value="draft"' + (it.status === 'draft' ? ' selected' : '') + '>черновик</option>'
+      + (posted ? '<option value="posted" selected>опубликовано</option>' : '')
+      + (it.status === 'error' ? '<option value="error" selected>ошибка</option>' : '')
+      + '</select></div></div>'
+
+      + '<label>Каналы</label><div class="pick" id="pick">' + picks + '</div>'
+
+      + '<div style="margin:13px 0 9px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
+      + '<div class="seg" id="mode">'
+      + '<button data-mode="one" class="' + (it.per_channel ? '' : 'is-on') + '"' + (posted ? ' disabled' : '') + '>Один текст на все</button>'
+      + '<button data-mode="many" class="' + (it.per_channel ? 'is-on' : '') + '"' + (posted ? ' disabled' : '') + '>Свой текст для канала</button>'
+      + '</div>'
+      + '<span class="note" id="modeNote">' + (it.per_channel
+          ? 'Правите текст выбранной вкладки — в остальные каналы уйдёт их собственный.'
+          : 'Во все выбранные каналы уйдёт один и тот же текст.') + '</span></div>'
+
+      + tabs
+      + '<textarea id="fText"' + (posted ? ' disabled' : '') + ' placeholder="Текст поста. **жирный**, ## подзаголовок, [ссылка](https://…)">'
+      + esc(text) + '</textarea>'
+      + '<div class="counter" id="counter"></div>'
+      + '<div class="imgs" id="imgs">' + media.map(function (m) {
+          return '<figure><img src="' + API + '?action=media&name=' + encodeURIComponent(m) + '" alt="" />'
+            + (posted ? '' : '<button data-del="' + esc(m) + '">×</button>') + '</figure>';
+        }).join('') + '</div>'
+
+      + (posted ? '<p class="note" style="margin-top:12px">Пост уже вышел '
+            + esc(it.posted_at || '') + '. Опубликованное не редактируется.</p>'
+        : '<div class="acts">'
+          + '<button class="btn btn--sm" id="bImg">+ Картинка</button>'
+          + '<span class="grow"></span>'
+          + '<select id="tCh" style="width:auto;font-size:12.5px;padding:6px 9px">'
+          + channels.map(function (c) {
+              return '<option value="' + esc(c.key) + '"' + (c.key === edKey ? ' selected' : '') + '>'
+                + esc(c.title) + '</option>';
+            }).join('') + '</select>'
+          + '<label style="display:flex;gap:5px;align-items:center;margin:0;font-size:12px">'
+          + '<input type="checkbox" id="tMark" checked /> пометить «тест»</label>'
+          + '<button class="btn btn--sm" id="bTest">Отправить сейчас</button>'
+          + '<button class="btn btn--sm btn--danger" id="bDel">Удалить</button>'
+          + '</div>')
+      + (it.error ? '<p class="err">' + esc(it.error) + '</p>' : '');
+
+    bindEditor(it, posted);
+    renderCounter();
   }
-  $('chAddMax').addEventListener('click', function () { addChannel('max'); });
-  $('chAddTg').addEventListener('click', function () { addChannel('tg'); });
 
-  /* Проверка канала: спрашиваем площадку, что это за чат. Ответ пишем
-     рядом со строкой — так ошибка в номере видна сразу, а не при первой
-     неудачной публикации через неделю. */
-  function probe(i) {
-    var c = channels[i];
-    var res = document.querySelector('[data-cres="' + i + '"]');
-    if (res) { res.className = 'res'; res.textContent = 'спрашиваю площадку…'; }
-    fetch(API + '?action=channel_probe', {
-      method: 'POST', credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ platform: c.platform, chat_id: c.chat_id }),
-    }).then(function (r) { return r.json(); }).then(function (j) {
-      if (!res) return;
-      if (!j.ok) { res.className = 'res res--bad'; res.textContent = 'не отвечает: ' + (j.error || ''); return; }
-      res.className = 'res res--ok';
-      res.textContent = 'бот видит канал: ' + j.title + (j.type ? ' (' + j.type + ')' : '')
-        + (j.members ? ', участников ' + j.members : '');
-      if (!c.title || c.title === c.chat_id) { c.title = j.title; chDirty = true; renderChannels(); }
-    }).catch(function () {
-      if (res) { res.className = 'res res--bad'; res.textContent = 'нет связи с сервером'; }
+  function renderCounter() {
+    var it = current();
+    if (!it || !$('counter')) return;
+    var t = $('fText') ? $('fText').value : '';
+    var c = chanOf(simKey) || targets(it)[0];
+    var out = [String(t.length) + ' знаков'];
+    if (c) {
+      var hasImg = mediaFor(it, c.key).length > 0;
+      var limit = c.platform === 'tg' ? (hasImg ? 1000 : 4000) : 3800;
+      var parts = chunks(c.platform === 'tg' ? toTgHtml(t) : toPlain(t), limit);
+      out.push(parts.length > 1
+        ? '<span class="over">уйдёт ' + parts.length + ' сообщениями</span> (лимит ' + limit + ')'
+        : 'одним сообщением, лимит ' + limit);
+    }
+    $('counter').innerHTML = out.join(' · ');
+  }
+
+  function bindEditor(it, posted) {
+    var pick = $('pick');
+    if (pick) pick.addEventListener('change', function (e) {
+      var k = e.target.getAttribute('data-ch');
+      if (!k) return;
+      var list = (it.channels || []).slice();
+      var i = list.indexOf(k);
+      if (e.target.checked && i < 0) list.push(k);
+      if (!e.target.checked && i >= 0) list.splice(i, 1);
+      it.channels = list;
+      // Текст канала, который сняли с поста, не храним: он уедет вместе с ним.
+      if (it.variants && !e.target.checked) delete it.variants[k];
+      dirty = true; edKey = ''; simKey = '';
+      renderAll();
+    });
+    if (posted) return;
+
+    var mode = $('mode');
+    if (mode) mode.addEventListener('click', function (e) {
+      var m = e.target.getAttribute('data-mode');
+      if (!m) return;
+      if (m === 'many' && !it.per_channel) {
+        /* Разводим тексты: за основу берём общий, чтобы правка начиналась
+           с готового поста, а не с пустого поля. */
+        it.variants = it.variants || {};
+        targets(it).forEach(function (c) {
+          if (!it.variants[c.key]) it.variants[c.key] = { text: it.text || '', media: (it.media || []).slice() };
+        });
+        it.per_channel = true;
+      }
+      if (m === 'one') it.per_channel = false;
+      dirty = true;
+      renderAll();
+    });
+
+    var tabs = document.querySelectorAll('[data-edtab]');
+    Array.prototype.forEach.call(tabs, function (b) {
+      b.addEventListener('click', function () {
+        saveText();
+        edKey = b.getAttribute('data-edtab');
+        simKey = edKey;
+        renderAll();
+      });
+    });
+
+    var ta = $('fText');
+    if (ta) {
+      ta.addEventListener('input', function () { saveText(); dirty = true; renderCounter(); renderSim(); });
+      ta.addEventListener('blur', renderList);
+    }
+    if ($('fAt')) $('fAt').addEventListener('input', function () { it.at = this.value; dirty = true; renderList(); });
+    if ($('fSt')) $('fSt').addEventListener('change', function () { it.status = this.value; dirty = true; renderList(); });
+
+    if ($('bImg')) $('bImg').addEventListener('click', function () { $('file').click(); });
+    var imgs = $('imgs');
+    if (imgs) imgs.addEventListener('click', function (e) {
+      var name = e.target.getAttribute('data-del');
+      if (!name) return;
+      if (it.per_channel) {
+        var v = it.variants[edKey] || { text: '', media: [] };
+        v.media = (v.media || []).filter(function (m) { return m !== name; });
+        it.variants[edKey] = v;
+      } else {
+        it.media = (it.media || []).filter(function (m) { return m !== name; });
+      }
+      dirty = true; renderAll();
+    });
+
+    if ($('bDel')) $('bDel').addEventListener('click', function () {
+      if (!confirm('Удалить пост из очереди?')) return;
+      items = items.filter(function (x) { return x.id !== it.id; });
+      sel = items.length ? items[0].id : null;
+      dirty = true; renderAll();
+    });
+    if ($('bTest')) $('bTest').addEventListener('click', function () { sendTest(it); });
+  }
+
+  function saveText() {
+    var it = current(), ta = $('fText');
+    if (!it || !ta) return;
+    if (it.per_channel) {
+      it.variants = it.variants || {};
+      var v = it.variants[edKey] || { text: '', media: [] };
+      v.text = ta.value;
+      it.variants[edKey] = v;
+    } else {
+      it.text = ta.value;
+    }
+  }
+
+  /* ── симулятор площадки ─────────────────────────────────────────────
+     Показываем не «примерно похоже», а то же, что увидит подписчик:
+     текст после обработки разметки, разбитый по лимиту площадки, с
+     картинкой в первом сообщении. Ошибку вёрстки дешевле увидеть здесь,
+     чем в канале. */
+  function renderSim() {
+    var it = current();
+    var tabsBox = $('simTabs'), body = $('simBody');
+    if (!it) { tabsBox.innerHTML = ''; body.innerHTML = '<div class="sim__note">Выберите пост.</div>'; return; }
+    var tg = targets(it);
+    if (!tg.length) {
+      tabsBox.innerHTML = '';
+      body.innerHTML = '<div class="sim__note">Каналы не настроены — показывать негде.</div>';
+      return;
+    }
+    if (!simKey || !tg.filter(function (c) { return c.key === simKey; }).length) simKey = tg[0].key;
+    var c = chanOf(simKey);
+
+    tabsBox.innerHTML = tg.map(function (x) {
+      return '<button data-sim="' + esc(x.key) + '" class="' + (x.key === simKey ? 'is-on' : '') + '">'
+        + esc(x.title) + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(tabsBox.querySelectorAll('[data-sim]'), function (b) {
+      b.addEventListener('click', function () {
+        saveText();
+        simKey = b.getAttribute('data-sim');
+        // В режиме своего текста вкладка превью ведёт за собой редактор:
+        // смотреть один канал, а править другой — верный способ ошибиться.
+        if (it.per_channel) { edKey = simKey; renderAll(); return; }
+        renderSim(); renderCounter();
+      });
+    });
+
+    var isTg = c.platform === 'tg';
+    $('sim').className = 'panel sim sim--' + (isTg ? 'tg' : 'max');
+
+    var raw = (it.per_channel && edKey === simKey && $('fText')) ? $('fText').value : textFor(it, simKey);
+    var media = mediaFor(it, simKey);
+    var limit = isTg ? (media.length ? 1000 : 4000) : 3800;
+    var parts = chunks(isTg ? toTgHtml(raw) : toPlain(raw), limit);
+    var time = (it.at || '').slice(11) || '10:00';
+
+    var bubbles = parts.map(function (p, i) {
+      var inner = isTg ? p.replace(/\n/g, '\n') : esc(p);
+      return '<div class="bub">'
+        + (parts.length > 1 ? '<span class="bub__n">' + (i + 1) + ' / ' + parts.length + '</span>' : '')
+        + (i === 0 && media.length
+            ? '<img class="bub__img" src="' + API + '?action=media&name=' + encodeURIComponent(media[0]) + '" alt="" />'
+            : '')
+        + '<div class="bub__who">' + esc(c.title) + '</div>'
+        + '<div class="bub__txt">' + inner + '</div>'
+        + '<div class="bub__ft">' + esc(time) + (isTg ? ' · 1' : '') + '</div></div>';
+    }).join('');
+
+    var warn = [];
+    if (parts.length > 1) warn.push('длинный текст уйдёт ' + parts.length + ' сообщениями подряд');
+    if (media.length > 1 && isTg) warn.push('в Telegram уйдёт только первая картинка');
+    if (!isTg && /\[.+?\]\(https?:/.test(raw)) warn.push('MAX не понимает ссылки в разметке — адрес встанет текстом');
+    if (!raw.trim()) warn.push('текст пуст: в канал уйдёт только картинка');
+
+    body.innerHTML =
+      '<div class="phone">'
+      + '<div class="phone__status"><span>9:41</span><span>▮▮▮</span></div>'
+      + '<div class="phone__hd"><i>' + esc((c.title || '?').slice(0, 1).toUpperCase()) + '</i>'
+      + '<span><b>' + esc(c.title) + '</b><span>' + (isTg ? 'канал Telegram' : 'канал MAX') + '</span></span></div>'
+      + '<div class="feed">' + bubbles + '</div></div>'
+      + (warn.length ? '<div class="sim__note">' + esc('Важно: ' + warn.join('; ') + '.') + '</div>' : '');
+  }
+
+  /* ── справочник каналов ─────────────────────────────────────────── */
+  function renderChans() {
+    $('chansSum').textContent = channels.length
+      ? '— ' + channels.length + ': ' + channels.map(function (c) { return c.title; }).join(', ')
+      : '— не настроены';
+    $('chansList').innerHTML = channels.map(function (c, i) {
+      return '<div class="ch" data-i="' + i + '">'
+        + '<i class="plat plat--' + c.platform + '">' + (c.platform === 'tg' ? 'TG' : 'MAX') + '</i>'
+        + '<input type="text" data-f="title" value="' + esc(c.title) + '" placeholder="Название" />'
+        + '<input type="text" data-f="chat_id" value="' + esc(c.chat_id) + '" placeholder="Номер или @имя" />'
+        + '<label class="def"><input type="checkbox" data-f="default"' + (c.default ? ' checked' : '') + ' /> основной</label>'
+        + '<button class="btn btn--sm" data-probe="' + i + '">Проверить</button>'
+        + '<button class="btn btn--sm" data-ctest="' + i + '">Тест</button>'
+        + '<button class="btn btn--sm btn--danger" data-rm="' + i + '">×</button>'
+        + '<span class="res" data-res="' + i + '">' + esc(c.note || '') + '</span>'
+        + '</div>';
+    }).join('') || '<p class="note">Ни одного канала. Добавьте кнопками ниже.</p>';
+
+    $('chansList').addEventListener('input', function (e) {
+      var row = e.target.closest('[data-i]'); if (!row) return;
+      var f = e.target.getAttribute('data-f'); if (!f) return;
+      channels[+row.getAttribute('data-i')][f] = e.target.value;
+      chDirty = true;
+    });
+    $('chansList').addEventListener('change', function (e) {
+      if (e.target.getAttribute('data-f') !== 'default') return;
+      var i = +e.target.closest('[data-i]').getAttribute('data-i');
+      channels.forEach(function (c, j) { c.default = (j === i) && e.target.checked; });
+      chDirty = true; renderChans();
+    });
+    $('chansList').addEventListener('click', function (e) {
+      var rm = e.target.getAttribute('data-rm');
+      if (rm !== null) { channels.splice(+rm, 1); chDirty = true; renderChans(); renderAll(); return; }
+      var pr = e.target.getAttribute('data-probe');
+      if (pr !== null) { probe(+pr); return; }
+      var ct = e.target.getAttribute('data-ctest');
+      if (ct !== null) { channelTest(+ct); }
     });
   }
 
-  $('chSave').addEventListener('click', function () {
-    var bad = channels.filter(function (c) { return !String(c.chat_id || '').trim(); });
-    if (bad.length) { note('У каналов должен быть номер или @имя — незаполненных: ' + bad.length); return; }
-    $('chSave').disabled = true;
-    fetch(API + '?action=channels_save', {
-      method: 'POST', credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items: channels }),
-    }).then(function (r) { return r.json(); }).then(function (j) {
-      $('chSave').disabled = false;
-      if (!j.ok) { note('Каналы не сохранились: ' + (j.error || '')); return; }
-      channels = j.items || [];
-      chDirty = false;
-      renderChannels(); render();
-      note('Каналы сохранены');
-    }).catch(function () { $('chSave').disabled = false; note('Каналы не сохранились: нет связи'); });
+  function probe(i) {
+    var c = channels[i], res = document.querySelector('[data-res="' + i + '"]');
+    res.className = 'res'; res.textContent = 'спрашиваю площадку…';
+    post('channel_probe', { chat_id: c.chat_id, platform: c.platform }).then(function (r) {
+      if (!r.ok) { res.className = 'res res--bad'; res.textContent = 'не вышло: ' + (r.error || ''); return; }
+      res.className = 'res res--ok';
+      res.textContent = 'на связи: ' + r.title + (r.type ? ' (' + r.type + ')' : '')
+        + (r.members ? ', участников ' + r.members : '');
+      if (!c.title || c.title === c.chat_id) { c.title = r.title; chDirty = true; renderChans(); }
+    });
+  }
+
+  /* Тест канала — короткое сообщение прямо из справочника: так видно,
+     что бот состоит в чате и имеет право писать, ещё до первого поста. */
+  function channelTest(i) {
+    var c = channels[i], res = document.querySelector('[data-res="' + i + '"]');
+    if (chDirty && !confirm('Каналы изменены и ещё не сохранены. Отправить тест в сохранённый ранее канал?')) return;
+    res.className = 'res'; res.textContent = 'отправляю…';
+    post('send_test', { channel: c.key, mark: false,
+      text: 'Проверка связи из кабинета «Сферы». Если вы видите это сообщение, бот пишет в канал.' })
+      .then(function (r) {
+        res.className = 'res ' + (r.ok ? 'res--ok' : 'res--bad');
+        res.textContent = r.ok ? 'сообщение ушло — проверьте канал' : ('не вышло: ' + (r.error || ''));
+      });
+  }
+
+  function sendTest(it) {
+    var key = $('tCh') ? $('tCh').value : '';
+    var c = chanOf(key);
+    if (!c) { toast('Канал не выбран', 'bad'); return; }
+    saveText();
+    var text = textFor(it, key), media = mediaFor(it, key);
+    if (!String(text).trim() && !media.length) { toast('Пост пуст — нечего отправлять', 'bad'); return; }
+    if (!confirm('Отправить пост в «' + c.title + '» прямо сейчас?')) return;
+    $('bTest').disabled = true;
+    $('bTest').textContent = 'отправляю…';
+    post('send_test', { channel: key, text: text, media: media, mark: $('tMark').checked })
+      .then(function (r) {
+        $('bTest').disabled = false;
+        $('bTest').textContent = 'Отправить сейчас';
+        toast(r.ok ? 'Ушло в «' + (r.channel || c.title) + '» — проверьте канал'
+                   : 'Не вышло: ' + (r.error || ''), r.ok ? 'ok' : 'bad');
+      });
+  }
+
+  /* ── обмен с сервером ───────────────────────────────────────────── */
+  function post(action, data) {
+    return fetch(API + '?action=' + action, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data || {})
+    }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'нет связи' }; });
+  }
+
+  function renderStats(st) {
+    if (!st) return;
+    $('stats').innerHTML =
+      '<div class="stat"><b>' + (st.waiting || 0) + '</b><span>ждут выхода</span></div>'
+      + '<div class="stat"><b>' + (st.posted || 0) + '</b><span>опубликовано</span></div>'
+      + '<div class="stat"><b>' + esc(st.next || '—') + '</b><span>следующий пост</span></div>'
+      + (st.error ? '<div class="stat"><b style="color:var(--red)">' + st.error + '</b><span>с ошибкой</span></div>' : '');
+  }
+
+  function renderAll() { renderList(); renderEditor(); renderSim(); }
+
+  function load() {
+    fetch(API + '?action=list').then(function (r) { return r.json(); }).then(function (r) {
+      if (!r.ok) { note(r.error || 'не удалось загрузить'); return; }
+      items = r.items || [];
+      channels = r.channels || [];
+      if (!sel && items.length) {
+        var wait = items.filter(function (x) { return x.status !== 'posted'; });
+        sel = (wait[0] || items[0]).id;
+      }
+      renderStats(r.stats);
+      renderChans();
+      renderAll();
+      note('Очередь на ' + (r.now || '') + ' · вход: ' + (r.user || ''));
+    }).catch(function () { note('нет связи с сервером'); });
+  }
+
+  function save() {
+    saveText();
+    $('save').disabled = true;
+    note('сохраняю…');
+    post('save', { items: items }).then(function (r) {
+      $('save').disabled = false;
+      if (!r.ok) { note('не сохранилось: ' + (r.error || '')); toast('Не сохранилось', 'bad'); return; }
+      dirty = false;
+      renderStats(r.stats);
+      note('сохранено, постов: ' + r.count);
+      toast('Очередь сохранена', 'ok');
+      load();
+    });
+  }
+
+  /* ── обвязка страницы ───────────────────────────────────────────── */
+  $('list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-open]');
+    if (!b) return;
+    saveText();
+    sel = b.getAttribute('data-open');
+    edKey = ''; simKey = '';
+    renderAll();
   });
 
   $('add').addEventListener('click', function () {
-    items.unshift({ id: '', text: '', media: [], at: nextSlot(), channels: [], status: 'waiting',
-                    posted_at: '', error: '' });
-    touch(); render();
+    var id = 'n' + Date.now().toString(36);
+    items.unshift({ id: id, text: '', media: [], at: nextSlot(), channels: [], status: 'waiting',
+                    per_channel: false, variants: {} });
+    sel = id; edKey = ''; simKey = ''; dirty = true;
+    renderAll();
+    if ($('fText')) $('fText').focus();
   });
 
-  function upload(i, file) {
-    note('Загружаю картинку…');
-    var fd = new FormData();
-    fd.append('file', file);
-    fetch(API + '?action=upload', { method: 'POST', body: fd, credentials: 'same-origin' })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        if (!j.ok) { note('Картинка не загрузилась: ' + j.error); return; }
-        items[i].media = (items[i].media || []).concat([j.name]);
-        touch(); render();
-      })
-      .catch(function () { note('Картинка не загрузилась: нет связи'); });
-  }
-
-  function load() {
-    fetch(API + '?action=list', { credentials: 'same-origin' })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        if (!j.ok) { note('Не удалось открыть очередь: ' + (j.error || '')); return; }
-        channels = j.channels || [];
-        items = (j.items || []).map(function (it) {
-          return { id: it.id || '', text: it.text || '', media: it.media || [], at: it.at || '',
-                   channels: it.channels || [], status: it.status || 'waiting',
-                   posted_at: it.posted_at || '', error: it.error || '' };
-        });
-        dirty = false;
-        note('Сейчас в Москве ' + (j.now || '') + ' · вход: ' + (j.user || ''));
-        renderChannels(); render(); stats();
-      })
-      .catch(function () { note('Нет связи с сервером'); });
-  }
-
-  $('save').addEventListener('click', function () {
-    /* Проверяем даты до отправки: пост с кривой датой не выйдет никогда,
-       и узнать об этом через месяц — худший вариант. */
-    var bad = items.filter(function (it) {
-      return it.status === 'waiting' && !/^\d{2}\.\d{2}\.\d{4}(\s+\d{1,2}:\d{2})?$/.test(it.at || '');
+  $('save').addEventListener('click', save);
+  $('chSave').addEventListener('click', function () {
+    post('channels_save', { items: channels }).then(function (r) {
+      if (!r.ok) { toast('Каналы не сохранились', 'bad'); return; }
+      channels = r.items || [];
+      chDirty = false;
+      renderChans(); renderAll();
+      toast('Каналы сохранены', 'ok');
     });
-    if (bad.length) { note('Поправьте дату в формате 25.11.2026 10:00 — таких постов: ' + bad.length); return; }
-    var empty = items.filter(function (it) { return it.status !== 'posted' && !it.text.trim(); });
-    if (empty.length) { note('Есть пустые посты: ' + empty.length); return; }
+  });
+  function addChan(plat) {
+    channels.push({ key: '', title: '', platform: plat, chat_id: '', default: !channels.length, note: '' });
+    chDirty = true;
+    $('chansBox').open = true;
+    renderChans();
+  }
+  $('chAddMax').addEventListener('click', function () { addChan('max'); });
+  $('chAddTg').addEventListener('click', function () { addChan('tg'); });
 
-    $('save').disabled = true;
-    note('Сохраняю…');
-    fetch(API + '?action=save', {
-      method: 'POST', credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items: items }),
-    }).then(function (r) { return r.json(); })
-      .then(function (j) {
-        $('save').disabled = false;
-        if (!j.ok) { note('Не сохранилось: ' + (j.error || '')); return; }
-        dirty = false;
-        note('Сохранено: ' + j.count + ' постов');
-        load();
-      })
-      .catch(function () { $('save').disabled = false; note('Не сохранилось: нет связи'); });
+  $('file').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    var it = current();
+    if (!it) return;
+    var fd = new FormData();
+    fd.append('file', f);
+    note('загружаю картинку…');
+    fetch(API + '?action=upload', { method: 'POST', body: fd })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        $('file').value = '';
+        if (!r.ok) { note('картинка не загрузилась: ' + (r.error || '')); toast(r.error || 'ошибка', 'bad'); return; }
+        if (it.per_channel) {
+          it.variants = it.variants || {};
+          var v = it.variants[edKey] || { text: '', media: [] };
+          v.media = (v.media || []).concat([r.name]).slice(0, 4);
+          it.variants[edKey] = v;
+        } else {
+          it.media = (it.media || []).concat([r.name]).slice(0, 4);
+        }
+        dirty = true; note('картинка добавлена'); renderAll();
+      });
   });
 
   window.addEventListener('beforeunload', function (e) {

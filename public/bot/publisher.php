@@ -80,11 +80,11 @@ foreach ($due as $it) {
   foreach (sfera_q_all() as $x) if (isset($x['id']) && $x['id'] === $it['id']) $fresh = $x;
   if (!$fresh || (isset($fresh['status']) && $fresh['status'] !== 'waiting')) continue;
 
-  $files = sfera_q_media($fresh);
   /* Куда уходит пост, решает список каналов из справочника. Пост может
      идти сразу в несколько: например, в канал MAX и в Telegram. Успехом
      считаем доставку хотя бы в один — остальные ошибки пишем в карточку,
-     чтобы владелец видел, где не прошло. */
+     чтобы владелец видел, где не прошло. Текст берём для каждого канала
+     свой: у поста может быть разбор по каналам. */
   $targets = sfera_ch_for($fresh);
   $res = array('ok' => false, 'mid' => '', 'error' => 'канал не выбран и нет канала по умолчанию');
   if ($targets) {
@@ -92,9 +92,12 @@ foreach ($due as $it) {
     foreach ($targets as $ch) {
       $chat = isset($ch['chat_id']) ? (string)$ch['chat_id'] : '';
       $name = isset($ch['title']) ? $ch['title'] : $chat;
+      $key = isset($ch['key']) ? (string)$ch['key'] : '';
+      $text = sfera_q_text_for($fresh, $key);
+      $files = sfera_q_media_for($fresh, $key);
       $one = (isset($ch['platform']) && $ch['platform'] === 'tg')
-           ? sfera_post_tg($cfg, $fresh['text'], $files, $chat)
-           : sfera_post_max($cfg, $fresh['text'], $files, $chat);
+           ? sfera_post_tg($cfg, $text, $files, $chat)
+           : sfera_post_max($cfg, $text, $files, $chat);
       if ($one['ok']) {
         $okAny = true;
         if ($mid === '') $mid = $one['mid'];

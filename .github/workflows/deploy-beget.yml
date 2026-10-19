@@ -82,3 +82,26 @@ jobs:
           open -u \"$FTP_USER\",\"$FTP_PASS\" \"$FTP_HOST\";
           mirror -R --no-perms --parallel=5 --ignore-time --exclude '^cgi-bin/' --verbose ./out/ /;
           "
+          # Второй проход — страховка от молчаливой потери правок. Первый
+          # сравнивает файлы по размеру: правка, которая размер не меняет
+          # (версия стилей ?v=108 → ?v=109, строка кода той же длины),
+          # остаётся на сервере старой, и это не видно ни в логе, ни глазами.
+          # Здесь сравнение отключено целиком, поэтому разметка, скрипты
+          # и настройки заливаются всегда. Картинки и шрифты сюда не входят:
+          # они тяжёлые, а их правка всегда меняет размер.
+          lftp -c "
+          set ftp:ssl-force true;
+          set ftp:ssl-protect-data false;
+          set ssl:verify-certificate no;
+          set ftp:passive-mode true;
+          set ftp:sync-mode off;
+          set ftp:use-mlsd true;
+          set ftp:use-site-utime false;
+          set ftp:use-site-utime2 true;
+          set mirror:parallel-transfer-count 5;
+          set net:max-retries 5;
+          set net:timeout 25;
+          set net:persist-retries 5;
+          open -u \"$FTP_USER\",\"$FTP_PASS\" \"$FTP_HOST\";
+          mirror -R --no-perms --parallel=5 --ignore-time --ignore-size --exclude '^cgi-bin/' --include-glob '*.html' --include-glob '*.php' --include-glob '*.json' --include-glob '*.xml' --include-glob '*.css' --include-glob '*.htaccess' --verbose ./out/ /;
+          "

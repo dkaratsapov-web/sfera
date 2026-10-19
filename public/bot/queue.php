@@ -198,6 +198,34 @@ function sfera_ch_names($item) {
   return $names ? implode(', ', $names) : 'канал не выбран';
 }
 
+/**
+ * Текст поста для конкретного канала.
+ *
+ * Один и тот же пост в MAX и в Telegram часто должен звучать по-разному:
+ * в канале площадки свои привычки, своя длина и свой тон. Поэтому у поста
+ * есть общий текст и, если включён разбор по каналам, свой текст на канал.
+ * Пустой вариант — не «пустой пост», а «здесь годится общий»: иначе
+ * забытая вкладка молча отправила бы в канал пустоту.
+ */
+function sfera_q_text_for($it, $key) {
+  $base = isset($it['text']) ? (string)$it['text'] : '';
+  if (empty($it['per_channel'])) return $base;
+  if (!isset($it['variants'][$key]) || !is_array($it['variants'][$key])) return $base;
+  $v = isset($it['variants'][$key]['text']) ? (string)$it['variants'][$key]['text'] : '';
+  return trim($v) !== '' ? $v : $base;
+}
+
+/** Картинки поста для канала — по тому же правилу, что и текст. */
+function sfera_q_media_for($it, $key) {
+  if (!empty($it['per_channel']) && isset($it['variants'][$key]['media'])
+      && is_array($it['variants'][$key]['media']) && $it['variants'][$key]['media']) {
+    $copy = $it;
+    $copy['media'] = $it['variants'][$key]['media'];
+    return sfera_q_media($copy);
+  }
+  return sfera_q_media($it);
+}
+
 /** Картинки поста — абсолютными путями, только существующие. */
 function sfera_q_media($it) {
   $out = array();
@@ -363,6 +391,63 @@ if ($action === 'channel_probe') {
   exit;
 }
 
+/* Тестовая публикация: отправить прямо сейчас в один канал.
+   Нужна до того, как пост встанет в очередь: по превью видно вёрстку,
+   но не видно, как площадка обойдётся с длиной, ссылками и картинкой.
+   Очередь при этом не трогаем — пост остаётся запланированным. */
+if ($action === 'send_test') {
+  require_once __DIR__ . '/post.php';
+  $cfg = sfera_post_cfg();
+  $key = isset($in['channel']) ? preg_replace('/[^a-z0-9\-]/i', '', (string)$in['channel']) : '';
+  $ch = $key !== '' ? sfera_ch_get($key) : null;
+  if (!$ch) {
+    echo json_encode(array('ok' => false, 'error' => 'канал не найден'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
+  $text = '';
+  $files = array();
+  $id = isset($in['id']) ? preg_replace('/[^a-z0-9\-]/i', '', (string)$in['id']) : '';
+  if ($id !== '') {
+    foreach (sfera_q_all() as $it) {
+      if (isset($it['id']) && $it['id'] === $id) {
+        $text = sfera_q_text_for($it, $key);
+        $files = sfera_q_media_for($it, $key);
+        break;
+      }
+    }
+  }
+  /* Пост может быть ещё не сохранён — тогда текст приходит прямо из формы.
+     Так проверка возможна на черновике, до записи в очередь. */
+  if ($text === '' && isset($in['text'])) $text = (string)$in['text'];
+  if (!$files && isset($in['media']) && is_array($in['media'])) {
+    foreach ($in['media'] as $m) {
+      $m = basename((string)$m);
+      $f = sfera_q_dir() . '/media/' . $m;
+      if ($m !== '' && is_readable($f)) $files[] = $f;
+    }
+  }
+  if (trim($text) === '' && !$files) {
+    echo json_encode(array('ok' => false, 'error' => 'нечего отправлять: пустой текст'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  // Пометка по умолчанию: в боевом канале тест не должен выглядеть
+  // настоящим постом. Снять её — осознанное решение, а не умолчание.
+  if (!isset($in['mark']) || $in['mark']) {
+    $text = "\xF0\x9F\xA7\xAA Тестовая публикация\n\n" . $text;
+  }
+
+  $chat = isset($ch['chat_id']) ? (string)$ch['chat_id'] : '';
+  $r = (isset($ch['platform']) && $ch['platform'] === 'tg')
+     ? sfera_post_tg($cfg, $text, $files, $chat)
+     : sfera_post_max($cfg, $text, $files, $chat);
+  sfera_post_log('тест в ' . (isset($ch['title']) ? $ch['title'] : $chat),
+                 $r['ok'] ? 'ок' : $r['error']);
+  echo json_encode(array('ok' => !empty($r['ok']), 'error' => isset($r['error']) ? $r['error'] : '',
+                         'channel' => isset($ch['title']) ? $ch['title'] : $chat), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
 if ($action === 'save') {
   /* Сохраняем пачку целиком: админка загружает месяц постов разом, и
      отправлять их по одному значит оставлять очередь в полусобранном
@@ -398,11 +483,32 @@ if ($action === 'save') {
         if ($k !== '') $chans[] = $k;
       }
     }
+    /* Свой текст на канал. Храним только для выбранных каналов: вкладка,
+       которую сняли с поста, не должна оставлять за собой невидимый текст,
+       который однажды уедет в канал при обратном включении. */
+    $variants = array();
+    $perCh = !empty($it['per_channel']);
+    if ($perCh && isset($it['variants']) && is_array($it['variants'])) {
+      foreach ($it['variants'] as $k => $v) {
+        $k = preg_replace('/[^a-z0-9\-]/i', '', (string)$k);
+        if ($k === '' || !is_array($v) || !in_array($k, $chans, true)) continue;
+        $vt = isset($v['text']) ? trim((string)$v['text']) : '';
+        $vm = array();
+        if (isset($v['media']) && is_array($v['media'])) {
+          foreach ($v['media'] as $m) { $m = basename((string)$m); if ($m !== '') $vm[] = $m; }
+        }
+        if ($vt === '' && !$vm) continue;
+        $variants[$k] = array('text' => mb_substr($vt, 0, 8000), 'media' => array_slice($vm, 0, 4));
+      }
+    }
+
     $row = array(
       'id' => $id,
       'text' => mb_substr($text, 0, 8000),
       'media' => array_slice($media, 0, 4),
       'at' => $at,
+      'per_channel' => $perCh && $variants ? true : false,
+      'variants' => $variants,
       'channels' => array_slice(array_unique($chans), 0, 6),
       'status' => $status,
       'created' => isset($old[$id]['created']) ? $old[$id]['created'] : date('c'),
@@ -415,7 +521,14 @@ if ($action === 'save') {
   }
   // Картинки удалённых постов стираем: иначе папка медиа растёт вечно.
   $used = array();
-  foreach ($clean as $it) foreach ($it['media'] as $m) $used[$m] = true;
+  foreach ($clean as $it) {
+    foreach ($it['media'] as $m) $used[$m] = true;
+    $vs = isset($it['variants']) && is_array($it['variants']) ? $it['variants'] : array();
+    foreach ($vs as $v) {
+      $vm = isset($v['media']) && is_array($v['media']) ? $v['media'] : array();
+      foreach ($vm as $m) $used[$m] = true;
+    }
+  }
   foreach ($old as $it) {
     $m = isset($it['media']) && is_array($it['media']) ? $it['media'] : array();
     foreach ($m as $name) {
