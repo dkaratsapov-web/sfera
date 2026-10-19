@@ -160,6 +160,13 @@
       padding:10px 20px;display:flex;gap:10px;align-items:center;z-index:900}
     .bar .grow{flex:1}
     .empty{background:var(--paper);border:1px dashed var(--line);border-radius:14px;padding:26px;text-align:center;color:var(--muted)}
+    .modal{position:fixed;inset:0;background:rgba(10,12,30,.45);z-index:1400;display:grid;place-items:center;padding:16px}
+    /* display:grid перебивает атрибут hidden, и закрытое окно осталось бы
+       прозрачным слоем поверх страницы, молча съедая клики. */
+    .modal[hidden]{display:none}
+    .modal__box{background:var(--paper);border-radius:16px;width:560px;max-width:100%;max-height:88vh;overflow:auto}
+    .modal__hd{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line)}
+    .modal__bd{padding:16px}
     .toast{position:fixed;left:50%;bottom:66px;transform:translateX(-50%);background:var(--ink);color:#fff;
       border-radius:11px;padding:9px 15px;font-size:13px;font-weight:700;z-index:1000;max-width:88vw}
     .toast--bad{background:var(--red)}
@@ -183,6 +190,7 @@
   <div class="top">
     <h1>Контент в каналы</h1>
     <span class="grow"></span>
+    <button class="btn" id="imp">Импорт пачки</button>
     <button class="btn" id="add">+ Пост</button>
   </div>
   <p class="lead">
@@ -239,6 +247,33 @@
   </div>
 </div>
 <input type="file" id="file" accept="image/*" hidden />
+
+<div class="modal" id="impBox" hidden>
+  <div class="modal__box">
+    <div class="modal__hd"><b>Импорт пачки постов</b><span class="grow"></span>
+      <button class="btn btn--sm" id="impClose">Закрыть</button></div>
+    <div class="modal__bd">
+      <p class="note" style="margin-bottom:12px">
+        Месяц постов загружается одним файлом: даты, тексты и названия картинок
+        уже внутри. Картинки выбираются отдельно — они сопоставляются с постами
+        по имени файла. Посты добавляются к очереди, ничего не затирая;
+        в очередь они попадут после «Сохранить очередь».
+      </p>
+      <label>В какие каналы ставить пачку</label>
+      <div class="pick" id="impCh" style="margin-bottom:12px"></div>
+      <label>Файл пачки (.json)</label>
+      <input type="file" id="impJson" accept=".json,application/json" style="margin-bottom:12px" />
+      <label>Картинки (можно выбрать все разом)</label>
+      <input type="file" id="impImgs" accept="image/*" multiple style="margin-bottom:12px" />
+      <div class="acts" style="margin-top:4px">
+        <span class="note" id="impNote">Файл не выбран.</span>
+        <span class="grow"></span>
+        <button class="btn btn--sm btn--accent" id="impGo">Добавить в очередь</button>
+      </div>
+      <div id="impLog" class="note" style="margin-top:10px;white-space:pre-wrap"></div>
+    </div>
+  </div>
+</div>
 <script>
 (function () {
   var API = '/bot/queue.php';
@@ -821,6 +856,106 @@
         }
         dirty = true; note('картинка добавлена'); renderAll();
       });
+  });
+
+  /* ── импорт пачки ───────────────────────────────────────────────────
+     Месяц контента — это тридцать карточек. Набивать их руками по одной
+     значит потратить вечер и половину перепутать, поэтому пачка приходит
+     файлом: даты, тексты и имена картинок внутри, картинки выбираются
+     отдельно и сопоставляются по имени. Очередь при этом не затирается —
+     посты добавляются к тому, что уже стоит. */
+  var impPosts = null;
+
+  function impChans() {
+    $('impCh').innerHTML = channels.map(function (c) {
+      return '<label class="is-on"><input type="checkbox" data-impch="' + esc(c.key) + '" checked />'
+        + '<span>' + esc(c.title) + '</span>'
+        + '<i class="plat plat--' + c.platform + '">' + (c.platform === 'tg' ? 'TG' : 'MAX') + '</i></label>';
+    }).join('') || '<span class="note">Каналы не настроены.</span>';
+  }
+
+  $('imp').addEventListener('click', function () { impChans(); $('impBox').hidden = false; });
+  $('impClose').addEventListener('click', function () { $('impBox').hidden = true; });
+  $('impBox').addEventListener('click', function (e) { if (e.target === $('impBox')) $('impBox').hidden = true; });
+
+  $('impJson').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    impPosts = null;
+    if (!f) { $('impNote').textContent = 'Файл не выбран.'; return; }
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var d = JSON.parse(fr.result);
+        var list = d.posts || d.items || (d.length ? d : null);
+        if (!list || !list.length) throw new Error('в файле нет постов');
+        impPosts = list;
+        $('impNote').textContent = 'Нашёл постов: ' + list.length
+          + ' · с картинками: ' + list.filter(function (x) { return x.image; }).length;
+      } catch (err) {
+        $('impNote').textContent = 'Файл не разобрался: ' + err.message;
+      }
+    };
+    fr.readAsText(f);
+  });
+
+  function uploadOne(f) {
+    var fd = new FormData();
+    fd.append('file', f);
+    return fetch(API + '?action=upload', { method: 'POST', body: fd })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { return r.ok ? { src: f.name, name: r.name } : { src: f.name, err: r.error }; })
+      .catch(function () { return { src: f.name, err: 'не загрузилось' }; });
+  }
+
+  $('impGo').addEventListener('click', function () {
+    if (!impPosts) { toast('Сначала выберите файл пачки', 'bad'); return; }
+    var keys = Array.prototype.map.call($('impCh').querySelectorAll('[data-impch]:checked'),
+                                        function (b) { return b.getAttribute('data-impch'); });
+    var files = Array.prototype.slice.call($('impImgs').files || []);
+    var log = $('impLog');
+    $('impGo').disabled = true;
+    log.textContent = files.length ? 'Загружаю картинки: 0 из ' + files.length + '…' : 'Собираю посты…';
+
+    /* Картинки грузим по одной: пачка из тридцати файлов, отправленная
+       разом, на обычном хостинге упирается в лимиты и падает целиком. */
+    var done = 0, map = {}, bad = [];
+    var chain = files.reduce(function (acc, f) {
+      return acc.then(function () {
+        return uploadOne(f).then(function (r) {
+          done++;
+          log.textContent = 'Загружаю картинки: ' + done + ' из ' + files.length + '…';
+          if (r.err) bad.push(f.name + ' — ' + r.err); else map[r.src] = r.name;
+        });
+      });
+    }, Promise.resolve());
+
+    chain.then(function () {
+      var added = 0, noImg = [];
+      impPosts.forEach(function (p) {
+        var img = p.image ? (map[p.image] || null) : null;
+        if (p.image && !img) noImg.push(p.image);
+        items.push({
+          id: 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          text: String(p.text || ''),
+          media: img ? [img] : [],
+          at: String(p.at || ''),
+          channels: (p.channels && p.channels.length ? p.channels : keys).slice(),
+          per_channel: false, variants: {}, status: 'waiting'
+        });
+        added++;
+      });
+      items.sort(function (a, b) { return String(a.at).split(' ')[0].split('.').reverse().join('')
+        .localeCompare(String(b.at).split(' ')[0].split('.').reverse().join('')); });
+      dirty = true;
+      sel = null; edKey = ''; simKey = '';
+      renderAll();
+      $('impGo').disabled = false;
+      log.textContent = 'Добавлено постов: ' + added
+        + (bad.length ? '\nНе загрузились картинки: ' + bad.join(', ') : '')
+        + (noImg.length ? '\nК этим постам картинка не выбрана: ' + noImg.join(', ') : '')
+        + '\nПроверьте карточки и нажмите «Сохранить очередь».';
+      toast('Пачка добавлена: ' + added + ' постов', 'ok');
+    });
   });
 
   window.addEventListener('beforeunload', function (e) {
