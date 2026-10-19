@@ -1,0 +1,83 @@
+/* Оболочка кабинета: боковая панель разделов.
+   Панель фиксирована слева и одинакова во всех разделах, включая CMS,
+   которая рисует свой интерфейс сама — ей просто отводится место. */
+
+:root {
+  --sfa-w: 232px;
+  --sfa-ink: #15171f;
+  --sfa-muted: #5c6374;
+  --sfa-line: #e3e6ef;
+  --sfa-paper: #fff;
+  --sfa-mist: #f4f5f9;
+  --sfa-orange: #ff5a1f;
+  --sfa-indigo: #2b36ff;
+}
+
+.sfa {
+  position: fixed; inset: 0 auto 0 0; width: var(--sfa-w); z-index: 1200;
+  background: var(--sfa-paper); border-right: 1px solid var(--sfa-line);
+  display: flex; flex-direction: column; padding: 16px 12px 12px;
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.sfa__logo {
+  display: flex; align-items: center; gap: 8px; text-decoration: none;
+  color: var(--sfa-ink); padding: 2px 8px 16px; font-size: 18px; font-weight: 800; letter-spacing: -.01em;
+}
+.sfa__logo b { font-weight: 700; font-size: 11.5px; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--sfa-muted); }
+
+.sfa-nav { display: grid; gap: 2px; }
+.sfa-nav__item {
+  display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 10px;
+  text-decoration: none; color: var(--sfa-ink); font-size: 14.5px; font-weight: 600;
+}
+.sfa-nav__item svg { width: 19px; height: 19px; flex: 0 0 19px; fill: none;
+  stroke: var(--sfa-muted); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.sfa-nav__item:hover { background: var(--sfa-mist); }
+.sfa-nav__item.is-on { background: rgba(255, 90, 31, .1); color: var(--sfa-orange); font-weight: 800; }
+.sfa-nav__item.is-on svg { stroke: var(--sfa-orange); }
+
+.sfa__foot { margin-top: auto; display: grid; gap: 10px; padding-top: 14px; }
+.sfa__site {
+  display: block; text-align: center; text-decoration: none; font-size: 13px; font-weight: 700;
+  color: var(--sfa-ink); border: 1px solid var(--sfa-line); border-radius: 10px; padding: 8px;
+}
+.sfa__site:hover { border-color: var(--sfa-ink); }
+.sfa__user {
+  display: flex; align-items: center; gap: 9px; padding: 8px 10px;
+  background: var(--sfa-mist); border-radius: 12px; font-size: 13px; font-weight: 700;
+  color: var(--sfa-ink); overflow: hidden;
+}
+.sfa__user i {
+  width: 26px; height: 26px; flex: 0 0 26px; border-radius: 8px; display: grid; place-items: center;
+  background: var(--sfa-ink); color: #fff; font-style: normal; font-size: 12.5px; font-weight: 800;
+}
+.sfa__user span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sfa__user a { text-decoration: none; color: var(--sfa-muted); font-size: 15px; line-height: 1; }
+.sfa__user a:hover { color: var(--sfa-orange); }
+
+/* Контент страниц сдвигается вправо. Для CMS то же самое делает отступ
+   её корневого элемента: своей разметки у нас там нет. */
+body { padding-left: var(--sfa-w); }
+body > #nc-root, body > .notif__container { padding-left: 0; }
+#sf-hd { left: var(--sfa-w) !important; }
+/* Заставка редактора занимает весь экран: отводим ей место рядом с панелью,
+   чтобы разделы оставались на виду и во время загрузки CMS. */
+#sf-load { left: var(--sfa-w) !important; }
+
+.sfa-burger {
+  position: fixed; left: 10px; top: 10px; z-index: 1300; display: none;
+  width: 40px; height: 40px; border-radius: 11px; border: 1px solid var(--sfa-line);
+  background: var(--sfa-paper); font-size: 17px; cursor: pointer; color: var(--sfa-ink);
+}
+.sfa-veil { position: fixed; inset: 0; background: rgba(10, 12, 30, .4); z-index: 1150; }
+
+@media (max-width: 900px) {
+  body { padding-left: 0; }
+  #sf-hd { left: 0 !important; padding-left: 58px !important; }
+  #sf-load { left: 0 !important; }
+  .sfa { transform: translateX(-100%); transition: transform .22s ease; box-shadow: 0 0 40px rgba(10,12,40,.18); }
+  .sfa.is-open { transform: none; }
+  .sfa-burger { display: block; }
+}
