@@ -633,6 +633,42 @@
       + kpi('Отказы', pct(t.bounce), t.bounce, pt.bounce, true)
       + '</div>';
 
+    /* Отдача внешних площадок. Главный вопрос к Дзену, VC и каналам —
+       не «сколько вышло материалов», а «сколько людей пришло и сколько
+       обратилось». Если площадка приводит визиты без заявок или не
+       приводит вовсе, это должно быть видно здесь, а не выясняться
+       через полгода со стороны. */
+    if (r.external && r.external.length) {
+      var dead = r.external.filter(function (x) { return x.visits >= 20 && !x.leads; });
+      out += '<div class="card"><div class="card__hd"><h2>Внешние площадки</h2>'
+        + '<span class="card__tools muted" style="font-size:12.5px">по меткам utm_source</span></div>'
+        + '<table class="tbl"><thead><tr><th>Площадка</th><th class="num">Визиты</th>'
+        + '<th class="num">Заявки</th><th class="num">Конверсия</th></tr></thead><tbody>'
+        + r.external.map(function (x) {
+            var bad = x.visits >= 20 && !x.leads;
+            return '<tr><td>' + esc(x.title) + '</td>'
+              + '<td class="num">' + fmt(x.visits) + '</td>'
+              + '<td class="num"' + (bad ? ' style="color:#d93025;font-weight:800"' : '') + '>'
+              + fmt(x.leads) + '</td>'
+              + '<td class="num">' + pct(x.cr) + '</td></tr>';
+          }).join('')
+        + '</tbody></table>'
+        + (dead.length
+            ? '<p class="muted" style="margin-top:10px;font-size:12.5px;color:#d93025">'
+              + esc('Приводят людей, но ни одной заявки: ' + dead.map(function (x) { return x.title; }).join(', ')
+                    + '. Если так второй период подряд — площадку пора либо менять, либо закрывать.')
+              + '</p>'
+            : '<p class="muted" style="margin-top:10px;font-size:12.5px">'
+              + 'Считается по меткам в ссылках: визиты из Метрики, заявки из журнала форм. '
+              + 'Площадка без меток в отчёт не попадёт.</p>')
+        + '</div>';
+    } else {
+      out += '<div class="card"><div class="card__hd"><h2>Внешние площадки</h2></div>'
+        + '<p class="muted" style="font-size:13px">За период ни одного визита с меткой '
+        + 'внешней площадки. Либо ссылки публикуются без utm, либо переходов нет совсем — '
+        + 'и то и другое стоит проверить до того, как писать следующий материал.</p></div>';
+    }
+
     /* Сверка с Метрикой. Журнал и Метрика считают разное, и расхождение
        нормально — ненормально его не видеть: по нему сразу понятно, то ли
        цель отвалилась, то ли форма шлёт мимо счётчика. */

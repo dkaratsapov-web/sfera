@@ -1156,6 +1156,21 @@ function a_metrika($cfg, $from, $to) {
                                      'visits' => (int)$r['metrics'][0], 'bounce' => round($r['metrics'][1], 1));
   }
 
+  /* Визиты по меткам площадок. Дзен, VC, посевы и боты помечены utm_source,
+     и только по этому срезу видно, что внешняя площадка реально приводит
+     людей. Без него канал живёт на ощущениях: тексты выходят, а есть ли с
+     них хоть один переход — не знает никто. */
+  $utmRows = $askByDay(array('dimensions' => 'ym:s:UTMSource',
+                             'metrics' => 'ym:s:visits,ym:s:bounceRate',
+                             'sort' => '-ym:s:visits', 'limit' => 60), 'utm', 'date');
+  foreach ($utmRows as $r) {
+    $name = isset($r['dimensions'][0]['name']) ? $r['dimensions'][0]['name'] : '';
+    if ($name === '' || $name === 'Не определено') continue;
+    $out['utm_by_day'][] = array('date' => $r['_date'], 'source' => $name,
+                                 'visits' => (int)$r['metrics'][0],
+                                 'bounce' => round($r['metrics'][1], 1));
+  }
+
   $pageRows = $askByDay(array('dimensions' => 'ym:pv:URLPathFull',
                               'metrics' => 'ym:pv:pageviews,ym:pv:users',
                               'sort' => '-ym:pv:pageviews', 'limit' => 300), 'page', 'date');
@@ -1399,6 +1414,29 @@ function a_lead_channel($lead) {
   return 'unknown';
 }
 
+/**
+ * Метка площадки → её ключ. Один и тот же канал приходит под разными
+ * написаниями (dzen, zen, dzen.ru), и без приведения он разваливается
+ * в отчёте на несколько строк с одной-двумя заявками.
+ */
+function a_platform_key($src) {
+  $n = mb_strtolower(trim((string)$src));
+  if ($n === '') return 'other';
+  if (mb_strpos($n, 'dzen') !== false || mb_strpos($n, 'zen') !== false) return 'dzen';
+  if (mb_strpos($n, 'vc') !== false) return 'vc';
+  if (mb_strpos($n, 'max') !== false) return 'max';
+  if (mb_strpos($n, 'tg') !== false || mb_strpos($n, 'telegram') !== false) return 'tg';
+  if (mb_strpos($n, 'yandex') !== false || mb_strpos($n, 'direct') !== false
+      || mb_strpos($n, 'google') !== false) return 'ads';
+  return 'other';
+}
+
+function a_platform_title($key) {
+  $map = array('dzen' => 'Дзен', 'vc' => 'VC.ru', 'max' => 'MAX', 'tg' => 'Telegram',
+               'ads' => 'Реклама', 'other' => 'Прочие метки');
+  return isset($map[$key]) ? $map[$key] : $key;
+}
+
 /* ── дневное хранилище: из него собирается любой период ──────────────────── */
 // Снапшот отвечает на вопрос «что было за неделю сбора». Чтобы страница могла
 // показать произвольные даты и сравнить с предыдущим отрезком, те же данные
@@ -1410,7 +1448,8 @@ function a_daily_merge($cfg, $from, $to, $direct, $criteria, $metrika, $leads, $
       'direct' => array('impressions' => 0, 'clicks' => 0, 'cost' => 0.0, 'conversions' => 0,
                         'campaigns' => array(), 'campaign_ids' => array(), 'groups' => array(), 'phrases' => array()),
       'metrika' => array('visits' => 0, 'users' => 0, 'bounce' => null, 'duration' => 0,
-                         'sources' => array(), 'pages' => array(), 'goals' => array()),
+                         'sources' => array(), 'pages' => array(), 'goals' => array(),
+                         'utm' => array()),
       'leads' => array(),
       'search' => null,
     );
@@ -1500,6 +1539,13 @@ function a_daily_merge($cfg, $from, $to, $direct, $criteria, $metrika, $leads, $
       $daily[$r['date']]['metrika']['goals'][(string)$r['id']] =
         array('name' => $r['name'], 'reaches' => (int)$r['reaches']);
     }
+    $reset = array();
+    foreach ((isset($m['utm_by_day']) ? $m['utm_by_day'] : array()) as $r) {
+      $touch($daily, $r['date']);
+      if (!isset($reset[$r['date']])) { $daily[$r['date']]['metrika']['utm'] = array(); $reset[$r['date']] = true; }
+      $daily[$r['date']]['metrika']['utm'][$r['source']] =
+        array('visits' => (int)$r['visits'], 'bounce' => $r['bounce']);
+    }
   }
 
   // Заявки: телефоны в хранилище не кладём — для аналитики они не нужны
@@ -1559,7 +1605,7 @@ function a_range($daily, $from, $to) {
                      'visits' => 0, 'users' => 0, 'leads' => 0, 'shows' => 0, 'search_clicks' => 0,
                      'goals' => 0),
     'days' => array(), 'campaigns' => array(), 'groups' => array(), 'phrases' => array(),
-    'goals' => array(),
+    'goals' => array(), 'external' => array(),
     'sources' => array(), 'pages' => array(), 'forms' => array(), 'lead_pages' => array(),
     'campaign_ids' => array(),
   );
@@ -1595,6 +1641,28 @@ function a_range($daily, $from, $to) {
     $out['total']['visits'] += isset($mm['visits']) ? $mm['visits'] : 0;
     $out['total']['users'] += isset($mm['users']) ? $mm['users'] : 0;
     $out['total']['leads'] += count($ll);
+    /* Площадки: визиты по меткам и заявки с теми же метками рядом. Это
+       единственный честный ответ на вопрос «что приносит внешний канал»:
+       количество статей и постов на него не отвечает. */
+    foreach ((isset($mm['utm']) ? $mm['utm'] : array()) as $uname => $uv) {
+      $k = a_platform_key($uname);
+      if (!isset($out['external'][$k])) {
+        $out['external'][$k] = array('key' => $k, 'title' => a_platform_title($k),
+                                      'visits' => 0, 'leads' => 0);
+      }
+      $out['external'][$k]['visits'] += (int)$uv['visits'];
+    }
+    foreach ($ll as $l) {
+      $src = isset($l['utm_source']) ? trim((string)$l['utm_source']) : '';
+      if ($src === '') continue;
+      $k = a_platform_key($src);
+      if (!isset($out['external'][$k])) {
+        $out['external'][$k] = array('key' => $k, 'title' => a_platform_title($k),
+                                      'visits' => 0, 'leads' => 0);
+      }
+      $out['external'][$k]['leads']++;
+    }
+
     /* Достижения целей считаем отдельно от заявок журнала: это две разные
        величины. Журнал знает только отправленные формы, Метрика — ещё и то,
        что настроено целью, и приписывает конверсию по своей модели. */
@@ -1721,6 +1789,19 @@ function a_range($daily, $from, $to) {
   }
   usort($src, function ($a, $b) { return $b['visits'] - $a['visits']; });
   $out['sources'] = $src;
+
+  /* Площадки — списком. Сортируем по заявкам, а не по визитам: канал,
+     который приводит людей без обращений, должен быть виден внизу. */
+  $pl = array_values($out['external']);
+  usort($pl, function ($a, $b) {
+    if ($a['leads'] !== $b['leads']) return $b['leads'] - $a['leads'];
+    return $b['visits'] - $a['visits'];
+  });
+  foreach ($pl as &$row) {
+    $row['cr'] = $row['visits'] ? round(100 * $row['leads'] / $row['visits'], 2) : null;
+  }
+  unset($row);
+  $out['external'] = $pl;
 
   // Цели — списком, от частых к редким, и конверсия Метрики к визитам:
   // именно её владелец видит в самой Метрике и с ней сверяет кабинет.
