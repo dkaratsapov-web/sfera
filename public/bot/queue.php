@@ -311,10 +311,65 @@ function sfera_q_autoimport() {
   $have = array();
   foreach ($list as $it) if (isset($it['uid']) && $it['uid'] !== '') $have[$it['uid']] = true;
 
-  $added = 0; $packs = array();
+  $added = 0; $packs = array(); $dropped = 0;
   $files = glob($dir . '/plan-*.json');
-  if (!$files) return array('added' => 0, 'packs' => array());
   sort($files);
+
+  /* Справочник направлений и гипотезы едут тем же путём, что и посты.
+     Направления подставляются, только если своих ещё нет: правка в
+     кабинете всегда главнее того, что приехало из репозитория. */
+  $rf = $dir . '/rubrics.json';
+  if (is_readable($rf) && !sfera_rub_all()) {
+    $j = json_decode((string)file_get_contents($rf), true);
+    if (isset($j['items']) && is_array($j['items'])) {
+      sfera_rub_save($j['items']);
+      $packs[] = 'направления: ' . count($j['items']);
+    }
+  }
+  $hf = $dir . '/hypotheses.json';
+  if (is_readable($hf)) {
+    $j = json_decode((string)file_get_contents($hf), true);
+    if (isset($j['items']) && is_array($j['items'])) {
+      $have = array();
+      foreach (sfera_hyp_all() as $h) if (isset($h['id'])) $have[$h['id']] = true;
+      // своё имя переменной: $list в этой функции — очередь постов,
+      // и перезапись её гипотезами стоила бы всей очереди
+      $hlist = sfera_hyp_all(); $n = 0;
+      foreach ($j['items'] as $h) {
+        if (!isset($h['id']) || isset($have[$h['id']])) continue;
+        $hlist[] = $h; $n++;
+      }
+      if ($n) { sfera_hyp_save($hlist); $packs[] = 'гипотезы: ' . $n; }
+    }
+  }
+
+  /* Пачку убрали из сборки — значит контент забракован целиком. Снимаем
+     его черновики: держать в очереди то, чего больше нет в репозитории,
+     значит однажды согласовать это по ошибке. Согласованное и
+     опубликованное не трогаем: решение по ним уже принято. */
+  $alive = array();
+  foreach ($files as $f) {
+    $j = json_decode((string)file_get_contents($f), true);
+    foreach ((isset($j['posts']) && is_array($j['posts']) ? $j['posts'] : array()) as $p) {
+      if (isset($p['uid'])) $alive[(string)$p['uid']] = true;
+    }
+  }
+  $keep = array();
+  foreach ($list as $it) {
+    $uid = isset($it['uid']) ? (string)$it['uid'] : '';
+    $st = isset($it['status']) ? $it['status'] : '';
+    if ($uid !== '' && $st === 'draft' && !isset($alive[$uid])) { $dropped++; continue; }
+    $keep[] = $it;
+  }
+  if ($dropped) {
+    $list = $keep;
+    sfera_q_save($list);
+    $packs[] = 'снято черновиков забракованной пачки: ' . $dropped;
+  }
+
+  if (!$files) {
+    return array('added' => 0, 'dropped' => $dropped, 'packs' => $packs);
+  }
   foreach ($files as $f) {
     $j = json_decode((string)file_get_contents($f), true);
     if (!isset($j['posts']) || !is_array($j['posts'])) continue;
@@ -350,6 +405,8 @@ function sfera_q_autoimport() {
         'per_channel' => false,
         'variants' => array(),
         'channels' => $chans,
+        'rubric' => isset($p['rubric']) ? preg_replace('/[^a-z0-9\-]/i', '', (string)$p['rubric']) : '',
+        'visual' => isset($p['visual']) ? mb_substr((string)$p['visual'], 0, 200) : '',
         'status' => 'draft',
         'created' => date('c'),
         'author' => 'пачка ' . basename($f),
@@ -367,7 +424,7 @@ function sfera_q_autoimport() {
       json_encode(array('uids' => array_values($seen), 'saved' => date('c')),
                   JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
   }
-  return array('added' => $added, 'packs' => $packs);
+  return array('added' => $added, 'dropped' => $dropped, 'packs' => $packs);
 }
 
 /**
@@ -758,6 +815,8 @@ if ($action === 'save') {
       // чтобы тот же материал не приехал второй раз.
       'uid' => isset($old[$id]['uid']) ? $old[$id]['uid'] : '',
       'rubric' => isset($it['rubric']) ? preg_replace('/[^a-z0-9\-]/i', '', (string)$it['rubric']) : '',
+      // Заметка для себя: чем иллюстрировать. В канал не уходит.
+      'visual' => isset($it['visual']) ? mb_substr(trim((string)$it['visual']), 0, 200) : '',
       'text' => mb_substr($text, 0, 8000),
       'media' => array_slice($media, 0, 4),
       'at' => $at,

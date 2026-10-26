@@ -151,7 +151,8 @@ def read_posts():
             mm = re.search(r'^%s:\s*"?(.*?)"?\s*$' % k, head, re.M)
             return mm.group(1) if mm else dflt
         out.append(dict(file=os.path.basename(f), at=fld('at'), fmt=fld('format'),
-                        title=fld('title'), scene=fld('scene', 'doc'), text=body))
+                        title=fld('title'), scene=fld('scene', 'doc'),
+                        rubric=fld('rubric'), visual=fld('visual'), text=body))
     return out
 
 
@@ -162,17 +163,31 @@ def main():
         return 1
     os.makedirs(MEDIA, exist_ok=True)
 
-    with sync_playwright() as pw:
-        br = pw.chromium.launch(executable_path=CHROME)
-        pg = br.new_page(viewport={'width': SIZE[0], 'height': SIZE[1]},
-                         device_scale_factor=1)
-        for p in posts:
-            name = p['file'].replace('.md', '.jpg')
-            pg.set_content(card_html(p['title'], p['scene']), wait_until='load')
-            pg.wait_for_timeout(120)
-            pg.screenshot(path=os.path.join(MEDIA, name), type='jpeg', quality=88)
-            p['image'] = name
-        br.close()
+    # Типовая карточка остаётся ровно у одного направления — подсветки
+    # статей. Остальным нужен свой визуал: фото объекта, скан документа,
+    # схема под конкретный пост. Рисовать им одинаковые плашки значит
+    # сделать ленту, которую перестают замечать.
+    # Заголовок карточки: поле title, а если его нет — первая строка поста.
+    # Она и так написана как заголовок: именно её человек видит в превью.
+    for p in posts:
+        if not p.get('title'):
+            first = p['text'].strip().split('\n')[0]
+            p['title'] = re.sub(r'[*#]', '', first).strip()
+    drawn = [p for p in posts if p.get('rubric') == 'article']
+    if drawn:
+        with sync_playwright() as pw:
+            br = pw.chromium.launch(executable_path=CHROME)
+            pg = br.new_page(viewport={'width': SIZE[0], 'height': SIZE[1]},
+                             device_scale_factor=1)
+            for p in drawn:
+                name = p['file'].replace('.md', '.jpg')
+                pg.set_content(card_html(p['title'], p['scene']), wait_until='load')
+                pg.wait_for_timeout(120)
+                pg.screenshot(path=os.path.join(MEDIA, name), type='jpeg', quality=88)
+                p['image'] = name
+            br.close()
+    for p in posts:
+        p.setdefault('image', '')
 
     # Месяц берём из первой даты: пачка — это календарный месяц, и имя
     # файла должно говорить, какой именно, иначе импорт не отличить.
@@ -180,13 +195,15 @@ def main():
     pack = {
         'month': month,
         'note': 'Пачка постов для каналов. Импортируется в очередь черновиками.',
-        'posts': [dict(uid=p['file'].replace('.md', ''), at=p['at'], text=p['text'],
-                       image=p['image'], title=p['title'], format=p['fmt']) for p in posts],
+        'posts': [dict(uid='kan-' + p['file'].replace('.md', ''), at=p['at'], text=p['text'],
+                       image=p['image'], title=p['title'], format=p['fmt'],
+                       rubric=p.get('rubric', ''), visual=p.get('visual', '')) for p in posts],
     }
     path = os.path.join(OUT, 'plan-%s.json' % month)
     io.open(path, 'w', encoding='utf-8').write(
         json.dumps(pack, ensure_ascii=False, indent=1))
-    print('постов: %d, картинки: %s' % (len(posts), MEDIA))
+    print('постов: %d, из них с типовой карточкой: %d' % (len(posts), len(drawn)))
+    print('остальным нужен свой визуал — заметка в поле visual у каждого поста')
     print('пачка:', path)
     return 0
 

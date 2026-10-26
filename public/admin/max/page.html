@@ -554,6 +554,11 @@
             + esc(r.title) + '</option>'; }).join('')
       + '</select></div></div>'
 
+      + '<div style="margin-bottom:12px"><label>Чем иллюстрировать <span class="note" style="font-weight:600">— заметка для себя, в канал не уходит</span></label>'
+      + '<input type="text" id="fVis" value="' + esc(it.visual || '')
+      + '" placeholder="' + esc(rubVisual(it.rubric) || 'фото объекта, схема, скан документа…') + '"'
+      + (posted ? ' disabled' : '') + ' /></div>'
+
       + '<label>Каналы</label><div class="pick" id="pick">' + picks + '</div>'
 
       + '<div style="margin:13px 0 9px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
@@ -664,7 +669,10 @@
     }
     if ($('fAt')) $('fAt').addEventListener('input', function () { it.at = this.value; dirty = true; renderList(); });
     if ($('fSt')) $('fSt').addEventListener('change', function () { it.status = this.value; dirty = true; renderList(); });
-    if ($('fRub')) $('fRub').addEventListener('change', function () { it.rubric = this.value; dirty = true; renderList(); });
+    if ($('fRub')) $('fRub').addEventListener('change', function () {
+      it.rubric = this.value; dirty = true; renderEditor(); renderList();
+    });
+    if ($('fVis')) $('fVis').addEventListener('input', function () { it.visual = this.value; dirty = true; });
 
     if ($('bImg')) $('bImg').addEventListener('click', function () { $('file').click(); });
     var imgs = $('imgs');
@@ -925,6 +933,9 @@
       if (r.imported && r.imported.added) {
         toast('Пришла пачка контента: ' + r.imported.added + ' постов черновиками', 'ok');
       }
+      if (r.imported && r.imported.dropped) {
+        toast('Снято черновиков забракованной пачки: ' + r.imported.dropped, 'ok');
+      }
     }).catch(function () { note('нет связи с сервером'); });
   }
 
@@ -1102,6 +1113,13 @@
       if (nw) { addPost(nw.getAttribute('data-new') + ' 10:00'); setView('queue'); }
     };
     renderMix();
+  }
+
+  /* Подсказка по визуалу берётся из направления: у каждого свой способ
+     иллюстрации, и повторять его в каждой карточке руками незачем. */
+  function rubVisual(key) {
+    var r = chanRub(key);
+    return r && r.visual ? r.visual : '';
   }
 
   function chanRub(key) {
