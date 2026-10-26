@@ -39,3 +39,6 @@ max-queue
 # сторонние скиллы, поставленные через npx skills: не наш код
 .claude/skills/
 skills-lock.json
+
+# скиллы, поставленные через npx skills: чужой код, не наш репозиторий
+.agents/
