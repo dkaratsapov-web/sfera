@@ -27,6 +27,8 @@ function sfera_admin_nav() {
           'icon' => 'M4 5h16v11H9l-5 4z'),
     array('key' => 'analytics', 'href' => '/admin/analytics/', 'title' => 'Аналитика',
           'icon' => 'M5 20V9M12 20V4M19 20v-7'),
+    array('key' => 'klyuchi',   'href' => '/admin/klyuchi/',   'title' => 'Ключи',
+          'icon' => 'M15 7a4 4 0 1 1-3.9 5H7v3H4v-3l3.1-3H11A4 4 0 0 1 15 7z'),
   );
 }
 

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Ключи и токены — СФЕРА</title>
+  <link rel="icon" type="image/png" href="/favicon.png?v=3" />
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{--ink:#15171f;--muted:#5c6374;--line:#e3e6ef;--mist:#f4f5f9;--paper:#fff;
+      --indigo:#2b36ff;--orange:#ff5a1f;--green:#0f9d58;--red:#d93025;
+      --font:'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+    body{font-family:var(--font);color:var(--ink);background:var(--mist);line-height:1.5;-webkit-font-smoothing:antialiased}
+    .wrap{max-width:980px;margin:0 auto;padding:20px 20px 96px}
+    h1{font-size:23px;font-weight:800;letter-spacing:-.01em;margin-bottom:6px}
+    .lead{color:var(--muted);font-size:14px;margin-bottom:16px;max-width:760px}
+    .note{font-size:12.5px;color:var(--muted)}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-bottom:12px}
+    .card__hd{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+    .card__hd b{font-size:14.5px}
+    .card__bd{padding:6px 16px 14px}
+    .grow{flex:1}
+    .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:13px 0;border-top:1px solid var(--line)}
+    .row:first-child{border-top:0}
+    .row > *{min-width:0}
+    .row__t{font-size:14px;font-weight:700}
+    .row__h{font-size:12.5px;color:var(--muted);margin-top:3px}
+    .row__now{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12.5px}
+    .val{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:var(--mist);
+      border-radius:7px;padding:3px 8px;color:var(--ink);overflow-wrap:anywhere}
+    .tag{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;padding:2px 8px;border-radius:999px}
+    .tag--on{background:rgba(15,157,88,.12);color:var(--green)}
+    .tag--off{background:rgba(217,48,37,.1);color:var(--red)}
+    input[type="text"],input[type="password"]{font:inherit;font-size:14px;width:100%;border:1px solid var(--line);
+      border-radius:10px;padding:9px 11px;background:#fdfdff;color:var(--ink)}
+    input:focus{outline:none;border-color:var(--indigo)}
+    .fld{display:flex;gap:8px;align-items:center}
+    .fld input{flex:1}
+    .btn{font:inherit;font-size:13.5px;font-weight:700;color:var(--ink);background:var(--paper);
+      border:1px solid var(--line);border-radius:10px;padding:8px 13px;cursor:pointer}
+    .btn:hover{border-color:var(--ink)}
+    .btn--accent{background:var(--ink);color:#fff;border-color:var(--ink)}
+    .btn--accent:hover{background:var(--indigo);border-color:var(--indigo)}
+    .btn--sm{font-size:12.5px;padding:6px 10px}
+    .btn--danger{color:var(--red);border-color:#f3cfcd}
+    .btn[disabled]{opacity:.45;cursor:default}
+    .warn{background:rgba(255,90,31,.08);border:1px solid rgba(255,90,31,.3);border-radius:12px;
+      padding:12px 14px;font-size:13px;margin-bottom:14px}
+    .files{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+    .file{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:12.5px}
+    .file b{display:block;font-size:13px;margin-bottom:3px}
+    .bar{position:fixed;left:232px;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);
+      padding:10px 20px;display:flex;gap:10px;align-items:center;z-index:900}
+    .toast{position:fixed;left:50%;bottom:66px;transform:translateX(-50%);background:var(--ink);color:#fff;
+      border-radius:11px;padding:9px 15px;font-size:13px;font-weight:700;z-index:1000;max-width:88vw}
+    .toast--bad{background:var(--red)}
+    .toast--ok{background:var(--green)}
+    @media (max-width:900px){ .bar{left:0} .wrap{padding:16px 14px 96px} .row{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Ключи и токены</h1>
+  <p class="lead">
+    Здесь правятся те же два файла, что лежат вне корня сайта: <code>lead.config.php</code>
+    для сайта и <code>bot.config.php</code> для ботов. В репозиторий они не попадают.
+  </p>
+
+  <div class="warn">
+    <b>Значения не показываются целиком — и это намеренно.</b> В браузер уходит только маска
+    вида <code>y0_A····j8Qw</code>: если бы кабинет отдавал токены, хранить их вне корня было бы незачем.
+    Чтобы заменить ключ, впишите новый — пустое поле ничего не затирает. Перед каждой записью
+    откладывается копия файла, последние пять хранятся рядом.
+  </div>
+
+  <div class="files" id="files"></div>
+  <div id="list"></div>
+  <p class="note" id="extra"></p>
+
+  <div class="bar">
+    <span class="note" id="note">Загружаю…</span>
+    <span class="grow"></span>
+    <button class="btn btn--accent" id="save">Сохранить изменения</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var API = '/admin/tokens.php';
+  var D = null, clear = {};
+
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); };
+  function note(t) { $('note').textContent = t; }
+  function toast(t, kind) {
+    var el = document.createElement('div');
+    el.className = 'toast' + (kind ? ' toast--' + kind : '');
+    el.textContent = t;
+    document.body.appendChild(el);
+    setTimeout(function () { el.remove(); }, 4000);
+  }
+
+  function post(body) {
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); })
+      .catch(function () { return { ok: false, error: 'нет связи' }; });
+  }
+
+  function render() {
+    $('files').innerHTML = Object.keys(D.files).map(function (k) {
+      var f = D.files[k];
+      return '<div class="file"><b>' + esc(f.title) + '</b>'
+        + (f.exists ? 'файл на месте' : 'файла пока нет, будет создан')
+        + ' · ' + (f.writable ? 'доступен для записи'
+                              : '<span style="color:var(--red)">нет прав на запись</span>')
+        + '</div>';
+    }).join('');
+
+    var groups = [];
+    D.fields.forEach(function (f) { if (groups.indexOf(f.group) < 0) groups.push(f.group); });
+    $('list').innerHTML = groups.map(function (g) {
+      var rows = D.fields.filter(function (f) { return f.group === g; }).map(function (f) {
+        var now = f.filled
+          ? '<span class="tag tag--on">задано</span><span class="val">' + esc(f.shown) + '</span>'
+          : '<span class="tag tag--off">пусто</span>';
+        return '<div class="row">'
+          + '<div><div class="row__t">' + esc(f.title) + '</div>'
+          + '<div class="row__h">' + esc(f.hint) + '</div>'
+          + '<div class="row__now">' + now + '<code class="note">' + esc(f.key) + '</code></div></div>'
+          + '<div><div class="fld">'
+          + '<input type="' + (f.secret ? 'password' : 'text') + '" data-k="' + esc(f.key) + '" '
+          + 'placeholder="' + (f.filled ? 'оставить как есть' : 'новое значение') + '" autocomplete="new-password" />'
+          + (f.filled ? '<button class="btn btn--sm btn--danger" data-clear="' + esc(f.key) + '">Очистить</button>' : '')
+          + '</div>'
+          + (clear[f.key] ? '<div class="note" style="color:var(--red);margin-top:6px">будет удалён при сохранении</div>' : '')
+          + '</div></div>';
+      }).join('');
+      return '<div class="card"><div class="card__hd"><b>' + esc(g) + '</b></div>'
+           + '<div class="card__bd">' + rows + '</div></div>';
+    }).join('');
+
+    $('extra').textContent = D.extra && D.extra.length
+      ? 'В конфигах есть и другие записи, их эта страница не трогает: ' + D.extra.join(', ')
+      : '';
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-clear]'), function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-clear');
+        if (clear[k]) { delete clear[k]; } else {
+          if (!confirm('Удалить значение «' + k + '» при сохранении?')) return;
+          clear[k] = true;
+        }
+        render();
+      });
+    });
+  }
+
+  function load() {
+    post({ action: 'list' }).then(function (r) {
+      if (!r.ok) { note(r.error || 'не удалось загрузить'); return; }
+      D = r; clear = {};
+      render();
+      note('Вход: ' + (r.user || 'без входа'));
+    });
+  }
+
+  $('save').addEventListener('click', function () {
+    var values = {};
+    var n = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-k]'), function (i) {
+      var v = i.value.trim();
+      if (v !== '') { values[i.getAttribute('data-k')] = v; n++; }
+    });
+    var cl = Object.keys(clear);
+    if (!n && !cl.length) { toast('Нечего сохранять', 'bad'); return; }
+    if (!confirm('Записать изменения в конфиги? Полей: ' + n + (cl.length ? ', очистить: ' + cl.length : ''))) return;
+    $('save').disabled = true;
+    note('сохраняю…');
+    post({ action: 'save', values: values, clear: cl }).then(function (r) {
+      $('save').disabled = false;
+      if (!r.ok) { note('не сохранилось: ' + (r.error || '')); toast(r.error || 'ошибка', 'bad'); return; }
+      note('сохранено: ' + (r.changed || []).join(', '));
+      toast('Ключи обновлены', 'ok');
+      load();
+    });
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>
