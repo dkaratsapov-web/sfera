@@ -2381,6 +2381,228 @@ def cover_antiterror():
     return ''.join(o)
 
 
+
+def cover_pozhvoda():
+    """Противопожарное водоснабжение: здание, два резервуара с насосной
+    и пунктирный радиус обслуживания от гидранта."""
+    ox, oy, sc = 892, 318, 1.0
+    o = []
+    o.append(shadow(900, 652, 300, 46, 0.11))
+    o.append(plate(-200, -160, 0, 400, 320, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    P = lambda a, b, c: proj(a, b, c, ox, oy, sc)
+    # здание
+    o.append(box(-16, -120, 0.6, 150, 150, 76, False, ox, oy, sc))
+    # два резервуара рядом
+    for i, x in enumerate((-176, -176)):
+        y = -110 + i * 96
+        o.append(box(x, y, 0.6, 70, 70, 44, True, ox, oy, sc))
+        o.append(box(x + 8, y + 8, 44.6, 54, 54, 6, False, ox, oy, sc,
+                     top='#ffffff', left='#e2e6ef', right='#d0d5e2'))
+    # насосная станция
+    o.append(box(-176, 60, 0.6, 70, 54, 34, False, ox, oy, sc))
+    # труба от резервуаров к зданию
+    o.append(line(P(-106, -40, 10), P(-16, -40, 10), ORANGE, 3.4, dash='12 8'))
+    # гидрант и радиус обслуживания
+    o.append(box(60, 96, 0.6, 14, 14, 26, True, ox, oy, sc))
+    c = P(67, 103, 2)
+    o.append('<ellipse cx="%.1f" cy="%.1f" rx="150" ry="76" fill="none" stroke="%s" '
+             'stroke-width="2.6" stroke-dasharray="13 10" opacity="0.85"/>' % (c[0], c[1], ORANGE))
+    # подъезд с твёрдым покрытием
+    o.append(plate(-200, 118, 0.3, 400, 42, '#e2e6ef', STROKE, 1.4, ox, oy, sc))
+    # карточка: расчёт запаса
+    o.append('<g transform="translate(96 228)">')
+    o.append('<rect x="-6" y="10" width="284" height="206" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="284" height="206" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="26" y="26" width="136" height="13" rx="6" fill="%s" opacity="0.4"/>' % MUTED)
+    o.append(line((26, 56), (258, 56), MUTED, 1.6, opacity=0.2))
+    for i in range(3):
+        o.append('<rect x="26" y="%d" width="%d" height="10" rx="5" fill="%s" opacity="0.26"/>'
+                 % (72 + i * 24, 198 - i * 30, MUTED))
+    o.append('<rect x="26" y="148" width="232" height="34" rx="10" fill="%s" opacity="0.14"/>' % ORANGE)
+    o.append('<rect x="26" y="148" width="232" height="34" rx="10" fill="none" stroke="%s" stroke-width="2.4"/>' % ORANGE)
+    o.append('<rect x="42" y="160" width="60" height="11" rx="5" fill="%s"/>' % ORANGE)
+    o.append('<rect x="116" y="160" width="126" height="11" rx="5" fill="%s" opacity="0.42"/>' % ORANGE)
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_molniya():
+    """Молниезащита: мачта с молниеприёмником над зданием, разряд
+    и заземляющий контур по периметру в земле."""
+    ox, oy, sc = 900, 392, 0.94
+    o = []
+    o.append(shadow(900, 664, 300, 46, 0.11))
+    o.append(plate(-190, -150, 0, 380, 300, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    P = lambda a, b, c: proj(a, b, c, ox, oy, sc)
+    # здание
+    o.append(box(-70, -90, 0.6, 150, 160, 80, False, ox, oy, sc))
+    o.append(box(-70, -90, 80.6, 150, 160, 8, False, ox, oy, sc,
+                 top='#f2f4f9', left='#e2e6ef', right='#d0d5e2'))
+    # молниеприёмник на кровле
+    m = P(5, -10, 88)
+    o.append(line((m[0], m[1]), (m[0], m[1] - 76), ORANGE, 4))
+    o.append('<circle cx="%.1f" cy="%.1f" r="7" fill="%s"/>' % (m[0], m[1] - 80, ORANGE))
+    # разряд — целиком в кадре, слева от мачты
+    o.append(path('M %.1f %.1f l -26 -38 l 18 -5 l -22 -40' % (m[0] - 8, m[1] - 88),
+                  'none', '#2b36ff', 4.2, cap='round'))
+    # токоотвод по стене
+    w = P(80, 70, 80)
+    g = P(80, 70, 0)
+    o.append(line((w[0], w[1]), (g[0], g[1]), ORANGE, 3, dash='10 7'))
+    # контур заземления: пунктир по периметру в земле
+    o.append(iso_dash_rect(-104, -124, -0.4, 218, 228, ORANGE, 3, '13 9', ox, oy, sc))
+    for x, y in ((-104, -124), (114, -124), (114, 104), (-104, 104)):
+        e = P(x, y, -0.4)
+        o.append('<circle cx="%.1f" cy="%.1f" r="6.5" fill="%s" opacity="0.9"/>' % (e[0], e[1], ORANGE))
+    # карточка: протокол измерений
+    o.append('<g transform="translate(96 232)">')
+    o.append('<rect x="-6" y="10" width="280" height="200" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="280" height="200" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="26" y="26" width="124" height="13" rx="6" fill="%s" opacity="0.4"/>' % MUTED)
+    o.append(line((26, 56), (254, 56), MUTED, 1.6, opacity=0.2))
+    for i in range(4):
+        o.append('<rect x="26" y="%d" width="%d" height="9" rx="4" fill="%s" opacity="0.26"/>'
+                 % (72 + i * 22, 196 - i * 26, MUTED))
+    o.append('<circle cx="42" cy="172" r="12" fill="%s" opacity="0.16"/>' % ORANGE)
+    o.append(path('M 36 172 l 5 6 l 10 -13', 'none', ORANGE, 3))
+    o.append('<rect x="66" y="166" width="150" height="11" rx="5" fill="%s" opacity="0.42"/>' % ORANGE)
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_razdel():
+    """Раздел и объединение: один большой участок и граница, по которой
+    он делится, со стрелками в обе стороны."""
+    ox, oy, sc = 900, 322, 1.0
+    o = []
+    o.append(shadow(900, 652, 300, 46, 0.11))
+    P = lambda a, b, c: proj(a, b, c, ox, oy, sc)
+    # две части участка
+    o.append(plate(-200, -150, 0, 190, 300, '#eceef4', STROKE, 1.6, ox, oy, sc))
+    o.append(plate(-10, -150, 0, 200, 300, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    # граница между ними
+    o.append(line(P(-10, -150, 0.5), P(-10, 150, 0.5), ORANGE, 3.6, dash='14 10'))
+    # здание на правой части
+    o.append(box(40, -80, 0.6, 120, 130, 68, False, ox, oy, sc))
+    # стрелки: делим и объединяем
+    a1, a2 = P(-60, -116, 6), P(-120, -116, 6)
+    o.append(line(a1, a2, ORANGE, 3))
+    o.append(path('M %.1f %.1f l 18 -9 l -2 18 Z' % (a2[0], a2[1]), ORANGE, None))
+    b1, b2 = P(30, -116, 6), P(96, -116, 6)
+    o.append(line(b1, b2, ORANGE, 3))
+    o.append(path('M %.1f %.1f l -18 -9 l 2 18 Z' % (b2[0], b2[1]), ORANGE, None))
+    # кадастровые точки по углам
+    for x, y in ((-200, -150), (190, -150), (190, 150), (-200, 150), (-10, -150), (-10, 150)):
+        c = P(x, y, 1)
+        o.append('<circle cx="%.1f" cy="%.1f" r="6" fill="#ffffff" stroke="%s" stroke-width="2.4"/>'
+                 % (c[0], c[1], ORANGE))
+    # карточка: выписка с двумя номерами
+    o.append('<g transform="translate(96 230)">')
+    o.append('<rect x="-6" y="10" width="282" height="204" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="282" height="204" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="26" y="26" width="118" height="13" rx="6" fill="%s" opacity="0.4"/>' % MUTED)
+    o.append(line((26, 56), (256, 56), MUTED, 1.6, opacity=0.2))
+    for i in range(2):
+        y = 74 + i * 56
+        o.append('<rect x="26" y="%d" width="230" height="42" rx="10" fill="%s" opacity="0.10"/>' % (y, ORANGE))
+        o.append('<rect x="26" y="%d" width="230" height="42" rx="10" fill="none" stroke="%s" stroke-width="2.2"/>' % (y, ORANGE))
+        o.append('<rect x="42" y="%d" width="54" height="10" rx="5" fill="%s"/>' % (y + 16, ORANGE))
+        o.append('<rect x="110" y="%d" width="128" height="10" rx="5" fill="%s" opacity="0.42"/>' % (y + 16, ORANGE))
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_livnevka():
+    """Ливнёвка: площадка с уклоном, стрелки стока к лотку, колодец
+    и очистная ёмкость."""
+    ox, oy, sc = 856, 324, 0.95
+    o = []
+    o.append(shadow(900, 652, 300, 46, 0.11))
+    P = lambda a, b, c: proj(a, b, c, ox, oy, sc)
+    o.append(plate(-200, -160, 0, 400, 320, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    # здание с кровлей
+    o.append(box(-150, -120, 0.6, 140, 140, 70, False, ox, oy, sc))
+    o.append(box(-150, -120, 70.6, 140, 140, 7, False, ox, oy, sc,
+                 top='#eef1f7', left='#e2e6ef', right='#d0d5e2'))
+    # покрытие площадки
+    o.append(plate(0, -120, 0.3, 190, 240, '#e6e9f1', STROKE, 1.4, ox, oy, sc))
+    # стрелки стока к лотку
+    for i in range(3):
+        y = -80 + i * 78
+        s1, s2 = P(170, y, 3), P(24, y, 3)
+        o.append(line(s1, s2, '#2b36ff', 2.8, dash='11 8', opacity=0.8))
+        o.append(path('M %.1f %.1f l 16 -9 l -2 18 Z' % (s2[0], s2[1]), '#2b36ff', None, opacity=0.8))
+    # лоток вдоль здания
+    o.append(plate(2, -120, 0.5, 20, 240, ORANGE, ORANGE_D, 1.8, ox, oy, sc, 0.5))
+    # колодец и очистная ёмкость
+    o.append(box(-40, 130, 0.6, 36, 36, 18, True, ox, oy, sc))
+    o.append(box(40, 130, 0.6, 96, 44, 30, False, ox, oy, sc))
+    o.append(line(P(-4, 148, 8), P(40, 148, 8), ORANGE, 3, dash='10 7'))
+    # выпуск
+    out = P(136, 148, 8)
+    o.append(line(out, P(190, 148, 8), '#2b36ff', 3))
+    o.append(path('M %.1f %.1f l -16 -9 l 2 18 Z' % (P(190, 148, 8)[0], P(190, 148, 8)[1]), '#2b36ff', None))
+    # карточка: расчёт расхода
+    o.append('<g transform="translate(96 234)">')
+    o.append('<rect x="-6" y="10" width="278" height="198" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="278" height="198" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="26" y="26" width="130" height="13" rx="6" fill="%s" opacity="0.4"/>' % MUTED)
+    o.append(line((26, 56), (252, 56), MUTED, 1.6, opacity=0.2))
+    for i, w in enumerate((188, 150, 206)):
+        o.append('<rect x="26" y="%d" width="%d" height="10" rx="5" fill="%s" opacity="0.26"/>'
+                 % (72 + i * 26, w, MUTED))
+    o.append('<rect x="26" y="152" width="226" height="30" rx="9" fill="#2b36ff" opacity="0.12"/>')
+    o.append('<rect x="26" y="152" width="226" height="30" rx="9" fill="none" stroke="#2b36ff" stroke-width="2.2"/>')
+    o.append('<rect x="42" y="162" width="46" height="10" rx="5" fill="#2b36ff"/>')
+    o.append('<rect x="100" y="162" width="136" height="10" rx="5" fill="#2b36ff" opacity="0.4"/>')
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_primykanie():
+    """Примыкание: дорога с разметкой, съезд с радиусами к участку
+    и сектор видимости."""
+    ox, oy, sc = 900, 320, 1.0
+    o = []
+    o.append(shadow(900, 652, 300, 46, 0.11))
+    P = lambda a, b, c: proj(a, b, c, ox, oy, sc)
+    # участок
+    o.append(plate(-40, -150, 0, 230, 300, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    o.append(box(30, -90, 0.6, 130, 140, 70, False, ox, oy, sc))
+    # дорога
+    o.append(plate(-200, -160, 0, 120, 320, '#dfe3ec', STROKE, 1.5, ox, oy, sc))
+    for y in range(-150, 151, 54):
+        o.append(line(P(-140, y, 1), P(-140, y + 26, 1), '#ffffff', 4, opacity=0.95))
+    # съезд с радиусами
+    o.append(plate(-80, -26, 0.4, 120, 52, ORANGE, ORANGE_D, 2, ox, oy, sc, 0.42))
+    # переходно-скоростная полоса
+    o.append(plate(-80, -150, 0.4, 36, 124, ORANGE, ORANGE_D, 1.8, ox, oy, sc, 0.22))
+    o.append(plate(-80, 26, 0.4, 36, 124, ORANGE, ORANGE_D, 1.8, ox, oy, sc, 0.22))
+    # сектор видимости
+    v = P(-86, 0, 3)
+    o.append(path('M %.1f %.1f l -96 -72 l -4 150 Z' % (v[0], v[1]), '#2b36ff', None, opacity=0.12))
+    o.append(path('M %.1f %.1f l -96 -72 M %.1f %.1f l -100 78' % (v[0], v[1], v[0], v[1]),
+                  'none', '#2b36ff', 2.4, dash='11 8', opacity=0.75))
+    # фура на съезде
+    o.append(box(-54, -16, 0.8, 54, 26, 26, False, ox, oy, sc,
+                 top='#ffffff', left='#e2e6ef', right='#d0d5e2'))
+    # карточка: технические условия
+    o.append('<g transform="translate(96 232)">')
+    o.append('<rect x="-6" y="10" width="280" height="202" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="280" height="202" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="26" y="26" width="142" height="13" rx="6" fill="%s" opacity="0.4"/>' % MUTED)
+    o.append(line((26, 56), (254, 56), MUTED, 1.6, opacity=0.2))
+    for i, w in enumerate((200, 164, 186)):
+        o.append('<rect x="26" y="%d" width="%d" height="10" rx="5" fill="%s" opacity="0.26"/>'
+                 % (72 + i * 26, w, MUTED))
+    o.append('<rect x="26" y="154" width="228" height="32" rx="10" fill="%s" opacity="0.14"/>' % ORANGE)
+    o.append('<rect x="26" y="154" width="228" height="32" rx="10" fill="none" stroke="%s" stroke-width="2.4"/>' % ORANGE)
+    o.append('<rect x="42" y="165" width="74" height="10" rx="5" fill="%s"/>' % ORANGE)
+    o.append('<rect x="128" y="165" width="110" height="10" rx="5" fill="%s" opacity="0.42"/>' % ORANGE)
+    o.append('</g>')
+    return ''.join(o)
+
+
 SCENES = {
     'gpzu-gradostroitelnyy-plan': cover_gpzu,
     'razreshenie-na-vvod-v-ekspluataciyu': cover_vvod,
@@ -2425,6 +2647,11 @@ SCENES = {
     'servitut-i-dostup-k-uchastku': cover_servitut,
     'arhitekturnye-i-konstruktivnye-resheniya': cover_arkr,
     'vybor-tipa-fundamenta': cover_fundament,
+    'naruzhnoe-protivopozharnoe-vodosnabzhenie': cover_pozhvoda,
+    'molniezashchita-i-zazemlenie': cover_molniya,
+    'razdel-i-obedinenie-uchastkov': cover_razdel,
+    'livnevaya-kanalizaciya-uchastka': cover_livnevka,
+    'primykanie-k-avtomobilnoy-doroge': cover_primykanie,
     'avtonomnye-inzhenernye-sistemy': cover_avtonom,
     'vynos-setey-iz-pyatna-zastroyki': cover_vynos,
     'antiterroristicheskaya-zashchishchennost': cover_antiterror,
