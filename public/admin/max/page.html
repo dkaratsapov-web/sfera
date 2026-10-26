@@ -163,6 +163,43 @@
       padding:10px 20px;display:flex;gap:10px;align-items:center;z-index:900}
     .bar .grow{flex:1}
     .empty{background:var(--paper);border:1px dashed var(--line);border-radius:14px;padding:26px;text-align:center;color:var(--muted)}
+    .vtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+    .vtabs button{font:inherit;font-size:13.5px;font-weight:700;border:1px solid var(--line);
+      background:var(--paper);color:var(--muted);border-radius:10px;padding:7px 14px;cursor:pointer}
+    .vtabs button.is-on{border-color:var(--ink);color:var(--ink)}
+    [hidden]{display:none}
+
+    .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+    .cal__h{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;
+      color:var(--muted);text-align:center;padding:4px 0}
+    .day{min-height:96px;border:1px solid var(--line);border-radius:10px;padding:7px;background:#fdfdff}
+    .day--out{background:var(--mist);opacity:.5}
+    .day--slot{border-color:rgba(255,90,31,.45)}
+    .day--empty{background:rgba(255,90,31,.05)}
+    .day__n{font-size:12px;font-weight:800;color:var(--muted);margin-bottom:5px}
+    .day__add{font-size:11.5px;color:var(--orange);cursor:pointer;font-weight:700}
+    .ev{font-size:11.5px;line-height:1.3;border-radius:7px;padding:4px 6px;margin-bottom:4px;cursor:pointer;
+      background:var(--mist);border-left:3px solid var(--muted);overflow:hidden;text-overflow:ellipsis}
+    .ev:hover{background:#eef0f6}
+    .mixrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+    .mixrow:first-child{border-top:0}
+    .mixrow i{width:12px;height:12px;border-radius:4px;flex:0 0 12px}
+    .mixbar{flex:1;height:8px;border-radius:5px;background:var(--mist);overflow:hidden;min-width:60px}
+    .mixbar span{display:block;height:100%;border-radius:5px}
+    .hrow{display:grid;grid-template-columns:minmax(0,2fr) 150px 130px minmax(0,1fr) auto;gap:8px;
+      padding:9px 0;border-top:1px solid var(--line);align-items:start}
+    .hrow:first-child{border-top:0}
+    .hrow > *{min-width:0}
+    .rrow{display:grid;grid-template-columns:minmax(0,1fr) 58px 72px minmax(0,1fr) auto;gap:8px;
+      padding:9px 0;border-top:1px solid var(--line);align-items:center}
+    .rrow:first-child{border-top:0}
+    .rrow > *{min-width:0}
+    @media (max-width:900px){
+      .hrow,.rrow{grid-template-columns:1fr}
+      .cal{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .cal__h{display:none}
+    }
+
     .modal{position:fixed;inset:0;background:rgba(10,12,30,.45);z-index:1400;display:grid;place-items:center;padding:16px}
     /* display:grid перебивает атрибут hidden, и закрытое окно осталось бы
        прозрачным слоем поверх страницы, молча съедая клики. */
@@ -226,6 +263,14 @@
 
   <div class="stats" id="stats"></div>
 
+  <div class="vtabs" id="vtabs">
+    <button data-view="queue" class="is-on">Очередь</button>
+    <button data-view="calendar">Календарь</button>
+    <button data-view="hyp">Гипотезы</button>
+    <button data-view="rub">Направления</button>
+  </div>
+
+  <div id="view-queue">
   <div class="work">
     <div class="panel">
       <div class="panel__hd"><b>Очередь</b><span class="grow"></span><span class="note" id="qCount"></span></div>
@@ -241,6 +286,58 @@
     <div class="panel sim sim--tg" id="sim">
       <div class="sim__tabs" id="simTabs"></div>
       <div id="simBody"></div>
+    </div>
+  </div>
+
+  </div><!-- /view-queue -->
+
+  <div id="view-calendar" hidden>
+    <div class="panel">
+      <div class="panel__hd">
+        <button class="btn btn--sm" id="mPrev">←</button>
+        <b id="mTitle"></b>
+        <button class="btn btn--sm" id="mNext">→</button>
+        <span class="grow"></span>
+        <span class="note" id="mNote"></span>
+      </div>
+      <div class="panel__bd"><div class="cal" id="cal"></div></div>
+    </div>
+    <div class="panel">
+      <div class="panel__hd"><b>Что выходит в этом месяце</b><span class="grow"></span>
+        <span class="note">план по направлениям против факта</span></div>
+      <div class="panel__bd"><div id="mix"></div></div>
+    </div>
+  </div>
+
+  <div id="view-hyp" hidden>
+    <div class="panel">
+      <div class="panel__hd"><b>Гипотезы</b><span class="grow"></span>
+        <button class="btn btn--sm" id="hypAdd">+ Тема</button>
+        <button class="btn btn--sm btn--accent" id="hypSave">Сохранить</button></div>
+      <div class="panel__bd">
+        <p class="note" style="margin-bottom:12px">
+          Темы до того, как они стали постами. Здесь их можно переписывать и отклонять —
+          в канал ничего не уйдёт. Когда тема созрела, кнопка «В план» создаёт пост
+          в очереди на ближайший свободный слот.
+        </p>
+        <div id="hypList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-rub" hidden>
+    <div class="panel">
+      <div class="panel__hd"><b>Направления</b><span class="grow"></span>
+        <button class="btn btn--sm" id="rubAdd">+ Направление</button>
+        <button class="btn btn--sm btn--accent" id="rubSave">Сохранить</button></div>
+      <div class="panel__bd">
+        <p class="note" style="margin-bottom:12px">
+          Направление определяет, о чём пост и чем он иллюстрируется. Доля — сколько
+          постов этого вида должно выходить в месяц: по ней на вкладке «Календарь»
+          видно, не перекосило ли план в одну сторону.
+        </p>
+        <div id="rubList"></div>
+      </div>
     </div>
   </div>
 
@@ -281,7 +378,8 @@
 <script>
 (function () {
   var API = '/bot/queue.php';
-  var items = [], channels = [], sel = null, simKey = '', edKey = '', dirty = false, chDirty = false;
+  var items = [], channels = [], rubrics = [], hypotheses = [],
+      sel = null, simKey = '', edKey = '', dirty = false, chDirty = false;
 
   var $ = function (id) { return document.getElementById(id); };
   function note(t) { $('note').textContent = t; }
@@ -389,6 +487,9 @@
         return '<span class="mini mini--' + c.platform + '">' + (c.platform === 'tg' ? 'TG' : 'MAX') + '</span>';
       }).join('');
       if (it.per_channel) chips += '<span class="mini mini--var">свой текст</span>';
+      var rb = chanRub(it.rubric);
+      if (rb) chips += '<span class="mini" style="background:' + esc(rb.color)
+        + '22;color:' + esc(rb.color) + '">' + esc(rb.title) + '</span>';
       return '<button class="qi' + (it.id === sel ? ' is-on' : '') + '" data-open="' + esc(it.id) + '">'
         + '<span class="qi__top"><i class="dot dot--' + st + '"></i>'
         + '<b class="qi__at">' + esc(it.at || 'без даты') + '</b></span>'
@@ -445,6 +546,12 @@
       + '<option value="draft"' + (it.status === 'draft' ? ' selected' : '') + '>черновик</option>'
       + (posted ? '<option value="posted" selected>опубликовано</option>' : '')
       + (it.status === 'error' ? '<option value="error" selected>ошибка</option>' : '')
+      + '</select></div>'
+      + '<div><label>Направление</label><select id="fRub"' + (posted ? ' disabled' : '') + '>'
+      + '<option value="">без направления</option>'
+      + rubrics.map(function (r) {
+          return '<option value="' + esc(r.key) + '"' + (it.rubric === r.key ? ' selected' : '') + '>'
+            + esc(r.title) + '</option>'; }).join('')
       + '</select></div></div>'
 
       + '<label>Каналы</label><div class="pick" id="pick">' + picks + '</div>'
@@ -557,6 +664,7 @@
     }
     if ($('fAt')) $('fAt').addEventListener('input', function () { it.at = this.value; dirty = true; renderList(); });
     if ($('fSt')) $('fSt').addEventListener('change', function () { it.status = this.value; dirty = true; renderList(); });
+    if ($('fRub')) $('fRub').addEventListener('change', function () { it.rubric = this.value; dirty = true; renderList(); });
 
     if ($('bImg')) $('bImg').addEventListener('click', function () { $('file').click(); });
     var imgs = $('imgs');
@@ -777,7 +885,17 @@
     box.className = 'dbar';
     box.innerHTML = '<b>Черновиков: ' + n + '</b>'
       + '<span class="note">Пришли с пачкой контента. В канал не уйдут, пока не согласуете.</span>'
-      + '<div style="margin-top:8px"><button class="btn btn--sm btn--accent" id="okAll">Согласовать все</button></div>';
+      + '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">'
+      + '<button class="btn btn--sm btn--accent" id="okAll">Согласовать все</button>'
+      + '<button class="btn btn--sm btn--danger" id="dropAll">Снять все</button></div>';
+    $('dropAll').addEventListener('click', function () {
+      if (!confirm('Убрать из очереди ' + n + ' черновиков? Опубликованное и запланированное останется.')) return;
+      post('purge_drafts', {}).then(function (r) {
+        if (!r.ok) { toast('Не получилось', 'bad'); return; }
+        toast('Снято черновиков: ' + r.removed, 'ok');
+        load();
+      });
+    });
     $('okAll').addEventListener('click', function () {
       if (!confirm('Перевести ' + n + ' черновиков в «ждёт выхода»? Даты и каналы останутся как есть.')) return;
       items.forEach(function (x) { if (x.status === 'draft') x.status = 'waiting'; });
@@ -794,6 +912,8 @@
       if (!r.ok) { note(r.error || 'не удалось загрузить'); return; }
       items = r.items || [];
       channels = r.channels || [];
+      rubrics = r.rubrics || [];
+      hypotheses = r.hypotheses || [];
       if (!sel && items.length) {
         var wait = items.filter(function (x) { return x.status !== 'posted'; });
         sel = (wait[0] || items[0]).id;
@@ -833,12 +953,20 @@
     renderAll();
   });
 
-  $('add').addEventListener('click', function () {
-    var id = 'n' + Date.now().toString(36);
-    items.unshift({ id: id, text: '', media: [], at: nextSlot(), channels: [], status: 'waiting',
-                    per_channel: false, variants: {} });
+  /* Создание поста — одной функцией: её зовут и кнопка «+ Пост», и пустой
+     слот в календаре, и перевод гипотезы в план. */
+  function addPost(at, rubric, text) {
+    var id = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    items.unshift({ id: id, text: text || '', media: [], at: at || nextSlot(), channels: [],
+                    status: 'draft', per_channel: false, variants: {},
+                    rubric: rubric || '' });
     sel = id; edKey = ''; simKey = ''; dirty = true;
     renderAll();
+    return id;
+  }
+
+  $('add').addEventListener('click', function () {
+    addPost(nextSlot());
     if ($('fText')) $('fText').focus();
   });
 
@@ -884,6 +1012,236 @@
         }
         dirty = true; note('картинка добавлена'); renderAll();
       });
+  });
+
+  /* ── переключение представлений ─────────────────────────────────── */
+  var view = 'queue';
+  var calMonth = null;   // первое число показываемого месяца
+
+  function setView(v) {
+    view = v;
+    ['queue', 'calendar', 'hyp', 'rub'].forEach(function (k) {
+      $('view-' + k).hidden = (k !== v);
+    });
+    Array.prototype.forEach.call($('vtabs').querySelectorAll('[data-view]'), function (b) {
+      b.classList.toggle('is-on', b.getAttribute('data-view') === v);
+    });
+    if (v === 'calendar') renderCal();
+    if (v === 'hyp') renderHyp();
+    if (v === 'rub') renderRub();
+  }
+  $('vtabs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-view]');
+    if (b) setView(b.getAttribute('data-view'));
+  });
+
+  /* ── календарь каналов ──────────────────────────────────────────────
+     Отдельный от общего календаря публикаций: здесь только каналы, и
+     главное, что из него видно, — не что вышло, а где в сетке дырки.
+     Слоты ПН, СР и ПТ подсвечены: план строится по ним. */
+  var SLOTS = [1, 3, 5];     // понедельник, среда, пятница
+
+  function dmy(d) {
+    return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear();
+  }
+  function monthStart(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
+
+  function renderCal() {
+    if (!calMonth) calMonth = monthStart(new Date(Date.now() + 3 * 3600e3));
+    var y = calMonth.getFullYear(), m = calMonth.getMonth();
+    var names = ['январь','февраль','март','апрель','май','июнь','июль',
+                 'август','сентябрь','октябрь','ноябрь','декабрь'];
+    $('mTitle').textContent = names[m] + ' ' + y;
+
+    // раскладываем посты по датам
+    var byDay = {};
+    items.forEach(function (it) {
+      var d = String(it.at || '').slice(0, 10);
+      if (!d) return;
+      (byDay[d] = byDay[d] || []).push(it);
+    });
+
+    var first = new Date(y, m, 1);
+    var shift = (first.getDay() + 6) % 7;           // понедельник первым
+    var start = new Date(y, m, 1 - shift);
+    var html = ['пн','вт','ср','чт','пт','сб','вс']
+      .map(function (n) { return '<div class="cal__h">' + n + '</div>'; }).join('');
+
+    var filled = 0, slots = 0;
+    for (var i = 0; i < 42; i++) {
+      var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      var out = d.getMonth() !== m;
+      var key = dmy(d);
+      var list = byDay[key] || [];
+      var isSlot = SLOTS.indexOf((d.getDay() + 6) % 7 + 1 === 7 ? 0 : d.getDay()) >= 0;
+      isSlot = SLOTS.indexOf(d.getDay()) >= 0;
+      if (!out && isSlot) { slots++; if (list.length) filled++; }
+      var cls = 'day' + (out ? ' day--out' : (isSlot ? ' day--slot' : ''))
+              + (!out && isSlot && !list.length ? ' day--empty' : '');
+      html += '<div class="' + cls + '">'
+        + '<div class="day__n">' + d.getDate() + '</div>'
+        + list.map(function (it) {
+            var r = chanRub(it.rubric);
+            var t = String(it.text || '').replace(/[#*]/g, '').replace(/\n/g, ' ').trim().slice(0, 34);
+            return '<div class="ev" data-go="' + esc(it.id) + '" style="border-left-color:'
+              + esc(r ? r.color : '#c3c8d6') + '" title="' + esc(r ? r.title : 'без направления') + '">'
+              + esc(t || 'пустой пост') + '</div>';
+          }).join('')
+        + (!out && isSlot && !list.length
+            ? '<div class="day__add" data-new="' + key + '">+ пост</div>' : '')
+        + '</div>';
+    }
+    $('cal').innerHTML = html;
+    $('mNote').textContent = 'слотов ' + slots + ', занято ' + filled
+      + (slots > filled ? ' · пустых ' + (slots - filled) : '');
+
+    $('cal').onclick = function (e) {
+      var go = e.target.closest('[data-go]');
+      if (go) { sel = go.getAttribute('data-go'); edKey = ''; simKey = ''; setView('queue'); renderAll(); return; }
+      var nw = e.target.closest('[data-new]');
+      if (nw) { addPost(nw.getAttribute('data-new') + ' 10:00'); setView('queue'); }
+    };
+    renderMix();
+  }
+
+  function chanRub(key) {
+    for (var i = 0; i < rubrics.length; i++) if (rubrics[i].key === key) return rubrics[i];
+    return null;
+  }
+
+  /* Микс: план против факта по направлениям. Перекос виден только в сумме —
+     по отдельной карточке его не заметишь. */
+  function renderMix() {
+    var m = (calMonth || new Date()).getMonth() + 1, y = (calMonth || new Date()).getFullYear();
+    var mk = ('0' + m).slice(-2) + '.' + y;
+    var fact = {};
+    items.forEach(function (it) {
+      var at = String(it.at || '');
+      if (at.slice(3, 10) !== mk) return;
+      var k = it.rubric || '';
+      fact[k] = (fact[k] || 0) + 1;
+    });
+    var rows = rubrics.map(function (r) {
+      var f = fact[r.key] || 0, p = +r.share || 0;
+      var w = p ? Math.min(100, Math.round(100 * f / p)) : (f ? 100 : 0);
+      return '<div class="mixrow"><i style="background:' + esc(r.color) + '"></i>'
+        + '<span style="flex:0 0 190px">' + esc(r.title) + '</span>'
+        + '<span class="mixbar"><span style="width:' + w + '%;background:' + esc(r.color) + '"></span></span>'
+        + '<b style="flex:0 0 74px;text-align:right">' + f + (p ? ' из ' + p : '') + '</b></div>';
+    }).join('');
+    var noRub = fact[''] || 0;
+    if (noRub) rows += '<div class="mixrow"><i style="background:#c3c8d6"></i>'
+      + '<span style="flex:0 0 190px">Без направления</span><span class="mixbar"></span>'
+      + '<b style="flex:0 0 74px;text-align:right">' + noRub + '</b></div>';
+    $('mix').innerHTML = rows || '<p class="note">Направления не заведены — вкладка «Направления».</p>';
+  }
+
+  /* ── гипотезы ───────────────────────────────────────────────────── */
+  var STATUS = { idea: 'идея', work: 'в работе', done: 'вышло', rejected: 'отклонено' };
+
+  function renderHyp() {
+    $('hypList').innerHTML = hypotheses.length ? hypotheses.map(function (h, i) {
+      return '<div class="hrow" data-h="' + i + '">'
+        + '<div><input type="text" data-hf="title" value="' + esc(h.title) + '" placeholder="Тема" />'
+        + '<textarea data-hf="note" placeholder="Зачем она и что проверяем" '
+        + 'style="min-height:52px;margin-top:6px;font-size:13px">' + esc(h.note || '') + '</textarea></div>'
+        + '<select data-hf="rubric"><option value="">без направления</option>'
+        + rubrics.map(function (r) {
+            return '<option value="' + esc(r.key) + '"' + (h.rubric === r.key ? ' selected' : '') + '>'
+              + esc(r.title) + '</option>'; }).join('')
+        + '</select>'
+        + '<select data-hf="status">'
+        + Object.keys(STATUS).map(function (k) {
+            return '<option value="' + k + '"' + (h.status === k ? ' selected' : '') + '>'
+              + STATUS[k] + '</option>'; }).join('')
+        + '</select>'
+        + '<textarea data-hf="result" placeholder="Что получилось" '
+        + 'style="min-height:52px;font-size:13px">' + esc(h.result || '') + '</textarea>'
+        + '<div style="display:flex;flex-direction:column;gap:6px">'
+        + '<button class="btn btn--sm" data-hplan="' + i + '">В план</button>'
+        + '<button class="btn btn--sm btn--danger" data-hdel="' + i + '">×</button></div>'
+        + '</div>';
+    }).join('') : '<p class="note">Пока пусто. «+ Тема» — и записывайте идеи, пока они не забылись.</p>';
+
+    $('hypList').oninput = function (e) {
+      var row = e.target.closest('[data-h]'); if (!row) return;
+      var f = e.target.getAttribute('data-hf'); if (!f) return;
+      hypotheses[+row.getAttribute('data-h')][f] = e.target.value;
+    };
+    $('hypList').onchange = $('hypList').oninput;
+    $('hypList').onclick = function (e) {
+      var d = e.target.getAttribute('data-hdel');
+      if (d !== null) { if (confirm('Удалить тему?')) { hypotheses.splice(+d, 1); renderHyp(); } return; }
+      var p = e.target.getAttribute('data-hplan');
+      if (p !== null) {
+        var h = hypotheses[+p];
+        var id = addPost(nextSlot(), h.rubric, '**' + h.title + '**\n\n' + (h.note || ''));
+        h.status = 'work';
+        saveHyp(true);
+        toast('Тема ушла в очередь черновиком', 'ok');
+        sel = id; setView('queue'); renderAll();
+      }
+    };
+  }
+
+  function saveHyp(quiet) {
+    return post('hyp_save', { items: hypotheses }).then(function (r) {
+      if (!r.ok) { toast('Гипотезы не сохранились', 'bad'); return; }
+      hypotheses = r.items || [];
+      if (!quiet) toast('Гипотезы сохранены', 'ok');
+      renderHyp();
+    });
+  }
+  $('hypAdd').addEventListener('click', function () {
+    hypotheses.unshift({ id: '', title: '', status: 'idea', rubric: '', note: '', result: '' });
+    renderHyp();
+  });
+  $('hypSave').addEventListener('click', function () { saveHyp(false); });
+
+  /* ── направления ────────────────────────────────────────────────── */
+  function renderRub() {
+    $('rubList').innerHTML = rubrics.length ? rubrics.map(function (r, i) {
+      return '<div class="rrow" data-r="' + i + '">'
+        + '<input type="text" data-rf="title" value="' + esc(r.title) + '" placeholder="Название" />'
+        + '<input type="color" data-rf="color" value="' + esc(r.color || '#5c6374') + '" '
+        + 'style="width:52px;height:38px;padding:3px;border:1px solid var(--line);border-radius:9px" />'
+        + '<input type="text" data-rf="share" value="' + (+r.share || 0) + '" title="постов в месяц" />'
+        + '<input type="text" data-rf="visual" value="' + esc(r.visual || '') + '" placeholder="чем иллюстрируем" />'
+        + '<button class="btn btn--sm btn--danger" data-rdel="' + i + '">×</button>'
+        + '</div>';
+    }).join('') : '<p class="note">Направлений пока нет. «+ Направление» — и задайте рубрики канала.</p>';
+
+    $('rubList').oninput = function (e) {
+      var row = e.target.closest('[data-r]'); if (!row) return;
+      var f = e.target.getAttribute('data-rf'); if (!f) return;
+      rubrics[+row.getAttribute('data-r')][f] = e.target.value;
+    };
+    $('rubList').onchange = $('rubList').oninput;
+    $('rubList').onclick = function (e) {
+      var d = e.target.getAttribute('data-rdel');
+      if (d !== null && confirm('Удалить направление? Посты с ним останутся, но без метки.')) {
+        rubrics.splice(+d, 1); renderRub();
+      }
+    };
+  }
+  $('rubAdd').addEventListener('click', function () {
+    rubrics.push({ key: '', title: '', color: '#2b36ff', share: 0, visual: '', note: '' });
+    renderRub();
+  });
+  $('rubSave').addEventListener('click', function () {
+    post('rubrics_save', { items: rubrics }).then(function (r) {
+      if (!r.ok) { toast('Направления не сохранились', 'bad'); return; }
+      rubrics = r.items || [];
+      renderRub(); renderAll();
+      toast('Направления сохранены', 'ok');
+    });
+  });
+
+  $('mPrev').addEventListener('click', function () {
+    calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); renderCal();
+  });
+  $('mNext').addEventListener('click', function () {
+    calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); renderCal();
   });
 
   /* ── импорт пачки ───────────────────────────────────────────────────
