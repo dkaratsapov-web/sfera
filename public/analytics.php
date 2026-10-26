@@ -134,13 +134,16 @@ function a_http($url, $opts = array()) {
   $method  = isset($opts['method']) ? $opts['method'] : 'GET';
   $headers = isset($opts['headers']) ? $opts['headers'] : array();
   $body    = isset($opts['body']) ? $opts['body'] : null;
+  // Минуты хватает почти всем, но у Вебмастера история запросов за три
+  // месяца считается на его стороне дольше — ему нужен свой запас.
+  $tmo     = isset($opts['timeout']) ? (int)$opts['timeout'] : 60;
   if (function_exists('curl_init')) {
     $ch = curl_init($url);
     curl_setopt_array($ch, array(
       CURLOPT_CUSTOMREQUEST => $method,
       CURLOPT_HTTPHEADER => $headers,
       CURLOPT_RETURNTRANSFER => true,
-      CURLOPT_TIMEOUT => 60,
+      CURLOPT_TIMEOUT => $tmo,
       CURLOPT_ENCODING => '',
     ));
     if ($body !== null) curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
@@ -163,7 +166,7 @@ function a_http($url, $opts = array()) {
   }
   $ctx = stream_context_create(array('http' => array(
     'method' => $method, 'header' => implode("\r\n", $headers),
-    'content' => $body, 'timeout' => 60, 'ignore_errors' => true,
+    'content' => $body, 'timeout' => $tmo, 'ignore_errors' => true,
   )));
   $res = @file_get_contents($url, false, $ctx);
   $code = 0;
@@ -1214,14 +1217,16 @@ function a_webmaster($cfg, $from, $to) {
 
   $last = '';
   $get = function ($url) use ($h, &$last) {
-    list($code, $body) = a_http($url, array('headers' => $h));
+    $o = array('headers' => $h, 'timeout' => 150);
+    list($code, $body) = a_http($url, $o);
     /* Код 0 — ответа не было. Это бывает плавающим: сеть хостинга, DNS,
-       обрыв на стороне площадки. Одна повторная попытка стоит пары секунд
-       и закрывает большую часть таких случаев; если и она не прошла,
-       сообщаем причину, а не голый «HTTP 0». */
+       обрыв на стороне площадки, а на тяжёлых срезах — просто нехватка
+       времени. Одна повторная попытка стоит пары секунд и закрывает
+       большую часть таких случаев; если и она не прошла, сообщаем
+       причину, а не голый «HTTP 0». */
     if ($code === 0) {
       sleep(3);
-      list($code, $body) = a_http($url, array('headers' => $h));
+      list($code, $body) = a_http($url, $o);
     }
     if ($code !== 200) { a_log('Вебмастер HTTP ' . $code . ' ' . mb_substr($body, 0, 200)); $last = a_why('HTTP ' . $code, $body); return null; }
     $j = json_decode($body, true);
