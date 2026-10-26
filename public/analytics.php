@@ -146,7 +146,18 @@ function a_http($url, $opts = array()) {
     if ($body !== null) curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
     $res = curl_exec($ch);
     $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    if ($res === false) a_log('curl: ' . curl_error($ch));
+    /* «HTTP 0» означает, что ответа не было вообще: не разрешилось имя,
+       не поднялось соединение, истёк таймаут. Без текста ошибки это
+       сообщение бесполезно — его невозможно отличить от проблемы
+       с токеном, поэтому причину запоминаем и показываем наверху. */
+    if ($res === false || $code === 0) {
+      $err = curl_error($ch);
+      if ($err === '') $err = 'ответа нет';
+      a_http_error($err . ' (' . parse_url($url, PHP_URL_HOST) . ')');
+      a_log('curl: ' . $err . ' ' . $url);
+    } else {
+      a_http_error('');
+    }
     curl_close($ch);
     return array($code, $res === false ? '' : $res);
   }
@@ -170,7 +181,19 @@ function a_days($n) {
 // Без этого в логе оставалось «запрос не прошёл», и приходилось лезть на
 // сервер за analytics-errors.log. Токены сюда не попадают: разбирается только
 // тело ответа API.
+/** Последняя сетевая ошибка: записывается в a_http, читается в a_why. */
+function a_http_error($set = null) {
+  static $last = '';
+  if ($set !== null) { $last = (string)$set; return $last; }
+  return $last;
+}
+
 function a_why($prefix, $body) {
+  // Код 0 — это не ответ сервера, а его отсутствие: причину знает только curl.
+  if (strpos($prefix, 'HTTP 0') !== false) {
+    $e = a_http_error();
+    if ($e !== '') return $prefix . ' — соединение не состоялось: ' . $e;
+  }
   $j = json_decode((string)$body, true);
   $msg = '';
   if (is_array($j)) {
@@ -1192,6 +1215,14 @@ function a_webmaster($cfg, $from, $to) {
   $last = '';
   $get = function ($url) use ($h, &$last) {
     list($code, $body) = a_http($url, array('headers' => $h));
+    /* Код 0 — ответа не было. Это бывает плавающим: сеть хостинга, DNS,
+       обрыв на стороне площадки. Одна повторная попытка стоит пары секунд
+       и закрывает большую часть таких случаев; если и она не прошла,
+       сообщаем причину, а не голый «HTTP 0». */
+    if ($code === 0) {
+      sleep(3);
+      list($code, $body) = a_http($url, array('headers' => $h));
+    }
     if ($code !== 200) { a_log('Вебмастер HTTP ' . $code . ' ' . mb_substr($body, 0, 200)); $last = a_why('HTTP ' . $code, $body); return null; }
     $j = json_decode($body, true);
     return is_array($j) ? $j : null;
@@ -3484,6 +3515,67 @@ if ($action === 'wordstat') {
   $res = a_wordstat($cfg, $phr, 60);
   if (empty($res['ok'])) { echo json_encode(array('ok' => false, 'error' => $res['error']), JSON_UNESCAPED_UNICODE); exit; }
   echo json_encode(array('ok' => true, 'asked' => $res['asked'], 'known' => count($res['data'])),
+                   JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+/* Проверка доступа к Вебмастеру по шагам. «HTTP 0» в сводке не говорит
+   ничего: токен, сеть и сам сайт выглядят одинаково. Здесь каждый шаг
+   отвечает отдельно, и видно, на каком именно всё встало. */
+if ($action === 'webmaster_check') {
+  $steps = array();
+  $base = !empty($cfg['webmaster_api']) ? rtrim($cfg['webmaster_api'], '/') : 'https://api.webmaster.yandex.net/v4';
+  $host = parse_url($base, PHP_URL_HOST);
+
+  $tok = !empty($cfg['webmaster_token']);
+  $steps[] = array('step' => 'Токен в конфиге', 'ok' => $tok,
+                   'note' => $tok ? 'есть, ' . strlen((string)$cfg['webmaster_token']) . ' символов'
+                                  : 'поле webmaster_token пустое');
+
+  // Если в конфиге указан адрес, а не имя, разрешать нечего — шаг пройден.
+  $isIp = $host && filter_var($host, FILTER_VALIDATE_IP);
+  $ip = ($host && !$isIp) ? @gethostbyname($host) : $host;
+  $dns = $isIp || ($ip !== '' && $ip !== $host);
+  $steps[] = array('step' => 'Имя ' . $host . ' разрешается', 'ok' => $dns,
+                   'note' => $isIp ? 'адрес задан напрямую'
+                           : ($dns ? $ip : 'DNS не отвечает — запросы к площадке не уйдут'));
+
+  if ($tok) {
+    $h = array('Authorization: OAuth ' . $cfg['webmaster_token'], 'Accept: application/json');
+    list($code, $body) = a_http($base . '/user/', array('headers' => $h));
+    $err = a_http_error();
+    $okUser = ($code === 200);
+    $note = $okUser ? '' : ($code === 0 ? ('соединение не состоялось: ' . ($err !== '' ? $err : 'причина неизвестна'))
+                                        : a_why('HTTP ' . $code, $body));
+    if ($okUser) {
+      $j = json_decode((string)$body, true);
+      $note = isset($j['user_id']) ? ('user_id ' . $j['user_id']) : 'ответ без user_id';
+    }
+    $steps[] = array('step' => 'Запрос /user/', 'ok' => $okUser, 'note' => $note);
+
+    if ($okUser) {
+      $j = json_decode((string)$body, true);
+      $uid = isset($j['user_id']) ? $j['user_id'] : '';
+      list($c2, $b2) = a_http($base . '/user/' . $uid . '/hosts/', array('headers' => $h));
+      $ok2 = ($c2 === 200);
+      $names = array();
+      if ($ok2) {
+        $jh = json_decode((string)$b2, true);
+        $list = isset($jh['hosts']) ? $jh['hosts'] : array();
+        foreach ($list as $x) {
+          $names[] = (isset($x['unicode_host_url']) ? $x['unicode_host_url'] : $x['host_id'])
+                   . (isset($x['verified']) ? ($x['verified'] ? ' (подтверждён)' : ' (НЕ подтверждён)') : '');
+        }
+      }
+      $steps[] = array('step' => 'Список сайтов', 'ok' => $ok2 && count($names) > 0,
+                       'note' => $ok2 ? (count($names) ? implode('; ', $names) : 'в аккаунте нет сайтов')
+                                      : a_why('HTTP ' . $c2, $b2));
+    }
+  }
+
+  $bad = 0;
+  foreach ($steps as $x) if (empty($x['ok'])) $bad++;
+  echo json_encode(array('ok' => true, 'steps' => $steps, 'failed' => $bad),
                    JSON_UNESCAPED_UNICODE);
   exit;
 }

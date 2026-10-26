@@ -1515,9 +1515,34 @@
     }
     var nt = '';
     if (D.errors && D.errors.length) {
-      nt = '<div class="notice"><b>При последнем сборе не всё получилось:</b> ' + esc(D.errors.join('; ')) + '</div>';
+      /* Если среди ошибок есть Вебмастер, рядом с сообщением даём кнопку
+         разбора: «HTTP 0» одинаково выглядит и при севшем токене, и при
+         недоступной сети, а проверка по шагам показывает, что именно. */
+      var wm = D.errors.filter(function (e) { return e.indexOf('ебмастер') >= 0; }).length;
+      nt = '<div class="notice"><b>При последнем сборе не всё получилось:</b> ' + esc(D.errors.join('; '))
+         + (wm ? ' <button class="btn btn--sm" id="wmCheck" style="margin-left:8px">Проверить Вебмастер</button>' : '')
+         + '<div id="wmOut"></div></div>';
     }
     $('notices').innerHTML = nt;
+    if ($('wmCheck')) $('wmCheck').addEventListener('click', function () {
+      var out = $('wmOut');
+      $('wmCheck').disabled = true;
+      out.innerHTML = '<div class="muted" style="margin-top:8px;font-size:12.5px">Проверяю доступ…</div>';
+      post({ action: 'webmaster_check' }, function (r) {
+        $('wmCheck').disabled = false;
+        out.innerHTML = '<table class="tbl" style="margin-top:10px"><tbody>'
+          + (r.steps || []).map(function (x) {
+              return '<tr><td style="width:30px">' + (x.ok ? '✓' : '✕') + '</td>'
+                + '<td>' + esc(x.step) + '</td>'
+                + '<td' + (x.ok ? '' : ' style="color:#d93025"') + '>' + esc(x.note || '') + '</td></tr>';
+            }).join('')
+          + '</tbody></table>';
+      }, function (d, st, txt) {
+        $('wmCheck').disabled = false;
+        out.innerHTML = '<div style="margin-top:8px;color:#d93025;font-size:12.5px">Проверка не прошла: '
+          + esc((d && d.error) || txt || ('ответ ' + st)) + '</div>';
+      });
+    });
 
     ['overview', 'direct', 'seo', 'leads', 'match', 'seeding', 'ai', 'agent'].forEach(function (t) {
       var el = $('tab-' + t);

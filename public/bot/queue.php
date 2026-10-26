@@ -198,6 +198,86 @@ function sfera_ch_names($item) {
   return $names ? implode(', ', $names) : 'канал не выбран';
 }
 
+/* ─────────────────────────────────────────────────────────────────────────
+   Направления и гипотезы.
+
+   Канал без направлений превращается в ленту случайных заметок: месяц
+   уходит в одну тему, а остальные не выходят вовсе. Поэтому у поста есть
+   направление, у направления — своя доля в месяце и свой способ
+   иллюстрации, а темы до попадания в план живут отдельным списком
+   гипотез, где у каждой виден статус и результат.
+   ───────────────────────────────────────────────────────────────────── */
+
+function sfera_rub_file() { return sfera_q_dir() . '/rubrics.json'; }
+function sfera_hyp_file() { return sfera_q_dir() . '/hypotheses.json'; }
+
+/** Направления. Пустой файл — отдаём заготовку, чтобы раздел не был пустым. */
+function sfera_rub_all() {
+  $f = sfera_rub_file();
+  if (is_readable($f)) {
+    $j = json_decode((string)file_get_contents($f), true);
+    if (isset($j['items']) && is_array($j['items'])) return $j['items'];
+  }
+  return array();
+}
+
+function sfera_rub_save($items) {
+  $tmp = sfera_rub_file() . '.' . getmypid() . '.tmp';
+  $data = json_encode(array('items' => array_values($items), 'saved' => date('c')),
+                      JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+  if (@file_put_contents($tmp, $data) === false) return false;
+  return @rename($tmp, sfera_rub_file());
+}
+
+function sfera_rub_get($key) {
+  foreach (sfera_rub_all() as $r) if (isset($r['key']) && $r['key'] === $key) return $r;
+  return null;
+}
+
+/** Гипотезы — темы до того, как они стали постами. */
+function sfera_hyp_all() {
+  $f = sfera_hyp_file();
+  if (is_readable($f)) {
+    $j = json_decode((string)file_get_contents($f), true);
+    if (isset($j['items']) && is_array($j['items'])) return $j['items'];
+  }
+  return array();
+}
+
+function sfera_hyp_save($items) {
+  $tmp = sfera_hyp_file() . '.' . getmypid() . '.tmp';
+  $data = json_encode(array('items' => array_values($items), 'saved' => date('c')),
+                      JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+  if (@file_put_contents($tmp, $data) === false) return false;
+  return @rename($tmp, sfera_hyp_file());
+}
+
+/**
+ * Сколько постов каждого направления стоит в месяце и сколько должно быть
+ * по доле. Нужно не ради отчётности: перекос виден только в сумме, по
+ * отдельной карточке его не заметишь.
+ */
+function sfera_q_mix($month = '') {
+  if ($month === '') $month = date('m.Y');
+  $out = array();
+  foreach (sfera_rub_all() as $r) {
+    $out[$r['key']] = array('key' => $r['key'], 'title' => $r['title'],
+                            'color' => isset($r['color']) ? $r['color'] : '#5c6374',
+                            'plan' => isset($r['share']) ? (int)$r['share'] : 0, 'fact' => 0);
+  }
+  $out[''] = array('key' => '', 'title' => 'Без направления', 'color' => '#c3c8d6',
+                   'plan' => 0, 'fact' => 0);
+  foreach (sfera_q_all() as $it) {
+    $at = isset($it['at']) ? (string)$it['at'] : '';
+    if (strlen($at) < 10 || substr($at, 3, 7) !== $month) continue;
+    $k = isset($it['rubric']) ? (string)$it['rubric'] : '';
+    if (!isset($out[$k])) $k = '';
+    $out[$k]['fact']++;
+  }
+  if ($out['']['fact'] === 0) unset($out['']);
+  return array_values($out);
+}
+
 /**
  * Автоимпорт пачки из сборки.
  *
@@ -399,6 +479,8 @@ if ($action === 'list') {
   $imp = sfera_q_autoimport();
   echo json_encode(array('ok' => true, 'items' => sfera_q_all(), 'stats' => sfera_q_stats(),
                          'channels' => sfera_ch_all(), 'imported' => $imp,
+                         'rubrics' => sfera_rub_all(), 'hypotheses' => sfera_hyp_all(),
+                         'mix' => sfera_q_mix(isset($_GET['month']) ? (string)$_GET['month'] : ''),
                          'now' => sfera_q_fmt(time()), 'user' => $user), JSON_UNESCAPED_UNICODE);
   exit;
 }
@@ -543,6 +625,79 @@ if ($action === 'send_test') {
   exit;
 }
 
+/* Справочник направлений. Ключ генерируется один раз: на него ссылаются
+   посты и гипотезы, и смена ключа оборвала бы эти связи. */
+if ($action === 'rubrics_save') {
+  $items = isset($in['items']) && is_array($in['items']) ? $in['items'] : array();
+  $clean = array(); $seen = array();
+  foreach ($items as $r) {
+    if (!is_array($r)) continue;
+    $title = isset($r['title']) ? mb_substr(trim((string)$r['title']), 0, 60) : '';
+    if ($title === '') continue;
+    $key = isset($r['key']) && $r['key'] !== ''
+         ? preg_replace('/[^a-z0-9\-]/i', '', (string)$r['key'])
+         : 'r' . substr(md5($title . microtime(true)), 0, 6);
+    if (isset($seen[$key])) continue;
+    $seen[$key] = true;
+    $color = isset($r['color']) && preg_match('/^#[0-9a-f]{6}$/i', (string)$r['color'])
+           ? (string)$r['color'] : '#5c6374';
+    $clean[] = array(
+      'key' => $key, 'title' => $title, 'color' => $color,
+      'share' => max(0, min(31, (int)(isset($r['share']) ? $r['share'] : 0))),
+      'visual' => isset($r['visual']) ? mb_substr((string)$r['visual'], 0, 120) : '',
+      'note' => isset($r['note']) ? mb_substr((string)$r['note'], 0, 300) : '',
+    );
+  }
+  $ok = sfera_rub_save($clean);
+  echo json_encode(array('ok' => $ok, 'items' => sfera_rub_all(), 'mix' => sfera_q_mix()),
+                   JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+/* Гипотезы: темы со статусом и результатом. Пока тема здесь, её можно
+   переписывать сколько угодно — в канал она не уйдёт. */
+if ($action === 'hyp_save') {
+  $items = isset($in['items']) && is_array($in['items']) ? $in['items'] : array();
+  $old = array();
+  foreach (sfera_hyp_all() as $h) if (isset($h['id'])) $old[$h['id']] = $h;
+  $clean = array();
+  foreach ($items as $h) {
+    if (!is_array($h)) continue;
+    $title = isset($h['title']) ? mb_substr(trim((string)$h['title']), 0, 160) : '';
+    if ($title === '') continue;
+    $id = isset($h['id']) && $h['id'] !== ''
+        ? preg_replace('/[^a-z0-9\-]/i', '', (string)$h['id'])
+        : 'h' . substr(md5($title . microtime(true)), 0, 8);
+    $st = isset($h['status']) ? (string)$h['status'] : 'idea';
+    if (!in_array($st, array('idea', 'work', 'done', 'rejected'), true)) $st = 'idea';
+    $clean[] = array(
+      'id' => $id, 'title' => $title, 'status' => $st,
+      'rubric' => isset($h['rubric']) ? preg_replace('/[^a-z0-9\-]/i', '', (string)$h['rubric']) : '',
+      'note' => isset($h['note']) ? mb_substr((string)$h['note'], 0, 600) : '',
+      'result' => isset($h['result']) ? mb_substr((string)$h['result'], 0, 400) : '',
+      'created' => isset($old[$id]['created']) ? $old[$id]['created'] : date('c'),
+    );
+  }
+  $ok = sfera_hyp_save($clean);
+  echo json_encode(array('ok' => $ok, 'items' => sfera_hyp_all()), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+/* Снять из очереди все черновики разом. Нужно, когда пачка контента
+   забракована целиком: чистить тридцать карточек по одной — работа,
+   которую никто не доведёт до конца. Опубликованное не трогаем. */
+if ($action === 'purge_drafts') {
+  $keep = array(); $gone = 0;
+  foreach (sfera_q_all() as $it) {
+    if ((isset($it['status']) ? $it['status'] : '') === 'draft') { $gone++; continue; }
+    $keep[] = $it;
+  }
+  $ok = $gone ? sfera_q_save($keep) : true;
+  echo json_encode(array('ok' => $ok, 'removed' => $gone, 'stats' => sfera_q_stats()),
+                   JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
 if ($action === 'save') {
   /* Сохраняем пачку целиком: админка загружает месяц постов разом, и
      отправлять их по одному значит оставлять очередь в полусобранном
@@ -602,6 +757,7 @@ if ($action === 'save') {
       // uid ставит автоимпорт; он держит пост привязанным к пачке,
       // чтобы тот же материал не приехал второй раз.
       'uid' => isset($old[$id]['uid']) ? $old[$id]['uid'] : '',
+      'rubric' => isset($it['rubric']) ? preg_replace('/[^a-z0-9\-]/i', '', (string)$it['rubric']) : '',
       'text' => mb_substr($text, 0, 8000),
       'media' => array_slice($media, 0, 4),
       'at' => $at,
