@@ -37,6 +37,37 @@ AREAS = (
 )
 
 
+def geo_text(path):
+    """Читаемый текст гео-страницы: заголовок, лид, разборы, вопросы.
+
+    Служебные поля (slug, types, neighbours, formPrefix) пропускаем —
+    это структура, а не текст, и совпадение по ним ничего не значит.
+    """
+    try:
+        import yaml
+    except ImportError:
+        return body(path)
+    s = io.open(path, encoding='utf-8').read()
+    m = re.match(r'^---\n(.*?)\n---\n(.*)$', s, re.S)
+    if not m:
+        return s
+    d = yaml.safe_load(m.group(1)) or {}
+    out = [m.group(2)]
+    for k in ('h1', 'lead', 'aboutTitle', 'checkTitle', 'typesTitle', 'finalNote',
+              'stagesNote', 'metaTitle', 'metaDesc'):
+        if d.get(k):
+            out.append(str(d[k]))
+    for k in ('bullets', 'tasks'):
+        out.extend(str(x) for x in (d.get(k) or []))
+    for x in (d.get('check') or []):
+        out.append(str(x.get('title', '')) + ' ' + str(x.get('text', '')))
+    for x in (d.get('faq') or []):
+        out.append(str(x.get('q', '')) + ' ' + str(x.get('a', '')))
+    if d.get('nearCase'):
+        out.append(str(d['nearCase'].get('what', '')))
+    return '\n'.join(out)
+
+
 def body(path):
     s = io.open(path, encoding='utf-8').read()
     m = re.match(r'^---\n.*?\n---\n(.*)$', s, re.S)
@@ -59,9 +90,11 @@ def load():
     for area, pat in AREAS:
         for p in sorted(glob.glob(os.path.join(ROOT, pat))):
             # У гео-страниц почти весь текст лежит во фронтматтере:
-            # заголовок, блок «что проверить», вопросы и ответы. Сравнивать
-            # у них только тело значит не проверять ничего.
-            raw = io.open(p, encoding='utf-8').read() if area == 'гео' else body(p)
+            # заголовок, блок «что проверить», вопросы и ответы. Но сравнивать
+            # файл целиком тоже нельзя: имена полей, ключи типов объектов и
+            # список соседних округов — разметка, а не текст, и они дают
+            # ложные совпадения. Берём только то, что человек читает.
+            raw = geo_text(p) if area == 'гео' else body(p)
             # Заготовки не сравниваем: дайджест недели — это рыба с местами
             # под ссылки, до заполнения они одинаковые по определению, и
             # отчёт от них зарастает ложными совпадениями.
