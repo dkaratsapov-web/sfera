@@ -44,7 +44,6 @@
     .note{font-size:12.5px;color:var(--muted)}
     .err{color:var(--red);font-size:12.5px;margin-top:6px}
 
-    /* ── справочник каналов ─────────────────────────────────────────── */
     .chans{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px}
     .chans summary{cursor:pointer;font-size:14.5px;display:flex;gap:10px;align-items:center}
     .chans summary::-webkit-details-marker{display:none}
@@ -52,6 +51,17 @@
     .chans[open] summary::before{content:'▾'}
     .chans__body{padding-top:12px}
     .ch{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
+    .where{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+    .where > div{border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+    .where b{display:block;font-size:12.5px;margin-bottom:4px}
+    .where span{font-size:12px;color:var(--muted);line-height:1.45}
+    .where code{font-size:11.5px;background:var(--mist);border-radius:5px;padding:1px 5px}
+    .bot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--line)}
+    .bot > b{flex:0 0 150px;font-size:12.5px}
+    .bot input{flex:1 1 220px;min-width:0}
+    .bot .st{font-size:12px;flex:0 0 auto}
+    .bot .st--ok{color:var(--green)}
+    .bot .st--no{color:var(--red)}
     .ch:first-child{border-top:0}
     .ch input[type="text"]{flex:1 1 170px;min-width:110px}
     .ch label.def{display:flex;gap:5px;align-items:center;font-size:12.5px;font-weight:700;color:var(--muted);margin:0;white-space:nowrap}
@@ -292,17 +302,41 @@
   </div>
 
   <div id="view-chans" hidden>
-    <div class="panel"><div class="panel__hd"><b>Каналы публикации</b>
+    <div class="panel">
+      <div class="panel__hd"><b>Шаг 1. Боты, от имени которых публикуем</b>
+        <span class="grow"></span><span class="note" id="botSum"></span></div>
+      <div class="panel__bd">
+        <p class="note" style="margin-bottom:12px">
+          Без токена бота вписанный ниже идентификатор канала ничего не даст: постить
+          некому. Токен показывается маской — видно начало и конец; пустое поле ничего
+          не затирает. Хранится вне корня сайта, наружу не отдаётся.
+        </p>
+        <div id="botList"></div>
+        <div class="acts" style="margin-top:12px">
+          <span class="note" id="botNote"></span>
+          <span class="grow"></span>
+          <button class="btn btn--sm btn--accent" id="botSave">Сохранить токены</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:14px"><div class="panel__hd"><b>Шаг 2. Куда публикуем</b>
       <span class="grow"></span><span class="note" id="chansSum"></span></div>
     <div class="panel__bd">
-      <p class="note" style="margin-bottom:10px">
+      <div class="where">
+        <div><b>Канал в MAX</b><span>Откройте канал, «Информация о канале» — там числовой
+          идентификатор. Его же показывает экран диагностики бота
+          (<code>/bot/max-diag.php</code>). Бот должен быть администратором канала.</span></div>
+        <div><b>Канал в Telegram</b><span>Публичный канал — <code>@имя</code> из его ссылки.
+          Закрытый канал или группа — числовой идентификатор со знаком минус: его покажет
+          бот <code>@getmyid_bot</code>, если добавить его в этот чат. Бот должен быть
+          администратором с правом публиковать.</span></div>
+      </div>
+      <p class="note" style="margin:10px 0">
+        «Проверить» спрашивает у площадки, что это за чат и видит ли его бот. «Тест»
+        отправляет туда короткое сообщение — сразу видно, что право писать есть.
         Канал с пометкой «основной» используется, когда в посте ничего не выбрано.
-        Номер канала в MAX виден на экране диагностики бота; в Telegram это @имя канала,
-        а для группы — числовой идентификатор со знаком минус (его покажет бот
-        <b>@getmyid_bot</b>, если добавить его в группу, или бот «Get My ID», который
-        уже сидит в рабочих чатах). «Проверить» спрашивает у площадки, что это за чат
-        и видит ли его бот, «Тест» отправляет туда короткое сообщение — сразу видно,
-        что право писать есть. Бот должен состоять в канале или группе.
+        Число подписчиков нужно только предпросмотру.
       </p>
       <div id="chansList"></div>
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
@@ -1037,6 +1071,77 @@
       + (warn.length ? '<div class="sim__note">' + esc('Важно: ' + warn.join('; ') + '.') + '</div>' : '');
   }
 
+  /* ── боты для публикации ─────────────────────────────────────────
+     Токены живут в разделе «Ключи», но подключение канала без них не
+     работает: вписанный идентификатор некому отдать. Поэтому здесь те же
+     поля, через тот же API — чтобы всё подключение делалось на одной
+     странице, а не в двух разделах. */
+  var TOK = '/admin/tokens.php';
+  var BOTS = [
+    { key: 'max_post_token', title: 'Бот в MAX',
+      hint: 'Токен бота, который админ канала. Пусто — возьмётся токен бота-консультанта.',
+      alt: 'max2_token' },
+    { key: 'tg_token', title: 'Бот в Telegram',
+      hint: 'Токен от @BotFather. Тот же бот шлёт заявки менеджеру.', alt: '' }
+  ];
+  var bots = {}, botExtra = [];   // key → { filled, shown }; что лежит в конфигах сверх справочника
+
+  function loadBots() {
+    fetch(TOK + '?action=list').then(function (r) { return r.json(); }).then(function (r) {
+      if (!r || !r.ok) { $('botList').innerHTML = '<p class="note">Не удалось прочитать ключи.</p>'; return; }
+      bots = {};
+      botExtra = r.extra || [];
+      (r.fields || []).forEach(function (f) { bots[f.key] = f; });
+      renderBots();
+    }).catch(function () { $('botList').innerHTML = '<p class="note">Нет связи с хранилищем ключей.</p>'; });
+  }
+
+  function renderBots() {
+    var ready = 0;
+    $('botList').innerHTML = BOTS.map(function (b) {
+      var f = bots[b.key] || {};
+      var alt = b.alt ? (bots[b.alt] || {}) : {};
+      // Тот же ключ может лежать во втором конфиге, которого нет в
+      // справочнике: токен Telegram исторически продублирован у
+      // публикатора. Публикует он им же, поэтому и считаем заданным.
+      var inOther = botExtra.indexOf('bot \u00b7 ' + b.key) >= 0
+                 || botExtra.indexOf('lead \u00b7 ' + b.key) >= 0;
+      var on = !!f.filled || !!alt.filled || inOther;
+      if (on) ready++;
+      var what = f.filled ? 'задан: ' + esc(f.shown || '')
+               : (inOther ? 'задан в конфиге публикатора'
+                  : (alt.filled ? 'берётся токен бота-консультанта' : 'не задан'));
+      return '<div class="bot"><b>' + esc(b.title) + '</b>'
+        + '<input type="text" data-bot="' + esc(b.key) + '" placeholder="Вставьте токен, чтобы заменить" />'
+        + '<span class="st ' + (on ? 'st--ok' : 'st--no') + '">' + (on ? '✓ ' : '') + what + '</span>'
+        + '<span class="note" style="flex:1 1 100%">' + esc(b.hint) + '</span></div>';
+    }).join('');
+    $('botSum').textContent = ready === BOTS.length ? 'обе площадки подключены'
+      : (ready ? 'подключена одна площадка из двух' : 'токены не заданы');
+    $('botNote').textContent = 'Пустое поле ничего не затирает.';
+  }
+
+  $('botSave').addEventListener('click', function () {
+    var vals = {};
+    Array.prototype.forEach.call($('botList').querySelectorAll('[data-bot]'), function (i) {
+      if (i.value.trim() !== '') vals[i.getAttribute('data-bot')] = i.value.trim();
+    });
+    if (!Object.keys(vals).length) { toast('Нечего менять: поля пусты', 'bad'); return; }
+    $('botSave').disabled = true;
+    fetch(TOK, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'save', values: vals })
+    }).then(function (r) { return r.json(); }).then(function (r) {
+      $('botSave').disabled = false;
+      if (!r || !r.ok) { toast('Не сохранилось: ' + ((r && r.error) || ''), 'bad'); return; }
+      toast('Токены сохранены', 'ok');
+      loadBots();
+    }).catch(function () {
+      $('botSave').disabled = false;
+      toast('Нет связи', 'bad');
+    });
+  });
+
   /* ── справочник каналов ─────────────────────────────────────────── */
   function renderChans() {
     $('chansSum').textContent = channels.length
@@ -1422,6 +1527,7 @@
       renderStats(r.stats);
       renderChans();
       renderSign();
+      loadBots();
       renderAll();
       note('Очередь на ' + (r.now || '') + ' · вход: ' + (r.user || ''));
       if (r.imported && r.imported.added) {

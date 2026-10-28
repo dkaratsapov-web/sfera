@@ -43,6 +43,19 @@ function sfera_post_max_token($cfg) {
   return isset($cfg['max_token']) ? (string)$cfg['max_token'] : '';
 }
 
+/* Токен Telegram может лежать в двух конфигах: в bot.config.php — у
+   публикатора, в lead.config.php — у заявок и чата. Бот обычно один и тот
+   же, и раздел «Ключи» пишет его в lead. Без этого фолбэка выходило так:
+   токен вписан, в кабинете он виден, а публикация падает «нет токена». */
+function sfera_post_tg_token($cfg) {
+  if (!empty($cfg['tg_token'])) return (string)$cfg['tg_token'];
+  $root = isset($_SERVER['DOCUMENT_ROOT']) ? $_SERVER['DOCUMENT_ROOT'] : dirname(dirname(__DIR__));
+  $p = dirname($root) . '/lead.config.php';
+  $lead = is_readable($p) ? include $p : array();
+  if (is_array($lead) && !empty($lead['tg_token'])) return (string)$lead['tg_token'];
+  return '';
+}
+
 function sfera_post_max_base($cfg) {
   return !empty($cfg['max_api_base']) ? rtrim($cfg['max_api_base'], '/') : 'https://botapi.max.ru';
 }
@@ -183,7 +196,7 @@ function sfera_post_max($cfg, $text, $files = array(), $chatId = '') {
 
 /** Публикация в канал Telegram — тем же вызовом, если канал задан. */
 function sfera_post_tg($cfg, $text, $files = array(), $chatId = '') {
-  $token = isset($cfg['tg_token']) ? (string)$cfg['tg_token'] : '';
+  $token = sfera_post_tg_token($cfg);
   $chat = $chatId !== '' ? $chatId : (isset($cfg['tg_channel']) ? (string)$cfg['tg_channel'] : '');
   if ($token === '' || $chat === '') return array('ok' => false, 'mid' => '', 'error' => 'нет токена или канала Telegram');
   $api = 'https://api.telegram.org/bot' . $token . '/';

@@ -679,9 +679,10 @@ if ($action === 'channel_probe') {
     exit;
   }
   if ($plat === 'tg') {
-    $token = isset($cfg['tg_token']) ? (string)$cfg['tg_token'] : '';
+    $token = sfera_post_tg_token($cfg);
     if ($token === '') {
-      echo json_encode(array('ok' => false, 'error' => 'нет токена Telegram в конфиге'), JSON_UNESCAPED_UNICODE);
+      echo json_encode(array('ok' => false, 'error' => 'не задан токен бота Telegram — шаг 1 на этой вкладке'),
+                       JSON_UNESCAPED_UNICODE);
       exit;
     }
     $r = sfera_post_req('', 'POST', 'https://api.telegram.org/bot' . $token . '/getChat',
