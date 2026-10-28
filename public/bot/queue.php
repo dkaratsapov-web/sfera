@@ -483,10 +483,46 @@ function sfera_q_autoimport() {
  */
 function sfera_q_text_for($it, $key) {
   $base = isset($it['text']) ? (string)$it['text'] : '';
-  if (empty($it['per_channel'])) return $base;
-  if (!isset($it['variants'][$key]) || !is_array($it['variants'][$key])) return $base;
-  $v = isset($it['variants'][$key]['text']) ? (string)$it['variants'][$key]['text'] : '';
-  return trim($v) !== '' ? $v : $base;
+  $out = $base;
+  if (!empty($it['per_channel']) && isset($it['variants'][$key])
+      && is_array($it['variants'][$key])) {
+    $v = isset($it['variants'][$key]['text']) ? (string)$it['variants'][$key]['text'] : '';
+    if (trim($v) !== '') $out = $v;
+  }
+  /* Подпись живёт отдельно от текстов: сменился телефон — правится в
+     одном месте, а не в тринадцати постах пачки. Снимается галочкой
+     в карточке, когда пост и так заканчивается контактами. */
+  if (empty($it['nosign'])) {
+    $sign = sfera_q_sign();
+    if ($sign !== '') $out = rtrim($out) . "\n\n" . $sign;
+  }
+  return $out;
+}
+
+/** Подпись под постом. Файл рядом с очередью, правится в кабинете. */
+function sfera_q_sign_file() { return sfera_q_dir() . '/signature.json'; }
+
+function sfera_q_sign_default() {
+  return "ООО «СФЕРА»\n"
+       . "Проектирование • Изыскания • Сопровождение\n"
+       . "☎️ +7 (910) 531-95-08\n"
+       . "✉️ Sfera.eng@yandex.ru\n"
+       . "🌐 проектирование-под-ключ.рф";
+}
+
+function sfera_q_sign() {
+  $f = sfera_q_sign_file();
+  if (is_readable($f)) {
+    $j = json_decode((string)file_get_contents($f), true);
+    if (is_array($j) && isset($j['text'])) return trim((string)$j['text']);
+  }
+  return sfera_q_sign_default();
+}
+
+function sfera_q_sign_save($text) {
+  $data = json_encode(array('text' => mb_substr(trim((string)$text), 0, 600), 'saved' => date('c')),
+                      JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+  return @file_put_contents(sfera_q_sign_file(), $data, LOCK_EX) !== false;
 }
 
 /** Картинки поста для канала — по тому же правилу, что и текст. */
@@ -583,7 +619,15 @@ if ($action === 'list') {
                          'channels' => sfera_ch_all(), 'imported' => $imp,
                          'rubrics' => sfera_rub_all(), 'hypotheses' => sfera_hyp_all(),
                          'mix' => sfera_q_mix(isset($_GET['month']) ? (string)$_GET['month'] : ''),
+                         'sign' => sfera_q_sign(),
                          'now' => sfera_q_fmt(time()), 'user' => $user), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+/* Подпись под постами — одна на все каналы. */
+if ($action === 'sign_save') {
+  $ok = sfera_q_sign_save(isset($in['text']) ? $in['text'] : '');
+  echo json_encode(array('ok' => $ok, 'sign' => sfera_q_sign()), JSON_UNESCAPED_UNICODE);
   exit;
 }
 
@@ -606,8 +650,12 @@ if ($action === 'channels_save') {
     $seen[$key] = true;
     $def = !empty($c['default']) && !$hasDefault;
     if ($def) $hasDefault = true;
+    // Число подписчиков нужно только предпросмотру: по нему видно, как
+    // пост встанет в настоящей шапке канала. На публикацию не влияет.
+    $subs = isset($c['subs']) ? preg_replace('/[^0-9]/', '', (string)$c['subs']) : '';
     $clean[] = array('key' => $key, 'title' => $title !== '' ? $title : $chat,
                      'platform' => $plat, 'chat_id' => $chat, 'default' => $def,
+                     'subs' => mb_substr($subs, 0, 9),
                      'note' => isset($c['note']) ? mb_substr((string)$c['note'], 0, 120) : '');
   }
   // Один канал обязан быть основным: иначе пост без явного выбора
@@ -867,6 +915,7 @@ if ($action === 'save') {
       'at' => $at,
       'per_channel' => $perCh && $variants ? true : false,
       'variants' => $variants,
+      'nosign' => !empty($it['nosign']),
       'channels' => array_slice(array_unique($chans), 0, 6),
       'status' => $status,
       'created' => isset($old[$id]['created']) ? $old[$id]['created'] : date('c'),

@@ -141,11 +141,31 @@
       background:#fff;box-shadow:0 14px 34px rgba(10,12,40,.16)}
     .phone__status{height:24px;background:#10131c;color:#fff;font-size:10.5px;display:flex;align-items:center;
       justify-content:space-between;padding:0 14px 3px;font-weight:700}
-    .phone__hd{display:flex;align-items:center;gap:9px;padding:9px 12px;border-bottom:1px solid rgba(0,0,0,.08)}
-    .phone__hd i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;
-      font-style:normal;font-size:13px;font-weight:800;flex:0 0 32px}
-    .phone__hd b{font-size:13.5px;display:block;line-height:1.25}
-    .phone__hd span{font-size:11px;opacity:.6}
+    .phone__hd{display:flex;align-items:center;gap:9px;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.08)}
+    .phone__hd .nav{font-size:19px;line-height:1;opacity:.5;flex:0 0 auto;margin-right:-2px}
+    .phone__hd .ava{width:34px;height:34px;border-radius:50%;flex:0 0 34px;background:#ff5a1f;
+      display:grid;place-items:center;overflow:hidden}
+    .phone__hd .ava img{width:23px;height:23px;filter:brightness(0) invert(1)}
+    .phone__hd .who{min-width:0;flex:1 1 auto}
+    .phone__hd .who b{font-size:13.5px;display:block;line-height:1.25;overflow:hidden;
+      text-overflow:ellipsis;white-space:nowrap}
+    .phone__hd .who span{font-size:11px;opacity:.55;display:block;line-height:1.3}
+    .phone__hd .dots{font-size:17px;opacity:.45;flex:0 0 auto;letter-spacing:1px}
+    /* Тёмная тема: в мессенджерах её держит большинство, и пост надо
+       смотреть в ней, а не только на белом. */
+    .sim--dark .phone{border-color:#05070c}
+    .sim--dark .phone__hd{border-bottom-color:rgba(255,255,255,.08);color:#f2f4f8}
+    .sim--dark .bub__ft{color:#767f95}
+    .sim--dark.sim--tg .phone__hd{background:#212121}
+    .sim--dark.sim--tg .feed{background:#0e0e0e}
+    .sim--dark.sim--tg .bub{background:#1f1f1f;color:#f1f1f1;box-shadow:none}
+    .sim--dark.sim--tg .bub__who{color:#6ab3f3}
+    .sim--dark.sim--tg .bub__txt a{color:#6ab3f3}
+    .sim--dark.sim--max .phone__hd{background:#1b1f2c}
+    .sim--dark.sim--max .feed{background:#12141c}
+    .sim--dark.sim--max .bub{background:#262b3a;color:#f1f3f8;box-shadow:none}
+    .sim--dark.sim--max .bub__who{color:#9b8cff}
+    .sim--dark.sim--max .bub__txt a{color:#9b8cff}
     .feed{padding:12px 10px 18px;min-height:330px;max-height:62vh;overflow:auto}
     .bub{background:#fff;border-radius:12px;padding:8px 10px 6px;margin-bottom:9px;max-width:92%;
       box-shadow:0 1px 2px rgba(0,0,0,.12);position:relative;word-wrap:break-word;overflow-wrap:anywhere}
@@ -159,12 +179,10 @@
     /* Telegram */
     .sim--tg .feed{background:#cfe6d7 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><circle cx='15' cy='15' r='5' fill='%23ffffff' opacity='.18'/><circle cx='45' cy='40' r='7' fill='%23ffffff' opacity='.14'/></svg>")}
     .sim--tg .phone__hd{background:#fff}
-    .sim--tg .phone__hd i{background:var(--tg)}
     .sim--tg .bub__who{color:var(--tg)}
     /* MAX */
     .sim--max .feed{background:#eef0f6}
     .sim--max .phone__hd{background:#fff}
-    .sim--max .phone__hd i{background:linear-gradient(135deg,#7b5cff,#2b36ff)}
     .sim--max .bub{background:#fff;border-radius:14px}
     .sim--max .bub__who{color:var(--indigo)}
     .sim__note{padding:0 14px 14px;font-size:12px;color:var(--muted)}
@@ -294,6 +312,25 @@
         <button class="btn btn--sm btn--accent" id="chSave">Сохранить каналы</button>
       </div>
     </div></div>
+
+    <div class="panel" style="margin-top:14px">
+      <div class="panel__hd"><b>Подпись под постами</b><span class="grow"></span>
+        <span class="note" id="signNote"></span></div>
+      <div class="panel__bd">
+        <p class="note" style="margin-bottom:10px">
+          Добавляется в конец каждого поста при публикации — и в MAX, и в Telegram.
+          В тексте постов её писать не нужно: сменился телефон — правится здесь одна,
+          а не в каждом посте очереди. У отдельного поста подпись снимается галочкой
+          в карточке. Предпросмотр и счётчик знаков её учитывают.
+        </p>
+        <textarea id="signText" style="min-height:120px"></textarea>
+        <div class="acts" style="margin-top:10px">
+          <span class="note" id="signLen"></span>
+          <span class="grow"></span>
+          <button class="btn btn--sm btn--accent" id="signSave">Сохранить подпись</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div id="view-queue">
@@ -430,7 +467,7 @@
 (function () {
   var API = '/bot/queue.php';
   var CR = '/bot/creative.php';
-  var items = [], channels = [], rubrics = [], hypotheses = [],
+  var items = [], channels = [], rubrics = [], hypotheses = [], sign = '',
       sel = null, simKey = '', edKey = '', dirty = false, chDirty = false;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -682,6 +719,12 @@
             + esc(r.title) + '</option>'; }).join('')
       + '</select></div></div>'
 
+      + '<div style="margin:0 0 12px;display:flex;gap:7px;align-items:center">'
+      + '<input type="checkbox" id="fSign"' + (it.nosign ? '' : ' checked')
+      + (posted ? ' disabled' : '') + ' style="width:auto" />'
+      + '<label for="fSign" style="margin:0;font-weight:600;font-size:12.5px">Подпись компании под постом</label>'
+      + '<span class="note">— общая для всех каналов, правится на вкладке «Каналы»</span></div>'
+
       + '<div style="margin-bottom:12px"><label>Чем иллюстрировать <span class="note" style="font-weight:600">— заметка для себя, в канал не уходит</span></label>'
       + '<input type="text" id="fVis" value="' + esc(it.visual || '')
       + '" placeholder="' + esc(rubVisual(it.rubric) || 'фото объекта, схема, скан документа…') + '"'
@@ -730,12 +773,22 @@
     renderCounter();
   }
 
+  /* Текст, как он уйдёт в канал: подпись добавляется при публикации,
+     поэтому и счётчик, и предпросмотр обязаны её учитывать — иначе
+     «850 знаков» в карточке превращаются в разорванный надвое пост. */
+  function withSign(it, t) {
+    if (!it || it.nosign || !sign) return t;
+    return String(t).replace(/\s+$/, '') + '\n\n' + sign;
+  }
+
   function renderCounter() {
     var it = current();
     if (!it || !$('counter')) return;
-    var t = $('fText') ? $('fText').value : '';
+    var raw = $('fText') ? $('fText').value : '';
+    var t = withSign(it, raw);
     var c = chanOf(simKey) || targets(it)[0];
-    var out = [String(t.length) + ' знаков'];
+    var out = [String(raw.length) + ' знаков'
+      + (t.length !== raw.length ? ' + подпись = ' + t.length : '')];
     if (c) {
       var hasImg = mediaFor(it, c.key).length > 0;
       var limit = c.platform === 'tg' ? (hasImg ? 1000 : 4000) : 3800;
@@ -803,6 +856,9 @@
       it.rubric = this.value; dirty = true; renderEditor(); renderList();
     });
     if ($('fVis')) $('fVis').addEventListener('input', function () { it.visual = this.value; dirty = true; });
+    if ($('fSign')) $('fSign').addEventListener('change', function () {
+      it.nosign = !this.checked; dirty = true; renderCounter(); renderSim();
+    });
 
     /* Сдвиг даты кнопкой, а не руками в строке: сетка ПН-СР-ПТ ездит
        целиком, когда план съезжает на неделю, и каждый раз перенабирать
@@ -872,6 +928,40 @@
      текст после обработки разметки, разбитый по лимиту площадки, с
      картинкой в первом сообщении. Ошибку вёрстки дешевле увидеть здесь,
      чем в канале. */
+  /* Подпись под названием канала. Число подписчиков не выдумываем: оно
+     берётся из настройки канала, и пока его не вписали — пишем, что это
+     за канал. */
+  function subsLine(c, isTg) {
+    var n = String((c && c.subs) || '').replace(/[^0-9]/g, '');
+    if (n === '') return isTg ? 'канал Telegram' : 'канал MAX';
+    var num = parseInt(n, 10);
+    var last = num % 10, two = num % 100;
+    var word = 'подписчиков';
+    if (last === 1 && two !== 11) word = 'подписчик';
+    else if (last >= 2 && last <= 4 && (two < 12 || two > 14)) word = 'подписчика';
+    return num.toLocaleString('ru-RU') + ' ' + word;
+  }
+
+  function simDark() { return localStorage.getItem('sferaSimLight') !== '1'; }
+
+  /* ── подпись под постами ────────────────────────────────────────── */
+  function renderSign() {
+    if (document.activeElement !== $('signText')) $('signText').value = sign;
+    $('signLen').textContent = sign ? 'длина подписи: ' + sign.length + ' знаков' : 'подпись пуста';
+    $('signNote').textContent = sign ? 'добавляется ко всем постам' : 'не добавляется';
+  }
+  $('signText').addEventListener('input', function () {
+    $('signLen').textContent = 'длина подписи: ' + this.value.length + ' знаков — не сохранено';
+  });
+  $('signSave').addEventListener('click', function () {
+    post('sign_save', { text: $('signText').value }).then(function (r) {
+      if (!r.ok) { toast('Подпись не сохранилась', 'bad'); return; }
+      sign = r.sign || '';
+      renderSign(); renderAll();
+      toast('Подпись сохранена', 'ok');
+    });
+  });
+
   function renderSim() {
     var it = current();
     var tabsBox = $('simTabs'), body = $('simBody');
@@ -888,7 +978,14 @@
     tabsBox.innerHTML = tg.map(function (x) {
       return '<button data-sim="' + esc(x.key) + '" class="' + (x.key === simKey ? 'is-on' : '') + '">'
         + esc(x.title) + '</button>';
-    }).join('');
+    }).join('')
+      + '<span class="grow"></span>'
+      + '<button id="simTheme" title="Тёмная или светлая тема мессенджера">'
+      + (simDark() ? 'тёмная' : 'светлая') + '</button>';
+    $('simTheme').addEventListener('click', function () {
+      localStorage.setItem('sferaSimLight', simDark() ? '1' : '0');
+      renderSim();
+    });
     Array.prototype.forEach.call(tabsBox.querySelectorAll('[data-sim]'), function (b) {
       b.addEventListener('click', function () {
         saveText();
@@ -901,9 +998,10 @@
     });
 
     var isTg = c.platform === 'tg';
-    $('sim').className = 'panel sim sim--' + (isTg ? 'tg' : 'max');
+    $('sim').className = 'panel sim sim--' + (isTg ? 'tg' : 'max') + (simDark() ? ' sim--dark' : '');
 
-    var raw = (it.per_channel && edKey === simKey && $('fText')) ? $('fText').value : textFor(it, simKey);
+    var raw = withSign(it,
+      (it.per_channel && edKey === simKey && $('fText')) ? $('fText').value : textFor(it, simKey));
     var media = mediaFor(it, simKey);
     var limit = isTg ? (media.length ? 1000 : 4000) : 3800;
     var parts = chunks(isTg ? toTgHtml(raw) : toPlain(raw), limit);
@@ -930,8 +1028,11 @@
     body.innerHTML =
       '<div class="phone">'
       + '<div class="phone__status"><span>9:41</span><span>▮▮▮</span></div>'
-      + '<div class="phone__hd"><i>' + esc((c.title || '?').slice(0, 1).toUpperCase()) + '</i>'
-      + '<span><b>' + esc(c.title) + '</b><span>' + (isTg ? 'канал Telegram' : 'канал MAX') + '</span></span></div>'
+      + '<div class="phone__hd">'
+      + '<span class="nav">\u2039</span>'
+      + '<i class="ava"><img src="/assets/logo-mark.png" alt="" /></i>'
+      + '<span class="who"><b>' + esc(c.title) + '</b><span>' + esc(subsLine(c, isTg)) + '</span></span>'
+      + '<span class="dots">\u22ef</span></div>'
       + '<div class="feed">' + bubbles + '</div></div>'
       + (warn.length ? '<div class="sim__note">' + esc('Важно: ' + warn.join('; ') + '.') + '</div>' : '');
   }
@@ -946,6 +1047,8 @@
         + '<i class="plat plat--' + c.platform + '">' + (c.platform === 'tg' ? 'TG' : 'MAX') + '</i>'
         + '<input type="text" data-f="title" value="' + esc(c.title) + '" placeholder="Название" />'
         + '<input type="text" data-f="chat_id" value="' + esc(c.chat_id) + '" placeholder="Номер или @имя" />'
+        + '<input type="text" data-f="subs" value="' + esc(c.subs || '') + '" placeholder="подписчиков"'
+        + ' style="width:112px;flex:0 0 112px" title="Сколько подписчиков — только для предпросмотра" />'
         + '<label class="def"><input type="checkbox" data-f="default"' + (c.default ? ' checked' : '') + ' /> основной</label>'
         + '<button class="btn btn--sm" data-probe="' + i + '">Проверить</button>'
         + '<button class="btn btn--sm" data-ctest="' + i + '">Тест</button>'
@@ -1311,12 +1414,14 @@
       channels = r.channels || [];
       rubrics = r.rubrics || [];
       hypotheses = r.hypotheses || [];
+      sign = r.sign || '';
       if (!sel && items.length) {
         var wait = items.filter(function (x) { return x.status !== 'posted'; });
         sel = (wait[0] || items[0]).id;
       }
       renderStats(r.stats);
       renderChans();
+      renderSign();
       renderAll();
       note('Очередь на ' + (r.now || '') + ' · вход: ' + (r.user || ''));
       if (r.imported && r.imported.added) {

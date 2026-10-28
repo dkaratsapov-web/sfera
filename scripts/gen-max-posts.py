@@ -217,6 +217,14 @@ def main():
     path = os.path.join(OUT, 'plan-%s.json' % month)
     io.open(path, 'w', encoding='utf-8').write(
         json.dumps(pack, ensure_ascii=False, indent=1))
+    # Подпись компании добавляется при публикации, и её длину надо держать
+    # в уме: пост с картинкой свыше 1000 знаков Telegram рвёт надвое.
+    SIGN = 135
+    long = [p for p in posts if len(p['text']) + SIGN > 1000]
+    for p in long:
+        print('  длинно: %s — %d знаков, с подписью выйдет за 1000'
+              % (p['file'], len(p['text'])))
+
     print('постов: %d, из них с типовой карточкой: %d' % (len(posts), len(drawn)))
     print('остальным нужен свой визуал — заметка в поле visual у каждого поста')
     print('пачка:', path)
