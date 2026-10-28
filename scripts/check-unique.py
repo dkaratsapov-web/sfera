@@ -57,7 +57,13 @@ def load():
     docs = []
     for area, pat in AREAS:
         for p in sorted(glob.glob(os.path.join(ROOT, pat))):
-            sh = shingles(body(p))
+            raw = body(p)
+            # Заготовки не сравниваем: дайджест недели — это рыба с местами
+            # под ссылки, до заполнения они одинаковые по определению, и
+            # отчёт от них зарастает ложными совпадениями.
+            if 'ЗАГОТОВКА' in raw:
+                continue
+            sh = shingles(raw)
             if sh:
                 docs.append({'area': area, 'name': os.path.basename(p), 'path': p, 'sh': sh})
     return docs

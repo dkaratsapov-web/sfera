@@ -156,6 +156,21 @@ def read_posts():
     return out
 
 
+def uid_of(p):
+    """Номер поста для очереди: дата плюс отпечаток текста.
+
+    Очередь пропускает уже принятые номера, иначе пачка задваивалась бы
+    при каждом открытии раздела. Но из-за этого правка текста в
+    репозитории до канала не доезжала: номер тот же — пост не обновится.
+    Отпечаток решает обе задачи: пока текст не менялся, номер прежний;
+    правка даёт новый номер, старый черновик снимается автоуборкой,
+    а на его место приезжает исправленный.
+    """
+    import hashlib
+    h = hashlib.md5(p['text'].encode('utf-8')).hexdigest()[:6]
+    return 'kan-' + p['file'].replace('.md', '') + '-' + h
+
+
 def main():
     posts = read_posts()
     if not posts:
@@ -195,7 +210,7 @@ def main():
     pack = {
         'month': month,
         'note': 'Пачка постов для каналов. Импортируется в очередь черновиками.',
-        'posts': [dict(uid='kan-' + p['file'].replace('.md', ''), at=p['at'], text=p['text'],
+        'posts': [dict(uid=uid_of(p), at=p['at'], text=p['text'],
                        image=p['image'], title=p['title'], format=p['fmt'],
                        rubric=p.get('rubric', ''), visual=p.get('visual', '')) for p in posts],
     }

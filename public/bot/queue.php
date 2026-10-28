@@ -221,9 +221,19 @@ function sfera_rub_all() {
   return array();
 }
 
-function sfera_rub_save($items) {
+/** Версия схемы направлений: по ней видно, что набор слотов сменился. */
+function sfera_rub_rev() {
+  $f = sfera_rub_file();
+  if (!is_readable($f)) return 0;
+  $j = json_decode((string)file_get_contents($f), true);
+  return isset($j['rev']) ? (int)$j['rev'] : 1;
+}
+
+function sfera_rub_save($items, $rev = 0) {
+  if ($rev <= 0) $rev = sfera_rub_rev();
+  if ($rev <= 0) $rev = 1;
   $tmp = sfera_rub_file() . '.' . getmypid() . '.tmp';
-  $data = json_encode(array('items' => array_values($items), 'saved' => date('c')),
+  $data = json_encode(array('items' => array_values($items), 'rev' => $rev, 'saved' => date('c')),
                       JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
   if (@file_put_contents($tmp, $data) === false) return false;
   return @rename($tmp, sfera_rub_file());
@@ -316,14 +326,22 @@ function sfera_q_autoimport() {
   sort($files);
 
   /* Справочник направлений и гипотезы едут тем же путём, что и посты.
-     Направления подставляются, только если своих ещё нет: правка в
-     кабинете всегда главнее того, что приехало из репозитория. */
+     Внутри одной схемы правка в кабинете главнее: цвет и долю никто не
+     должен перетирать из репозитория. Но когда схема слотов меняется
+     целиком, у файла растёт rev — и тогда справочник заменяется, иначе
+     посты новой пачки приедут с направлениями, которых в кабинете нет. */
   $rf = $dir . '/rubrics.json';
-  if (is_readable($rf) && !sfera_rub_all()) {
+  if (is_readable($rf)) {
     $j = json_decode((string)file_get_contents($rf), true);
     if (isset($j['items']) && is_array($j['items'])) {
-      sfera_rub_save($j['items']);
-      $packs[] = 'направления: ' . count($j['items']);
+      $newRev = isset($j['rev']) ? (int)$j['rev'] : 1;
+      if (!sfera_rub_all()) {
+        sfera_rub_save($j['items'], $newRev);
+        $packs[] = 'направления: ' . count($j['items']);
+      } elseif ($newRev > sfera_rub_rev()) {
+        sfera_rub_save($j['items'], $newRev);
+        $packs[] = 'направления обновлены: ' . count($j['items']);
+      }
     }
   }
   $hf = $dir . '/hypotheses.json';
@@ -396,14 +414,41 @@ function sfera_q_autoimport() {
       $chans = array();
       foreach (sfera_ch_all() as $c) if (isset($c['key'])) $chans[] = $c['key'];
 
+      /* Свой текст для канала приезжает прямо из пачки: у дайджеста тексты
+         различаются только метками ссылок, и собирать их руками в карточке
+         значило бы каждую пятницу переписывать одно и то же дважды. */
+      $txt = (string)(isset($p['text']) ? $p['text'] : '');
+      $vars = array();
+      if (isset($p['variants']) && is_array($p['variants'])) {
+        foreach ($p['variants'] as $vk => $vv) {
+          $vk = preg_replace('/[^a-z0-9\-_]/i', '', (string)$vk);
+          if ($vk === '') continue;
+          $vt = is_array($vv) && isset($vv['text']) ? (string)$vv['text'] : (string)$vv;
+          $vars[$vk] = array('text' => mb_substr($vt, 0, 8000), 'media' => $media);
+        }
+      }
+      /* Метка {utm} в тексте разворачивается в свою для каждого канала:
+         без неё площадка не попадёт в отчёт, а писать две версии одного
+         дайджеста руками никто не станет. */
+      if (!count($vars) && strpos($txt, '{utm}') !== false) {
+        foreach (sfera_ch_all() as $c) {
+          if (empty($c['key'])) continue;
+          $src = (isset($c['platform']) && $c['platform'] === 'tg') ? 'telegram' : 'max';
+          $vars[$c['key']] = array(
+            'text' => str_replace('{utm}', '?utm_source=' . $src . '&utm_medium=kanal', $txt),
+            'media' => $media,
+          );
+        }
+      }
+
       $list[] = array(
         'id' => sfera_q_id(),
         'uid' => $uid,
-        'text' => mb_substr((string)(isset($p['text']) ? $p['text'] : ''), 0, 8000),
+        'text' => mb_substr($txt, 0, 8000),
         'media' => $media,
         'at' => isset($p['at']) ? (string)$p['at'] : '',
-        'per_channel' => false,
-        'variants' => array(),
+        'per_channel' => count($vars) > 0,
+        'variants' => $vars,
         'channels' => $chans,
         'rubric' => isset($p['rubric']) ? preg_replace('/[^a-z0-9\-]/i', '', (string)$p['rubric']) : '',
         'visual' => isset($p['visual']) ? mb_substr((string)$p['visual'], 0, 200) : '',
