@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { renderHeader, renderFooter, breadcrumbJsonLd, orgJsonLd, TYPES_CONTACT } from '../../lib/getBlocks';
+import { getGeoPages } from '../../lib/geoProjectPage';
 import { renderQuiz, stripSharedJsonLd } from '../../lib/getQuiz';
 
 const DOMAIN = 'https://проектирование-под-ключ.рф/';
@@ -41,6 +42,11 @@ export const metadata = {
 };
 
 export default function DesignHubPage() {
+  // Ссылки на гео-страницы: без входящих ссылок они годами ждут обхода.
+  const geoLinks = getGeoPages()
+    .map((g) => `<a href="/proektirovanie/${g.slug}/">${g.city}</a>`)
+    .join(' · ');
+
   const cards = TYPES.map((x) => {
     const media = `<div class="type-card__photo" style="--g1:${x.g1};--g2:${x.g2}"><img decoding="async" src="${x.img}" alt="Проектирование: ${esc(x.t)}" width="1280" height="720" loading="lazy" onerror="this.style.display='none'" /></div>
         <div class="type-card__body"><h2>${esc(x.t)}</h2><p>${esc(x.d)}</p></div>
@@ -70,6 +76,11 @@ export default function DesignHubPage() {
         </div>
         ${TYPES_CONTACT}
       </div>
+    </div></section>
+
+    <section class="section section--mist"><div class="container">
+      <div class="section__head"><h2 class="h2">Проектируем по округам Московской области</h2><p class="section__desc">У каждого округа своя специфика: где-то решает приаэродромная территория, где-то грунты, где-то нормативная парковка. На странице округа — что проверить на участке до проектирования.</p></div>
+      <p class="section__desc">${geoLinks}</p>
     </div></section>
 
     <section class="section seo"><div class="container">
