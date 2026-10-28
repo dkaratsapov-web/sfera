@@ -13,10 +13,11 @@
 </IfModule>
 
 # Разделы открываются через index.php — он проверяет вход и только потом
-# отдаёт разметку. Сама разметка (page.html) по прямой ссылке недоступна,
-# иначе проверку можно было бы обойти.
+# отдаёт разметку. По прямой ссылке закрыты: разметка разделов (page.html),
+# конфиг CMS (его отдаёт cms-config.php после проверки входа) и сам модуль
+# проверки входа. Иначе проверку можно было бы обойти, просто открыв файл.
 DirectoryIndex index.php index.html
-<Files "page.html">
+<FilesMatch "^(page\.html|config\.yml|auth-lib\.php)$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>
@@ -24,4 +25,4 @@ DirectoryIndex index.php index.html
     Order allow,deny
     Deny from all
   </IfModule>
-</Files>
+</FilesMatch>

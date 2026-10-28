@@ -560,43 +560,19 @@ if (basename(__FILE__) !== basename(isset($_SERVER['SCRIPT_FILENAME']) ? $_SERVE
 header('Content-Type: application/json; charset=utf-8');
 header('X-Robots-Tag: noindex');
 
-/* Доступ — тот же, что у страниц админки: вход через Яндекс, если он
-   настроен. Если не настроен, пускаем так же, как пускает сама админка:
-   иначе раздел открывался бы, а очередь в нём не читалась. */
+/* Доступ — только вошедшему в кабинет. Очередь это планы публикаций и
+   каналы компании: ни читать, ни менять их постороннему незачем. */
 $authLib = dirname(__DIR__) . '/admin/auth-lib.php';
-$user = '';
-if (is_readable($authLib)) {
-  require_once $authLib;
-  $user = sfera_admin_user();
-  if ($user === '' && !sfera_admin_enabled()) $user = 'без входа';
-}
-if ($user === '') {
-  http_response_code(403);
-  echo json_encode(array('ok' => false, 'error' => 'нужен вход в админку'), JSON_UNESCAPED_UNICODE);
+if (!is_readable($authLib)) {
+  http_response_code(500);
+  echo json_encode(array('ok' => false, 'error' => 'нет модуля входа'), JSON_UNESCAPED_UNICODE);
   exit;
 }
+require_once $authLib;
+$user = sfera_admin_api_guard();
 
-
-/* Пока вход в кабинет не настроен, кабинет открыт любому, кто знает адрес.
-   Это сделано нарочно, чтобы первая же выкладка не заперла владельца
-   снаружи. Но читать очередь и публиковать в канал — разные вещи: первое
-   в худшем случае покажет планы, второе отправит пост от имени компании,
-   перепишет токены или потратит деньги на генерацию. Поэтому всё, что
-   меняет данные или тратит, без настроенного входа не работает. */
-function sfera_need_login($user) {
-  if ($user !== 'без входа') return;
-  http_response_code(403);
-  echo json_encode(array('ok' => false,
-    'error' => 'Это действие закрыто, пока не настроен вход в кабинет. '
-             . 'Заполните поля входа в разделе «Ключи» — пока они пусты, '
-             . 'раздел открыт всем, кто знает адрес.'), JSON_UNESCAPED_UNICODE);
-  exit;
-}
 
 $action = isset($_REQUEST['action']) ? (string)$_REQUEST['action'] : 'list';
-
-// Чтение оставляем доступным, всё остальное — только после настройки входа.
-if (!in_array($action, array('list', 'media'), true)) sfera_need_login($user);
 
 /* Загрузка картинки идёт отдельным запросом: так пост можно править,
    не перезаливая файлы, а большая картинка не тянет за собой текст. */

@@ -134,9 +134,29 @@ function ya_http($url, $post = null) {
 
 $do = isset($_GET['do']) ? (string)$_GET['do'] : '';
 
-/* ── что настроено: открывается без входа, секретов не показывает ─────── */
+/* ── что настроено ────────────────────────────────────────────────────────
+   Страница нужна ровно тогда, когда войти не получается, — но показывает
+   путь к файлу настроек на сервере и список допущенных почт. Постороннему
+   это подсказка, какой аккаунт ломать и где что лежит. Поэтому открывается
+   либо вошедшему, либо по ключу: /admin/auth.php?do=check&key=<analytics_key>. */
 if ($do === 'check') {
+  $diagKey = isset($cfg['analytics_key']) ? (string)$cfg['analytics_key'] : '';
+  $byKey = $diagKey !== '' && isset($_GET['key']) && hash_equals($diagKey, (string)$_GET['key']);
+  $byUser = '';
+  $lib = __DIR__ . '/auth-lib.php';
+  if (!$byKey && is_readable($lib)) { require_once $lib; $byUser = sfera_admin_user(); }
+  if (!$byKey && $byUser === '') {
+    http_response_code(403);
+    header('Content-Type: text/html; charset=utf-8');
+    header('X-Robots-Tag: noindex, nofollow');
+    echo '<!doctype html><meta charset="utf-8"><title>Закрыто</title>'
+       . '<p style="font:15px/1.6 sans-serif;padding:24px">Проверка настроек закрыта. '
+       . 'Откройте её с ключом: <code>/admin/auth.php?do=check&amp;key=&lt;analytics_key&gt;</code> '
+       . '— он лежит в <code>lead.config.php</code> рядом с остальными ключами.</p>';
+    exit;
+  }
   header('Content-Type: text/html; charset=utf-8');
+  header('X-Robots-Tag: noindex, nofollow');
   $found = '';
   foreach ($CFG_PATHS as $p) { if (is_readable($p)) { $found = $p; break; } }
   $redirect = ya_base() . '/admin/auth.php?do=back';

@@ -150,30 +150,16 @@ header('Content-Type: application/json; charset=utf-8');
 header('X-Robots-Tag: noindex');
 
 $authLib = dirname(__DIR__) . '/admin/auth-lib.php';
-$user = '';
-if (is_readable($authLib)) {
-  require_once $authLib;
-  $user = sfera_admin_user();
-  if ($user === '' && !sfera_admin_enabled()) $user = 'без входа';
-}
-if ($user === '') {
-  http_response_code(403);
-  echo json_encode(array('ok' => false, 'error' => 'нужен вход в админку'), JSON_UNESCAPED_UNICODE);
+if (!is_readable($authLib)) {
+  http_response_code(500);
+  echo json_encode(array('ok' => false, 'error' => 'нет модуля входа'), JSON_UNESCAPED_UNICODE);
   exit;
 }
+require_once $authLib;
+$user = sfera_admin_api_guard();
 
 $action = isset($_REQUEST['action']) ? (string)$_REQUEST['action'] : 'state';
 
-// Генерация стоит денег, поэтому без настроенного входа закрыта целиком:
-// состояние посмотреть можно, заказывать картинки — нет.
-if ($action !== 'state' && $user === 'без входа') {
-  http_response_code(403);
-  echo json_encode(array('ok' => false,
-    'error' => 'Генерация закрыта, пока не настроен вход в кабинет — иначе '
-             . 'рисовать за ваш счёт сможет любой, кто знает адрес.'),
-    JSON_UNESCAPED_UNICODE);
-  exit;
-}
 $in = json_decode((string)file_get_contents('php://input', false, null, 0, 200000), true);
 if (!is_array($in)) $in = array();
 

@@ -16,12 +16,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('X-Robots-Tag: noindex');
 
 require_once __DIR__ . '/auth-lib.php';
-$user = sfera_admin_user();
-if ($user === '' && sfera_admin_enabled()) {
-  http_response_code(403);
-  echo json_encode(array('ok' => false, 'error' => 'нужен вход'), JSON_UNESCAPED_UNICODE);
-  exit;
-}
+$user = sfera_admin_api_guard();
 
 $HOME = dirname($_SERVER['DOCUMENT_ROOT']);
 $FILES = array(
@@ -112,8 +107,19 @@ function t_fields() {
           'title' => 'Канал в Telegram', 'hint' => '@имя канала или числовой идентификатор.'),
     array('key' => 'max2_token', 'file' => 'bot', 'group' => 'Каналы и боты', 'secret' => true,
           'title' => 'Токен бота-консультанта MAX', 'hint' => 'Второй бот: отвечает по базе, считает бюджет, принимает заявки.'),
+    array('key' => 'max_webhook_secret', 'file' => 'bot', 'group' => 'Каналы и боты', 'secret' => true,
+          'title' => 'Секрет вебхука первого бота MAX',
+          'hint' => 'Пока поле пусто, вебхук не принимает события и бот молчит: без секрета '
+                  . 'в него мог писать кто угодно. Задайте строку и переустановите вебхук '
+                  . 'адресом /bot/max.php?s=<секрет>.'),
+    array('key' => 'tg_webhook_secret', 'file' => 'bot', 'group' => 'Каналы и боты', 'secret' => true,
+          'title' => 'Секрет вебхука бота Telegram',
+          'hint' => 'Пока поле пусто, вебхук закрыт. Задайте строку и переустановите вебхук: '
+                  . 'setWebhook с параметром secret_token.'),
     array('key' => 'max2_webhook_secret', 'file' => 'bot', 'group' => 'Каналы и боты', 'secret' => true,
-          'title' => 'Секрет вебхука второго бота', 'hint' => 'Подставляется в адрес вебхука при подписке.'),
+          'title' => 'Секрет вебхука бота-консультанта',
+          'hint' => 'Подставляется в адрес вебхука при подписке: /bot/max2.php?s=<секрет>. '
+                  . 'Пока поле пусто, вебхук не принимает события и консультант молчит.'),
     array('key' => 'max2_admin_id', 'file' => 'bot', 'group' => 'Каналы и боты', 'secret' => false,
           'title' => 'Владелец в боте', 'hint' => 'Кому бот показывает деньги и полную сводку.'),
     array('key' => 'max2_managers', 'file' => 'bot', 'group' => 'Каналы и боты', 'secret' => false,
@@ -212,28 +218,7 @@ if ($action === 'list') {
 }
 
 if ($action === 'save') {
-  /* Пока вход не настроен, раздел открыт любому, кто знает адрес. Дать в
-     этом состоянии переписывать все токены — значит позволить постороннему
-     подменить бота и увести заявки. Но и запретить всё нельзя: именно
-     здесь вход и настраивается. Поэтому до настройки принимаем только
-     поля входа, а остальные ключи — после. */
-  $openSetup = ($user === '' && !sfera_admin_enabled());
-  $setupKeys = array('ya_client_id', 'ya_client_secret', 'ya_allowed', 'ya_cookie_secret');
-
   $vals = isset($in['values']) && is_array($in['values']) ? $in['values'] : array();
-  if ($openSetup) {
-    foreach (array_keys($vals) as $k) {
-      if (!in_array($k, $setupKeys, true)) unset($vals[$k]);
-    }
-    if (!$vals) {
-      http_response_code(403);
-      echo json_encode(array('ok' => false,
-        'error' => 'Пока вход в кабинет не настроен, здесь можно заполнить только поля входа '
-                 . '(«Вход в кабинет»). Остальные ключи откроются после того, как вход заработает.'),
-        JSON_UNESCAPED_UNICODE);
-      exit;
-    }
-  }
   $clear = isset($in['clear']) && is_array($in['clear']) ? $in['clear'] : array();
   $known = array();
   foreach (t_fields() as $fl) $known[$fl['key']] = $fl['file'];

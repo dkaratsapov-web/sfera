@@ -177,9 +177,16 @@ if (isset($_GET['catchup'])) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(array('ok'=>false)); exit; }
 header('Content-Type: application/json; charset=utf-8');
-if ($SECRET !== '') {
-  // Если задали секрет в URL вебхука (?s=...), проверяем его.
-  if ((isset($_GET['s']) ? $_GET['s'] : '') !== $SECRET) { http_response_code(403); echo json_encode(array('ok'=>false)); exit; }
+/* Пустой секрет означал «проверять не будем» — то есть вебхук принимал
+   события от кого угодно. Теперь наоборот: нет секрета — нет приёма.
+   Если бот замолчал после обновления, задайте секрет в разделе «Ключи»
+   и переустановите вебхук тем же адресом. */
+$got = isset($_GET['s']) ? (string)$_GET['s'] : '';
+if ($SECRET === '' || !hash_equals((string)$SECRET, $got)) {
+  http_response_code(403);
+  echo json_encode(array('ok' => false, 'error' => 'вебхук закрыт: не задан max_webhook_secret'),
+                   JSON_UNESCAPED_UNICODE);
+  exit;
 }
 if ($TOKEN === '') { http_response_code(500); echo json_encode(array('ok'=>false,'error'=>'no_token')); exit; }
 

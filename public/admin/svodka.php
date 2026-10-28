@@ -13,12 +13,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('X-Robots-Tag: noindex');
 
 require_once __DIR__ . '/auth-lib.php';
-$user = sfera_admin_user();
-if ($user === '' && sfera_admin_enabled()) {
-  http_response_code(403);
-  echo json_encode(array('ok' => false, 'error' => 'нужен вход'), JSON_UNESCAPED_UNICODE);
-  exit;
-}
+$user = sfera_admin_api_guard();
 
 require_once dirname(__DIR__) . '/bot/queue.php';
 require_once dirname(__DIR__) . '/bot/stats.php';

@@ -472,9 +472,15 @@ if (isset($_GET['tg'])) {
 }
 
 /* Вебхук MAX. */
-if ($SECRET !== '') {
-  $got = isset($_GET['s']) ? (string)$_GET['s'] : '';
-  if (!hash_equals($SECRET, $got)) { http_response_code(403); echo 'нет доступа'; exit; }
+/* Пустой секрет означал «проверять не будем» — то есть вебхук принимал
+   события от кого угодно. Теперь наоборот: нет секрета — нет приёма.
+   Если бот замолчал после обновления, задайте секрет в разделе «Ключи»
+   и переустановите вебхук тем же адресом. */
+$got = isset($_GET['s']) ? (string)$_GET['s'] : '';
+if ($SECRET === '' || !hash_equals($SECRET, $got)) {
+  http_response_code(403);
+  echo 'нет доступа: вебхук закрыт, пока не задан max2_webhook_secret';
+  exit;
 }
 header('Content-Type: application/json; charset=utf-8');
 echo '{"ok":true}';

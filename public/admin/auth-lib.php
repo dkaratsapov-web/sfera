@@ -47,7 +47,7 @@ function sfera_admin_user($cfg = null) {
   return $email;
 }
 
-/** Включён ли вход через Яндекс: без настроек пускаем по-старому, по ключу. */
+/** Настроен ли вход через Яндекс. Пока не настроен, кабинет закрыт целиком. */
 function sfera_admin_enabled($cfg = null) {
   if ($cfg === null) $cfg = sfera_admin_cfg();
   return !empty($cfg['ya_client_id']) && !empty($cfg['ya_client_secret'])
@@ -55,17 +55,72 @@ function sfera_admin_enabled($cfg = null) {
 }
 
 /**
- * Страж для страниц админки. Если вход настроен и человек не вошёл —
- * отправляем на дверь. Если не настроен — пропускаем: иначе первая же
- * выкладка заперла бы админку снаружи.
+ * Страница-заглушка, когда вход ещё не настроен.
+ *
+ * Раньше в этом случае кабинет просто пускал всех — чтобы первая выкладка
+ * не заперла владельца снаружи. Цена была велика: кто угодно, зная адрес,
+ * видел заявки и планы публикаций. Теперь закрыто, а настройка делается
+ * там же, где создавался сам конфиг, — в файловом менеджере хостинга.
+ */
+function sfera_admin_setup_page() {
+  http_response_code(503);
+  header('Content-Type: text/html; charset=utf-8');
+  header('Cache-Control: no-store');
+  header('X-Robots-Tag: noindex, nofollow');
+  echo '<!doctype html><html lang="ru"><head><meta charset="utf-8" />'
+     . '<meta name="viewport" content="width=device-width,initial-scale=1" />'
+     . '<title>Кабинет закрыт</title><style>'
+     . 'body{font:16px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;background:#f4f5f9;color:#11163a;'
+     . 'margin:0;display:grid;place-items:center;min-height:100vh;padding:20px}'
+     . '.b{background:#fff;border-radius:16px;padding:26px 28px;max-width:560px;'
+     . 'box-shadow:0 12px 30px rgba(10,12,40,.08)}h1{font-size:20px;margin:0 0 12px}'
+     . 'p{margin:0 0 10px}code{background:#eef0f6;border-radius:6px;padding:2px 6px;font-size:14px}'
+     . 'ol{margin:10px 0 0 18px;padding:0}li{margin-bottom:6px}</style></head><body><div class="b">'
+     . '<h1>Кабинет закрыт</h1>'
+     . '<p>Вход не настроен, поэтому раздел не открывается никому — включая вас. '
+     . 'Так сделано нарочно: пока вход не работает, открытый кабинет показывал бы '
+     . 'заявки и планы публикаций любому, кто знает адрес.</p>'
+     . '<p>Чтобы включить, заполните в файле <code>lead.config.php</code> '
+     . '(он лежит на уровень выше <code>public_html</code>) четыре поля:</p>'
+     . '<ol><li><code>ya_client_id</code> — идентификатор приложения Яндекс OAuth;</li>'
+     . '<li><code>ya_client_secret</code> — его секрет;</li>'
+     . '<li><code>ya_allowed</code> — почты, которым можно входить, через запятую;</li>'
+     . '<li><code>ya_cookie_secret</code> — любая длинная случайная строка.</li></ol>'
+     . '<p style="margin-top:14px">Правится через файловый менеджер хостинга — там же, '
+     . 'где этот файл создавался. После сохранения обновите страницу.</p>'
+     . '</div></body></html>';
+  exit;
+}
+
+/**
+ * Страж для страниц админки. Пускает только вошедшего. Вход не настроен —
+ * показываем, как его настроить, но внутрь не пускаем: кабинет без двери
+ * это кабинет, открытый всем.
  */
 function sfera_admin_guard() {
   $cfg = sfera_admin_cfg();
-  if (!sfera_admin_enabled($cfg)) return '';
+  if (!sfera_admin_enabled($cfg)) sfera_admin_setup_page();
   $email = sfera_admin_user($cfg);
   if ($email !== '') return $email;
   $to = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/admin/';
   header('Location: /admin/auth.php?to=' . urlencode($to));
+  exit;
+}
+
+/**
+ * То же для запросов API: вместо страницы — отказ в JSON. Возвращает почту
+ * вошедшего, а если входа нет, заканчивает выполнение.
+ */
+function sfera_admin_api_guard() {
+  $cfg = sfera_admin_cfg();
+  $email = sfera_admin_user($cfg);
+  if ($email !== '') return $email;
+  http_response_code(403);
+  header('Content-Type: application/json; charset=utf-8');
+  echo json_encode(array('ok' => false, 'error' => sfera_admin_enabled($cfg)
+    ? 'нужен вход в кабинет'
+    : 'Кабинет закрыт: вход не настроен. Заполните поля ya_* в lead.config.php.'),
+    JSON_UNESCAPED_UNICODE);
   exit;
 }
 

@@ -45,9 +45,16 @@ if (!empty($cfg['tg_texts']) && is_array($cfg['tg_texts'])) $T = array_merge($T,
 
 // --- Только POST + проверка секрета вебхука ----------------------------------
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(array('ok'=>false)); exit; }
-if ($SECRET !== '') {
-  $got = isset($_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN']) ? $_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN'] : '';
-  if (!hash_equals($SECRET, $got)) { http_response_code(403); echo json_encode(array('ok'=>false)); exit; }
+/* Пустой секрет означал «проверять не будем» — то есть вебхук принимал
+   события от кого угодно. Теперь наоборот: нет секрета — нет приёма.
+   Если бот замолчал после обновления, задайте секрет в разделе «Ключи»
+   и переустановите вебхук тем же адресом. */
+$got = isset($_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN']) ? $_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN'] : '';
+if ($SECRET === '' || !hash_equals((string)$SECRET, $got)) {
+  http_response_code(403);
+  echo json_encode(array('ok' => false, 'error' => 'вебхук закрыт: не задан tg_webhook_secret'),
+                   JSON_UNESCAPED_UNICODE);
+  exit;
 }
 if ($TOKEN === '') { http_response_code(500); echo json_encode(array('ok'=>false,'error'=>'no_token')); exit; }
 
