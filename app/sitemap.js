@@ -1,5 +1,5 @@
 import { execSync } from 'child_process';
-import { existsSync } from 'fs';
+import { existsSync, readdirSync } from 'fs';
 import { getAllArticles } from '../lib/getArticles';
 import { getCasePages, caseSlug } from '../lib/casePage';
 
@@ -24,6 +24,18 @@ function pageDate(url, fallback) {
   const path = url.replace(DOMAIN, '').replace(/^\/|\/$/g, '');
   const file = path ? 'app/' + path + '/page.jsx' : 'app/page.jsx';
   return (existsSync(file) && gitDate(file)) || fallback;
+}
+
+/* Гео-страницы проектирования собираются по папкам, а не списком: их
+   будет несколько десятков, и забытая строка здесь означает страницу,
+   которую поисковик не увидит. */
+function geoProjectPages() {
+  try {
+    return readdirSync('app/proektirovanie', { withFileTypes: true })
+      .filter((d) => d.isDirectory() && d.name.startsWith('v-'))
+      .map((d) => '/proektirovanie/' + d.name + '/')
+      .sort();
+  } catch (e) { return []; }
 }
 
 export default function sitemap() {
@@ -105,6 +117,12 @@ export default function sitemap() {
       lastModified: c.date || today,
       changeFrequency: 'yearly',
       priority: 0.6
+    })),
+    ...geoProjectPages().map((u) => ({
+      url: DOMAIN + u,
+      lastModified: pageDate(DOMAIN + u, today),
+      changeFrequency: 'monthly',
+      priority: 0.7
     })),
     // Опорные статьи (первые по порядку) получают больший приоритет
     ...arts.map((a) => ({
