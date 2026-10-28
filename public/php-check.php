@@ -4,6 +4,19 @@
 // из-за слишком нового синтаксиса. Секретов не показывает.
 header('Content-Type: text/plain; charset=utf-8');
 header('X-Robots-Tag: noindex');
+
+/* Файл диагностический, но до сих пор отдавался кому угодно: версия PHP,
+   настройки и список файлов хранилища аналитики — это разведданные для
+   того, кто ищет, за что зацепиться. Закрываем тем же ключом, что и
+   остальная диагностика; нет ключа в конфиге — файл молчит. */
+$cfgPath = dirname($_SERVER['DOCUMENT_ROOT']) . '/lead.config.php';
+$cfg = is_readable($cfgPath) ? include $cfgPath : array();
+$key = isset($cfg['analytics_key']) ? (string)$cfg['analytics_key'] : '';
+if ($key === '' || !isset($_GET['key']) || !hash_equals($key, (string)$_GET['key'])) {
+  http_response_code(403);
+  echo "Диагностика закрыта. Откройте /php-check.php?key=<analytics_key>\n";
+  exit;
+}
 echo "PHP: " . phpversion() . "\n";
 echo "memory_limit: " . ini_get('memory_limit') . "\n";
 echo "max_execution_time: " . ini_get('max_execution_time') . "\n";

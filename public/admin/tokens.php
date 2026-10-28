@@ -212,7 +212,28 @@ if ($action === 'list') {
 }
 
 if ($action === 'save') {
+  /* Пока вход не настроен, раздел открыт любому, кто знает адрес. Дать в
+     этом состоянии переписывать все токены — значит позволить постороннему
+     подменить бота и увести заявки. Но и запретить всё нельзя: именно
+     здесь вход и настраивается. Поэтому до настройки принимаем только
+     поля входа, а остальные ключи — после. */
+  $openSetup = ($user === '' && !sfera_admin_enabled());
+  $setupKeys = array('ya_client_id', 'ya_client_secret', 'ya_allowed', 'ya_cookie_secret');
+
   $vals = isset($in['values']) && is_array($in['values']) ? $in['values'] : array();
+  if ($openSetup) {
+    foreach (array_keys($vals) as $k) {
+      if (!in_array($k, $setupKeys, true)) unset($vals[$k]);
+    }
+    if (!$vals) {
+      http_response_code(403);
+      echo json_encode(array('ok' => false,
+        'error' => 'Пока вход в кабинет не настроен, здесь можно заполнить только поля входа '
+                 . '(«Вход в кабинет»). Остальные ключи откроются после того, как вход заработает.'),
+        JSON_UNESCAPED_UNICODE);
+      exit;
+    }
+  }
   $clear = isset($in['clear']) && is_array($in['clear']) ? $in['clear'] : array();
   $known = array();
   foreach (t_fields() as $fl) $known[$fl['key']] = $fl['file'];
