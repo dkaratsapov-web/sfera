@@ -417,9 +417,19 @@
     </div>
   </div>
 </div>
+<div class="modal" id="crBox" hidden>
+  <div class="modal__box" style="width:680px">
+    <div class="modal__hd"><b>Креатив к посту</b><span class="grow"></span>
+      <span class="note" id="crCost"></span>
+      <button class="btn btn--sm" id="crClose">Закрыть</button></div>
+    <div class="modal__bd" id="crBody"></div>
+  </div>
+</div>
+
 <script>
 (function () {
   var API = '/bot/queue.php';
+  var CR = '/bot/creative.php';
   var items = [], channels = [], rubrics = [], hypotheses = [],
       sel = null, simKey = '', edKey = '', dirty = false, chDirty = false;
 
@@ -702,6 +712,7 @@
         : '<div class="acts">'
           + '<button class="btn btn--sm" id="bImg">+ Картинка</button>'
           + '<button class="btn btn--sm" id="bDup">Дублировать</button>'
+          + '<button class="btn btn--sm" id="bCr">Креатив</button>'
           + '<span class="grow"></span>'
           + '<select id="tCh" style="width:auto;font-size:12.5px;padding:6px 9px">'
           + channels.map(function (c) {
@@ -818,6 +829,7 @@
       toast('Копия создана на ' + (copy.at || 'без даты') + ' черновиком', 'ok');
     });
 
+    if ($('bCr')) $('bCr').addEventListener('click', openCr);
     if ($('bImg')) $('bImg').addEventListener('click', function () { $('file').click(); });
     var imgs = $('imgs');
     if (imgs) imgs.addEventListener('click', function (e) {
@@ -1008,6 +1020,238 @@
                    : 'Не вышло: ' + (r.error || ''), r.ok ? 'ok' : 'bad');
       });
   }
+
+  /* ── креативы через Higgsfield ───────────────────────────────────
+     Картинка стоит денег и рисуется минутами, поэтому генерация идёт
+     только по кнопке на согласовании поста, а не пачкой на весь месяц.
+     Сгенерированное сначала показывается и лишь потом ставится в пост:
+     половина вариантов отправляется в корзину, и это нормально. */
+  var cr = { ready: false, model: '', job: '', timer: 0, tries: 0, files: [], err: '', busy: false,
+             ar: '4:5', n: 1 };
+
+  /* Сцены — заготовки описаний. Модель понимает английский заметно лучше
+     русского, а «no text» обязателен: кириллицу на картинке она пишет
+     неразборчиво, подпись всё равно живёт в тексте поста. */
+  var CR_SCENES = [
+    { k: 'site', t: 'Стройплощадка',
+      p: 'documentary photograph of a mid-size commercial construction site in the Moscow region, '
+       + 'steel frame and concrete walls, overcast daylight, no people in focus, '
+       + 'realistic, 35mm, no text, no logos' },
+    { k: 'build', t: 'Здание снаружи',
+      p: 'a plain modern warehouse and retail building on an industrial plot, asphalt yard, '
+       + 'grey overcast sky, documentary architectural photography, realistic, no text, no logos' },
+    { k: 'desk', t: 'Бумаги на столе',
+      p: 'close-up of architectural drawings, a document folder and a pen on a plain desk, '
+       + 'soft daylight from a window, shallow depth of field, documentary style, '
+       + 'no readable text, no logos' },
+    { k: 'talk', t: 'Разговор над чертежами',
+      p: 'two people leaning over a set of drawings in a plain office, hands and documents in focus, '
+       + 'faces out of frame, natural light, documentary style, no text, no logos' },
+    { k: 'plot', t: 'Участок',
+      p: 'an empty land plot with surveying stakes at the edge of a field, bare trees, '
+       + 'overcast light, documentary photography, realistic, no text, no logos' },
+    { k: 'abstract', t: 'Подложка под цитату',
+      p: 'minimal abstract background, soft gradient of deep blue and warm orange, '
+       + 'fine paper texture, empty space in the centre, no objects, no text' }
+  ];
+
+  /* Направления, где картинка должна быть настоящей: кейс, документ,
+     съёмка с площадки, разбор ошибки. Сгенерированная выдаст себя за
+     объект клиента — этого делать нельзя, и окно об этом предупреждает. */
+  var CR_RISKY = { 'case': 1, 'doc': 1, 'praktika': 1, 'stop': 1 };
+
+  function crPrompt(it) {
+    var note = String((it && it.visual) || '').trim();
+    var base = CR_SCENES[0].p;
+    var rb = chanRub(it && it.rubric);
+    if (rb && /схем|полос|этап/i.test(String(rb.visual || ''))) base = CR_SCENES[5].p;
+    if (rb && /документ|скан/i.test(String(rb.visual || ''))) base = CR_SCENES[2].p;
+    return note !== '' ? base + '. Scene note: ' + note : base;
+  }
+
+  function openCr() {
+    var it = current();
+    if (!it) return;
+    cr.job = ''; cr.files = []; cr.err = ''; cr.tries = 0; cr.busy = false;
+    if (cr.timer) { clearTimeout(cr.timer); cr.timer = 0; }
+    $('crBox').hidden = false;
+    $('crBody').innerHTML = '<p class="note">Проверяю ключи…</p>';
+    fetch(CR + '?action=state').then(function (r) { return r.json(); }).then(function (r) {
+      cr.ready = !!(r && r.ready);
+      cr.model = (r && r.model) || '';
+      $('crCost').textContent = r && r.spent ? 'сделано запросов: ' + r.spent : '';
+      renderCr(crPrompt(it));
+    }).catch(function () { cr.ready = false; renderCr(crPrompt(it)); });
+  }
+
+  function renderCr(prompt) {
+    var it = current();
+    var body = $('crBody');
+    if (!it) { body.innerHTML = '<p class="note">Пост не выбран.</p>'; return; }
+
+    if (!cr.ready) {
+      body.innerHTML = '<p>Генерация картинок не настроена.</p>'
+        + '<p class="note" style="margin-top:8px">Нужна пара ключей Higgsfield: заводится в консоли '
+        + 'Higgsfield и оплачивается отдельно от подписки на сайте. Ключи вписываются в разделе '
+        + '<b>Ключи</b> — поля «Идентификатор ключа Higgsfield» и «Секрет ключа Higgsfield».</p>'
+        + '<div class="acts" style="margin-top:12px"><span class="grow"></span>'
+        + '<a class="btn btn--sm btn--accent" href="/admin/klyuchi/">Открыть «Ключи»</a></div>';
+      return;
+    }
+
+    var rb = chanRub(it.rubric);
+    var risky = rb && CR_RISKY[it.rubric];
+    var warn = risky
+      ? '<p class="err" style="margin:0 0 12px">Направление «' + esc(rb.title) + '» держится на настоящих '
+        + 'съёмках и документах. Нарисованная картинка здесь выдаёт себя за ваш объект — '
+        + 'её можно ставить только как заведомо условную иллюстрацию.</p>'
+      : '';
+
+    var scenes = CR_SCENES.map(function (sc) {
+      return '<button class="btn btn--sm" data-scene="' + esc(sc.k) + '">' + esc(sc.t) + '</button>';
+    }).join('');
+
+    var shots = cr.files.length
+      ? '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px">' + cr.files.map(function (n) {
+          return '<div style="width:190px"><img src="' + API + '?action=media&name='
+            + encodeURIComponent(n) + '" alt="" style="width:100%;border-radius:10px;display:block" />'
+            + '<button class="btn btn--sm btn--accent" style="margin-top:7px;width:100%" data-put="'
+            + esc(n) + '">Поставить в пост</button></div>';
+        }).join('') + '</div>'
+      : '';
+
+    var state = '';
+    if (cr.busy) state = '<p class="note" style="margin-top:10px">Рисует… ' + (cr.tries * 4) + ' c. '
+      + 'Обычно уходит от полминуты до двух.</p>';
+    if (cr.err) state = '<p class="err" style="margin-top:10px">' + esc(cr.err) + '</p>';
+
+    body.innerHTML = warn
+      + '<label>Сцена — заготовка описания</label>'
+      + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px" id="crScenes">' + scenes + '</div>'
+      + '<label>Описание картинки <span class="note" style="font-weight:600">— по-английски: '
+      + 'так модель понимает точнее, а надписи мы не просим вовсе</span></label>'
+      + '<textarea id="crPrompt" style="min-height:120px">' + esc(prompt) + '</textarea>'
+      + '<div class="fields" style="margin-top:12px">'
+      + '<div><label>Формат</label><select id="crAr">'
+      + [['4:5', '4:5 — лента'], ['1:1', '1:1 — квадрат'], ['16:9', '16:9 — широкий'],
+         ['9:16', '9:16 — вертикальный']].map(function (o) {
+          return '<option value="' + o[0] + '"' + (cr.ar === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+        }).join('')
+      + '</select></div>'
+      + '<div><label>Сколько вариантов</label><select id="crN">'
+      + '<option value="1"' + (cr.n === 1 ? ' selected' : '') + '>один</option>'
+      + '<option value="2"' + (cr.n === 2 ? ' selected' : '') + '>два</option></select></div>'
+      + '</div>'
+      + '<div class="acts" style="margin-top:12px">'
+      + '<span class="note">Заметка «чем иллюстрировать» подставлена в описание.</span>'
+      + '<span class="grow"></span>'
+      + '<button class="btn btn--sm btn--accent" id="crGo"' + (cr.busy ? ' disabled' : '') + '>'
+      + (cr.files.length ? 'Ещё вариант' : 'Сгенерировать') + '</button></div>'
+      + state + shots;
+
+    $('crScenes').addEventListener('click', function (e) {
+      var k = e.target.getAttribute('data-scene');
+      if (!k) return;
+      CR_SCENES.forEach(function (sc) { if (sc.k === k) $('crPrompt').value = sc.p; });
+    });
+    $('crAr').addEventListener('change', function () { cr.ar = this.value; });
+    $('crN').addEventListener('change', function () { cr.n = +this.value; });
+    $('crGo').addEventListener('click', crStart);
+    body.addEventListener('click', function (e) {
+      var n = e.target.getAttribute('data-put');
+      if (n) crAttach(n);
+    });
+  }
+
+  function crStart() {
+    var it = current();
+    if (!it || cr.busy) return;
+    var prompt = $('crPrompt').value;
+    cr.ar = $('crAr').value;
+    cr.n = +$('crN').value;
+    var ar = cr.ar, n = cr.n;
+    cr.busy = true; cr.err = ''; cr.tries = 0;
+    renderCr(prompt);
+    // Несохранённые правки сначала уезжают на сервер: картинку он будет
+    // прикреплять к посту из файла очереди, а не из вкладки браузера.
+    var go = dirty ? post('save', { items: items }) : Promise.resolve({ ok: true });
+    go.then(function () {
+      if (dirty) dirty = false;
+      return fetch(CR + '?action=start', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ post: it.id, prompt: prompt, aspect: ar, n: n })
+      }).then(function (r) { return r.json(); });
+    }).then(function (r) {
+      if (!r || !r.ok) {
+        cr.busy = false; cr.err = (r && r.error) || 'не вышло отправить запрос';
+        renderCr(prompt);
+        return;
+      }
+      cr.job = r.request_id;
+      cr.timer = setTimeout(function () { crPoll(prompt); }, 4000);
+    }).catch(function () {
+      cr.busy = false; cr.err = 'нет связи с сервером'; renderCr(prompt);
+    });
+  }
+
+  function crPoll(prompt) {
+    if (!cr.job) return;
+    cr.tries++;
+    fetch(CR + '?action=poll', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ request_id: cr.job })
+    }).then(function (r) { return r.json(); }).then(function (r) {
+      if (!r || !r.ok) {
+        cr.busy = false; cr.job = ''; cr.err = (r && r.error) || 'запрос потерялся';
+        renderCr(prompt);
+        return;
+      }
+      if (r.status === 'completed') {
+        cr.busy = false; cr.job = '';
+        cr.files = (r.files || []).concat(cr.files).slice(0, 6);
+        renderCr(prompt);
+        toast('Креатив готов', 'ok');
+        return;
+      }
+      if (r.status === 'failed' || r.status === 'nsfw' || r.status === 'canceled') {
+        cr.busy = false; cr.job = ''; cr.err = r.why || 'не получилось';
+        renderCr(prompt);
+        return;
+      }
+      if (cr.tries > 45) {                       // три минуты — дальше не ждём
+        cr.busy = false; cr.job = '';
+        cr.err = 'Higgsfield думает дольше трёх минут. Запрос не пропал: откройте окно позже, '
+               + 'готовая картинка появится в папке медиа.';
+        renderCr(prompt);
+        return;
+      }
+      renderCr(prompt);
+      cr.timer = setTimeout(function () { crPoll(prompt); }, 4000);
+    }).catch(function () {
+      if (cr.tries > 45) { cr.busy = false; cr.job = ''; cr.err = 'нет связи'; renderCr(prompt); return; }
+      cr.timer = setTimeout(function () { crPoll(prompt); }, 6000);
+    });
+  }
+
+  function crAttach(name) {
+    var it = current();
+    if (!it) return;
+    fetch(CR + '?action=attach', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ post: it.id, name: name, channel: it.per_channel ? edKey : '' })
+    }).then(function (r) { return r.json(); }).then(function (r) {
+      if (!r || !r.ok) { toast((r && r.error) || 'не прикрепилось', 'bad'); return; }
+      toast('Картинка в посте', 'ok');
+      $('crBox').hidden = true;
+      load();
+    });
+  }
+
+  $('crClose').addEventListener('click', function () {
+    if (cr.timer) { clearTimeout(cr.timer); cr.timer = 0; }
+    cr.busy = false;
+    $('crBox').hidden = true;
+  });
 
   /* ── обмен с сервером ───────────────────────────────────────────── */
   function post(action, data) {
