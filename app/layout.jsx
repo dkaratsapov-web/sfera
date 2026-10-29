@@ -40,7 +40,7 @@ export default function RootLayout({ children }) {
             Нужен на главной странице, но стоит в общем layout — так он не
             потеряется при пересборке и виден на любой странице. */}
         <meta name="zen-verification" content="SdKGypgGlZwJsF99LFAXixgkVWDiJDXtEIrzwGt5cy7aOdIaFYmvfF8xz5OvAK2p" />
-        <link rel="stylesheet" href="/css/styles.css?v=110" />
+        <link rel="stylesheet" href="/css/styles.css?v=111" />
         <link rel="icon" type="image/png" href="/favicon.png?v=3" />
         <link rel="apple-touch-icon" href="/favicon.png?v=3" />
         <link rel="manifest" href="/site.webmanifest" />

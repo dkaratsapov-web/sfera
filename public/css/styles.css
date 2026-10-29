@@ -1076,11 +1076,14 @@ select:focus-visible,
 .footer__bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); flex-wrap: wrap; gap: 12px; }
 .footer__bottom a { color: var(--muted); text-decoration: underline; }
 .footer__legal { display: flex; gap: 18px; flex-wrap: wrap; }
-/* «Карта сайта» в одном ряду с юридическими ссылками, но кнопкой: это
-   навигация, а не документ, и выделение помогает её найти. */
-.footer__bottom a.footer__map { display: inline-flex; align-items: center; gap: 7px; padding: 5px 13px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; font-weight: 600; transition: border-color .2s, color .2s, background .2s; }
-.footer__bottom a.footer__map::before { content: ''; width: 13px; height: 13px; flex: 0 0 auto; background: currentColor; -webkit-mask: var(--map-ico) center / contain no-repeat; mask: var(--map-ico) center / contain no-repeat; }
-.footer__bottom a.footer__map:hover { border-color: var(--orange); color: var(--orange); background: rgba(255, 90, 31, .07); }
+/* «Карта сайта» — кнопкой под логотипом: это навигация, а не документ,
+   и в ряду юридических ссылок её принимали за третью сноску. */
+.footer__col a.footer__map { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; padding: 7px 15px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; transition: border-color .2s, color .2s, background .2s; }
+.footer__col a.footer__map::before { content: ''; width: 14px; height: 14px; flex: 0 0 auto; background: currentColor; -webkit-mask: var(--map-ico) center / contain no-repeat; mask: var(--map-ico) center / contain no-repeat; }
+.footer__col a.footer__map:hover { border-color: var(--orange); color: var(--orange); background: rgba(255, 90, 31, .07); }
+/* На 320 px колонка сужается до 132 px, и кнопка перескакивала на две
+   строки — поджимаем её по мелочи, чтобы осталась одной строкой. */
+@media (max-width: 400px) { .footer__col a.footer__map { padding: 6px 11px; gap: 6px; font-size: 13.5px; } }
 
 /* ============ Карта сайта ============ */
 .sitemap__group { margin-top: 34px; }
@@ -1088,7 +1091,9 @@ select:focus-visible,
 .sitemap__title { font-family: var(--display); font-size: clamp(17px, 2vw, 20px); font-weight: 700; color: var(--ink); display: flex; align-items: baseline; gap: 9px; }
 .sitemap__title i { font-style: normal; font-size: 13px; font-weight: 600; color: var(--muted); background: var(--mist); border-radius: 999px; padding: 2px 9px; }
 .sitemap__note { color: var(--muted); font-size: 14.5px; line-height: 1.6; margin-top: 7px; }
-.sitemap__list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2px 26px; }
+/* Список в одну колонку: по разделам, строка за строкой. В несколько
+   колонок глаз не знает, читать вниз или вбок, и порядок теряется. */
+.sitemap__list { list-style: none; margin: 14px 0 0; padding: 0; max-width: 780px; }
 .sitemap__list li { border-top: 1px solid var(--line); }
 .sitemap__list a { display: block; padding: 9px 2px; color: var(--text); font-size: 15px; line-height: 1.45; text-decoration: none; overflow-wrap: anywhere; }
 .sitemap__list a:hover { color: var(--indigo); }
