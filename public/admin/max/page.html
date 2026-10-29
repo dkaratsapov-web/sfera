@@ -228,6 +228,13 @@
     .day--empty{background:rgba(255,90,31,.05)}
     .day__n{font-size:12px;font-weight:800;color:var(--muted);margin-bottom:5px}
     .day__add{font-size:11.5px;color:var(--orange);cursor:pointer;font-weight:700}
+    /* В день без слота пост тоже можно поставить, но звать туда незачем:
+       кнопка держит своё место в ячейке (иначе сетка прыгала бы под
+       курсором) и проявляется только при наведении. */
+    .day__add--any{color:var(--muted);opacity:0;transition:opacity .14s}
+    .day:hover .day__add--any{opacity:1}
+    .day__add--any:hover{color:var(--orange)}
+    @media (hover:none){.day__add--any{opacity:.75}}
     .ev{font-size:11.5px;line-height:1.3;border-radius:7px;padding:4px 6px;margin-bottom:4px;cursor:pointer;
       background:var(--mist);border-left:3px solid var(--muted);overflow:hidden;text-overflow:ellipsis}
     .ev:hover{background:#eef0f6}
@@ -1785,15 +1792,15 @@
     var html = ['пн','вт','ср','чт','пт','сб','вс']
       .map(function (n) { return '<div class="cal__h">' + n + '</div>'; }).join('');
 
-    var filled = 0, slots = 0;
+    var filled = 0, slots = 0, extra = 0;
     for (var i = 0; i < 42; i++) {
       var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
       var out = d.getMonth() !== m;
       var key = dmy(d);
       var list = byDay[key] || [];
-      var isSlot = SLOTS.indexOf((d.getDay() + 6) % 7 + 1 === 7 ? 0 : d.getDay()) >= 0;
-      isSlot = SLOTS.indexOf(d.getDay()) >= 0;
+      var isSlot = SLOTS.indexOf(d.getDay()) >= 0;
       if (!out && isSlot) { slots++; if (list.length) filled++; }
+      if (!out && !isSlot) extra += list.length;
       var cls = 'day' + (out ? ' day--out' : (isSlot ? ' day--slot' : ''))
               + (!out && isSlot && !list.length ? ' day--empty' : '');
       html += '<div class="' + cls + '">'
@@ -1805,13 +1812,15 @@
               + esc(r ? r.color : '#c3c8d6') + '" title="' + esc(r ? r.title : 'без направления') + '">'
               + esc(t || 'пустой пост') + '</div>';
           }).join('')
-        + (!out && isSlot && !list.length
-            ? '<div class="day__add" data-new="' + key + '">+ пост</div>' : '')
+        + (out ? ''
+            : '<div class="day__add' + (isSlot && !list.length ? '' : ' day__add--any')
+              + '" data-new="' + key + '">+ пост</div>')
         + '</div>';
     }
     $('cal').innerHTML = html;
     $('mNote').textContent = 'слотов ' + slots + ', занято ' + filled
-      + (slots > filled ? ' · пустых ' + (slots - filled) : '');
+      + (slots > filled ? ' · пустых ' + (slots - filled) : '')
+      + (extra ? ' · вне слотов ' + extra : '');
 
     /* Пустой месяц объясняем, а не показываем молча: иначе непонятно,
        то ли плана нет, то ли он в другом месяце. */
@@ -1823,6 +1832,7 @@
       hint.innerHTML = same
         ? '<b>Плана пока нет.</b> Слоты по понедельникам, средам и пятницам подсвечены — '
           + 'нажмите «+ пост» в любом из них или возьмите тему на вкладке «Гипотезы». '
+          + 'Пост можно поставить и на любой другой день — наведите на ячейку. '
           + 'Можно загрузить месяц разом кнопкой «Импорт пачки».'
         : '<b>В этом месяце постов нет.</b> Ближайший план — '
           + ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь',
