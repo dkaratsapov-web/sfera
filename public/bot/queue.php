@@ -665,6 +665,38 @@ if ($action === 'channels_save') {
 /* Проверка канала: спрашиваем у площадки, что это за чат и видит ли его
    бот. Без этого название канала в списке — просто подпись, а ошибку
    в номере видно только при первой неудачной публикации. */
+function sfera_q_seen_cmp($a, $b) {
+  if ($a['last'] === $b['last']) return 0;
+  return $a['last'] < $b['last'] ? 1 : -1;
+}
+
+/* Какие чаты бот видел. Списка чатов у MAX больше нет, а на экране
+   «Информация о канале» числовой номер не показывают — человеку его
+   попросту негде взять. Бот ловит номер из событий канала; здесь мы
+   отдаём пойманное кабинету, чтобы номер вставлялся кнопкой, а не
+   переписывался с экрана диагностики. */
+if ($action === 'seen_chats') {
+  require_once __DIR__ . '/magnets.php';
+  require_once __DIR__ . '/notify.php';
+  $all = sfera_state_read('max-chats.json');
+  $out = array();
+  foreach ($all as $k => $c) {
+    if (!is_array($c)) continue;
+    $id = isset($c['chat_id']) ? (string)$c['chat_id'] : (string)$k;
+    if ($id === '') continue;
+    $out[] = array(
+      'chat_id' => $id,
+      'title'   => isset($c['title']) ? (string)$c['title'] : '',
+      'type'    => isset($c['type']) ? (string)$c['type'] : '',
+      'last'    => isset($c['last']) ? (string)$c['last'] : ''
+    );
+  }
+  // Свежие сверху: номер нужен тому каналу, куда бота только что добавили.
+  usort($out, 'sfera_q_seen_cmp');
+  echo json_encode(array('ok' => true, 'items' => $out), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
 if ($action === 'channel_probe') {
   require_once __DIR__ . '/post.php';
   $cfg = sfera_post_cfg();

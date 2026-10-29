@@ -52,6 +52,14 @@
     .chans__body{padding-top:12px}
     .ch{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
     .where{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+    .seen{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--mist)}
+    .seen[hidden]{display:none}
+    .seen__row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
+    .seen__row:first-of-type{border-top:0}
+    .seen__id{font:600 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--paper);
+      border:1px solid var(--line);border-radius:7px;padding:5px 8px}
+    .seen__t{font-weight:700;font-size:13.5px}
+    .seen__k{font-size:12px;color:var(--muted)}
     .where > div{border:1px solid var(--line);border-radius:11px;padding:10px 12px}
     .where b{display:block;font-size:12.5px;margin-bottom:4px}
     .where span{font-size:12px;color:var(--muted);line-height:1.45}
@@ -331,9 +339,10 @@
       <span class="grow"></span><span class="note" id="chansSum"></span></div>
     <div class="panel__bd">
       <div class="where">
-        <div><b>Канал в MAX</b><span>Откройте канал, «Информация о канале» — там числовой
-          идентификатор. Его же показывает экран диагностики бота
-          (<code>/bot/max-diag.php</code>). Бот должен быть администратором канала.</span></div>
+        <div><b>Канал в MAX</b><span>На экране «Информация о канале» номера нет — его там
+          не показывают. Добавьте бота в канал администратором с правом публиковать, напишите
+          в канал любое сообщение и нажмите «Какие каналы видел бот»: номер придёт с событием,
+          и канал заводится одной кнопкой.</span></div>
         <div><b>Канал в Telegram</b><span>Публичный канал — <code>@имя</code> из его ссылки.
           Закрытый канал или группа — числовой идентификатор со знаком минус: его покажет
           бот <code>@getmyid_bot</code>, если добавить его в этот чат. Бот должен быть
@@ -346,9 +355,11 @@
         Число подписчиков нужно только предпросмотру.
       </p>
       <div id="chansList"></div>
+      <div class="seen" id="seenBox" hidden></div>
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn btn--sm" id="chAddMax">+ Канал MAX</button>
         <button class="btn btn--sm" id="chAddTg">+ Канал Telegram</button>
+        <button class="btn btn--sm" id="chSeen" title="Номера каналов, которые бот поймал из событий">Какие каналы видел бот</button>
         <span class="grow"></span>
         <button class="btn btn--sm btn--accent" id="chSave">Сохранить каналы</button>
       </div>
@@ -1709,6 +1720,63 @@
     chDirty = true;
     renderChans();
   }
+  /* Номер канала в MAX человеку негде посмотреть: списка чатов у API нет
+     с июня 2026, а на экране «Информация о канале» число не показывают.
+     Единственный источник — события: бот состоит в канале администратором
+     и запоминает номер каждого чата, который его касается. Здесь мы это
+     показываем и даём завести канал одной кнопкой, без переписывания
+     цифр с экрана диагностики. */
+  var SEEN_KIND = { channel: 'канал', chat: 'группа', group: 'группа', dialog: 'личный чат' };
+  function seenRow(c) {
+    var kind = SEEN_KIND[c.type] || (c.type ? 'чат' : 'тип неизвестен');
+    var when = c.last ? String(c.last).slice(0, 10).split('-').reverse().join('.') : '';
+    /* Личную переписку заводить каналом незачем — туда не публикуют.
+       Номер всё равно показываем: он пригождается для уведомлений. */
+    var canAdd = c.type === 'channel' || c.type === 'chat' || c.type === 'group' || !c.type;
+    return '<div class="seen__row">'
+      + '<span class="seen__id">' + esc(c.chat_id) + '</span>'
+      + '<span class="seen__t">' + esc(c.title || 'без названия') + '</span>'
+      + '<span class="seen__k">' + esc(kind) + (when ? ' · ' + when : '') + '</span>'
+      + '<span class="grow"></span>'
+      + (canAdd
+          ? '<button class="btn btn--sm" data-seen="' + esc(c.chat_id) + '" data-seent="' + esc(c.title || '') + '">'
+            + 'Завести канал</button>'
+          : '') + '</div>';
+  }
+
+  $('chSeen').addEventListener('click', function () {
+    var box = $('seenBox');
+    if (!box.hidden) { box.hidden = true; return; }
+    box.hidden = false;
+    box.innerHTML = '<p class="note">спрашиваю бота…</p>';
+    post('seen_chats', {}).then(function (r) {
+      if (!r.ok) { box.innerHTML = '<p class="note">не вышло: ' + esc(r.error || '') + '</p>'; return; }
+      var it = r.items || [];
+      box.innerHTML = it.length
+        ? '<p class="note" style="margin-bottom:8px">Это чаты, о которых боту приходили события. '
+          + 'Номер канала берётся только отсюда.</p>' + it.map(seenRow).join('')
+        : '<p class="note"><b>Бот пока не видел ни одного канала.</b><br>'
+          + 'Добавьте бота в канал администратором с правом публиковать, затем напишите в канал '
+          + 'любое сообщение или уберите и добавьте бота заново — придёт событие, и номер появится '
+          + 'в этом списке. Если список пуст и после этого, проверьте на вкладке «Ключи», '
+          + 'что у бота задан секрет вебхука: без него MAX события не доставляет.</p>';
+    });
+  });
+
+  $('seenBox').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-seen]');
+    if (!b) return;
+    var id = b.getAttribute('data-seen');
+    for (var i = 0; i < channels.length; i++) {
+      if (String(channels[i].chat_id) === String(id)) { toast('Такой канал уже заведён', 'bad'); return; }
+    }
+    channels.push({ key: '', title: b.getAttribute('data-seent') || id, platform: 'max',
+                    chat_id: id, default: !channels.length, note: '' });
+    chDirty = true;
+    renderChans();
+    toast('Канал добавлен — проверьте название и сохраните', 'ok');
+  });
+
   $('chAddMax').addEventListener('click', function () { addChan('max'); });
   $('chAddTg').addEventListener('click', function () { addChan('tg'); });
 
