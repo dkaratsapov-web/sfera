@@ -109,7 +109,19 @@
       .catch(function () { return { ok: false, error: 'нет связи' }; });
   }
 
-  function render() {
+  /* Что уже набрано в полях. Перерисовка пересоздаёт все input'ы, и без
+     этого набранные токены пропадали молча: вписал три, нажал «Очистить»
+     на четвёртом — и начинай сначала. */
+  function typedNow() {
+    var v = {};
+    Array.prototype.forEach.call(document.querySelectorAll('[data-k]'), function (i) {
+      if (i.value !== '') v[i.getAttribute('data-k')] = i.value;
+    });
+    return v;
+  }
+
+  function render(keep) {
+    var typed = keep === false ? {} : typedNow();
     $('files').innerHTML = Object.keys(D.files).map(function (k) {
       var f = D.files[k];
       return '<div class="file"><b>' + esc(f.title) + '</b>'
@@ -135,7 +147,10 @@
           + 'placeholder="' + (f.filled ? 'оставить как есть' : 'новое значение') + '" autocomplete="new-password" />'
           + (f.filled ? '<button class="btn btn--sm btn--danger" data-clear="' + esc(f.key) + '">Очистить</button>' : '')
           + '</div>'
-          + (clear[f.key] ? '<div class="note" style="color:var(--red);margin-top:6px">будет удалён при сохранении</div>' : '')
+          + (clear[f.key]
+              ? '<div class="note" style="color:var(--red);margin-top:6px">будет удалён при сохранении'
+                + (typed[f.key] ? ' — набранное значение не применится, очистка сильнее' : '') + '</div>'
+              : '')
           + '</div></div>';
       }).join('');
       return '<div class="card"><div class="card__hd"><b>' + esc(g) + '</b></div>'
@@ -145,6 +160,11 @@
     $('extra').textContent = D.extra && D.extra.length
       ? 'В конфигах есть и другие записи, их эта страница не трогает: ' + D.extra.join(', ')
       : '';
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-k]'), function (i) {
+      var v = typed[i.getAttribute('data-k')];
+      if (v) i.value = v;
+    });
 
     Array.prototype.forEach.call(document.querySelectorAll('[data-clear]'), function (b) {
       b.addEventListener('click', function () {
@@ -162,7 +182,7 @@
     post({ action: 'list' }).then(function (r) {
       if (!r.ok) { note(r.error || 'не удалось загрузить'); return; }
       D = r; clear = {};
-      render();
+      render(false);
       note('Вход: ' + (r.user || 'без входа'));
     });
   }
@@ -186,6 +206,15 @@
       toast('Ключи обновлены', 'ok');
       load();
     });
+  });
+
+  /* Уйти со страницы с набранным, но не сохранённым токеном — потерять
+     его целиком: значения в кабинет не возвращаются, вписывать заново. */
+  window.addEventListener('beforeunload', function (e) {
+    var n = Object.keys(typedNow()).length + Object.keys(clear).length;
+    if (!n) return;
+    e.preventDefault();
+    e.returnValue = '';
   });
 
   load();

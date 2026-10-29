@@ -144,6 +144,11 @@
       background:var(--sf-orange,#ff5a1f); animation:sfRun 1.1s ease-in-out infinite }
     @keyframes sfRun{ 0%{ transform:translateX(-100%) } 100%{ transform:translateX(250%) } }
     .sf-load__t{ font-size:13px; color:var(--sf-muted,#8a93ab) }
+    .sf-load__why{ max-width:420px; text-align:center; font-size:13px; line-height:1.55;
+      color:var(--sf-muted,#8a93ab) }
+    .sf-load__retry{ font:inherit; font-size:13.5px; font-weight:700; cursor:pointer;
+      border:1px solid #e3e6ef; background:#fff; color:#15171f; border-radius:10px; padding:8px 16px }
+    .sf-load__retry:hover{ border-color:#ff5a1f; color:#ff5a1f }
 
     @media (max-width:640px){
       #sf-hd{ gap:6px; padding:0 12px }
@@ -168,9 +173,48 @@
     </div>
   </div>
   <link rel="cms-config-url" type="text/yaml" href="/admin/cms-config.php" />
-  <script src="https://unpkg.com/decap-cms@^3.3.3/dist/decap-cms.js"></script>
   <script>
+  /* Редактор приходит из внешнего хранилища — это единственная внешняя
+     зависимость кабинета. Источник был один, и при сбое unpkg раздел
+     навсегда оставался на «Открываем редактор…»: ни ошибки, ни подсказки,
+     ни намёка, что сайт при этом цел. Теперь источников два, а если молчат
+     оба — экран объясняет, что случилось, и предлагает повторить. */
   (function () {
+    var SRC = [
+      'https://unpkg.com/decap-cms@^3.3.3/dist/decap-cms.js',
+      'https://cdn.jsdelivr.net/npm/decap-cms@3.3.3/dist/decap-cms.js'
+    ];
+    var i = 0;
+    function say(t) { var el = document.querySelector('.sf-load__t'); if (el) el.textContent = t; }
+    function fail() {
+      var box = document.querySelector('.sf-load__box');
+      if (!box) return;
+      box.innerHTML = '<b>сфера<i>контент</i></b>'
+        + '<span class="sf-load__t">Редактор не загрузился</span>'
+        + '<p class="sf-load__why">Он приходит из внешних хранилищ (unpkg и jsdelivr), '
+        + 'и сейчас не ответило ни одно. Обычно это значит, что пропал интернет '
+        + 'или хранилище временно недоступно. Сам сайт и его тексты при этом целы — '
+        + 'недоступен только редактор.</p>'
+        + '<button type="button" class="sf-load__retry" id="sfCmsRetry">Попробовать ещё раз</button>';
+      var r = document.getElementById('sfCmsRetry');
+      if (r) r.addEventListener('click', function () { location.reload(); });
+      /* Экран загрузки снимается по страховке через двадцать секунд. Без
+         этого флага объяснение успевало смениться пустотой. */
+      window.__sfCmsFailed = true;
+    }
+    function next() {
+      if (i >= SRC.length) { fail(); return; }
+      var s = document.createElement('script');
+      s.src = SRC[i++];
+      s.onload = function () { if (window.CMS) sfCmsSetup(); else fail(); };
+      s.onerror = function () { say('Источник не ответил, пробую запасной…'); next(); };
+      document.head.appendChild(s);
+    }
+    next();
+  })();
+  </script>
+  <script>
+  function sfCmsSetup() {
     if (!window.CMS) return;
 
     // Подключаем стили сайта в окно предпросмотра
@@ -307,7 +351,7 @@
     });
 
     CMS.registerPreviewTemplate('cases', CasePreview);
-  })();
+  }
   </script>
 
   <!-- Decap рисует свой интерфейс сам, поэтому фирменную полосу ставим
@@ -345,7 +389,7 @@
     if (!box) return;
     var done = false;
     function hide() {
-      if (done) return;
+      if (done || window.__sfCmsFailed) return;
       done = true;
       box.classList.add('is-off');
       setTimeout(function () { box.remove(); }, 400);

@@ -128,8 +128,10 @@
   }
 
   function draw(d) {
+    var t = new Date();
+    var hhmm = ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2);
     $('sub').textContent = 'Период: ' + d.period.from + ' — ' + d.period.to
-      + ' · вход: ' + d.user;
+      + ' · вход: ' + d.user + ' · обновлено в ' + hhmm;
 
     var ads = d.ads || {};
     $('cards').innerHTML =
@@ -202,6 +204,18 @@
       x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
     });
     load();
+  });
+
+  /* Сводку держат открытой весь день: заявки и очередь на ней стареют
+     молча, и час спустя «0 заявок» уже ничего не значит. Обновляем сами,
+     но только когда вкладка на экране — фоновым вкладкам запросы ни к чему. */
+  var lastAt = Date.now();
+  function refresh() { lastAt = Date.now(); load(); }
+  setInterval(function () {
+    if (!document.hidden && Date.now() - lastAt > 175000) refresh();
+  }, 30000);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && Date.now() - lastAt > 120000) refresh();
   });
 
   load();

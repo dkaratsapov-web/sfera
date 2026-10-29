@@ -231,6 +231,16 @@
   var tabsEl = document.getElementById('tabs');
   var monthEl = document.getElementById('month');
   var drawer = document.getElementById('drawer');
+  /* В карточке есть правки, которых ещё нет в репозитории. Дороже всего
+     сочинённый текст: он стоил запроса к модели, а закрывалась панель
+     кликом мимо — молча и насовсем. */
+  var drawerDirty = false;
+  function closeDrawer(force) {
+    if (drawerDirty && !force &&
+        !confirm('В карточке есть несохранённые правки — текст или поля. Закрыть и потерять их?')) return;
+    drawerDirty = false;
+    drawer.removeAttribute('open');
+  }
   var drawerBox = document.getElementById('drawerBox');
 
   var cursor = new Date();
@@ -585,6 +595,7 @@
       'Напишет ИИ по теме и углу подачи. Публиковать не будет — текст ляжет в карточку ' +
       'со статусом «На согласовании».</span></div>' +
       '<div class="txt" id="txt">Загружаю…</div></div>';
+    drawerDirty = false;
     drawer.setAttribute('open', '');
     var cb = document.getElementById('compose');
     if (cb) cb.onclick = function () { compose(it); };
@@ -681,6 +692,7 @@
         '<div class="row" style="margin-top:10px">' +
         '<button class="btn btn--accent" id="saveBody">Сохранить в карточку</button></div>';
       document.getElementById('f-body').value = d.text;
+      drawerDirty = true;
       document.getElementById('saveBody').onclick = function () { saveBody(it); };
     }).catch(function () {
       btn.disabled = false;
@@ -712,6 +724,7 @@
       it.sha = (res.content && res.content.sha) || it.sha;
       it.status = 'На согласовании';
       msg('Текст сохранён. Статус — «На согласовании»', true);
+      drawerDirty = false;
       render();
     }).catch(function (e) {
       msg('Не сохранилось: ' + (e && e.message || e), false);
@@ -740,7 +753,8 @@
       Object.keys(fields).forEach(function (k) { it[k] = fields[k]; });
       msg('Сохранено', true);
       render();
-      setTimeout(function () { drawer.removeAttribute('open'); }, 700);
+      drawerDirty = false;
+      setTimeout(function () { closeDrawer(true); }, 700);
     }).catch(function (err) {
       msg('Не сохранилось: ' + err.message, false);
       Array.prototype.forEach.call(btns, function (b) { b.disabled = false; });
@@ -886,11 +900,13 @@
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   });
+  drawer.addEventListener('input', function () { drawerDirty = true; });
+  drawer.addEventListener('change', function () { drawerDirty = true; });
   drawer.addEventListener('click', function (e) {
-    if (e.target.closest('[data-close]')) drawer.removeAttribute('open');
+    if (e.target.closest('[data-close]')) closeDrawer();
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') drawer.removeAttribute('open');
+    if (e.key === 'Escape' && drawer.hasAttribute('open')) closeDrawer();
   });
   document.getElementById('prev').addEventListener('click', function () { cursor.setMonth(cursor.getMonth() - 1); render(); });
   document.getElementById('next').addEventListener('click', function () { cursor.setMonth(cursor.getMonth() + 1); render(); });

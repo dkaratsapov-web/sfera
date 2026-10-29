@@ -509,7 +509,11 @@
   var API = '/bot/queue.php';
   var CR = '/bot/creative.php';
   var items = [], channels = [], rubrics = [], hypotheses = [], sign = '',
-      sel = null, simKey = '', edKey = '', dirty = false, chDirty = false;
+      sel = null, simKey = '', edKey = '', dirty = false, chDirty = false,
+      /* Подпись и направления сохраняются своими кнопками, и до правки
+         уход со страницы уносил их молча — предупреждение знало только
+         про очередь и каналы. */
+      signDirty = false, rubDirty = false;
 
   var $ = function (id) { return document.getElementById(id); };
   function note(t) { $('note').textContent = t; }
@@ -992,11 +996,13 @@
     $('signNote').textContent = sign ? 'добавляется ко всем постам' : 'не добавляется';
   }
   $('signText').addEventListener('input', function () {
+    signDirty = true;
     $('signLen').textContent = 'длина подписи: ' + this.value.length + ' знаков — не сохранено';
   });
   $('signSave').addEventListener('click', function () {
     post('sign_save', { text: $('signText').value }).then(function (r) {
       if (!r.ok) { toast('Подпись не сохранилась', 'bad'); return; }
+      signDirty = false;
       sign = r.sign || '';
       renderSign(); renderAll();
       toast('Подпись сохранена', 'ok');
@@ -1978,6 +1984,7 @@
       var row = e.target.closest('[data-r]'); if (!row) return;
       var f = e.target.getAttribute('data-rf'); if (!f) return;
       rubrics[+row.getAttribute('data-r')][f] = e.target.value;
+      rubDirty = true;
     };
     $('rubList').onchange = $('rubList').oninput;
     $('rubList').onclick = function (e) {
@@ -1989,11 +1996,13 @@
   }
   $('rubAdd').addEventListener('click', function () {
     rubrics.push({ key: '', title: '', color: '#2b36ff', share: 0, visual: '', note: '' });
+    rubDirty = true;
     renderRub();
   });
   $('rubSave').addEventListener('click', function () {
     post('rubrics_save', { items: rubrics }).then(function (r) {
       if (!r.ok) { toast('Направления не сохранились', 'bad'); return; }
+      rubDirty = false;
       rubrics = r.items || [];
       renderRub(); renderAll();
       toast('Направления сохранены', 'ok');
@@ -2108,7 +2117,7 @@
   });
 
   window.addEventListener('beforeunload', function (e) {
-    if (!dirty && !chDirty) return;
+    if (!dirty && !chDirty && !signDirty && !rubDirty) return;
     e.preventDefault();
     e.returnValue = '';
   });
