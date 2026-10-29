@@ -109,6 +109,7 @@ export default function sitemap() {
     { url: DOMAIN + '/proektirovanie/sto/', lastModified: pageDate(DOMAIN + '/proektirovanie/sto/', today), changeFrequency: 'monthly', priority: 0.8 },
     { url: DOMAIN + '/proektirovanie/medcentra/', lastModified: pageDate(DOMAIN + '/proektirovanie/medcentra/', today), changeFrequency: 'monthly', priority: 0.8 },
     { url: DOMAIN + '/proektirovanie/sportkompleksa/', lastModified: pageDate(DOMAIN + '/proektirovanie/sportkompleksa/', today), changeFrequency: 'monthly', priority: 0.8 },
+    { url: DOMAIN + '/karta-sayta/', lastModified: pageDate(DOMAIN + '/karta-sayta/', today), changeFrequency: 'weekly', priority: 0.3 },
     { url: DOMAIN + '/politika-konfidencialnosti/', lastModified: pageDate(DOMAIN + '/politika-konfidencialnosti/', today), changeFrequency: 'yearly', priority: 0.2 },
     { url: DOMAIN + '/soglasie-na-obrabotku-personalnyh-dannyh/', lastModified: pageDate(DOMAIN + '/soglasie-na-obrabotku-personalnyh-dannyh/', today), changeFrequency: 'yearly', priority: 0.2 },
     // Страницы реализованных кейсов: каждый объект — отдельный адрес
