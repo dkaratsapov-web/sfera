@@ -1169,26 +1169,29 @@
         + '</div>';
     }).join('') || '<p class="note">Ни одного канала. Добавьте кнопками ниже.</p>';
 
-    $('chansList').addEventListener('input', function (e) {
+    /* Обработчики именно присваиванием: renderChans() зовут на каждое
+       изменение, а addEventListener копил бы их — и «×» удалял бы
+       столько строк, сколько раз список успели перерисовать. */
+    $('chansList').oninput = function (e) {
       var row = e.target.closest('[data-i]'); if (!row) return;
       var f = e.target.getAttribute('data-f'); if (!f) return;
       channels[+row.getAttribute('data-i')][f] = e.target.value;
       chDirty = true;
-    });
-    $('chansList').addEventListener('change', function (e) {
+    };
+    $('chansList').onchange = function (e) {
       if (e.target.getAttribute('data-f') !== 'default') return;
       var i = +e.target.closest('[data-i]').getAttribute('data-i');
       channels.forEach(function (c, j) { c.default = (j === i) && e.target.checked; });
       chDirty = true; renderChans();
-    });
-    $('chansList').addEventListener('click', function (e) {
+    };
+    $('chansList').onclick = function (e) {
       var rm = e.target.getAttribute('data-rm');
       if (rm !== null) { channels.splice(+rm, 1); chDirty = true; renderChans(); renderAll(); return; }
       var pr = e.target.getAttribute('data-probe');
       if (pr !== null) { probe(+pr); return; }
       var ct = e.target.getAttribute('data-ctest');
       if (ct !== null) { channelTest(+ct); }
-    });
+    };
   }
 
   function probe(i) {
@@ -1681,6 +1684,12 @@
 
   $('save').addEventListener('click', save);
   $('chSave').addEventListener('click', function () {
+    /* Строку без идентификатора сервер отбрасывает — сохранить её не во
+       что. Молча это выглядит как пропажа: предупреждаем до отправки. */
+    var empty = channels.filter(function (c) { return !String(c.chat_id || '').trim(); }).length;
+    if (empty && !confirm(empty === 1
+          ? 'Один канал без идентификатора — он не сохранится. Продолжить?'
+          : 'Каналов без идентификатора: ' + empty + ' — они не сохранятся. Продолжить?')) return;
     post('channels_save', { items: channels }).then(function (r) {
       if (!r.ok) { toast('Каналы не сохранились', 'bad'); return; }
       channels = r.items || [];
@@ -1692,7 +1701,6 @@
   function addChan(plat) {
     channels.push({ key: '', title: '', platform: plat, chat_id: '', default: !channels.length, note: '' });
     chDirty = true;
-    $('chansBox').open = true;
     renderChans();
   }
   $('chAddMax').addEventListener('click', function () { addChan('max'); });
