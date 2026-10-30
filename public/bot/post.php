@@ -140,10 +140,32 @@ function sfera_post_chunks($text, $limit) {
   return $out ? $out : array('');
 }
 
-/** Разметка из админки → простой текст: MAX её не понимает. */
+/**
+ * Разметка для MAX.
+ *
+ * Раньше мы снимали её целиком: считалось, что площадка разметку не
+ * понимает. Понимает — у метода отправки есть параметр format. Поэтому
+ * текст уходит почти как написан, только заголовки превращаются в жирный:
+ * решётки MAX не знает, и они остались бы видны как решётки.
+ *
+ * Если площадка всё же откажет, sfera_post_max повторит отправку простым
+ * текстом через sfera_post_plain — пост выйдет без выделений, но выйдет.
+ */
+function sfera_post_md($md) {
+  $t = preg_replace('/^#{1,6}\s+(.*)$/mu', '**$1**', (string)$md);
+  $t = preg_replace('/\n{3,}/u', "\n\n", $t);
+  return trim($t);
+}
+
+/** Разметка из админки → простой текст: запасной путь, если format не принят. */
 function sfera_post_plain($md) {
   $t = preg_replace('/^#{1,6}\s+/mu', '', (string)$md);
+  // Цитата без разметки — тире перед строкой: иначе «>» читается как опечатка.
+  $t = preg_replace('/^>\s?(.*)$/mu', '— $1', $t);
+  $t = preg_replace('/`([^`]+)`/su', '$1', $t);
   $t = preg_replace('/\*\*(.+?)\*\*/su', '$1', $t);
+  $t = preg_replace('/(?<![\*\w])\*([^\*\n]+?)\*(?![\*\w])/su', '$1', $t);
+  $t = preg_replace('/~~(.+?)~~/su', '$1', $t);
   $t = preg_replace('/\[(.+?)\]\((https?:[^)]+)\)/su', '$1 — $2', $t);
   $t = preg_replace('/\n{3,}/u', "\n\n", $t);
   return trim($t);
@@ -166,23 +188,43 @@ function sfera_post_max($cfg, $text, $files = array(), $chatId = '') {
   }
   $base = sfera_post_max_base($cfg);
   $url = $base . '/messages?chat_id=' . rawurlencode($chat);
-  $parts = sfera_post_chunks(sfera_post_plain($text), 3800);
+  /* Режем по размеченному тексту: если резать по голому, границы кусков
+     разойдутся с тем, что увидит читатель. */
+  $parts = sfera_post_chunks(sfera_post_md($text), 3800);
+  $plain = sfera_post_chunks(sfera_post_plain($text), 3800);
   $mid = '';
   $first = true;
-  foreach ($parts as $part) {
-    $body = array('text' => $part);
+  $fmt = true;            // пока площадка не сказала обратного, шлём с разметкой
+  foreach ($parts as $i => $part) {
+    $body = $fmt ? array('text' => $part, 'format' => 'markdown') : array('text' => $part);
     // Картинки идут с первым сообщением: пост в ленте должен открываться
     // картинкой, а не хвостом текста.
     if ($first && $att) $body['attachments'] = $att;
     $r = sfera_post_req($token, 'POST', $url, $body);
-    if ($r['code'] >= 400) {
+    /* Нулевой код — оборванная связь, а не согласие площадки: curl отдаёт
+       его, когда до MAX не достучались вовсе. Проверка «>= 400» такой
+       ответ принимала за успех, и публикатор помечал пост вышедшим, хотя
+       в канале его не было. Пост при этом терялся молча: повторять
+       «опубликованное» никто не станет. */
+    /* Разметку площадка может не принять — например, если в тексте
+       встретилась звёздочка не парой. Текст важнее выделений: повторяем
+       без формата, и пост всё равно выходит. */
+    if ($fmt && $r['code'] >= 400 && $r['code'] < 500) {
+      sfera_post_log('MAX не принял разметку, шлём простым текстом', $r['raw']);
+      $fmt = false;
+      $body = array('text' => isset($plain[$i]) ? $plain[$i] : sfera_post_plain($part));
+      if ($first && $att) $body['attachments'] = $att;
+      $r = sfera_post_req($token, 'POST', $url, $body);
+    }
+    if ($r['code'] < 200 || $r['code'] >= 400) {
       $msg = isset($r['json']['message']) ? $r['json']['message']
-           : (isset($r['json']['error']) ? $r['json']['error'] : ('HTTP ' . $r['code']));
+           : (isset($r['json']['error']) ? $r['json']['error']
+           : ($r['code'] ? 'HTTP ' . $r['code'] : 'площадка не ответила'));
       // Картинка могла не понравиться площадке — текст важнее, пробуем без неё.
       if ($first && $att) {
         sfera_post_log('MAX отклонил вложение, шлём текстом', $msg);
         $r = sfera_post_req($token, 'POST', $url, array('text' => $part));
-        if ($r['code'] < 400) { $att = array(); $first = false;
+        if ($r['code'] >= 200 && $r['code'] < 400) { $att = array(); $first = false;
           $mid = isset($r['json']['message']['body']['mid']) ? $r['json']['message']['body']['mid'] : $mid;
           continue; }
       }
@@ -195,11 +237,19 @@ function sfera_post_max($cfg, $text, $files = array(), $chatId = '') {
 }
 
 /** Публикация в канал Telegram — тем же вызовом, если канал задан. */
+/* Адрес Telegram вынесен в конфиг только ради стенда: на бою его никто
+   не задаёт, и остаётся боевой. Без этого путь публикации в Telegram
+   нельзя было проверить, не отправив сообщение в живой канал. */
+function sfera_post_tg_base($cfg) {
+  return !empty($cfg['tg_api_base']) ? rtrim((string)$cfg['tg_api_base'], '/')
+                                     : 'https://api.telegram.org';
+}
+
 function sfera_post_tg($cfg, $text, $files = array(), $chatId = '') {
   $token = sfera_post_tg_token($cfg);
   $chat = $chatId !== '' ? $chatId : (isset($cfg['tg_channel']) ? (string)$cfg['tg_channel'] : '');
   if ($token === '' || $chat === '') return array('ok' => false, 'mid' => '', 'error' => 'нет токена или канала Telegram');
-  $api = 'https://api.telegram.org/bot' . $token . '/';
+  $api = sfera_post_tg_base($cfg) . '/bot' . $token . '/';
   $html = sfera_post_tg_html($text);
   $photo = $files ? $files[0] : null;
   $parts = sfera_post_chunks($html, $photo ? 1000 : 4000);
@@ -227,16 +277,32 @@ function sfera_post_tg($cfg, $text, $files = array(), $chatId = '') {
   return array('ok' => true, 'mid' => $mid, 'error' => '');
 }
 
-/** Разметка карточки → HTML, который понимает Telegram. */
+/**
+ * Разметка карточки → HTML, который понимает Telegram.
+ *
+ * Было только жирное и ссылки. Добавлены курсив, зачёркнутое, моноширинный
+ * и цитата: в постах про сроки и отказы цитата из регламента читается
+ * иначе, чем тот же текст в общем потоке.
+ */
 function sfera_post_tg_html($md) {
   $esc = function ($s) { return str_replace(array('&', '<', '>'), array('&amp;', '&lt;', '&gt;'), $s); };
   $lines = array();
+  $quote = array();
   foreach (explode("\n", (string)$md) as $line) {
+    // Цитата идёт блоком: подряд идущие строки с «> » — один blockquote.
+    if (preg_match('/^>\s?(.*)$/u', $line, $m)) { $quote[] = $esc($m[1]); continue; }
+    if ($quote) { $lines[] = '<blockquote>' . implode("\n", $quote) . '</blockquote>'; $quote = array(); }
     if (preg_match('/^#{2,4}\s+(.*)$/u', $line, $m)) { $lines[] = '<b>' . $esc($m[1]) . '</b>'; continue; }
     $lines[] = $esc($line);
   }
+  if ($quote) $lines[] = '<blockquote>' . implode("\n", $quote) . '</blockquote>';
+
   $t = implode("\n", $lines);
+  // Моноширинный — первым: внутри него звёздочки разметкой не считаются.
+  $t = preg_replace('/`([^`]+)`/su', '<code>$1</code>', $t);
   $t = preg_replace('/\*\*(.+?)\*\*/su', '<b>$1</b>', $t);
+  $t = preg_replace('/(?<![\*\w])\*([^\*\n]+?)\*(?![\*\w])/su', '<i>$1</i>', $t);
+  $t = preg_replace('/~~(.+?)~~/su', '<s>$1</s>', $t);
   $t = preg_replace('/\[(.+?)\]\((https?:[^)]+)\)/su', '<a href="$2">$1</a>', $t);
   return preg_replace('/\n{3,}/u', "\n\n", $t);
 }

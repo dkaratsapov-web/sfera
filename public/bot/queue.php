@@ -435,7 +435,7 @@ function sfera_q_autoimport() {
           if (empty($c['key'])) continue;
           $src = (isset($c['platform']) && $c['platform'] === 'tg') ? 'telegram' : 'max';
           $vars[$c['key']] = array(
-            'text' => str_replace('{utm}', '?utm_source=' . $src . '&utm_medium=kanal', $txt),
+            'text' => sfera_q_utm($txt, $src),
             'media' => $media,
           );
         }
@@ -481,6 +481,32 @@ function sfera_q_autoimport() {
  * Пустой вариант — не «пустой пост», а «здесь годится общий»: иначе
  * забытая вкладка молча отправила бы в канал пустоту.
  */
+/**
+ * Развернуть метку {utm} под площадку.
+ *
+ * Метка была только в импорте пачки, и пост, написанный руками в кабинете,
+ * уходил в канал с буквальным «{utm}» в ссылке: ссылка битая, площадка
+ * в отчёт не попадает. Поэтому подстановка живёт здесь и зовётся обоими
+ * путями. Разделитель выбирается по самой ссылке: если в ней уже есть
+ * вопросительный знак, второй сломал бы адрес.
+ */
+function sfera_q_utm($text, $src) {
+  $text = (string)$text;
+  if (strpos($text, '{utm}') === false) return $text;
+  $out = '';
+  $rest = $text;
+  while (($i = strpos($rest, '{utm}')) !== false) {
+    $head = substr($rest, 0, $i);
+    // Хвост текущей ссылки — от последнего пробела или перевода строки.
+    $cut = max((int)strrpos($head, ' '), (int)strrpos($head, "\n"));
+    $url = substr($head, $cut);
+    $sep = strpos($url, '?') === false ? '?' : '&';
+    $out .= $head . $sep . 'utm_source=' . $src . '&utm_medium=kanal';
+    $rest = substr($rest, $i + 5);
+  }
+  return $out . $rest;
+}
+
 function sfera_q_text_for($it, $key) {
   $base = isset($it['text']) ? (string)$it['text'] : '';
   $out = $base;
@@ -495,6 +521,11 @@ function sfera_q_text_for($it, $key) {
   if (empty($it['nosign'])) {
     $sign = sfera_q_sign();
     if ($sign !== '') $out = rtrim($out) . "\n\n" . $sign;
+  }
+  if (strpos($out, '{utm}') !== false) {
+    $ch = function_exists('sfera_ch_get') ? sfera_ch_get($key) : null;
+    $src = ($ch && isset($ch['platform']) && $ch['platform'] === 'tg') ? 'telegram' : 'max';
+    $out = sfera_q_utm($out, $src);
   }
   return $out;
 }
@@ -915,7 +946,7 @@ if ($action === 'channel_probe') {
                        JSON_UNESCAPED_UNICODE);
       exit;
     }
-    $r = sfera_post_req('', 'POST', 'https://api.telegram.org/bot' . $token . '/getChat',
+    $r = sfera_post_req('', 'POST', sfera_post_tg_base($cfg) . '/bot' . $token . '/getChat',
                         array('chat_id' => $chat));
     if (empty($r['json']['ok'])) {
       echo json_encode(array('ok' => false,
