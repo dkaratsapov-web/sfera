@@ -665,6 +665,35 @@ if ($action === 'channels_save') {
 /* Проверка канала: спрашиваем у площадки, что это за чат и видит ли его
    бот. Без этого название канала в списке — просто подпись, а ошибку
    в номере видно только при первой неудачной публикации. */
+/* Подписать публикующего бота на приём событий этим сайтом.
+   Не заменяя существующую подписку: у бота она может вести в чужой
+   обработчик, который кому-то нужен, а MAX разрешает несколько адресов.
+   Секрет приёмника заводим сами — его значение неважно, важно лишь, что
+   без него приёмник ничего не принимает. */
+function sfera_q_collect_secret(&$cfg) {
+  if (!empty($cfg['max_collect_secret'])) return (string)$cfg['max_collect_secret'];
+  $home = dirname(isset($_SERVER['DOCUMENT_ROOT']) ? $_SERVER['DOCUMENT_ROOT'] : __DIR__);
+  $path = $home . '/bot.config.php';
+  $cur = is_readable($path) ? include $path : array();
+  if (!is_array($cur)) $cur = array();
+  $new = bin2hex(openssl_random_pseudo_bytes(12));
+  $cur['max_collect_secret'] = $new;
+  $out = "<?php
+// Секреты проекта. Файл лежит ВНЕ корня сайта и не попадает в репозиторий.
+"
+       . "// Последняя правка из кабинета: " . date('d.m.Y H:i') . "
+
+return "
+       . var_export($cur, true) . ";
+";
+  if (is_readable($path)) @copy($path, $path . '.bak-' . date('Ymd-His'));
+  $tmp = $path . '.tmp-' . getmypid();
+  if (@file_put_contents($tmp, $out) === false) return '';
+  if (!@rename($tmp, $path)) return '';
+  $cfg['max_collect_secret'] = $new;
+  return $new;
+}
+
 function sfera_q_seen_cmp($a, $b) {
   if ($a['last'] === $b['last']) return 0;
   return $a['last'] < $b['last'] ? 1 : -1;
@@ -701,8 +730,18 @@ if ($action === 'seen_chats') {
   require_once __DIR__ . '/post.php';
   $cfg = sfera_post_cfg();
   $tok = sfera_post_max_token($cfg);
-  $bot = array('token' => $tok !== '', 'hook' => false, 'url' => '', 'error' => '');
+  $bot = array('token' => $tok !== '', 'hook' => false, 'url' => '', 'error' => '', 'name' => '');
   if ($tok !== '') {
+    /* Кто мы для площадки. «Я ввёл токен нужного бота» и «публикуем от
+       его имени» — разные утверждения, и пока имя не видно, спорить
+       с ними нечем. */
+    $me = sfera_post_req($tok, 'GET', sfera_post_max_base($cfg) . '/me');
+    if ($me['code'] >= 200 && $me['code'] < 400) {
+      $bot['name'] = isset($me['json']['name']) ? (string)$me['json']['name'] : '';
+      if ($bot['name'] === '' && isset($me['json']['username'])) {
+        $bot['name'] = '@' . (string)$me['json']['username'];
+      }
+    }
     $r = sfera_post_req($tok, 'GET', sfera_post_max_base($cfg) . '/subscriptions');
     /* Нулевой код — это оборванная связь, а не отрицательный ответ: при
        сетевом сбое sfera_post_req отдаёт code 0 и пустой массив, и без
@@ -716,7 +755,52 @@ if ($action === 'seen_chats') {
     } else {
       $subs = is_array($r['json']['subscriptions']) ? $r['json']['subscriptions'] : array();
       $bot['hook'] = !empty($subs);
-      if ($bot['hook'] && isset($subs[0]['url'])) $bot['url'] = (string)$subs[0]['url'];
+      /* Подписок может быть несколько, и показывать только первую — значит
+         скрывать ровно ту, из-за которой события не доходят: бот может
+         слать их в чужой обработчик, а сайт ждать их и не дождаться. */
+      $bot['urls'] = array();
+      foreach ($subs as $sb) {
+        if (isset($sb['url'])) $bot['urls'][] = (string)$sb['url'];
+      }
+      if (!empty($bot['urls'])) $bot['url'] = $bot['urls'][0];
+      // Доходят ли события до этого сайта: ищем свой адрес среди подписок.
+      $host = isset($_SERVER['HTTP_HOST']) ? (string)$_SERVER['HTTP_HOST'] : '';
+      $bot['ours'] = false;
+      if ($host !== '') {
+        foreach ($bot['urls'] as $u) {
+          if (stripos($u, $host) !== false) { $bot['ours'] = true; break; }
+        }
+      }
+    }
+  }
+
+  /* Если вебхука у публикующего бота нет, события ему никуда не уходят —
+     они копятся у площадки, и их можно забрать запросом. Это и есть
+     единственный способ узнать номер канала для бота без вебхука: добавили
+     админом — пришло событие — забрали. Маркер не подтверждаем, чтобы не
+     съесть события у того, кто их ждёт. */
+  if ($tok !== '' && $bot['error'] === '') {
+    $up = sfera_post_req($tok, 'GET', sfera_post_max_base($cfg) . '/updates?limit=100');
+    if ($up['code'] >= 200 && $up['code'] < 400 && !empty($up['json']['updates'])) {
+      $have = array();
+      foreach ($out as $o) $have[$o['chat_id']] = true;
+      foreach ($up['json']['updates'] as $u) {
+        if (!is_array($u)) continue;
+        $cid = null;
+        foreach (array('chat_id', 'chat') as $k) {
+          if (isset($u[$k]) && !is_array($u[$k])) { $cid = $u[$k]; break; }
+          if (isset($u[$k]['chat_id'])) { $cid = $u[$k]['chat_id']; break; }
+        }
+        if ($cid === null && isset($u['message']['recipient']['chat_id'])) {
+          $cid = $u['message']['recipient']['chat_id'];
+        }
+        if ($cid === null) continue;
+        $cid = (string)$cid;
+        if (isset($have[$cid])) continue;
+        $have[$cid] = true;
+        $out[] = array('chat_id' => $cid, 'title' => '', 'type' => '',
+                       'last' => date('c'), 'fresh' => true);
+      }
     }
   }
 
@@ -749,6 +833,42 @@ if ($action === 'seen_chats') {
   }
 
   echo json_encode(array('ok' => true, 'items' => $out, 'bot' => $bot), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+if ($action === 'hook_add') {
+  require_once __DIR__ . '/post.php';
+  $cfg = sfera_post_cfg();
+  $tok = sfera_post_max_token($cfg);
+  if ($tok === '') {
+    echo json_encode(array('ok' => false, 'error' => 'не задан токен бота MAX — шаг 1 на этой вкладке'),
+                     JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $secret = sfera_q_collect_secret($cfg);
+  if ($secret === '') {
+    echo json_encode(array('ok' => false,
+      'error' => 'не удалось записать секрет в bot.config.php — проверьте права на файл'),
+      JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $host = isset($_SERVER['HTTP_HOST']) ? (string)$_SERVER['HTTP_HOST'] : '';
+  if ($host === '') {
+    echo json_encode(array('ok' => false, 'error' => 'не удалось определить адрес сайта'),
+                     JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $url = 'https://' . $host . '/bot/max-collect.php?s=' . rawurlencode($secret);
+  $r = sfera_post_req($tok, 'POST', sfera_post_max_base($cfg) . '/subscriptions',
+                      array('url' => $url));
+  if ($r['code'] < 200 || $r['code'] >= 400) {
+    echo json_encode(array('ok' => false,
+      'error' => isset($r['json']['message']) ? (string)$r['json']['message']
+               : ($r['code'] ? 'ответ ' . $r['code'] : 'площадка не ответила')),
+      JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  echo json_encode(array('ok' => true), JSON_UNESCAPED_UNICODE);
   exit;
 }
 
