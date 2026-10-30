@@ -1378,6 +1378,16 @@
       if (r.imported && r.imported.added) {
         toast('Пришла пачка контента: ' + r.imported.added + ' постов черновиками', 'ok');
       }
+      /* Картинка из пачки могла не доехать: выкладка идёт около десяти
+         минут, и пост приезжает раньше файла. Молча это выглядит как
+         «картинок нет», без всякой причины. */
+      if (r.imported && r.imported.noimg && r.imported.noimg.length) {
+        toast('Пачка приехала без картинок (' + r.imported.noimg.length
+          + '): файлы ещё не выложены. Откройте раздел снова через несколько минут.', 'bad');
+      }
+      if (r.imported && r.imported.fixed) {
+        toast('Картинки доехали и встали в посты: ' + r.imported.fixed, 'ok');
+      }
       if (r.imported && r.imported.dropped) {
         toast('Снято черновиков забракованной пачки: ' + r.imported.dropped, 'ok');
       }

@@ -388,24 +388,59 @@ function sfera_q_autoimport() {
   if (!$files) {
     return array('added' => 0, 'dropped' => $dropped, 'packs' => $packs);
   }
+  $noimg = array();
+  $fixed = 0;          // постам дописали картинку, доехавшую позже
   foreach ($files as $f) {
     $j = json_decode((string)file_get_contents($f), true);
     if (!isset($j['posts']) || !is_array($j['posts'])) continue;
     $n = 0;
     foreach ($j['posts'] as $p) {
       $uid = isset($p['uid']) ? preg_replace('/[^a-z0-9\-]/i', '', (string)$p['uid']) : '';
-      if ($uid === '' || in_array($uid, $seen, true) || isset($have[$uid])) continue;
+      if ($uid === '') continue;
+      if (in_array($uid, $seen, true) || isset($have[$uid])) {
+        /* Пост уже ввезён. Но картинка могла не доехать вместе с ним:
+           выкладка идёт минутами, и раздел часто открывают раньше. Тогда
+           пост навсегда оставался без картинки — его uid уже в журнале,
+           и второй раз он не приезжает. Дописываем картинку на месте. */
+        $fix = isset($p['image']) ? basename((string)$p['image']) : '';
+        if ($fix !== '' && is_readable($dir . '/media/' . $fix)) {
+          $list2 = sfera_q_all();
+          foreach ($list2 as $k2 => $it2) {
+            if (!isset($it2['uid']) || $it2['uid'] !== $uid) continue;
+            if (!empty($it2['media'])) break;
+            $dest2 = 'imp-' . $fix;
+            if (!is_readable(sfera_q_dir() . '/media/' . $dest2)) {
+              @copy($dir . '/media/' . $fix, sfera_q_dir() . '/media/' . $dest2);
+            }
+            if (is_readable(sfera_q_dir() . '/media/' . $dest2)) {
+              $list2[$k2]['media'] = array($dest2);
+              sfera_q_save($list2);
+              $fixed++;
+            }
+            break;
+          }
+        }
+        continue;
+      }
 
       /* Картинку кладём в хранилище очереди: папка сборки при следующей
          выкладке перезапишется, а пост должен остаться с картинкой. */
       $media = array();
       $img = isset($p['image']) ? basename((string)$p['image']) : '';
-      if ($img !== '' && is_readable($dir . '/media/' . $img)) {
-        $dest = 'imp-' . $img;
-        if (!is_readable(sfera_q_dir() . '/media/' . $dest)) {
-          @copy($dir . '/media/' . $img, sfera_q_dir() . '/media/' . $dest);
+      if ($img !== '') {
+        if (is_readable($dir . '/media/' . $img)) {
+          $dest = 'imp-' . $img;
+          if (!is_readable(sfera_q_dir() . '/media/' . $dest)) {
+            @copy($dir . '/media/' . $img, sfera_q_dir() . '/media/' . $dest);
+          }
+          if (is_readable(sfera_q_dir() . '/media/' . $dest)) $media[] = $dest;
+          else $noimg[] = $img . ' (не скопировалась)';
+        } else {
+          /* Пачка ссылается на картинку, а файла нет — обычно потому,
+             что выкладка ещё идёт. Раньше пост приезжал без картинки
+             молча, и понять это можно было только по пустой карточке. */
+          $noimg[] = $img;
         }
-        if (is_readable(sfera_q_dir() . '/media/' . $dest)) $media[] = $dest;
       }
 
       /* Ставим все заведённые каналы: пачка готовится для обоих, и пустой
@@ -469,7 +504,8 @@ function sfera_q_autoimport() {
       json_encode(array('uids' => array_values($seen), 'saved' => date('c')),
                   JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
   }
-  return array('added' => $added, 'dropped' => $dropped, 'packs' => $packs);
+  return array('added' => $added, 'dropped' => $dropped, 'packs' => $packs,
+               'noimg' => array_values(array_unique($noimg)), 'fixed' => $fixed);
 }
 
 /**
