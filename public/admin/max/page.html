@@ -60,6 +60,8 @@
       border:1px solid var(--line);border-radius:7px;padding:5px 8px}
     .seen__t{font-weight:700;font-size:13.5px}
     .seen__k{font-size:12px;color:var(--muted)}
+    .seen__bad{font-size:13px;line-height:1.5;margin-bottom:10px;padding:10px 12px;border-radius:10px;
+      background:rgba(217,48,37,.08);border:1px solid rgba(217,48,37,.26)}
     .where > div{border:1px solid var(--line);border-radius:11px;padding:10px 12px}
     .where b{display:block;font-size:12.5px;margin-bottom:4px}
     .where span{font-size:12px;color:var(--muted);line-height:1.45}
@@ -1752,14 +1754,35 @@
     post('seen_chats', {}).then(function (r) {
       if (!r.ok) { box.innerHTML = '<p class="note">не вышло: ' + esc(r.error || '') + '</p>'; return; }
       var it = r.items || [];
-      box.innerHTML = it.length
+      var b = r.bot || {};
+      /* Пустой список означает разное, и чинится это по-разному: бота не
+         добавили в канал — одно, бот добавлен, но событий не получает —
+         другое. Поэтому сразу говорим, в каком мы случае. */
+      var why = '';
+      if (!b.token) {
+        why = '<p class="seen__bad"><b>Не задан токен бота MAX.</b> Впишите его в шаге 1 на этой '
+            + 'вкладке — без токена спросить площадку не у кого.</p>';
+      } else if (b.error) {
+        why = '<p class="seen__bad"><b>Не удалось спросить площадку</b> — ' + esc(b.error) + '. '
+            + 'Список ниже всё ещё показывает то, что бот поймал раньше, но доставляются ли '
+            + 'события сейчас, отсюда не видно. Если это повторяется, проверьте токен бота '
+            + 'в шаге 1.</p>';
+      } else if (!b.hook) {
+        why = '<p class="seen__bad"><b>Боту не доставляются события:</b> подписка на вебхук '
+            + 'не установлена. Пока её нет, номер канала не появится здесь никогда — MAX просто '
+            + 'не сообщает боту, что происходит. Поставьте подписку на экране диагностики '
+            + '<code>/bot/max-diag.php?diag=КЛЮЧ&amp;hook=1</code> (ключ — <code>max_diag_key</code> '
+            + 'на вкладке «Ключи») и вернитесь сюда.</p>';
+      }
+      box.innerHTML = why + (it.length
         ? '<p class="note" style="margin-bottom:8px">Это чаты, о которых боту приходили события. '
           + 'Номер канала берётся только отсюда.</p>' + it.map(seenRow).join('')
         : '<p class="note"><b>Бот пока не видел ни одного канала.</b><br>'
           + 'Добавьте бота в канал администратором с правом публиковать, затем напишите в канал '
           + 'любое сообщение или уберите и добавьте бота заново — придёт событие, и номер появится '
-          + 'в этом списке. Если список пуст и после этого, проверьте на вкладке «Ключи», '
-          + 'что у бота задан секрет вебхука: без него MAX события не доставляет.</p>';
+          + 'в этом списке.</p>')
+        + (b.hook && b.url ? '<p class="note" style="margin-top:8px">События приходят на '
+          + '<code>' + esc(String(b.url).replace(/([?&]s=)[^&]*/, '$1…')) + '</code></p>' : '');
     });
   });
 

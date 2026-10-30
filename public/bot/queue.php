@@ -693,7 +693,34 @@ if ($action === 'seen_chats') {
   }
   // Свежие сверху: номер нужен тому каналу, куда бота только что добавили.
   usort($out, 'sfera_q_seen_cmp');
-  echo json_encode(array('ok' => true, 'items' => $out), JSON_UNESCAPED_UNICODE);
+
+  /* Пустой список сам по себе ничего не объясняет: бот может быть не
+     добавлен в канал, а может — добавлен, но событий не получать вовсе.
+     Второе бывает чаще и чинится иначе, поэтому спрашиваем у MAX, стоит
+     ли у публикующего бота подписка на события. */
+  require_once __DIR__ . '/post.php';
+  $cfg = sfera_post_cfg();
+  $tok = sfera_post_max_token($cfg);
+  $bot = array('token' => $tok !== '', 'hook' => false, 'url' => '', 'error' => '');
+  if ($tok !== '') {
+    $r = sfera_post_req($tok, 'GET', sfera_post_max_base($cfg) . '/subscriptions');
+    /* Нулевой код — это оборванная связь, а не отрицательный ответ: при
+       сетевом сбое sfera_post_req отдаёт code 0 и пустой массив, и без
+       этой проверки кабинет обвинял бы подписку в том, чего не знает. */
+    if ($r['code'] < 200 || $r['code'] >= 400) {
+      $bot['error'] = isset($r['json']['message'])
+        ? (string)$r['json']['message']
+        : ($r['code'] ? 'ответ ' . $r['code'] : 'площадка не ответила');
+    } elseif (!isset($r['json']['subscriptions'])) {
+      $bot['error'] = 'в ответе площадки нет списка подписок';
+    } else {
+      $subs = is_array($r['json']['subscriptions']) ? $r['json']['subscriptions'] : array();
+      $bot['hook'] = !empty($subs);
+      if ($bot['hook'] && isset($subs[0]['url'])) $bot['url'] = (string)$subs[0]['url'];
+    }
+  }
+
+  echo json_encode(array('ok' => true, 'items' => $out, 'bot' => $bot), JSON_UNESCAPED_UNICODE);
   exit;
 }
 
