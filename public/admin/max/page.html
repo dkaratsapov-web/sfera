@@ -1254,7 +1254,8 @@
     if (!confirm('Отправить пост в «' + c.title + '» прямо сейчас?')) return;
     $('bTest').disabled = true;
     $('bTest').textContent = 'отправляю…';
-    post('send_test', { channel: key, text: text, media: media, mark: $('tMark').checked })
+    post('send_test', { channel: key, text: text, media: media, mark: $('tMark').checked,
+                        nosign: !!it.nosign })
       .then(function (r) {
         $('bTest').disabled = false;
         $('bTest').textContent = 'Отправить сейчас';
