@@ -152,7 +152,10 @@ def read_posts():
             return mm.group(1) if mm else dflt
         out.append(dict(file=os.path.basename(f), at=fld('at'), fmt=fld('format'),
                         title=fld('title'), scene=fld('scene', 'doc'),
-                        rubric=fld('rubric'), visual=fld('visual'), text=body))
+                        rubric=fld('rubric'), visual=fld('visual'),
+                        # Карточку рисует gen-max-cards.py и кладёт рядом
+                        # с пачкой; здесь мы её только подхватываем.
+                        image=fld('image'), text=body))
     return out
 
 
@@ -201,7 +204,12 @@ def main():
                 pg.screenshot(path=os.path.join(MEDIA, name), type='jpeg', quality=88)
                 p['image'] = name
             br.close()
+    # Если картинка уже нарисована (поле image в посте) и файл на месте,
+    # оставляем её: типовая плашка рисуется только тем, у кого своей нет.
     for p in posts:
+        if p.get('image') and not os.path.exists(os.path.join(MEDIA, p['image'])):
+            print('  нет файла картинки: %s — %s' % (p['file'], p['image']))
+            p['image'] = ''
         p.setdefault('image', '')
 
     # Месяц берём из первой даты: пачка — это календарный месяц, и имя
