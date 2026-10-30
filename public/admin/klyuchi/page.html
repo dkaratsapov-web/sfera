@@ -169,11 +169,12 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-clear]'), function (b) {
       b.addEventListener('click', function () {
         var k = b.getAttribute('data-clear');
-        if (clear[k]) { delete clear[k]; } else {
-          if (!confirm('Удалить значение «' + k + '» при сохранении?')) return;
+        if (clear[k]) { delete clear[k]; render(); return; }
+        sfConfirm('Удалить значение при сохранении?\n\nКлюч: ' + k
+          + '. Пока не нажмёте «Сохранить изменения», ничего не произойдёт.', function () {
           clear[k] = true;
-        }
-        render();
+          render();
+        }, { yes: 'Отметить к удалению', danger: true });
       });
     });
   }
@@ -196,16 +197,19 @@
     });
     var cl = Object.keys(clear);
     if (!n && !cl.length) { toast('Нечего сохранять', 'bad'); return; }
-    if (!confirm('Записать изменения в конфиги? Полей: ' + n + (cl.length ? ', очистить: ' + cl.length : ''))) return;
-    $('save').disabled = true;
-    note('сохраняю…');
-    post({ action: 'save', values: values, clear: cl }).then(function (r) {
-      $('save').disabled = false;
-      if (!r.ok) { note('не сохранилось: ' + (r.error || '')); toast(r.error || 'ошибка', 'bad'); return; }
-      note('сохранено: ' + (r.changed || []).join(', '));
-      toast('Ключи обновлены', 'ok');
-      load();
-    });
+    sfConfirm('Записать изменения в конфиги?\n\nБудет записано полей: ' + n
+      + (cl.length ? '\nБудет очищено: ' + cl.length : '')
+      + '\n\nПеред записью откладывается копия файла.', function () {
+      $('save').disabled = true;
+      note('сохраняю…');
+      post({ action: 'save', values: values, clear: cl }).then(function (r) {
+        $('save').disabled = false;
+        if (!r.ok) { note('не сохранилось: ' + (r.error || '')); toast(r.error || 'ошибка', 'bad'); return; }
+        note('сохранено: ' + (r.changed || []).join(', '));
+        toast('Ключи обновлены', 'ok');
+        load();
+      });
+    }, { yes: 'Записать' });
   });
 
   /* Уйти со страницы с набранным, но не сохранённым токеном — потерять

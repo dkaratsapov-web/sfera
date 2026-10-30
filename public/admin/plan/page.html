@@ -236,8 +236,14 @@
      кликом мимо — молча и насовсем. */
   var drawerDirty = false;
   function closeDrawer(force) {
-    if (drawerDirty && !force &&
-        !confirm('В карточке есть несохранённые правки — текст или поля. Закрыть и потерять их?')) return;
+    if (drawerDirty && !force) {
+      sfConfirm('Закрыть карточку?\n\nВ ней есть несохранённые правки — текст или поля. '
+        + 'Они пропадут.', function () {
+        drawerDirty = false;
+        drawer.removeAttribute('open');
+      }, { yes: 'Закрыть и потерять', danger: true });
+      return;
+    }
     drawerDirty = false;
     drawer.removeAttribute('open');
   }
@@ -778,7 +784,7 @@
     }).then(function (res) {
       it.sha = (res.content && res.content.sha) || it.sha;
     }).catch(function (err) {
-      alert('Не удалось сохранить дату: ' + err.message + '\nОбновите страницу.');
+      sfAlert('Не удалось сохранить дату\n\n' + err.message + '\n\nОбновите страницу и попробуйте снова.');
     });
   }
 
@@ -807,7 +813,7 @@
       items.push(parse(raw, file, res.content && res.content.sha));
       render();
     }).catch(function (err) {
-      alert('Не удалось создать запись: ' + err.message);
+      sfAlert('Не удалось создать запись\n\n' + err.message);
     });
   }
 
