@@ -720,6 +720,27 @@ if ($action === 'seen_chats') {
     }
   }
 
+  /* У канала в событии названия часто нет, и список из «без названия»
+     читается не лучше голых цифр. Спрашиваем имя у площадки — но только
+     для каналов (их единицы) и не больше пяти за раз: переписок с людьми
+     в списке десятки, и ради их имён дёргать MAX незачем. */
+  if ($tok !== '' && $bot['error'] === '') {
+    $asked = 0;
+    for ($i = 0; $i < count($out); $i++) {
+      if ($asked >= 5) break;
+      if ($out[$i]['title'] !== '') continue;
+      if (substr($out[$i]['chat_id'], 0, 1) !== '-') continue;
+      $asked++;
+      $ri = sfera_post_req($tok, 'GET',
+        sfera_post_max_base($cfg) . '/chats/' . rawurlencode($out[$i]['chat_id']));
+      if ($ri['code'] < 200 || $ri['code'] >= 400) continue;
+      if (!empty($ri['json']['title'])) $out[$i]['title'] = (string)$ri['json']['title'];
+      if ($out[$i]['type'] === '' && !empty($ri['json']['type'])) {
+        $out[$i]['type'] = (string)$ri['json']['type'];
+      }
+    }
+  }
+
   echo json_encode(array('ok' => true, 'items' => $out, 'bot' => $bot), JSON_UNESCAPED_UNICODE);
   exit;
 }

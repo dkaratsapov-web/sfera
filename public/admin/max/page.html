@@ -60,6 +60,10 @@
       border:1px solid var(--line);border-radius:7px;padding:5px 8px}
     .seen__t{font-weight:700;font-size:13.5px}
     .seen__k{font-size:12px;color:var(--muted)}
+    .seen__have{font-size:12px;font-weight:700;color:var(--green)}
+    .seen__more{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+    .seen__more summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted)}
+    .seen__more summary:hover{color:var(--ink)}
     .seen__bad{font-size:13px;line-height:1.5;margin-bottom:10px;padding:10px 12px;border-radius:10px;
       background:rgba(217,48,37,.08);border:1px solid rgba(217,48,37,.26)}
     .where > div{border:1px solid var(--line);border-radius:11px;padding:10px 12px}
@@ -1728,22 +1732,62 @@
      и запоминает номер каждого чата, который его касается. Здесь мы это
      показываем и даём завести канал одной кнопкой, без переписывания
      цифр с экрана диагностики. */
-  var SEEN_KIND = { channel: 'канал', chat: 'группа', group: 'группа', dialog: 'личный чат' };
+  var SEEN_KIND = { channel: 'канал', chat: 'группа', group: 'группа', dialog: 'личная переписка' };
+
+  /* Тип в событии приходит не всегда, и «тип неизвестен» у полутора
+     десятков строк ничего человеку не говорит. Номер говорит: у каналов
+     и групп он отрицательный, у переписки с человеком — положительный.
+     Эвристика, но она ни разу не разошлась с типом там, где тип был. */
+  function seenIsChannel(c) {
+    if (c.type) return c.type === 'channel' || c.type === 'chat' || c.type === 'group';
+    return String(c.chat_id).charAt(0) === '-';
+  }
+  function seenKind(c) {
+    if (SEEN_KIND[c.type]) return SEEN_KIND[c.type];
+    return seenIsChannel(c) ? 'канал или группа' : 'личная переписка';
+  }
+
   function seenRow(c) {
-    var kind = SEEN_KIND[c.type] || (c.type ? 'чат' : 'тип неизвестен');
     var when = c.last ? String(c.last).slice(0, 10).split('-').reverse().join('.') : '';
-    /* Личную переписку заводить каналом незачем — туда не публикуют.
-       Номер всё равно показываем: он пригождается для уведомлений. */
-    var canAdd = c.type === 'channel' || c.type === 'chat' || c.type === 'group' || !c.type;
+    // Уже заведённый канал заводить второй раз незачем — показываем это
+    // вместо кнопки, иначе список выглядит как очередь невыполненных дел.
+    var have = false;
+    for (var i = 0; i < channels.length; i++) {
+      if (String(channels[i].chat_id) === String(c.chat_id)) { have = true; break; }
+    }
     return '<div class="seen__row">'
       + '<span class="seen__id">' + esc(c.chat_id) + '</span>'
       + '<span class="seen__t">' + esc(c.title || 'без названия') + '</span>'
-      + '<span class="seen__k">' + esc(kind) + (when ? ' · ' + when : '') + '</span>'
+      + '<span class="seen__k">' + esc(seenKind(c)) + (when ? ' · ' + when : '') + '</span>'
       + '<span class="grow"></span>'
-      + (canAdd
-          ? '<button class="btn btn--sm" data-seen="' + esc(c.chat_id) + '" data-seent="' + esc(c.title || '') + '">'
-            + 'Завести канал</button>'
-          : '') + '</div>';
+      + (have
+          ? '<span class="seen__have">уже подключён</span>'
+          : (seenIsChannel(c)
+              ? '<button class="btn btn--sm" data-seen="' + esc(c.chat_id) + '" data-seent="'
+                + esc(c.title || '') + '">Завести канал</button>'
+              : '')) + '</div>';
+  }
+
+  /* Каналы отдельно от переписки: боту пишут люди, и их диалоги за месяц
+     хоронят под собой единственную строку, за которой сюда и заходят. */
+  function seenList(items) {
+    var ch = [], pr = [];
+    items.forEach(function (c) { (seenIsChannel(c) ? ch : pr).push(c); });
+    var out = ch.length
+      ? '<p class="note" style="margin-bottom:8px">Каналы и группы, о которых боту приходили '
+        + 'события. Номер канала берётся только отсюда.</p>' + ch.map(seenRow).join('')
+      : '<p class="note"><b>Каналов бот пока не видел.</b><br>'
+        + 'Добавьте бота в канал администратором с правом публиковать, затем напишите в канал '
+        + 'любое сообщение или уберите и добавьте бота заново — придёт событие, и номер появится '
+        + 'здесь.</p>';
+    if (pr.length) {
+      out += '<details class="seen__more"><summary>Личные переписки с ботом — '
+           + pr.length + '</summary>'
+           + '<p class="note" style="margin:8px 0">Это люди, которые писали боту. Публиковать '
+           + 'туда нечего, номера нужны разве что для уведомлений.</p>'
+           + pr.map(seenRow).join('') + '</details>';
+    }
+    return out;
   }
 
   $('chSeen').addEventListener('click', function () {
@@ -1775,9 +1819,8 @@
             + 'на вкладке «Ключи») и вернитесь сюда.</p>';
       }
       box.innerHTML = why + (it.length
-        ? '<p class="note" style="margin-bottom:8px">Это чаты, о которых боту приходили события. '
-          + 'Номер канала берётся только отсюда.</p>' + it.map(seenRow).join('')
-        : '<p class="note"><b>Бот пока не видел ни одного канала.</b><br>'
+        ? seenList(it)
+        : '<p class="note"><b>Бот пока не видел ни одного чата.</b><br>'
           + 'Добавьте бота в канал администратором с правом публиковать, затем напишите в канал '
           + 'любое сообщение или уберите и добавьте бота заново — придёт событие, и номер появится '
           + 'в этом списке.</p>')
