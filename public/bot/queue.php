@@ -694,6 +694,19 @@ return "
   return $new;
 }
 
+/** Адреса подписок бота — одной строкой, чтобы сравнивать до и после. */
+function sfera_q_sub_urls($tok, $cfg) {
+  $r = sfera_post_req($tok, 'GET', sfera_post_max_base($cfg) . '/subscriptions');
+  $out = array();
+  if ($r['code'] >= 200 && $r['code'] < 400 && !empty($r['json']['subscriptions'])
+      && is_array($r['json']['subscriptions'])) {
+    foreach ($r['json']['subscriptions'] as $sb) {
+      if (isset($sb['url'])) $out[] = (string)$sb['url'];
+    }
+  }
+  return $out;
+}
+
 function sfera_q_seen_cmp($a, $b) {
   if ($a['last'] === $b['last']) return 0;
   return $a['last'] < $b['last'] ? 1 : -1;
@@ -858,7 +871,15 @@ if ($action === 'hook_add') {
                      JSON_UNESCAPED_UNICODE);
     exit;
   }
-  $url = 'https://' . $host . '/bot/max-collect.php?s=' . rawurlencode($secret);
+  $url = isset($in['url']) && $in['url'] !== ''
+       ? (string)$in['url']
+       : 'https://' . $host . '/bot/max-collect.php?s=' . rawurlencode($secret);
+
+  // Что было до нас: если площадка держит только один адрес, подписка не
+  // добавится, а заменит чужую — и сторонняя интеграция умрёт молча.
+  // Сравниваем до и после и говорим прямо, что получилось.
+  $was = sfera_q_sub_urls($tok, $cfg);
+
   $r = sfera_post_req($tok, 'POST', sfera_post_max_base($cfg) . '/subscriptions',
                       array('url' => $url));
   if ($r['code'] < 200 || $r['code'] >= 400) {
@@ -868,7 +889,13 @@ if ($action === 'hook_add') {
       JSON_UNESCAPED_UNICODE);
     exit;
   }
-  echo json_encode(array('ok' => true), JSON_UNESCAPED_UNICODE);
+
+  $now = sfera_q_sub_urls($tok, $cfg);
+  $lost = array();
+  foreach ($was as $u) {
+    if (!in_array($u, $now, true)) $lost[] = $u;
+  }
+  echo json_encode(array('ok' => true, 'urls' => $now, 'lost' => $lost), JSON_UNESCAPED_UNICODE);
   exit;
 }
 
