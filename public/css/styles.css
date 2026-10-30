@@ -589,6 +589,16 @@ a.project:hover .project__more { text-decoration: underline; }
 /* Кейс без фотосъёмки — одной колонкой, чтобы справа не зияла пустота. */
 .audit--nophoto { grid-template-columns: 1fr; }
 .audit--nophoto .audit__info { max-width: 900px; }
+/* Гео-страницы: текст и список задач рядом. Ограничение в 900 px
+   оставляло справа пустое поле во всю высоту блока, а абзац во всю
+   ширину контейнера читается плохо — строка выходит за сотню знаков. */
+.audit--nophoto:has(.geo-about) .audit__info { max-width: none; }
+.geo-about { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  gap: 20px 54px; align-items: start; }
+.geo-about__text > *:first-child { margin-top: 0; }
+.geo-about__side { position: sticky; top: 96px; }
+.geo-about__side .audit__list { margin-top: 0; }
+.geo-about__side .section__desc { margin-top: 14px; }
 .audit .section__desc { color: var(--muted); }
 .block-prose { max-width: 920px; }
 .block-prose p { color: var(--muted); font-size: 16px; line-height: 1.7; margin-bottom: 14px; }
@@ -1447,6 +1457,10 @@ select:focus-visible,
 
 @media (max-width: 860px) {
   .audit, .about, .team, .final, .tg { grid-template-columns: 1fr; gap: 36px; }
+  /* На узком экране колонки встают друг под друга: липкая врезка там
+     только мешает — она догоняла бы текст при прокрутке. */
+  .geo-about { grid-template-columns: 1fr; gap: 26px; }
+  .geo-about__side { position: static; }
   .tg__channels { max-width: 620px; }
   .about__map { height: 300px; }
   .quiz__contacts, .quiz__options--grid { grid-template-columns: 1fr; }
