@@ -2018,3 +2018,78 @@ html.chat-open { overflow: hidden; }
   .calc__table td, .calc__table th { padding: 6px 8px; }
   body { background: #fff; }
 }
+
+/* ===================== Гео-страницы проектирования =====================
+   Отдельное оформление под префиксом .geo: шаблоны сайта делят между
+   собой .hero, .section, .stages и .why, и править их напрямую значит
+   задеть все страницы разом. На самих гео-страницах восемь одинаково
+   белых секций подряд читались как сплошное полотно — ритма не было
+   вовсе, и страница выглядела незаконченной. */
+
+/* Первый экран. Фотография вместо пустоты: округ — это про стройку,
+   и показать её уместнее, чем оставить белый лист. */
+.geo .geo-hero { position: relative; overflow: hidden; background: #0f1430;
+  padding: clamp(22px, 3vw, 40px) 0 clamp(30px, 3.4vw, 52px); }
+.geo .geo-hero__ph { position: absolute; inset: 0;
+  background: url('/assets/geo/hero.jpg?v=1') center 42% / cover no-repeat; }
+/* Два слоя затемнения: общий — чтобы читался текст, и левый клин —
+   чтобы заголовок лежал на самой тёмной части кадра. */
+.geo .geo-hero__ph::after { content: ''; position: absolute; inset: 0;
+  background: linear-gradient(104deg, rgba(10, 14, 38, .94) 0%, rgba(10, 14, 38, .9) 34%,
+    rgba(10, 14, 38, .72) 56%, rgba(10, 14, 38, .6) 100%); }
+.geo .geo-hero > .container { position: relative; z-index: 2; }
+.geo .geo-hero .breadcrumbs, .geo .geo-hero .breadcrumbs a { color: rgba(255, 255, 255, .62); }
+.geo .geo-hero .breadcrumbs a:hover { color: #fff; }
+.geo .geo-hero .hero__title { color: #fff; }
+.geo .geo-hero .hero__lead { color: rgba(255, 255, 255, .8); }
+.geo .geo-hero .hero__utp-dots li { color: rgba(255, 255, 255, .92); }
+.geo .geo-hero .eyebrow { color: #ffb08a; }
+.geo .geo-hero .eyebrow i { background: var(--orange); }
+/* Форма остаётся светлой карточкой: это рабочий элемент, и затемнять
+   его вместе с фоном значит прятать то, ради чего экран существует. */
+.geo .geo-hero .hero__cta-form { background: #fff; border-radius: 20px; padding: 24px 26px;
+  box-shadow: 0 28px 70px rgba(5, 8, 26, .45); }
+.geo .geo-hero .hero__form-head b { color: var(--ink); }
+.geo .geo-hero .hero__form-head span { color: var(--muted); }
+.geo .geo-hero .consent span, .geo .geo-hero .consent a { color: var(--muted); }
+
+/* Ритм секций: подложка через одну и тонкая граница сверху. */
+.geo .section--mist { background: var(--mist); }
+.geo .section--dark { background: #0f1430; color: rgba(255, 255, 255, .78); }
+.geo .section--dark .h2, .geo .section--dark h3 { color: #fff; }
+.geo .section--dark .section__desc { color: rgba(255, 255, 255, .68); }
+.geo .section--dark .stage { background: rgba(255, 255, 255, .06);
+  border-color: rgba(255, 255, 255, .14); }
+.geo .section--dark .stage p { color: rgba(255, 255, 255, .72); }
+.geo .section--dark .type-card { background: rgba(255, 255, 255, .06);
+  border-color: rgba(255, 255, 255, .14); }
+.geo .section--dark .type-card h3 { color: #fff; }
+.geo .section--dark .type-card p { color: rgba(255, 255, 255, .72); }
+.geo .section--dark .types__cta { background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .14); }
+.geo .section--dark .types__cta-main p { color: #fff; }
+
+/* Этапы: шесть карточек в четыре колонки оставляли две висеть
+   отдельной строкой — по три в ряд сетка закрывается ровно. */
+.geo .stages { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* «Что проверить»: карточки одной высоты с номером. Разная высота
+   заголовков сбивала ритм — текст в каждой начинался со своего места. */
+.geo .why { counter-reset: geocheck; align-items: stretch; }
+.geo .why > * { counter-increment: geocheck; position: relative;
+  display: flex; flex-direction: column; padding-top: 54px; }
+.geo .why > *::before { content: counter(geocheck, decimal-leading-zero);
+  position: absolute; top: 20px; left: 22px;
+  font-size: 13px; font-weight: 800; letter-spacing: .08em; color: var(--orange); }
+.geo .why > *::after { content: ''; position: absolute; top: 0; left: 22px; width: 26px;
+  height: 3px; border-radius: 0 0 3px 3px; background: var(--orange); }
+
+/* Правая колонка блока «Что строят» — карточка, а не висящий в воздухе
+   текст: на мглистой подложке ей нужна опора. */
+.geo .geo-about__side { background: var(--paper); border: 1px solid var(--line);
+  border-radius: 18px; padding: 22px 24px; box-shadow: 0 14px 40px rgba(16, 24, 64, .06); }
+
+@media (max-width: 900px) {
+  .geo .stages { grid-template-columns: 1fr; }
+  .geo .geo-hero__ph::after { background: linear-gradient(rgba(10, 14, 38, .9), rgba(10, 14, 38, .95)); }
+}
