@@ -728,13 +728,20 @@ if ($action === 'seen_chats') {
     $asked = 0;
     for ($i = 0; $i < count($out); $i++) {
       if ($asked >= 5) break;
-      if ($out[$i]['title'] !== '') continue;
       if (substr($out[$i]['chat_id'], 0, 1) !== '-') continue;
       $asked++;
       $ri = sfera_post_req($tok, 'GET',
         sfera_post_max_base($cfg) . '/chats/' . rawurlencode($out[$i]['chat_id']));
-      if ($ri['code'] < 200 || $ri['code'] >= 400) continue;
-      if (!empty($ri['json']['title'])) $out[$i]['title'] = (string)$ri['json']['title'];
+      /* Видит ли канал тот бот, которым публикуем. Чаты в список попадают
+         от бота, который ловит события, а публикует тот, чей токен задан
+         для публикации, — это бывают разные боты, и тогда номер в кабинете
+         есть, а пост не уходит. Пусть это будет видно до первой публикации,
+         а не после неё. */
+      $out[$i]['mine'] = ($ri['code'] >= 200 && $ri['code'] < 400);
+      if (!$out[$i]['mine']) continue;
+      if ($out[$i]['title'] === '' && !empty($ri['json']['title'])) {
+        $out[$i]['title'] = (string)$ri['json']['title'];
+      }
       if ($out[$i]['type'] === '' && !empty($ri['json']['type'])) {
         $out[$i]['type'] = (string)$ri['json']['type'];
       }
@@ -782,9 +789,19 @@ if ($action === 'channel_probe') {
   }
   $r = sfera_post_req($token, 'GET', sfera_post_max_base($cfg) . '/chats/' . rawurlencode($chat));
   if ($r['code'] >= 400 || empty($r['json'])) {
-    echo json_encode(array('ok' => false,
-      'error' => isset($r['json']['message']) ? $r['json']['message'] : ('ответ ' . $r['code'])),
-      JSON_UNESCAPED_UNICODE);
+    $msg = isset($r['json']['message']) ? (string)$r['json']['message'] : ('ответ ' . $r['code']);
+    /* «Chat not found» площадка отвечает и на выдуманный номер, и на
+       настоящий чат, в котором бота просто нет. Второе — обычный случай
+       и обычная засада: ботов в конфиге три, админом канала добавляют
+       одного, а публикует тот, чей токен задан для публикации. Сообщение
+       «чат не найден» об этом не говорит ни слова, и человек ищет ошибку
+       в номере, которого в нём нет. */
+    if ($r['code'] === 404 || stripos($msg, 'not found') !== false) {
+      $msg = 'бот, которым публикуем, этот чат не видит. Либо номер не тот, либо '
+           . 'в канал добавлен другой бот: админом канала должен быть именно тот, '
+           . 'чей токен стоит в поле «Бот в MAX» в шаге 1.';
+    }
+    echo json_encode(array('ok' => false, 'error' => $msg), JSON_UNESCAPED_UNICODE);
     exit;
   }
   $c = $r['json'];

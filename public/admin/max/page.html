@@ -61,6 +61,7 @@
     .seen__t{font-weight:700;font-size:13.5px}
     .seen__k{font-size:12px;color:var(--muted)}
     .seen__have{font-size:12px;font-weight:700;color:var(--green)}
+    .seen__out{font-size:12px;font-weight:700;color:var(--red);margin-right:10px}
     .seen__more{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
     .seen__more summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted)}
     .seen__more summary:hover{color:var(--ink)}
@@ -1760,6 +1761,10 @@
       + '<span class="seen__t">' + esc(c.title || 'без названия') + '</span>'
       + '<span class="seen__k">' + esc(seenKind(c)) + (when ? ' · ' + when : '') + '</span>'
       + '<span class="grow"></span>'
+      + (c.mine === false
+          ? '<span class="seen__out" title="Канал есть, но публикующий бот в нём не состоит">'
+            + 'бот публикации не в канале</span>'
+          : '')
       + (have
           ? '<span class="seen__have">уже подключён</span>'
           : (seenIsChannel(c)
