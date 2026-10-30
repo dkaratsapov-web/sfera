@@ -1796,6 +1796,13 @@
   }
 
   var lostHooks = [];   // адреса, которые площадка потеряла при подписке
+  var seenLast = null;  // последний ответ seen_chats — чтобы перерисовать без запроса
+
+  function seenRedraw() {
+    var box = $('seenBox');
+    if (!seenLast || !box || box.hidden) return;
+    box.innerHTML = seenHtml(seenLast);
+  }
 
   $('chSeen').addEventListener('click', function () {
     var box = $('seenBox');
@@ -1804,6 +1811,14 @@
     box.innerHTML = '<p class="note">спрашиваю бота…</p>';
     post('seen_chats', {}).then(function (r) {
       if (!r.ok) { box.innerHTML = '<p class="note">не вышло: ' + esc(r.error || '') + '</p>'; return; }
+      seenLast = r;
+      box.innerHTML = seenHtml(r);
+    });
+  });
+
+  /* Разметка блока вынесена отдельно: её же рисует seenRedraw(), когда
+     канал завели из списка и кнопку надо убрать. */
+  function seenHtml(r) {
       var it = r.items || [];
       var b = r.bot || {};
       /* Пустой список означает разное, и чинится это по-разному: бота не
@@ -1849,7 +1864,7 @@
             + '<p style="margin:-4px 0 10px"><button class="btn btn--sm btn--accent" id="hookAdd">'
             + 'Получать события на сайт</button></p>';
       }
-      box.innerHTML = why + (it.length
+      return why + (it.length
         ? seenList(it)
         : '<p class="note"><b>Бот пока не видел ни одного чата.</b><br>'
           + 'Добавьте бота в канал администратором с правом публиковать, затем напишите в канал '
@@ -1863,8 +1878,7 @@
                 }).join(', ') + '</p>'
             : (b.name ? '<p class="note" style="margin-top:8px">Публикуем от имени <b>'
                         + esc(b.name) + '</b></p>' : ''));
-    });
-  });
+  }
 
   $('seenBox').addEventListener('click', function (e) {
     var h = e.target.closest('#hookAdd');
@@ -1920,6 +1934,10 @@
                     chat_id: id, default: !channels.length, note: '' });
     chDirty = true;
     renderChans();
+    /* Строку в списке нужно перерисовать тут же: иначе у заведённого
+       канала остаётся кнопка «Завести канал», и выглядит это так, будто
+       нажатие не сработало. */
+    seenRedraw();
     toast('Канал добавлен — проверьте название и сохраните', 'ok');
   });
 
