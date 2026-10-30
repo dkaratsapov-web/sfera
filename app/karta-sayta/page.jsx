@@ -49,9 +49,73 @@ export default function Page() {
     </div></section>
 
     <section class="section" style="padding-top:0"><div class="container">
+      <div class="sitemap__find">
+        <input type="search" id="smQ" placeholder="Найти страницу — например, «склад» или «Дмитров»"
+               autocomplete="off" aria-label="Поиск по страницам сайта" />
+        <span class="sitemap__found" id="smN" hidden></span>
+      </div>
+      <p class="sitemap__none" id="smNone" hidden>Ничего не нашлось. Попробуйте одно слово —
+      например, «ГПЗУ», «склад» или название округа.</p>
       ${blocks}
     </div></section>
   </main>`;
+
+  /* Поиск по списку: 162 строки глазами не просмотреть, а меню на сайте
+     до отдельного округа или процедуры не ведёт. Фильтр простой, по
+     подстроке — для списка такой длины этого достаточно, и он работает
+     на статике, без запросов. */
+  const finder = `<script>
+(function () {
+  var q = document.getElementById('smQ');
+  if (!q) return;
+  var groups = [].slice.call(document.querySelectorAll('.sitemap__group'));
+  var items = groups.map(function (g) {
+    return {
+      box: g,
+      title: (g.querySelector('.sitemap__title') || {}).textContent || '',
+      count: g.querySelector('.sitemap__title i'),
+      links: [].slice.call(g.querySelectorAll('.sitemap__list li')).map(function (li) {
+        return { li: li, text: (li.textContent || '').toLowerCase().replace(/ё/g, 'е') };
+      })
+    };
+  });
+  var num = document.getElementById('smN');
+  var none = document.getElementById('smNone');
+
+  function run() {
+    var v = q.value.trim().toLowerCase().replace(/ё/g, 'е');
+    var found = 0;
+    items.forEach(function (g) {
+      var vis = 0;
+      // Совпадение в названии раздела показывает его целиком: человек
+      // ищет «услуги» и ждёт список услуг, а не пустой заголовок.
+      var byTitle = v && g.title.toLowerCase().replace(/ё/g, 'е').indexOf(v) >= 0;
+      g.links.forEach(function (l) {
+        var ok = !v || byTitle || l.text.indexOf(v) >= 0;
+        l.li.hidden = !ok;
+        if (ok) vis++;
+      });
+      g.box.hidden = v && !vis;
+      if (g.count) g.count.textContent = v ? vis : g.links.length;
+      found += vis;
+    });
+    if (num) {
+      num.hidden = !v;
+      num.textContent = v ? (found + ' ' + (found % 10 === 1 && found % 100 !== 11 ? 'страница'
+        : (found % 10 >= 2 && found % 10 <= 4 && (found % 100 < 10 || found % 100 >= 20)
+           ? 'страницы' : 'страниц'))) : '';
+    }
+    if (none) none.hidden = !(v && !found);
+  }
+
+  q.addEventListener('input', run);
+  // Escape очищает поле: иначе из отфильтрованного списка не выбраться,
+  // не стирая запрос вручную.
+  q.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { q.value = ''; run(); }
+  });
+})();
+<\/script>`;
 
   const jsonld =
     '<script type="application/ld+json">' + JSON.stringify({
@@ -68,5 +132,5 @@ export default function Page() {
       ]
     }) + '</script>';
 
-  return <div dangerouslySetInnerHTML={{ __html: header + '\n' + main + '\n' + footer + '\n' + system + jsonld }} />;
+  return <div dangerouslySetInnerHTML={{ __html: header + '\n' + main + '\n' + footer + '\n' + system + jsonld + finder }} />;
 }
