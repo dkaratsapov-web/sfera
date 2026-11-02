@@ -12,8 +12,18 @@
 статьи сайта, Дзен, VC, лид-магниты, посты каналов, гео-страницы.
 
 Что показывает: сколько раз ключ встретился и где — с датами для канала.
-Решение принимает человек: упоминание пунктом в чек-листе не то же
-самое, что отдельный пост на эту тему.
+
+ВАЖНО про деление «была темой поста» / «упомянута в тексте». Оно
+механическое: ключ ищется в первых 200 знаках поста. Это помогает, но
+врёт в обе стороны. Пост «Сам всё согласую» начинается со слов про
+технические условия — и попадает в «темы», хотя он не о них. А пост,
+целиком посвящённый нехватке мощности, называет их только в середине —
+и попадает в «упоминания».
+
+Поэтому скрипт не выносит вердикт. Он находит посты, которые нужно
+открыть и прочитать. Сами тексты лежат в том же json, доставать так:
+
+    python3 -I -c "import json,io; d=json.load(io.open('content/max/archive/telegram.json',encoding='utf-8')); print(next(p['text'] for p in d['posts'] if p['id']==354))"
 """
 import os, sys, re, json, glob, io
 
@@ -59,22 +69,38 @@ def check(keys, files, tg):
     print('ключи: %s' % ', '.join(keys))
     if tg:
         posts, meta = tg
-        hits = []
+        head_hits, body_hits = [], []
         for date, mid, text in posts:
             found = [k for k in keys if k in text]
-            if found:
-                hits.append((date, mid, found))
-        hits.sort(key=lambda r: dkey(r[0]))
-        print('\n  TELEGRAM (%s, %s — %s): %d из %d постов'
-              % (meta['channel'], meta['period'][0], meta['period'][1],
-                 len(hits), len(posts)))
-        if hits:
-            for date, mid, found in hits[-8:]:
-                print('    %s  id%-5d %s' % (date, mid, ', '.join(found)))
-            if len(hits) > 8:
-                print('    (показаны последние 8 из %d)' % len(hits))
-            if len(hits) >= 4:
-                print('    ВНИМАНИЕ: тема в канале отработана, нужен новый угол')
+            if not found:
+                continue
+            # Тема поста видна в первых 200 знаках: там заголовок и зачин.
+            # Дальше по тексту те же слова чаще всего идут пунктом чек-листа,
+            # а это совсем другое дело.
+            in_head = [k for k in found if k in text[:200]]
+            (head_hits if in_head else body_hits).append((date, mid, found))
+        head_hits.sort(key=lambda r: dkey(r[0]))
+        body_hits.sort(key=lambda r: dkey(r[0]))
+        print('\n  TELEGRAM (%s, %s — %s)'
+              % (meta['channel'], meta['period'][0], meta['period'][1]))
+        print('    была темой поста: %d   упомянута в тексте: %d   всего постов: %d'
+              % (len(head_hits), len(body_hits), len(posts)))
+        if head_hits:
+            print('    ТЕМОЙ ПОСТА:')
+            for date, mid, found in head_hits[-6:]:
+                print('      %s  id%-5d %s' % (date, mid, ', '.join(found)))
+        if body_hits:
+            print('    упоминания в тексте (обычно пункт чек-листа):')
+            for date, mid, found in body_hits[-4:]:
+                print('      %s  id%-5d %s' % (date, mid, ', '.join(found)))
+            if len(body_hits) > 4:
+                print('      (показаны последние 4 из %d)' % len(body_hits))
+        if head_hits:
+            print('    ПРОЧИТАЙ эти посты целиком, прежде чем решать:'
+                  ' деление на «тему» и «упоминание» механическое')
+        elif body_hits:
+            print('    отдельного поста, похоже, не было, но слова читатель'
+                  ' видел — не подавать как новость')
         else:
             print('    свободно')
     else:
