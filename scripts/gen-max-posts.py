@@ -155,7 +155,13 @@ def read_posts():
                         rubric=fld('rubric'), visual=fld('visual'),
                         # Карточку рисует gen-max-cards.py и кладёт рядом
                         # с пачкой; здесь мы её только подхватываем.
-                        image=fld('image'), text=body))
+                        image=fld('image'),
+                        # Подпись компании добавляет очередь. Пост, который
+                        # сам заканчивается обращением от имени компании,
+                        # получил бы её дважды — для таких ставится
+                        # nosign: true во фронтматтере.
+                        nosign=fld('nosign').lower() in ('true', 'да', 'yes', '1'),
+                        text=body))
     return out
 
 
@@ -226,7 +232,8 @@ def main():
         'note': 'Пачка постов для каналов. Импортируется в очередь черновиками.',
         'posts': [dict(uid=uid_of(p), at=p['at'], text=p['text'],
                        image=p['image'], title=p['title'], format=p['fmt'],
-                       rubric=p.get('rubric', ''), visual=p.get('visual', '')) for p in posts],
+                       rubric=p.get('rubric', ''), visual=p.get('visual', ''),
+                       nosign=p.get('nosign', False)) for p in posts],
     }
     path = os.path.join(OUT, 'plan-%s.json' % month)
     io.open(path, 'w', encoding='utf-8').write(
@@ -234,10 +241,15 @@ def main():
     # Подпись компании добавляется при публикации, и её длину надо держать
     # в уме: пост с картинкой свыше 1000 знаков Telegram рвёт надвое.
     SIGN = 135
-    long = [p for p in posts if len(p['text']) + SIGN > 1000]
-    for p in long:
-        print('  длинно: %s — %d знаков, с подписью выйдет за 1000'
-              % (p['file'], len(p['text'])))
+    for p in posts:
+        add = 0 if p.get('nosign') else SIGN
+        total = len(p['text']) + add
+        if total > 1000:
+            print('  ДЛИННО: %s — %d знаков%s, выйдет %d и порвётся надвое'
+                  % (p['file'], len(p['text']),
+                     '' if p.get('nosign') else ' + подпись', total))
+        elif total > 950:
+            print('  впритык: %s — %d из 1000' % (p['file'], total))
 
     print('постов: %d, из них с типовой карточкой: %d' % (len(posts), len(drawn)))
     print('остальным нужен свой визуал — заметка в поле visual у каждого поста')
