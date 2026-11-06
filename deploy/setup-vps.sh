@@ -1,9 +1,14 @@
 #!/bin/bash
-# Первичная настройка VPS под «Сферу». Ubuntu 22.04/24.04 или Debian 12.
+# Первичная настройка VPS под «Сферу».
 # Запускать от root один раз: bash setup-vps.sh
 #
+# Дистрибутив определяется сам: Ubuntu, Debian, AlmaLinux, Rocky, CentOS.
+# Версия PHP тоже — берётся та, что есть в репозиториях системы, и
+# подставляется в конфиг nginx. Хардкод версии уже подводил: на образе
+# с другим PHP сокет не совпадал, и сайт отдавал 502 на каждый php-файл.
+#
 # Что делает: ставит nginx и PHP, создаёт структуру каталогов, заводит
-# пользователя для деплоя, выпускает сертификат, включает cron публикаций.
+# пользователя для деплоя, выпускает сертификат, готовит расписание.
 #
 # Чего НЕ делает: не переносит токены и данные — это отдельный шаг,
 # он описан в docs/perenos-na-vps.md.
@@ -14,15 +19,64 @@ DOMAIN_IDN="xn-----6kchmccvcqimtidgflhe4b3i2g.xn--p1ai"   # проектиров
 BASE="/var/www/sfera"
 ROOT="$BASE/public_html"
 DEPLOY_USER="deploy"
-PHPV="8.2"
 
 say() { echo; echo "=== $* ==="; }
+die() { echo; echo "ОСТАНОВКА: $*" >&2; exit 1; }
+
+[ "$(id -u)" = "0" ] || die "скрипт запускается от root"
+
+say "Что за система"
+. /etc/os-release 2>/dev/null || die "не удалось определить дистрибутив"
+echo "$PRETTY_NAME"
+
+case "${ID}${ID_LIKE:-}" in
+  *debian*|*ubuntu*) FAMILY="deb" ;;
+  *rhel*|*fedora*|*centos*) FAMILY="rpm" ;;
+  *) die "дистрибутив не поддержан скриптом: $PRETTY_NAME. Ставьте nginx и php-fpm вручную, конфиг nginx из deploy/nginx-sfera.conf подойдёт." ;;
+esac
+
+# Панель управления перехватывает nginx и конфиги сайтов. Если она стоит,
+# ручная настройка либо не применится, либо развалит панель.
+for panel in /usr/local/mgr5 /usr/local/cpanel /usr/local/ispmgr /usr/local/vesta /usr/local/hestia; do
+  [ -d "$panel" ] && die "на сервере стоит панель управления ($panel).
+Сайт настраивается через неё, иначе панель и этот скрипт будут спорить
+за конфиги nginx. Либо разворачивайте сайт средствами панели, либо
+возьмите чистый образ без панели."
+done
 
 say "Пакеты"
-apt-get update -qq
-apt-get install -y -qq nginx certbot python3-certbot-nginx rsync \
-  "php${PHPV}-fpm" "php${PHPV}-curl" "php${PHPV}-mbstring" "php${PHPV}-xml" \
-  "php${PHPV}-zip" "php${PHPV}-gd"
+if [ "$FAMILY" = "deb" ]; then
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update -qq
+  apt-get install -y -qq nginx certbot rsync curl \
+    php-fpm php-curl php-mbstring php-xml php-zip php-gd
+else
+  dnf install -y -q nginx certbot rsync curl \
+    php-fpm php-curl php-mbstring php-xml php-zip || \
+  yum install -y -q nginx certbot rsync curl \
+    php-fpm php-curl php-mbstring php-xml php-zip
+fi
+
+say "Версия PHP и сокет"
+# Сокет php-fpm называется по-разному: php8.2-fpm.sock в Debian,
+# php-fpm.sock в RHEL. Ищем по факту, а не по догадке.
+systemctl enable --now php*-fpm >/dev/null 2>&1 || systemctl enable --now php-fpm >/dev/null 2>&1 || true
+PHP_SOCK=""
+for i in 1 2 3 4 5; do
+  PHP_SOCK=$(find /run /var/run -name '*fpm*.sock' -type s 2>/dev/null | head -1)
+  [ -n "$PHP_SOCK" ] && break
+  sleep 2
+done
+if [ -z "$PHP_SOCK" ]; then
+  # RHEL по умолчанию слушает порт, а не сокет.
+  if ss -ltn 2>/dev/null | grep -q '127.0.0.1:9000'; then
+    PHP_SOCK="127.0.0.1:9000"
+  else
+    die "php-fpm не запустился или не создал сокет. Проверьте: systemctl status php-fpm"
+  fi
+fi
+echo "php: $(php -v 2>/dev/null | head -1)"
+echo "сокет: $PHP_SOCK"
 
 say "Структура каталогов"
 # Код ищет конфиги и данные как dirname(DOCUMENT_ROOT) — то есть на уровень
@@ -50,9 +104,27 @@ chmod -R 2775 "$BASE/max-queue" "$BASE/chat-dialogs" "$BASE/analytics"
 chmod 755 "$BASE"
 
 say "nginx"
-if [ -f /etc/nginx/sites-enabled/default ]; then rm -f /etc/nginx/sites-enabled/default; fi
-# Конфиг лежит рядом с этим скриптом.
-cp "$(dirname "$0")/nginx-sfera.conf" /etc/nginx/sites-available/sfera
+rm -f /etc/nginx/sites-enabled/default
+mkdir -p /etc/nginx/sites-available /etc/nginx/sites-enabled
+# В RHEL каталогов sites-* нет, и conf.d не подхватывает их сам.
+if ! grep -q 'sites-enabled' /etc/nginx/nginx.conf; then
+  sed -i '/include .*conf\.d.*;/a\    include /etc/nginx/sites-enabled/*;' /etc/nginx/nginx.conf
+fi
+
+# Конфиг лежит рядом с этим скриптом. Подставляем найденный сокет php-fpm:
+# в самом конфиге стоит путь Debian, на другой системе он другой.
+sed "s|unix:/run/php/php8.2-fpm.sock|${PHP_SOCK#/}|; s|unix:unix:|unix:|" \
+  "$(dirname "$0")/nginx-sfera.conf" > /etc/nginx/sites-available/sfera
+if [ "${PHP_SOCK:0:1}" = "/" ]; then
+  sed -i "s|fastcgi_pass [^;]*;|fastcgi_pass unix:${PHP_SOCK};|g" /etc/nginx/sites-available/sfera
+else
+  sed -i "s|fastcgi_pass [^;]*;|fastcgi_pass ${PHP_SOCK};|g" /etc/nginx/sites-available/sfera
+fi
+# snippets/fastcgi-php.conf есть только в Debian.
+if [ ! -f /etc/nginx/snippets/fastcgi-php.conf ]; then
+  sed -i 's|include snippets/fastcgi-php.conf;|include fastcgi_params;\n            fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;|' \
+    /etc/nginx/sites-available/sfera
+fi
 ln -sf /etc/nginx/sites-available/sfera /etc/nginx/sites-enabled/sfera
 
 # Сертификата ещё нет — nginx с ssl_certificate не стартует. Поднимаем

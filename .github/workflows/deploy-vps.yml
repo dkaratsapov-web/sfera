@@ -64,6 +64,37 @@ jobs:
           chmod 600 ~/.ssh/id_deploy
           ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
 
+      # Конфиги с токенами хранятся в секретах GitHub, а не только на
+      # сервере. Отказ Beget показал цену обратного: сервер лёг и унёс
+      # токены с собой. Здесь сервер можно потерять целиком — конфиги
+      # приедут на новый из секретов при первом же деплое.
+      #
+      # Секреты не заданы — шаг молча пропускается, и конфиги на сервере
+      # остаются как были. Это важно: иначе деплой затирал бы правки,
+      # сделанные через /admin/klyuchi/.
+      - name: Развернуть конфиги с токенами
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+          PATH_REMOTE: ${{ secrets.VPS_PATH }}
+          LEAD_CFG: ${{ secrets.LEAD_CONFIG_B64 }}
+          BOT_CFG: ${{ secrets.BOT_CONFIG_B64 }}
+        run: |
+          BASE=$(dirname "$PATH_REMOTE")
+          put() {
+            local data="$1" name="$2"
+            [ -z "$data" ] && { echo "$name: секрет не задан, пропускаю"; return 0; }
+            echo "$data" | base64 -d > "/tmp/$name"
+            php -l "/tmp/$name" >/dev/null 2>&1 || {
+              echo "$name: секрет не похож на валидный php — не отправляю"; return 1; }
+            scp -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes                 "/tmp/$name" "$USER@$HOST:$BASE/$name"
+            rm -f "/tmp/$name"
+            echo "$name: доставлен"
+          }
+          sudo apt-get install -y -qq php-cli >/dev/null 2>&1 || true
+          put "$LEAD_CFG" lead.config.php
+          put "$BOT_CFG"  bot.config.php
+
       - name: Залить на сервер
         env:
           HOST: ${{ secrets.VPS_HOST }}
