@@ -78,6 +78,33 @@ fi
 echo "php: $(php -v 2>/dev/null | head -1)"
 echo "сокет: $PHP_SOCK"
 
+say "Память и подкачка"
+# На тарифах с 1 ГБ RAM связка nginx + php-fpm + сбор аналитики упирается
+# в память, и OOM killer выносит php-fpm: сайт начинает отдавать 502 без
+# видимой причины. Файл подкачки это снимает.
+RAM_MB=$(free -m | awk '/^Mem:/{print $2}')
+echo "оперативной памяти: ${RAM_MB} МБ"
+if [ "$RAM_MB" -lt 2048 ] && [ ! -f /swapfile ]; then
+  SWAP_MB=2048
+  FREE_MB=$(df -m --output=avail / | tail -1)
+  if [ "$FREE_MB" -gt 4096 ]; then
+    echo "создаю файл подкачки на ${SWAP_MB} МБ"
+    fallocate -l "${SWAP_MB}M" /swapfile || dd if=/dev/zero of=/swapfile bs=1M count=$SWAP_MB status=none
+    chmod 600 /swapfile
+    mkswap /swapfile >/dev/null
+    swapon /swapfile
+    grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+    # На малой памяти подкачку лучше трогать реже, но раньше, чем начнётся
+    # отстрел процессов.
+    sysctl -q vm.swappiness=10
+    grep -q '^vm.swappiness' /etc/sysctl.conf || echo 'vm.swappiness=10' >> /etc/sysctl.conf
+  else
+    echo "места на диске мало (${FREE_MB} МБ) — подкачку не создаю"
+  fi
+else
+  echo "подкачка не нужна или уже есть"
+fi
+
 say "Структура каталогов"
 # Код ищет конфиги и данные как dirname(DOCUMENT_ROOT) — то есть на уровень
 # выше корня сайта. Повторяем раскладку Beget, иначе пришлось бы править
@@ -102,6 +129,21 @@ chown -R "$DEPLOY_USER:www-data" "$ROOT"
 chown -R www-data:www-data "$BASE/max-queue" "$BASE/chat-dialogs" "$BASE/analytics"
 chmod -R 2775 "$BASE/max-queue" "$BASE/chat-dialogs" "$BASE/analytics"
 chmod 755 "$BASE"
+
+say "Настройка php-fpm под малую память"
+# По умолчанию пул динамический и допускает полсотни процессов. На 1 ГБ
+# это гарантированный OOM под нагрузкой: каждый воркер съедает десятки
+# мегабайт. Ограничиваем по факту доступной памяти.
+POOL=$(find /etc/php -name 'www.conf' 2>/dev/null | head -1)
+[ -z "$POOL" ] && POOL=$(find /etc/php-fpm.d -name 'www.conf' 2>/dev/null | head -1)
+if [ -n "$POOL" ] && [ "$RAM_MB" -lt 2048 ]; then
+  sed -i 's/^pm\.max_children *=.*/pm.max_children = 6/' "$POOL"
+  sed -i 's/^pm\.start_servers *=.*/pm.start_servers = 2/' "$POOL"
+  sed -i 's/^pm\.min_spare_servers *=.*/pm.min_spare_servers = 1/' "$POOL"
+  sed -i 's/^pm\.max_spare_servers *=.*/pm.max_spare_servers = 3/' "$POOL"
+  echo "пул php-fpm ограничен шестью процессами: $POOL"
+  systemctl restart php*-fpm 2>/dev/null || systemctl restart php-fpm 2>/dev/null || true
+fi
 
 say "nginx"
 rm -f /etc/nginx/sites-enabled/default
