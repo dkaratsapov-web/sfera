@@ -6,13 +6,19 @@
 $cfg = require '/var/www/sfera/lead.config.php';
 $t   = isset($cfg['tg_token']) ? $cfg['tg_token'] : '';
 $c   = isset($cfg['tg_chat_id']) ? (string)$cfg['tg_chat_id'] : '';
+// Тот же адрес, по которому отправляет сайт: на reg.ru сам Telegram
+// закрыт, и запросы идут через пересылку. Проверять надо тот путь,
+// который работает, а не тот, который должен был бы работать.
+$api = !empty($cfg['tg_api']) ? rtrim($cfg['tg_api'], '/') : 'https://api.telegram.org';
 
 if ($t === '') { echo "в конфиге нет tg_token\n"; exit(1); }
 if ($c === '') { echo "в конфиге нет tg_chat_id\n"; exit(1); }
-echo "чат в конфиге: $c\n\n";
+echo "чат в конфиге: $c\n";
+echo "путь отправки: $api\n\n";
 
 function tg($token, $method, $params = array()) {
-  $url = 'https://api.telegram.org/bot' . $token . '/' . $method;
+  global $api;
+  $url = $api . '/bot' . $token . '/' . $method;
   $ch = curl_init($url);
   curl_setopt_array($ch, array(
     CURLOPT_POST => !empty($params),

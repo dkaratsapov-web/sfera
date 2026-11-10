@@ -146,6 +146,7 @@ jobs:
           USER: ${{ secrets.VPS_USER }}
           TG_TOKEN: ${{ secrets.SFERA_TG_TOKEN }}
           TG_CHAT: ${{ secrets.SFERA_TG_CHAT_ID }}
+          TG_API: ${{ secrets.SFERA_TG_API }}
           YA_ID: ${{ secrets.SFERA_YA_CLIENT_ID }}
           YA_SECRET: ${{ secrets.SFERA_YA_CLIENT_SECRET }}
           YAGPT_KEY: ${{ secrets.SFERA_YAGPT_KEY }}
@@ -160,6 +161,11 @@ jobs:
           }
           set_one tg_token         "$TG_TOKEN"
           set_one tg_chat_id       "$TG_CHAT"
+          # Адрес пересылки вместо api.telegram.org: сам Telegram с
+          # этого хостинга закрыт наглухо — проверено и по IPv4, и по
+          # IPv6, и по каждому его адресу отдельно. Пустой секрет
+          # оставляет прямую отправку.
+          set_one tg_api           "$TG_API"
           set_one ya_client_id     "$YA_ID"
           set_one ya_client_secret "$YA_SECRET"
           set_one yagpt_key        "$YAGPT_KEY"
