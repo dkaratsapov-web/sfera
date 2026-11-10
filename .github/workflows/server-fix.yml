@@ -59,7 +59,7 @@ jobs:
           scp -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes \
             deploy/server-state/lead.config.template.php "$USER@$HOST:$TMP/lead.config.php"
           ssh -i ~/.ssh/id_deploy "$USER@$HOST" \
-            "install -m 640 $TMP/lead.config.php /var/www/sfera/lead.config.php && php -l /var/www/sfera/lead.config.php"
+            "install -m 660 $TMP/lead.config.php /var/www/sfera/lead.config.php && php -l /var/www/sfera/lead.config.php"
 
       - name: Права на конфиги — чтобы их читал php
         env:
@@ -71,12 +71,16 @@ jobs:
           # оставался с пустым конфигом и молча не отправлял заявку:
           # lead.php отвечал «принято», в Telegram не уходило ничего,
           # в очередь тоже — условие отправки даже не выполнялось.
-          # Поэтому группа www-data и 640: читать может php, писать —
-          # только владелец, наружу файл по-прежнему не отдаётся.
+          # Поэтому группа www-data и 660: php и читает, и пишет —
+          # раздел «Ключи» в кабинете правит именно эти файлы. Чтение у
+          # php и так было, то есть токены ему были видны и раньше;
+          # право записи к утечке ничего не добавляет, а без него
+          # кабинет не может сохранить ни один токен. Наружу файл
+          # по-прежнему не отдаётся: он вне корня сайта.
           ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" '
             for f in /var/www/sfera/lead.config.php /var/www/sfera/bot.config.php; do
               [ -f "$f" ] || continue
-              chgrp www-data "$f" && chmod 640 "$f"
+              chgrp www-data "$f" && chmod 660 "$f"
               ls -l "$f"
             done
             # Проход в каталог нужен и www-data, иначе файл не открыть.
@@ -113,9 +117,9 @@ jobs:
           TMP="/tmp/sfera-$GITHUB_RUN_ID"
           ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" "mkdir -p $TMP"
           scp -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes \
-            deploy/server-state/peek.php deploy/server-state/setcfg.php "$USER@$HOST:$TMP/"
+            deploy/server-state/peek.php deploy/server-state/setcfg.php deploy/server-state/gensecrets.php "$USER@$HOST:$TMP/"
           ssh -i ~/.ssh/id_deploy "$USER@$HOST" \
-            "mkdir -p ~/bin && install -m 755 $TMP/peek.php ~/bin/peek.php && install -m 755 $TMP/setcfg.php ~/bin/setcfg.php && rm -rf $TMP && echo скрипты на месте"
+            "mkdir -p ~/bin && install -m 755 $TMP/peek.php ~/bin/peek.php && install -m 755 $TMP/setcfg.php ~/bin/setcfg.php && install -m 755 $TMP/gensecrets.php ~/bin/gensecrets.php && rm -rf $TMP && echo скрипты на месте"
 
       - name: Каталог очереди заявок
         env:
@@ -175,6 +179,20 @@ jobs:
           ssh -i ~/.ssh/id_deploy "$USER@$HOST" \
             'php -r "\$c=require \"/var/www/sfera/lead.config.php\"; exit(empty(\$c[\"ya_cookie_secret\"])?1:0);" || php ~/bin/setcfg.php lead ya_cookie_secret "$(openssl rand -hex 24)"' \
             && echo "  ya_cookie_secret — на месте"
+
+      - name: Досыпать свои секреты
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+        run: |
+          # Токены Директа и Метрики взять неоткуда — их выдаёт Яндекс. Но
+          # ключи к своим диагностическим страницам и секреты вебхуков мы
+          # придумываем сами, и носить их руками незачем. Пустой секрет
+          # вебхука раньше означал «не проверять», то есть события
+          # принимались от кого угодно, — поэтому пустым он оставаться
+          # не должен. Заполненное не переписываем.
+          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" \
+            'php ~/bin/gensecrets.php'
 
       - name: Что в итоге
         env:

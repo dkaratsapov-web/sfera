@@ -101,8 +101,13 @@ jobs:
             # Конфиг читает php от www-data, а кладёт его deploy. Без общей
             # группы php получает «Permission denied», остаётся с пустым
             # конфигом и молча не отправляет заявки.
+            #
+            # 660, а не 640: раздел «Ключи» в кабинете правит эти файлы, и
+            # писать в них должен php. Чтение у него и так есть, то есть
+            # токены ему и раньше были видны — право записи не добавляет
+            # к утечке ничего нового, а кабинет без него бесполезен.
             ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes \
-              "$USER@$HOST" "chgrp www-data $BASE/$name && chmod 640 $BASE/$name"
+              "$USER@$HOST" "chgrp www-data $BASE/$name && chmod 660 $BASE/$name"
             echo "$name: доставлен"
           }
           sudo apt-get install -y -qq php-cli >/dev/null 2>&1 || true
