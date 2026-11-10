@@ -1,0 +1,93 @@
+name: Заявки — доставить в Telegram
+
+# На reg.ru api.telegram.org закрыт со стороны дата-центра: сайт заявку
+# принимает, но отправить не может. Чтобы обращения не пропадали,
+# lead-send.php складывает их в очередь на сервере, а этот workflow
+# забирает и отправляет — GitHub блокировку не ловит.
+#
+# Работает по расписанию каждые пять минут. Это компромисс: быстрее можно
+# было бы, если бы сайт сам дёргал GitHub, но тогда на сервере пришлось бы
+# держать токен с правами на репозиторий. Пять минут задержки дешевле
+# такого риска.
+#
+# Когда reg.ru откроет доступ, надобность отпадёт: очередь просто
+# перестанет наполняться, а workflow — находить в ней что-либо.
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ключ
+        env:
+          KEY: ${{ secrets.VPS_SSH_KEY }}
+          HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Забрать очередь
+        id: fetch
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+        run: |
+          mkdir -p queue
+          # -r: каталога может не быть вовсе, это нормально.
+          scp -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes -r \
+            "$USER@$HOST:/var/www/sfera/lead-queue/*.json" queue/ 2>/dev/null || true
+          n=$(ls -1 queue/*.json 2>/dev/null | wc -l)
+          echo "в очереди: $n"
+          echo "count=$n" >> "$GITHUB_OUTPUT"
+
+      - name: Отправить
+        if: steps.fetch.outputs.count != '0'
+        env:
+          TG_TOKEN: ${{ secrets.SFERA_TG_TOKEN }}
+        run: |
+          if [ -z "$TG_TOKEN" ]; then
+            echo "секрет SFERA_TG_TOKEN не задан — отправлять нечем"
+            exit 1
+          fi
+          ok=0; fail=0; sent=""
+          for f in queue/*.json; do
+            chat=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['chat_id'])" "$f")
+            text=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['text'])" "$f")
+            code=$(curl -s -o /tmp/resp.json -w '%{http_code}' \
+              -X POST "https://api.telegram.org/bot$TG_TOKEN/sendMessage" \
+              --data-urlencode "chat_id=$chat" \
+              --data-urlencode "text=$text" \
+              -d "parse_mode=HTML" -d "disable_web_page_preview=true")
+            if [ "$code" = "200" ]; then
+              ok=$((ok+1)); sent="$sent $(basename "$f")"
+            else
+              fail=$((fail+1))
+              echo "не ушла: $(basename "$f") — HTTP $code"
+              # Текст ошибки важен: «chat not found» и «bot was blocked»
+              # лечатся по-разному.
+              python3 -c "import json;d=json.load(open('/tmp/resp.json'));print('  ',d.get('description',''))" 2>/dev/null || true
+            fi
+          done
+          echo "отправлено: $ok, не удалось: $fail"
+          echo "SENT=$sent" >> "$GITHUB_ENV"
+          [ "$fail" = "0" ]
+
+      - name: Убрать отправленные с сервера
+        if: steps.fetch.outputs.count != '0' && env.SENT != ''
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+        run: |
+          # Удаляем только то, что ушло. Остальное останется в очереди и
+          # уедет следующим запуском — заявка не теряется, даже если
+          # Telegram ответил отказом на одну из них.
+          for n in $SENT; do
+            ssh -i ~/.ssh/id_deploy "$USER@$HOST" "rm -f /var/www/sfera/lead-queue/$n"
+          done
+          echo "убрано с сервера:$SENT"

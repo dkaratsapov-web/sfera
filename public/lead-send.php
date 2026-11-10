@@ -299,14 +299,42 @@ function sfera_lead_send($cfg, $data) {
       curl_close($ch);
     }
     if (!$done && ini_get('allow_url_fopen')) {
-      @file_get_contents($url, false, stream_context_create(array('http' => array(
+      $r = @file_get_contents($url, false, stream_context_create(array('http' => array(
         'method' => 'POST',
         'header' => "Content-Type: application/x-www-form-urlencoded\r\n",
         'content' => $post,
         'timeout' => 12,
       ))));
+      $done = ($r !== false && strpos((string)$r, '"ok":true') !== false);
     }
+
+    // Telegram не ответил — складываем заявку в очередь, её заберёт и
+    // отправит GitHub Actions. На reg.ru api.telegram.org закрыт со
+    // стороны дата-центра, и без этого заявки пропадали молча: php
+    // отвечал «принято», а сообщение не уходило никуда.
+    if (!$done) sfera_lead_queue($cfg, $html);
   }
+}
+
+/**
+ * Отложить заявку, которую не удалось отправить.
+ *
+ * Пишем готовый текст, а не исходные поля: отправлять будет сторона,
+ * которая про формат заявки ничего не знает. Имя файла — время с
+ * точностью до микросекунд, чтобы две заявки в одну секунду не затёрли
+ * друг друга.
+ */
+function sfera_lead_queue($cfg, $html) {
+  $dir = dirname($_SERVER['DOCUMENT_ROOT']) . '/lead-queue';
+  if (!is_dir($dir)) @mkdir($dir, 0775, true);
+  if (!is_dir($dir)) return false;
+  $name = date('Y-m-d_His') . '_' . substr(md5(uniqid('', true)), 0, 6) . '.json';
+  $data = json_encode(array(
+    'at'      => date('c'),
+    'chat_id' => isset($cfg['tg_chat_id']) ? (string)$cfg['tg_chat_id'] : '',
+    'text'    => $html,
+  ), JSON_UNESCAPED_UNICODE);
+  return @file_put_contents($dir . '/' . $name, $data, LOCK_EX) !== false;
 }
 
 }

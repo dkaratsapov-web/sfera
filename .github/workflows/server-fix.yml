@@ -69,6 +69,18 @@ jobs:
           ssh -i ~/.ssh/id_deploy "$USER@$HOST" \
             'mkdir -p ~/bin && install -m 755 /tmp/peek.php ~/bin/peek.php && install -m 755 /tmp/setcfg.php ~/bin/setcfg.php && rm -f /tmp/peek.php /tmp/setcfg.php && echo скрипты на месте'
 
+      - name: Каталог очереди заявок
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+        run: |
+          # Сюда lead-send.php складывает заявки, которые не удалось
+          # отправить. Пишет php (www-data), забирает и удаляет deploy —
+          # поэтому общая группа и setgid, чтобы новые файлы наследовали
+          # её, а не личную группу создателя.
+          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" \
+            'mkdir -p /var/www/sfera/lead-queue && chmod 2775 /var/www/sfera/lead-queue && ls -lad /var/www/sfera/lead-queue'
+
       - name: Вписать токены из секретов
         env:
           HOST: ${{ secrets.VPS_HOST }}
