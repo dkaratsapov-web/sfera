@@ -30,7 +30,11 @@ $need = array(
     'ya_cookie_secret'=> 'подпись пропуска в кабинет',
   ),
   'bot' => array(
-    'max_collect_secret' => 'секрет сборщика номеров каналов MAX',
+    'max_collect_secret'  => 'секрет сборщика номеров каналов MAX',
+    'max_webhook_secret'  => 'секрет вебхука первого бота MAX',
+    'max2_webhook_secret' => 'секрет вебхука бота-консультанта MAX',
+    'tg_webhook_secret'   => 'секрет вебхука публикующего бота Telegram',
+    'max_publish_key'     => 'ключ запуска публикации по расписанию',
   ),
 );
 
