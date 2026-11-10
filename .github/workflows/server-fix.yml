@@ -55,7 +55,7 @@ jobs:
         run: |
           echo "конфиг битый или отсутствует — кладу заново"
           scp -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes \
-            deploy/server-state/lead.config.php "$USER@$HOST:/tmp/lead.config.php"
+            deploy/server-state/lead.config.template.php "$USER@$HOST:/tmp/lead.config.php"
           ssh -i ~/.ssh/id_deploy "$USER@$HOST" \
             'install -m 640 /tmp/lead.config.php /var/www/sfera/lead.config.php && rm -f /tmp/lead.config.php && php -l /var/www/sfera/lead.config.php'
 
