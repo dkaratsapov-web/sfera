@@ -79,7 +79,18 @@ jobs:
           # поэтому общая группа и setgid, чтобы новые файлы наследовали
           # её, а не личную группу создателя.
           ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" \
-            'mkdir -p /var/www/sfera/lead-queue && chmod 2775 /var/www/sfera/lead-queue && ls -lad /var/www/sfera/lead-queue'
+            'mkdir -p /var/www/sfera/lead-queue && chgrp www-data /var/www/sfera/lead-queue && chmod 2775 /var/www/sfera/lead-queue && ls -lad /var/www/sfera/lead-queue'
+
+      - name: Проверить, что php может писать в очередь
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+        run: |
+          # Каталог создаёт deploy, а пишет туда php от www-data. Если
+          # группа не совпадёт, заявки будут молча теряться — проверяем
+          # не права на бумаге, а фактическую запись.
+          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" \
+            'sudo -u www-data touch /var/www/sfera/lead-queue/.probe 2>/dev/null && echo "php пишет в очередь: да" && sudo -u www-data rm -f /var/www/sfera/lead-queue/.probe || echo "php писать НЕ МОЖЕТ — заявки будут теряться"'
 
       - name: Вписать токены из секретов
         env:
