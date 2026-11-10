@@ -162,6 +162,14 @@ if [ "${PHP_SOCK:0:1}" = "/" ]; then
 else
   sed -i "s|fastcgi_pass [^;]*;|fastcgi_pass ${PHP_SOCK};|g" /etc/nginx/sites-available/sfera
 fi
+# Директива http2 on; понимается только с nginx 1.25. В Ubuntu 22.04
+# идёт 1.18, и конфиг с ней не загружается вовсе. Старый вид — параметр
+# listen — понимают обе версии, поэтому на всякий случай приводим к нему.
+if ! nginx -v 2>&1 | grep -qE 'nginx/1\.(2[5-9]|[3-9][0-9])'; then
+  sed -i '/^\s*http2 on;\s*$/d; s/listen 443 ssl;/listen 443 ssl http2;/; s/listen \[::\]:443 ssl;/listen [::]:443 ssl http2;/' \
+    /etc/nginx/sites-available/sfera
+fi
+
 # snippets/fastcgi-php.conf есть только в Debian.
 if [ ! -f /etc/nginx/snippets/fastcgi-php.conf ]; then
   sed -i 's|include snippets/fastcgi-php.conf;|include fastcgi_params;\n            fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;|' \
