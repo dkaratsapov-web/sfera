@@ -54,20 +54,27 @@ jobs:
           USER: ${{ secrets.VPS_USER }}
         run: |
           echo "конфиг битый или отсутствует — кладу заново"
+          TMP="/tmp/sfera-$GITHUB_RUN_ID"
+          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" "mkdir -p $TMP"
           scp -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes \
-            deploy/server-state/lead.config.template.php "$USER@$HOST:/tmp/lead.config.php"
+            deploy/server-state/lead.config.template.php "$USER@$HOST:$TMP/lead.config.php"
           ssh -i ~/.ssh/id_deploy "$USER@$HOST" \
-            'install -m 640 /tmp/lead.config.php /var/www/sfera/lead.config.php && rm -f /tmp/lead.config.php && php -l /var/www/sfera/lead.config.php'
+            "install -m 640 $TMP/lead.config.php /var/www/sfera/lead.config.php && php -l /var/www/sfera/lead.config.php"
 
       - name: Служебные скрипты
         env:
           HOST: ${{ secrets.VPS_HOST }}
           USER: ${{ secrets.VPS_USER }}
         run: |
+          # Имя временного каталога своё у каждого запуска: два
+          # параллельных прогона уже успели подраться за /tmp/peek.php —
+          # один удалял файл, пока второй его устанавливал.
+          TMP="/tmp/sfera-$GITHUB_RUN_ID"
+          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" "mkdir -p $TMP"
           scp -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes \
-            deploy/server-state/peek.php deploy/server-state/setcfg.php "$USER@$HOST:/tmp/"
+            deploy/server-state/peek.php deploy/server-state/setcfg.php "$USER@$HOST:$TMP/"
           ssh -i ~/.ssh/id_deploy "$USER@$HOST" \
-            'mkdir -p ~/bin && install -m 755 /tmp/peek.php ~/bin/peek.php && install -m 755 /tmp/setcfg.php ~/bin/setcfg.php && rm -f /tmp/peek.php /tmp/setcfg.php && echo скрипты на месте'
+            "mkdir -p ~/bin && install -m 755 $TMP/peek.php ~/bin/peek.php && install -m 755 $TMP/setcfg.php ~/bin/setcfg.php && rm -rf $TMP && echo скрипты на месте"
 
       - name: Каталог очереди заявок
         env:
