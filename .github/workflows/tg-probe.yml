@@ -1,0 +1,65 @@
+name: Сервер — как достучаться до Telegram
+
+# reg.ru закрыл api.telegram.org, из-за этого заявки идут в Telegram
+# с задержкой через GitHub. Этот прогон ищет путь, по которому сервер
+# достучится до Bot API напрямую: другой протокол, другой адрес,
+# площадка для своего мини-прокси. Ничего не меняет — только пробует.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ключ
+        env:
+          KEY: ${{ secrets.VPS_SSH_KEY }}
+          HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Пробы
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+        run: |
+          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" '
+            echo "=== 1. есть ли IPv6 на сервере ==="
+            ip -6 addr show scope global 2>/dev/null | grep -c inet6 || echo 0
+            echo "адреса telegram:"
+            getent ahosts api.telegram.org | sort -u | head -8
+
+            echo
+            echo "=== 2. telegram по IPv6 ==="
+            curl -6 -sS -o /dev/null -w "  IPv6: HTTP %{http_code} за %{time_total}s\n" \
+              --max-time 8 https://api.telegram.org/ 2>&1 | tail -2
+
+            echo
+            echo "=== 3. telegram по IPv4 (для сравнения) ==="
+            curl -4 -sS -o /dev/null -w "  IPv4: HTTP %{http_code} за %{time_total}s\n" \
+              --max-time 8 https://api.telegram.org/ 2>&1 | tail -2
+
+            echo
+            echo "=== 4. по каждому адресу отдельно ==="
+            for ip in $(getent ahosts api.telegram.org | awk "{print \$1}" | sort -u); do
+              case "$ip" in *:*) continue ;; esac
+              code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 6 \
+                --resolve "api.telegram.org:443:$ip" https://api.telegram.org/ 2>/dev/null)
+              echo "  $ip -> ${code:-нет ответа}"
+            done
+
+            echo
+            echo "=== 5. площадки для своего мини-прокси ==="
+            for h in workers.dev deno.dev vercel.app netlify.app api.github.com; do
+              code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 6 "https://$h/" 2>/dev/null)
+              echo "  $h -> ${code:-закрыт}"
+            done
+
+            echo
+            echo "=== 6. порт 80 у telegram ==="
+            curl -sS -o /dev/null -w "  http: %{http_code}\n" --max-time 6 http://api.telegram.org/ 2>&1 | tail -1
+          '
