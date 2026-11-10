@@ -61,6 +61,47 @@ jobs:
           ssh -i ~/.ssh/id_deploy "$USER@$HOST" \
             "install -m 640 $TMP/lead.config.php /var/www/sfera/lead.config.php && php -l /var/www/sfera/lead.config.php"
 
+      - name: Права на конфиги — чтобы их читал php
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+        run: |
+          # Конфиг кладёт deploy, а читает его php от www-data. При 640 и
+          # личной группе владельца php получал «Permission denied»,
+          # оставался с пустым конфигом и молча не отправлял заявку:
+          # lead.php отвечал «принято», в Telegram не уходило ничего,
+          # в очередь тоже — условие отправки даже не выполнялось.
+          # Поэтому группа www-data и 640: читать может php, писать —
+          # только владелец, наружу файл по-прежнему не отдаётся.
+          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" '
+            for f in /var/www/sfera/lead.config.php /var/www/sfera/bot.config.php; do
+              [ -f "$f" ] || continue
+              chgrp www-data "$f" && chmod 640 "$f"
+              ls -l "$f"
+            done
+            # Проход в каталог нужен и www-data, иначе файл не открыть.
+            chmod o+x /var/www/sfera
+          '
+
+      - name: Проверить, что php читает конфиг
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+        run: |
+          # Проверяем не права на бумаге, а фактическое чтение от www-data:
+          # именно на этом шаге и терялись заявки.
+          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" '
+            out=$(sudo -u www-data php -r "
+              \$c = @include \"/var/www/sfera/lead.config.php\";
+              if (!is_array(\$c)) { echo \"НЕ ЧИТАЕТСЯ\"; exit(1); }
+              echo \"читается, ключей: \", count(\$c),
+                   \", tg_token \", (!empty(\$c[\"tg_token\"]) ? \"есть\" : \"пусто\"),
+                   \", tg_chat_id \", (!empty(\$c[\"tg_chat_id\"]) ? \"есть\" : \"пусто\");
+            " 2>&1)
+            echo "php от www-data: $out"
+            case "$out" in *"НЕ ЧИТАЕТСЯ"*) exit 1 ;; esac
+          '
+
       - name: Служебные скрипты
         env:
           HOST: ${{ secrets.VPS_HOST }}
