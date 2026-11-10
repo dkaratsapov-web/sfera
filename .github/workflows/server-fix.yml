@@ -1,0 +1,115 @@
+name: Сервер — восстановить конфиги
+
+# Делает на сервере то, что иначе пришлось бы набирать руками в терминале.
+# Запускается сам при правке файлов в deploy/server-state/, либо кнопкой.
+#
+# Что делает:
+#   1. кладёт рабочий lead.config.php, если текущий сломан или отсутствует;
+#   2. ставит служебные скрипты (peek, setcfg);
+#   3. разворачивает токены из секретов, если они заданы;
+#   4. показывает состояние: что заполнено, что пусто, что отвечает.
+#
+# Токены берутся из секретов репозитория. В логи не попадают: GitHub их
+# маскирует, а скрипт показывает только длину значения.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/great-einstein-1a4gau"]
+    paths:
+      - 'deploy/server-state/**'
+      - '.github/workflows/server-fix.yml'
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ключ
+        env:
+          KEY: ${{ secrets.VPS_SSH_KEY }}
+          HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Проверить, цел ли конфиг
+        id: check
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+        run: |
+          ok=$(ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" \
+            'php -l /var/www/sfera/lead.config.php >/dev/null 2>&1 && echo ok || echo bad')
+          echo "состояние: $ok"
+          echo "state=$ok" >> "$GITHUB_OUTPUT"
+
+      - name: Положить рабочий конфиг
+        if: steps.check.outputs.state != 'ok'
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+        run: |
+          echo "конфиг битый или отсутствует — кладу заново"
+          scp -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes \
+            deploy/server-state/lead.config.php "$USER@$HOST:/tmp/lead.config.php"
+          ssh -i ~/.ssh/id_deploy "$USER@$HOST" \
+            'install -m 640 /tmp/lead.config.php /var/www/sfera/lead.config.php && rm -f /tmp/lead.config.php && php -l /var/www/sfera/lead.config.php'
+
+      - name: Служебные скрипты
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+        run: |
+          scp -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes \
+            deploy/server-state/peek.php deploy/server-state/setcfg.php "$USER@$HOST:/tmp/"
+          ssh -i ~/.ssh/id_deploy "$USER@$HOST" \
+            'mkdir -p ~/bin && install -m 755 /tmp/peek.php ~/bin/peek.php && install -m 755 /tmp/setcfg.php ~/bin/setcfg.php && rm -f /tmp/peek.php /tmp/setcfg.php && echo скрипты на месте'
+
+      - name: Вписать токены из секретов
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+          TG_TOKEN: ${{ secrets.SFERA_TG_TOKEN }}
+          TG_CHAT: ${{ secrets.SFERA_TG_CHAT_ID }}
+          YA_ID: ${{ secrets.SFERA_YA_CLIENT_ID }}
+          YA_SECRET: ${{ secrets.SFERA_YA_CLIENT_SECRET }}
+          YAGPT_KEY: ${{ secrets.SFERA_YAGPT_KEY }}
+          YAGPT_FOLDER: ${{ secrets.SFERA_YAGPT_FOLDER }}
+        run: |
+          set_one() {
+            local key="$1" val="$2"
+            if [ -z "$val" ]; then echo "  $key — секрет не задан, пропускаю"; return 0; fi
+            ssh -i ~/.ssh/id_deploy "$USER@$HOST" \
+              "php ~/bin/setcfg.php lead '$key' '$val'" >/dev/null 2>&1 \
+              && echo "  $key — записан" || echo "  $key — НЕ записан"
+          }
+          set_one tg_token         "$TG_TOKEN"
+          set_one tg_chat_id       "$TG_CHAT"
+          set_one ya_client_id     "$YA_ID"
+          set_one ya_client_secret "$YA_SECRET"
+          set_one yagpt_key        "$YAGPT_KEY"
+          set_one yagpt_folder     "$YAGPT_FOLDER"
+          # Секрет для подписи куки кабинета: если пуст, генерируем сам —
+          # его значение нигде больше не нужно.
+          ssh -i ~/.ssh/id_deploy "$USER@$HOST" \
+            'php -r "\$c=require \"/var/www/sfera/lead.config.php\"; exit(empty(\$c[\"ya_cookie_secret\"])?1:0);" || php ~/bin/setcfg.php lead ya_cookie_secret "$(openssl rand -hex 24)"' \
+            && echo "  ya_cookie_secret — на месте"
+
+      - name: Что в итоге
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+        run: |
+          ssh -i ~/.ssh/id_deploy "$USER@$HOST" \
+            'php ~/bin/peek.php /var/www/sfera/lead.config.php'
+          echo
+          echo "--- отвечает ли сайт ---"
+          for u in / /admin/ /lead.php; do
+            code=$(ssh -i ~/.ssh/id_deploy "$USER@$HOST" \
+              "curl -s -o /dev/null -w '%{http_code}' -H 'Host: xn-----6kchmccvcqimtidgflhe4b3i2g.xn--p1ai' http://127.0.0.1$u")
+            echo "  $u → $code"
+          done
