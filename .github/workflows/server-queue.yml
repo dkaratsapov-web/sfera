@@ -1,0 +1,52 @@
+name: Сервер — что в очереди заявок
+
+# Ничего не отправляет и ничего не меняет: только смотрит. Нужен, когда
+# заявка с сайта не пришла и надо понять, где она — лежит в очереди,
+# не дошла до php или была отброшена.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ключ
+        env:
+          KEY: ${{ secrets.VPS_SSH_KEY }}
+          HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Очередь и обращения к форме
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+        run: |
+          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" '
+            echo "=== очередь ==="
+            ls -la /var/www/sfera/lead-queue/ 2>&1 | tail -20
+            for f in $(ls -1t /var/www/sfera/lead-queue/*.json 2>/dev/null); do
+              echo "--- $(basename $f) ---"
+              head -c 500 "$f"; echo
+            done
+
+            echo
+            echo "=== последние обращения к форме (lead.php) ==="
+            grep -a "POST /lead" /var/log/nginx/sfera.access.log 2>/dev/null | tail -15
+
+            echo
+            echo "=== последние обращения к чату (chat.php) ==="
+            grep -a "POST /chat" /var/log/nginx/sfera.access.log 2>/dev/null | tail -5
+
+            echo
+            echo "=== ошибки php за последние строки ==="
+            grep -a "PHP" /var/log/nginx/sfera.error.log 2>/dev/null | tail -5
+
+            echo
+            echo "=== права на конфиг ==="
+            ls -l /var/www/sfera/lead.config.php
+          '
