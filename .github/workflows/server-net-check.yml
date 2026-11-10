@@ -46,6 +46,12 @@ jobs:
           check "API Яндекс Директа" api.direct.yandex.com   443
           check "OAuth Яндекса"     oauth.yandex.ru     443
           echo
+          # Если GitHub доступен, сайт сможет сам дёргать workflow при
+          # заявке — тогда ретранслятор сработает сразу, а не по
+          # расписанию раз в несколько минут.
+          check "GitHub API"       api.github.com      443
+          check "Зеркало Telegram" tg.i-c-a.su         443
+          echo
           echo "Почтовая программа на сервере:"
           if command -v sendmail >/dev/null 2>&1; then
             echo "  sendmail есть: $(command -v sendmail)"
