@@ -170,6 +170,13 @@ if ! nginx -v 2>&1 | grep -qE 'nginx/1\.(2[5-9]|[3-9][0-9])'; then
     /etc/nginx/sites-available/sfera
 fi
 
+# Страховка от дубля try_files: в разных версиях Ubuntu содержимое
+# snippets/fastcgi-php.conf отличается, и если там свой try_files —
+# конфиг не загрузится.
+if grep -q 'try_files' /etc/nginx/snippets/fastcgi-php.conf 2>/dev/null; then
+  sed -i '/location ~ ..php/,/}/{/try_files/d}' /etc/nginx/sites-available/sfera
+fi
+
 # snippets/fastcgi-php.conf есть только в Debian.
 if [ ! -f /etc/nginx/snippets/fastcgi-php.conf ]; then
   sed -i 's|include snippets/fastcgi-php.conf;|include fastcgi_params;\n            fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;|' \
