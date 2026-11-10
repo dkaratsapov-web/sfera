@@ -29,13 +29,15 @@ jobs:
           HOST: ${{ secrets.VPS_HOST }}
           USER: ${{ secrets.VPS_USER }}
         run: |
-          # Запрос идёт изнутри сервера на localhost с нужным заголовком Host,
-          # иначе nginx отдаст редирект на https и до php дело не дойдёт.
+          # Идём сразу на https: на 80 порту nginx отдаёт редирект, и до php
+          # дело не доходит. --resolve подставляет домен на localhost, чтобы
+          # сработал нужный server-блок и совпал сертификат.
+          D=xn-----6kchmccvcqimtidgflhe4b3i2g.xn--p1ai
           out=$(ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" \
-            "curl -s -X POST -H 'Host: xn-----6kchmccvcqimtidgflhe4b3i2g.xn--p1ai' \
+            "curl -s -X POST --resolve $D:443:127.0.0.1 \
              -H 'Content-Type: application/x-www-form-urlencoded' \
              --data 'name=Проверка+связи&phone=%2B70000000000&comment=Тестовая+заявка+с+нового+сервера' \
-             http://127.0.0.1/lead.php")
+             https://$D/lead.php")
           echo "ответ lead.php: $out"
           echo "$out" | grep -q '"ok":true' && echo "ЗАЯВКА ПРИНЯТА" || { echo "ЗАЯВКА НЕ ПРОШЛА"; exit 1; }
 
