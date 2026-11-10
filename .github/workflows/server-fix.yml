@@ -106,6 +106,25 @@ jobs:
             case "$out" in *"НЕ ЧИТАЕТСЯ"*) exit 1 ;; esac
           '
 
+      - name: Проверить, что php может писать в конфиг
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+        run: |
+          # Раздел «Ключи» в кабинете правит конфиги от имени php. Если
+          # записи нет, раздел откроется и даже покажет поля, но ни один
+          # токен не сохранит — и промолчит об этом. Проверяем сам факт
+          # права на запись, ничего не меняя.
+          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" '
+            for f in /var/www/sfera/lead.config.php /var/www/sfera/bot.config.php; do
+              [ -f "$f" ] || { echo "  $(basename $f): файла нет"; continue; }
+              out=$(sudo -u www-data php -r "echo is_writable(\"$f\") ? \"пишет\" : \"НЕ ПИШЕТ\";")
+              echo "  $(basename $f): php $out"
+              case "$out" in *"НЕ ПИШЕТ"*) BAD=1 ;; esac
+            done
+            [ -z "$BAD" ] || { echo "Кабинет не сможет сохранить токены."; exit 1; }
+          '
+
       - name: Служебные скрипты
         env:
           HOST: ${{ secrets.VPS_HOST }}
@@ -201,6 +220,10 @@ jobs:
         run: |
           ssh -i ~/.ssh/id_deploy "$USER@$HOST" \
             'php ~/bin/peek.php /var/www/sfera/lead.config.php'
+          echo
+          echo "--- токены ботов (bot.config.php) ---"
+          ssh -i ~/.ssh/id_deploy "$USER@$HOST" \
+            'php ~/bin/peek.php /var/www/sfera/bot.config.php 2>/dev/null || echo "  файла нет"'
           echo
           echo "--- отвечает ли сайт ---"
           for u in / /admin/ /lead.php; do
