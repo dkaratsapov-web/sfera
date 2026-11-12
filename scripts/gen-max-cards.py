@@ -233,6 +233,19 @@ def main():
         br.close()
     print('карточек: %d' % len(jobs))
 
+    # Убираем карточки, которые больше никто не просит: пост могли
+    # переписать и снять с него фон, а файл с прежним заголовком
+    # остаётся лежать рядом и уедет в очередь вместе с новым текстом.
+    # Один раз так чуть не ушла чужая карточка к готовому посту.
+    live = set(name + '.jpg' for name, *_ in jobs)
+    for f in sorted(os.listdir(OUT)):
+        if not f.endswith('.jpg') or f in live:
+            continue
+        # Пост на эту дату есть, а карточка ему не нужна — файл лишний.
+        if os.path.exists(os.path.join(POSTS, f[:-4] + '.md')):
+            os.remove(os.path.join(OUT, f))
+            print('  убрана лишняя карточка: %s' % f)
+
 
 if __name__ == '__main__':
     main()
