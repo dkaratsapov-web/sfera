@@ -195,10 +195,24 @@ def check_dzen():
         meta, body, _ = fm(p)
         if not meta.get('title'):
             say(ERR, 'дзен', n, 'нет заголовка')
+        # 3–5 тыс. — ориентир формата, 2500 и 6000 — границы, за которыми
+        # текст уже не читается как статья площадки.
         if len(body) < 2500:
             say(WARN, 'дзен', n, 'текст %d знаков, формат площадки 3–5 тыс.' % len(body))
         if len(body) > 6000:
             say(WARN, 'дзен', n, 'текст %d знаков — длиннее формата' % len(body))
+        at = meta.get('at', '')
+        dm = re.match(r'(\d{2})\.(\d{2})\.(\d{4})$', at)
+        if dm and dow(int(dm.group(1)), int(dm.group(2)), int(dm.group(3))) not in (0, 2, 4):
+            say(WARN, 'дзен', n, 'день выхода %s не из сетки пн/ср/пт' % at)
+        # Рисованная обложка на бейдже про объект или документ клиента —
+        # то же, что рисованная карточка поста: картинка выдаёт себя за
+        # чужой объект.
+        badge = meta.get('cover_badge', '').lower()
+        if any(w in badge for w in ('из практики', 'кейс', 'документ недели')):
+            say(WARN, 'дзен', n,
+                'бейдж «%s» — обложка не должна выглядеть объектом или документом клиента'
+                % meta.get('cover_badge', ''))
         links = re.findall(r'https?://[^\s)]+', body)
         # Статья с датой выхода ещё не опубликована — её можно поправить,
         # поэтому для неё это запрет. Для архива — повод посмотреть.
@@ -261,10 +275,19 @@ SHTAMP = [
 ]
 
 
-def check_stil():
-    pats = [('content/articles/*.md', 'сайт'), ('content/dzen/*.md', 'дзен'),
-            ('content/vc/*.md', 'vc'), ('content/max/posts/*.md', 'каналы'),
-            ('content/geo/*.md', 'гео')]
+STIL_PATS = {'sait': ('content/articles/*.md', 'сайт'),
+             'dzen': ('content/dzen/*.md', 'дзен'),
+             'vc': ('content/vc/*.md', 'vc'),
+             'kanaly': ('content/max/posts/*.md', 'каналы'),
+             'geo': ('content/geo/*.md', 'гео')}
+
+
+def check_stil(areas=None):
+    """Штампы и слишком длинные абзацы. Вызывается сама вместе с любой
+    областью: отдельной командой её забывали, и проверка «по площадке»
+    молча оказывалась неполной."""
+    keys = areas or list(STIL_PATS)
+    pats = [STIL_PATS[k] for k in keys if k in STIL_PATS]
     for pat, area in pats:
         for p in sorted(glob.glob(os.path.join(ROOT, pat))):
             n = os.path.basename(p)
@@ -281,7 +304,7 @@ def check_stil():
 
 
 AREAS = {'kanaly': check_kanaly, 'sait': check_sait, 'dzen': check_dzen,
-         'vc': check_vc, 'geo': check_geo, 'stil': check_stil}
+         'vc': check_vc, 'geo': check_geo}
 
 
 def main():
@@ -293,6 +316,7 @@ def main():
             print('не знаю область «%s». Есть: %s' % (a, ', '.join(AREAS)))
             return 2
         AREAS[a]()
+    check_stil(run)
 
     errs = [f for f in found if f[0] == ERR]
     warns = [f for f in found if f[0] == WARN]
