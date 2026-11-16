@@ -250,12 +250,25 @@
     .plat button:hover{border-color:var(--ink)}
     .plat button.is-on{border-color:var(--orange);background:rgba(255,90,31,.055);
       box-shadow:0 1px 0 rgba(255,90,31,.25) inset,0 8px 20px -14px rgba(255,90,31,.6)}
-    .plat__ico{flex:0 0 34px;width:34px;height:34px;border-radius:10px;display:grid;
-      place-items:center;background:var(--mist)}
-    .plat__ico svg{width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:1.8;
+    /* Значок площадки, а не условная пиктограмма: направление узнаётся
+       по знакомому силуэту раньше, чем прочитан заголовок. Цвет — свой
+       у каждой площадки, иначе четыре серых плашки сливаются. */
+    .plat__ico{flex:0 0 34px;display:flex;gap:4px;align-items:center;justify-content:center}
+    .plat__ico--two{flex:0 0 58px}
+    .pico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+      background:var(--mist);font-style:normal}
+    .plat__ico--two .pico{width:26px;height:26px}
+    .pico svg{width:16px;height:16px;fill:none;stroke-width:1.9;
       stroke-linecap:round;stroke-linejoin:round}
-    .plat button.is-on .plat__ico svg{stroke:var(--orange)}
-    .plat button.is-on .plat__ico{background:rgba(255,90,31,.14)}
+    .pico--max{background:rgba(43,54,255,.1)}      .pico--max svg{stroke:#2b36ff}
+    .pico--tg{background:rgba(0,136,204,.12)}      .pico--tg svg{stroke:#0088cc}
+    .pico--dzen{background:rgba(20,22,26,.08)}     .pico--dzen svg{stroke:#14161a}
+    .pico--vc{background:rgba(217,52,43,.1)}
+    .pico--vc svg{stroke:none;fill:#d9342b}
+    .pico--ig{background:rgba(214,41,118,.1)}      .pico--ig svg{stroke:#d62976}
+    /* Выбранное направление подсвечивается рамкой и фоном карточки —
+       перекрашивать сам знак не нужно, он и так свой. */
+    .plat button.is-on .pico{box-shadow:0 0 0 1.5px rgba(255,90,31,.35)}
     .plat__t{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 auto}
     .plat__t b{font-size:14px;font-weight:800;letter-spacing:-.01em}
     .plat button.is-on .plat__t b{color:var(--orange)}
@@ -401,23 +414,34 @@
 
   <div class="plat" id="plat">
     <button data-plat="mt" class="is-on">
-      <span class="plat__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
+      <span class="plat__ico plat__ico--two">
+        <i class="pico pico--max" title="MAX"><svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 18V7.6c0-.6.75-.85 1.1-.36L12 15.2l5.9-7.96c.35-.49 1.1-.24 1.1.36V18"/></svg></i>
+        <i class="pico pico--tg" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21.2 4.3 2.9 11.2c-.9.35-.87 1.65.05 1.95l4.6 1.45 1.75 5.2c.26.76 1.25.93 1.74.3l2.4-3.05 4.6 3.4c.66.49 1.6.12 1.76-.69l2.9-14.1c.18-.86-.67-1.58-1.5-1.26z"/>
+          <path d="m7.55 14.6 9.9-7.3-7.9 8.4"/></svg></i>
+      </span>
       <span class="plat__t"><b>MAX и Telegram</b>
         <i>Один пост — в оба канала. Очередь и автопубликация.</i></span>
     </button>
     <button data-plat="dzen">
-      <span class="plat__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></span>
+      <span class="plat__ico"><i class="pico pico--dzen" title="Дзен"><svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2.4c.3 4.1 1 6.6 2.7 8.3 1.7 1.7 4.2 2.4 8.3 2.7-4.1.3-6.6 1-8.3 2.7-1.7 1.7-2.4 4.2-2.7 8.3-.3-4.1-1-6.6-2.7-8.3C7.6 14.4 5.1 13.7 1 13.4c4.1-.3 6.6-1 8.3-2.7C11 9 11.7 6.5 12 2.4z"/>
+      </svg></i></span>
       <span class="plat__t"><b>Дзен</b>
         <i>Статьи. Готовятся здесь, переносятся руками.</i></span>
     </button>
     <button data-plat="vc">
-      <span class="plat__ico"><svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg></span>
+      <span class="plat__ico"><i class="pico pico--vc" title="VC">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.4" text-anchor="middle"
+          font-family="Manrope, Arial, sans-serif" font-size="11.5" font-weight="800">vc</text></svg></i></span>
       <span class="plat__t"><b>VC</b>
         <i>Статьи от имени специалиста. Без рекламы услуг и меток.</i></span>
     </button>
     <button data-plat="inst">
-      <span class="plat__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r="1.1"/></svg></span>
+      <span class="plat__ico"><i class="pico pico--ig" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3.6" y="3.6" width="16.8" height="16.8" rx="5"/>
+        <circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.2"/></svg></i></span>
       <span class="plat__t"><b>Инстаграм</b>
         <i>Карусели и посты. Свой контент, не повтор каналов.</i></span>
     </button>
