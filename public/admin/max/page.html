@@ -434,7 +434,8 @@
     <button data-plat="vc">
       <span class="plat__ico"><i class="pico pico--vc" title="VC">
         <svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.4" text-anchor="middle"
-          font-family="Manrope, Arial, sans-serif" font-size="11.5" font-weight="800">vc</text></svg></i></span>
+          font-family="Manrope, Arial, sans-serif" font-size="15" font-weight="800"
+          letter-spacing="-.5">vc</text></svg></i></span>
       <span class="plat__t"><b>VC</b>
         <i>Статьи от имени специалиста. Без рекламы услуг и меток.</i></span>
     </button>
@@ -2104,7 +2105,7 @@
 
   function loadPlatform(kind) {
     var c = LISTS[kind];
-    var draw = (kind === 'inst') ? renderIg : function () { renderList(kind); };
+    var draw = (kind === 'inst') ? renderIg : function () { renderPlatList(kind); };
     if (platData) { draw(); if (kind === 'dzen') dzLoad(); return; }
     $(c.list).innerHTML = '<div class="note" style="padding:14px">Загружаю…</div>';
     fetch('/admin/platforms.php', { cache: 'no-store' })
@@ -2122,7 +2123,7 @@
       });
   }
 
-  function renderList(kind) {
+  function renderPlatList(kind) {
     var c = LISTS[kind];
     var all = (platData && platData[c.key]) || [];
     var q = ($(c.find).value || '').toLowerCase().trim();
@@ -2217,7 +2218,7 @@
     var slug = b.getAttribute('data-txt');
     var k = b.getAttribute('data-kind') || kind;
     var key = k + ':' + slug;
-    var redraw = (k === 'instagram') ? renderIg : function () { renderList(k); };
+    var redraw = (k === 'instagram') ? renderIg : function () { renderPlatList(k); };
     if (dzOpen[key]) { delete dzOpen[key]; redraw(); return; }
     b.disabled = true;
     b.textContent = 'Загружаю…';
@@ -2233,7 +2234,7 @@
 
   ['dzen', 'vc', 'inst'].forEach(function (kind) {
     var c = LISTS[kind];
-    var draw = (kind === 'inst') ? renderIg : function () { renderList(kind); };
+    var draw = (kind === 'inst') ? renderIg : function () { renderPlatList(kind); };
     $(c.find).addEventListener('input', function () { if (platData) draw(); });
     $(c.filter).addEventListener('change', function () { if (platData) draw(); });
     $(c.list).addEventListener('click', function (e) { listText(e, kind); });
