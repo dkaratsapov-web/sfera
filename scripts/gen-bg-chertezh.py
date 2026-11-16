@@ -63,9 +63,9 @@ body{font-family:'Manrope','DejaVu Sans',sans-serif}
 .desk{position:absolute;inset:0;background:
   repeating-linear-gradient(97deg,rgba(0,0,0,.05) 0 3px,rgba(255,255,255,.03) 3px 9px)}
 .sheet{position:absolute;background:#fbfbf9;box-shadow:0 40px 90px rgba(0,0,0,.33)}
-.sheet--back{left:7%%;top:9%%;width:86%%;height:60%%;transform:rotate(-2.4deg);background:#f3f2ee}
-.sheet--mid{left:4%%;top:22%%;width:88%%;height:62%%;transform:rotate(1.4deg);background:#f7f6f2}
-.sheet--main{left:6%%;top:30%%;width:84%%;height:62%%;transform:rotate(-.8deg);padding:46px}
+.sheet--back{left:7%%;top:30%%;width:86%%;height:50%%;transform:rotate(-2.4deg);background:#f3f2ee}
+.sheet--mid{left:4%%;top:38%%;width:88%%;height:52%%;transform:rotate(1.4deg);background:#f7f6f2}
+.sheet--main{left:6%%;top:44%%;width:84%%;height:52%%;transform:rotate(-.8deg);padding:40px}
 svg{width:100%%;height:100%%;display:block}
 .plan .wall{fill:none;stroke:#2a2f3a;stroke-width:7}
 .plan .inner{fill:none;stroke:#2a2f3a;stroke-width:3.4}
@@ -84,12 +84,12 @@ svg{width:100%%;height:100%%;display:block}
 .stamp b{display:block;font-size:26px;font-weight:800;letter-spacing:.04em;color:#2a2f3a}
 .stamp span{display:block;font-size:17px;font-weight:700;color:#6b7280;margin-top:5px;
   letter-spacing:.06em}
-.pencil{position:absolute;right:6%%;top:70%%;width:420px;height:26px;border-radius:13px;
+.pencil{position:absolute;right:6%%;top:80%%;width:420px;height:26px;border-radius:13px;
   background:linear-gradient(180deg,#f0b23a,#d08f1c);transform:rotate(-24deg);
   box-shadow:0 16px 30px rgba(0,0,0,.25)}
 .pencil:after{content:'';position:absolute;right:-30px;top:0;border:13px solid transparent;
   border-left:32px solid #f3ddb5}
-.ruler{position:absolute;right:2%%;top:62%%;width:560px;height:66px;border-radius:8px;
+.ruler{position:absolute;right:2%%;top:72%%;width:560px;height:66px;border-radius:8px;
   background:linear-gradient(180deg,rgba(236,238,241,.95),rgba(206,210,217,.95));
   transform:rotate(-24deg);box-shadow:0 18px 34px rgba(0,0,0,.22);overflow:hidden}
 .ruler i{position:absolute;top:0;width:2px;height:20px;background:rgba(60,66,78,.5)}
@@ -117,7 +117,7 @@ svg{width:100%%;height:100%%;display:block}
       <path class="mark" d="M596 196 q34 26 6 56"/>
       <text class="note" x="420" y="268" font-size="15">ЛЕСТНИЦУ ПЕРЕНЕСТИ</text>
       <ellipse class="mark" cx="240" cy="375" rx="108" ry="54"/>
-      <text class="note" x="92" y="448" font-size="15">650–800 м² КАЖДОМУ</text>
+      <text class="note" x="300" y="448" font-size="15">650–800 м² КАЖДОМУ</text>
       <path class="mark" d="M120 258 q70 -16 140 0"/>
       <text class="note" x="110" y="248" font-size="15">ШАГ КОЛОНН 12 М</text>
     </svg>

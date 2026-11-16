@@ -124,10 +124,10 @@ body{font-family:'Manrope','DejaVu Sans',sans-serif;-webkit-font-smoothing:antia
   linear-gradient(rgba(21,23,31,.055) 1px,transparent 1px),
   linear-gradient(90deg,rgba(21,23,31,.055) 1px,transparent 1px);
   background-size:54px 54px}
-.photo{position:absolute;inset:0;background:url('%(bg)s') center/cover no-repeat}
+.photo{position:absolute;inset:0;background:url('%(bg)s') center %(pos)s/cover no-repeat}
 .veil{position:absolute;inset:0;background:linear-gradient(180deg,
-  rgba(255,255,255,.96) 0%%,rgba(255,255,255,.9) 26%%,rgba(255,255,255,.4) 44%%,
-  rgba(255,255,255,0) 62%%)}
+  rgba(255,255,255,.985) 0%%,rgba(255,255,255,.97) 31%%,rgba(255,255,255,.86) 38%%,
+  rgba(255,255,255,.4) 47%%,rgba(255,255,255,0) 57%%)}
 .veilDown{position:absolute;inset:0;background:linear-gradient(0deg,
   rgba(10,12,24,.94) 0%%,rgba(10,12,24,.88) 38%%,rgba(10,12,24,.72) 64%%,rgba(10,12,24,.5) 100%%)}
 .arc{position:absolute;border-radius:50%%;border:20px solid #ff5a1f}
@@ -140,10 +140,13 @@ body{font-family:'Manrope','DejaVu Sans',sans-serif;-webkit-font-smoothing:antia
 .brand b{display:block;font-size:34px;font-weight:800;letter-spacing:.06em;color:#15171f;line-height:1}
 .brand span{display:block;font-size:12px;font-weight:700;letter-spacing:.15em;color:#4a5165;
   text-transform:uppercase;margin-top:6px;line-height:1.4}
-.dark .brand b{color:#fff} .dark .brand span{color:rgba(255,255,255,.72)}
-.num{position:absolute;right:74px;top:84px;z-index:4;font-size:19px;font-weight:800;
-  color:#8a90a0;letter-spacing:.08em}
-.dark .num{color:rgba(255,255,255,.6)}
+.c.dark .brand b{color:#ffffff}
+.c.dark .brand span{color:rgba(255,255,255,.75)}
+.bottom{margin-top:auto;display:flex;flex-direction:column;gap:22px;align-items:flex-start}
+.foot{display:flex;align-items:center;gap:16px;font-size:22px;font-weight:700;color:#6b7280}
+.foot b{font-weight:800;color:#15171f;letter-spacing:.06em}
+.foot i{font-style:normal;opacity:.45}
+
 h1{font-size:%(h1)dpx;line-height:1.04;font-weight:800;letter-spacing:-.03em;color:#15171f;
   text-transform:uppercase;margin-top:58px}
 h1 em{font-style:normal;color:#fff;background:#ff5a1f;padding:0 16px 8px;
@@ -170,14 +173,18 @@ h1 em{font-style:normal;color:#fff;background:#ff5a1f;padding:0 16px 8px;
 .ticks{position:absolute;left:74px;bottom:168px;z-index:2;display:flex;gap:10px}
 .ticks i{width:46px;height:6px;border-radius:3px;background:rgba(21,23,31,.12)}
 .ticks i.on{background:#ff5a1f}
-.foot{margin-top:auto;display:flex;align-items:center;gap:14px;font-size:22px;
-  font-weight:700;color:#6b7280}
+.photo-kadr .foot{background:rgba(255,255,255,.96);color:#15171f;padding:12px 24px;
+  border-radius:999px;width:max-content;box-shadow:0 12px 30px rgba(13,16,32,.18)}
+.photo-kadr .foot b{color:#15171f}
+.dark .foot{background:rgba(255,255,255,.14);color:rgba(255,255,255,.8);padding:12px 24px;
+  border-radius:999px;width:max-content;box-shadow:none}
+.dark .foot b{color:#fff}
 .dark .foot{color:rgba(255,255,255,.75)}
-.swipe{margin-top:auto;display:inline-flex;align-items:center;gap:14px;font-size:24px;
+.swipe{display:inline-flex;align-items:center;gap:14px;font-size:24px;
   font-weight:800;color:#fff;background:#ff5a1f;padding:15px 28px;border-radius:999px;
   text-transform:uppercase;letter-spacing:.06em;width:max-content;
   box-shadow:0 16px 40px rgba(255,90,31,.4)}
-.cta{margin-top:34px;display:inline-flex;align-items:center;gap:14px;background:#ff5a1f;
+.cta{display:inline-flex;align-items:center;gap:14px;background:#ff5a1f;
   color:#fff;font-size:30px;font-weight:800;padding:20px 34px;border-radius:18px;
   box-shadow:0 18px 44px rgba(255,90,31,.38);width:max-content;max-width:100%%}
 """
@@ -210,10 +217,10 @@ def viz_block(viz):
     return '', 'plain'
 
 
-def html(font, logo, bg, kind, num, total, head, sub, size, block=''):
+def html(font, logo, bg, kind, num, total, head, sub, size, block='', pos='center'):
     dark = 'dark' if kind == 'photo-dark' in kind else ''
     is_photo = kind.startswith('photo')
-    cls = 'dark' if kind == 'photo-dark' else ''
+    cls = 'dark' if kind == 'photo-dark' else ('photo-kadr' if kind == 'photo' else '')
     layers = ''
     if is_photo:
         layers = '<div class="photo"></div>' + (
@@ -225,17 +232,17 @@ def html(font, logo, bg, kind, num, total, head, sub, size, block=''):
                         for i in range(min(total, 10)))
         layers = ('<div class="grid"></div><div class="big">%d</div>'
                   '<div class="ticks">%s</div>' % (num, ticks))
-    tail = ''
+    act = ''
     if num == 1:
-        tail = '<div class="swipe">Листайте →</div>'
+        act = '<div class="swipe">Листайте →</div>'
     elif num == total:
-        tail = '<div class="cta">Расскажите, что хотите построить</div>'
-    else:
-        tail = '<div class="foot">проектирование-под-ключ.рф</div>'
+        act = '<div class="cta">Расскажите, что хотите построить</div>'
+    tail = ('<div class="bottom">%s<div class="foot">'
+            '<span>проектирование-под-ключ.рф</span><i>·</i><b>%02d / %02d</b>'
+            '</div></div>' % (act, num, total))
     return """<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>%s</style></head>
 <body><div class="c %s">%s
   <div class="arc arc--a"></div><div class="arc arc--b"></div>
-  <span class="num">%02d / %02d</span>
   <div class="in">
     <div class="brand"><img src="%s" alt="">
       <div><b>СФЕРА</b><span>Проектирование<br>и РНС под ключ</span></div></div>
@@ -245,8 +252,8 @@ def html(font, logo, bg, kind, num, total, head, sub, size, block=''):
     %s
   </div>
 </div></body></html>""" % (
-        CSS % {'font': font, 'w': SIZE[0], 'h': SIZE[1], 'bg': bg, 'h1': size},
-        cls, layers, num, total, logo, head,
+        CSS % {'font': font, 'w': SIZE[0], 'h': SIZE[1], 'bg': bg, 'h1': size, 'pos': pos},
+        cls, layers, logo, head,
         ('<div class="sub">%s</div>' % esc(sub)) if sub else '',
         block or '<div class="rule"></div>', tail)
 
@@ -297,12 +304,23 @@ def build(slug):
             else:
                 kind, bgf = 'plain', bgs[0]
             size = 92 if len(head) <= 26 else (78 if len(head) <= 42 else 64)
+            # Рисованный план ставим низом кадра: под текстом тогда
+            # остаётся пустой стол, а не выцветшие подписи чертежа.
+            pos = '82%' if bgf == 'chertezh' else 'center'
             page.set_content(html(font, logo, data_uri(os.path.join(BG, bgf + '.jpg'), 'image/jpeg'),
-                                  kind, n, total, accent(head), sub, size, block))
+                                  kind, n, total, accent(head), sub, size, block, pos))
             page.wait_for_timeout(260)
             f = os.path.join(out, '%02d.jpg' % n)
             page.screenshot(path=f, type='jpeg', quality=92)
             made.append(f)
+            if block and sub:
+                low = sub.lower()
+                dup = [w for w in re.findall(r'[а-яёa-z]{5,}', block.lower())
+                       if w in low]
+                if len(set(dup)) >= 2:
+                    print('  ВНИМАНИЕ: слайд %d повторяет в подписи то, что стоит '
+                          'пунктами (%s) — перепишите подзаголовок'
+                          % (n, ', '.join(sorted(set(dup))[:4])))
             print('  %02d.jpg — %s' % (n, head[:52]))
         b.close()
 
