@@ -169,7 +169,7 @@ if (fs.existsSync(seedSrc)) {
    файловой системе и не знал про устройство репозитория. */
 {
   const SRC = path.join(path.dirname(ROOT), 'content');
-  const out = { built: new Date().toISOString().slice(0, 10), dzen: [], instagram: [] };
+  const out = { built: new Date().toISOString().slice(0, 10), dzen: [], vc: [], instagram: [] };
 
   const frontmatter = (text) => {
     const m = /^---\n([\s\S]*?)\n---/.exec(text);
@@ -193,6 +193,40 @@ if (fs.existsSync(seedSrc)) {
       const fm = frontmatter(fs.readFileSync(path.join(planDir, f), 'utf8'));
       published.set(f.replace(/^dzen-/, '').replace(/\.md$/, ''), {
         status: fm.status || '', date: fm.date || '', url: fm.url || '',
+      });
+    }
+  }
+
+  const publishedVc = new Map();
+  if (fs.existsSync(planDir)) {
+    for (const f of fs.readdirSync(planDir)) {
+      if (!f.startsWith('vc-') || !f.endsWith('.md')) continue;
+      const fm = frontmatter(fs.readFileSync(path.join(planDir, f), 'utf8'));
+      publishedVc.set(f.replace(/^vc-/, '').replace(/\.md$/, ''), {
+        status: fm.status || '', date: fm.date || '', url: fm.url || '',
+      });
+    }
+  }
+
+  const vcDir = path.join(SRC, 'vc');
+  if (fs.existsSync(vcDir)) {
+    for (const f of fs.readdirSync(vcDir).sort()) {
+      if (!f.endsWith('.md')) continue;
+      const text = fs.readFileSync(path.join(vcDir, f), 'utf8');
+      const fm = frontmatter(text);
+      const slug = fm.slug || f.replace(/\.md$/, '');
+      const body = text.replace(/^---[\s\S]*?---\n/, '').trim();
+      const rec = publishedVc.get(slug) || {};
+      out.vc.push({
+        slug,
+        file: 'content/vc/' + f,
+        title: fm.title || slug,
+        badge: fm.cover_badge || '',
+        tags: fm.tags || '',
+        chars: body.length,
+        status: rec.status || 'Черновик',
+        date: rec.date || '',
+        url: rec.url || '',
       });
     }
   }
@@ -223,6 +257,8 @@ if (fs.existsSync(seedSrc)) {
   fs.mkdirSync(ROOT + '/admin', { recursive: true });
   fs.writeFileSync(ROOT + '/admin/platforms.json', JSON.stringify(out, null, 1));
   const gotov = out.dzen.filter((d) => d.status && d.status !== 'Черновик').length;
+  const vcGotov = out.vc.filter((d) => d.status && d.status !== 'Черновик').length;
   console.log('площадки для кабинета: дзен ' + out.dzen.length
-    + ' (опубликовано ' + gotov + '), инстаграм ' + out.instagram.length);
+    + ' (опубликовано ' + gotov + '), vc ' + out.vc.length
+    + ' (опубликовано ' + vcGotov + '), инстаграм ' + out.instagram.length);
 }
