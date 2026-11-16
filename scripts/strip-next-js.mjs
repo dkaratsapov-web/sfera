@@ -159,3 +159,70 @@ if (fs.existsSync(seedSrc)) {
     + ', кейсов ' + catalog.cases.length + ', статей ' + catalog.articles.length
     + ', городов ' + catalog.geo.length);
 }
+
+/* Материалы внешних площадок для кабинета: Дзен и Инстаграм.
+
+   Раздел «Каналы» разложен по трём направлениям, и двум из них нужны
+   свои данные. Тексты Дзена лежат в репозитории (content/dzen), а что
+   из них уже опубликовано — видно по календарю публикаций
+   (content/plan). Сводим это в один файл, чтобы кабинет не ходил по
+   файловой системе и не знал про устройство репозитория. */
+{
+  const SRC = path.join(path.dirname(ROOT), 'content');
+  const out = { built: new Date().toISOString().slice(0, 10), dzen: [], instagram: [] };
+
+  const frontmatter = (text) => {
+    const m = /^---\n([\s\S]*?)\n---/.exec(text);
+    if (!m) return {};
+    const o = {};
+    for (const line of m[1].split('\n')) {
+      const i = line.indexOf(':');
+      if (i < 1) continue;
+      o[line.slice(0, i).trim()] = line.slice(i + 1).trim().replace(/^["']|["']$/g, '');
+    }
+    return o;
+  };
+
+  // Что уже вышло: календарь публикаций — единственный источник правды
+  // по статусам, он же ведётся вручную по факту выкладки.
+  const published = new Map();
+  const planDir = path.join(SRC, 'plan');
+  if (fs.existsSync(planDir)) {
+    for (const f of fs.readdirSync(planDir)) {
+      if (!f.startsWith('dzen-') || !f.endsWith('.md')) continue;
+      const fm = frontmatter(fs.readFileSync(path.join(planDir, f), 'utf8'));
+      published.set(f.replace(/^dzen-/, '').replace(/\.md$/, ''), {
+        status: fm.status || '', date: fm.date || '', url: fm.url || '',
+      });
+    }
+  }
+
+  const dzenDir = path.join(SRC, 'dzen');
+  if (fs.existsSync(dzenDir)) {
+    for (const f of fs.readdirSync(dzenDir).sort()) {
+      if (!f.endsWith('.md')) continue;
+      const text = fs.readFileSync(path.join(dzenDir, f), 'utf8');
+      const fm = frontmatter(text);
+      const slug = fm.slug || f.replace(/\.md$/, '');
+      const body = text.replace(/^---[\s\S]*?---\n/, '').trim();
+      const rec = published.get(slug) || {};
+      out.dzen.push({
+        slug,
+        file: 'content/dzen/' + f,
+        title: fm.title || slug,
+        badge: fm.cover_badge || '',
+        tags: fm.tags || '',
+        chars: body.length,
+        status: rec.status || 'Черновик',
+        date: rec.date || '',
+        url: rec.url || '',
+      });
+    }
+  }
+
+  fs.mkdirSync(ROOT + '/admin', { recursive: true });
+  fs.writeFileSync(ROOT + '/admin/platforms.json', JSON.stringify(out, null, 1));
+  const gotov = out.dzen.filter((d) => d.status && d.status !== 'Черновик').length;
+  console.log('площадки для кабинета: дзен ' + out.dzen.length
+    + ' (опубликовано ' + gotov + '), инстаграм ' + out.instagram.length);
+}

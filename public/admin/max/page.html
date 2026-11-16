@@ -236,6 +236,51 @@
     .bulk__row{display:flex;gap:6px;flex-wrap:wrap}
     .bulk[hidden]{display:none}
     .qi__pick{margin-right:7px;vertical-align:middle}
+    /* Направления — верхний уровень раздела. Площадки разные по смыслу:
+       в MAX и Telegram уходит один и тот же пост, Дзен — это статьи с
+       переносом руками, Инстаграм — визуальный контент. Раньше всё это
+       лежало в одной очереди, и по интерфейсу не было видно, что работа
+       разная. Поэтому выбор площадки сделан крупным и первым. */
+    .plat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
+    .plat button{display:flex;gap:11px;align-items:flex-start;text-align:left;font:inherit;
+      padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:var(--paper);
+      cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s;
+      min-width:0;overflow:hidden}
+    .plat button:hover{border-color:var(--ink)}
+    .plat button.is-on{border-color:var(--orange);background:rgba(255,90,31,.055);
+      box-shadow:0 1px 0 rgba(255,90,31,.25) inset,0 8px 20px -14px rgba(255,90,31,.6)}
+    .plat__ico{flex:0 0 34px;width:34px;height:34px;border-radius:10px;display:grid;
+      place-items:center;background:var(--mist)}
+    .plat__ico svg{width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:1.8;
+      stroke-linecap:round;stroke-linejoin:round}
+    .plat button.is-on .plat__ico svg{stroke:var(--orange)}
+    .plat button.is-on .plat__ico{background:rgba(255,90,31,.14)}
+    .plat__t{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 auto}
+    .plat__t b{font-size:14px;font-weight:800;letter-spacing:-.01em}
+    .plat button.is-on .plat__t b{color:var(--orange)}
+    .plat__t i{font-style:normal;font-size:11.5px;font-weight:600;color:var(--muted);
+      line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+    .plat__t em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--muted);
+      letter-spacing:.04em;text-transform:uppercase}
+    @media (max-width:900px){.plat{grid-template-columns:1fr}}
+    /* Экран площадки без собственной очереди: объясняем, что здесь будет,
+       и не делаем вид, что кнопки работают. */
+    .soon{padding:22px;border:1px dashed var(--line);border-radius:14px;background:var(--mist)}
+    .soon h3{margin:0 0 8px;font-size:15px}
+    .soon ol{margin:10px 0 0 18px;padding:0}
+    .soon li{margin-bottom:6px;font-size:13.5px;color:var(--muted)}
+    .dz{display:grid;gap:8px}
+    .dz__row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;
+      padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+    .dz__row:hover{border-color:var(--ink)}
+    .dz__t{min-width:0}
+    .dz__t b{display:block;font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;
+      white-space:nowrap}
+    .dz__t span{font-size:11.5px;color:var(--muted)}
+    .dz__st{font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap}
+    .dz__st--ok{background:rgba(17,194,167,.14);color:#0a7c6b}
+    .dz__st--draft{background:rgba(255,90,31,.12);color:var(--orange)}
+    @media (max-width:700px){.dz__row{grid-template-columns:1fr;gap:6px}}
     .vtabs{display:flex;gap:6px;flex-wrap:wrap}
     .vtabs button{font:inherit;font-size:13.5px;font-weight:700;border:1px solid var(--line);
       background:var(--paper);color:var(--muted);border-radius:10px;padding:7px 14px;cursor:pointer}
@@ -316,8 +361,30 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="top">
-    <h1>Контент в каналы</h1>
+  <h1 style="margin:0 0 4px;font-size:22px;letter-spacing:-.02em">Контент на площадки</h1>
+  <p class="note" style="margin:0 0 14px">Выберите направление — работа в каждом своя.</p>
+
+  <div class="plat" id="plat">
+    <button data-plat="mt" class="is-on">
+      <span class="plat__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
+      <span class="plat__t"><b>MAX и Telegram</b>
+        <i>Один пост — в оба канала. Очередь и автопубликация.</i></span>
+    </button>
+    <button data-plat="dzen">
+      <span class="plat__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></span>
+      <span class="plat__t"><b>Дзен</b>
+        <i>Статьи. Готовятся здесь, переносятся руками.</i></span>
+    </button>
+    <button data-plat="inst">
+      <span class="plat__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r="1.1"/></svg></span>
+      <span class="plat__t"><b>Инстаграм</b>
+        <i>Карусели и посты. Контент свой, не повтор каналов.</i>
+        <em>готовится</em></span>
+    </button>
+  </div>
+
+  <div class="top" id="topMt">
+    <h2 style="margin:0;font-size:15px;font-weight:800">Посты в каналы</h2>
     <div class="vtabs" id="vtabs">
       <button data-view="queue" class="is-on">Очередь</button>
       <button data-view="calendar">Календарь</button>
@@ -482,6 +549,60 @@
           видно, не перекосило ли план в одну сторону.
         </p>
         <div id="rubList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="plat-dzen" hidden>
+    <div class="panel">
+      <div class="panel__hd"><b>Статьи для Дзена</b><span class="grow"></span>
+        <span class="note" id="dzSum"></span></div>
+      <div class="panel__bd">
+        <p class="note" style="margin-bottom:14px">
+          Дзен не публикуется из кабинета: у площадки нет для этого открытого способа,
+          а готовить статью всё равно удобнее здесь. Поэтому текст живёт в репозитории
+          рядом с остальным контентом, а в Дзен переносится руками — по готовому файлу,
+          без переписывания.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+          <input id="dzFind" placeholder="Поиск по заголовку" style="flex:1 1 220px" />
+          <select id="dzFilter" style="flex:0 0 190px">
+            <option value="">все статьи</option>
+            <option value="ok">опубликованные</option>
+            <option value="draft">черновики</option>
+          </select>
+        </div>
+        <div class="dz" id="dzList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="plat-inst" hidden>
+    <div class="panel">
+      <div class="panel__hd"><b>Инстаграм</b><span class="grow"></span>
+        <span class="note">направление готовится</span></div>
+      <div class="panel__bd">
+        <div class="soon">
+          <h3>Чего здесь пока нет и почему</h3>
+          <p class="note">
+            Инстаграм — единственное из трёх направлений, где контент не пересекается
+            с остальными: в каналы уходит текст, в Дзен — статья, а здесь нужен
+            визуальный материал. Копировать сюда посты каналов бессмысленно, поэтому
+            раздел не сделан «по аналогии», а ждёт своей структуры.
+          </p>
+          <h3 style="margin-top:16px">Что планируется</h3>
+          <ol>
+            <li><b>Карусели</b> — слайды с текстом, собираются как посты каналов,
+                но с разбивкой по кадрам.</li>
+            <li><b>Посты</b> — одиночные с картинкой и подписью.</li>
+            <li><b>Рилсы</b> — позже: нужен сценарий и отдельная работа с видео.</li>
+          </ol>
+          <p class="note" style="margin-top:14px">
+            Публикация в Инстаграм из кабинета потребует бизнес-аккаунта и доступа
+            к его API — это отдельный разговор. До тех пор раздел будет работать так
+            же, как Дзен: материал готовится здесь, выкладывается руками.
+          </p>
+        </div>
       </div>
     </div>
   </div>
@@ -1820,6 +1941,105 @@
     var b = e.target.closest('[data-view]');
     if (b) setView(b.getAttribute('data-view'));
   });
+
+  /* ── направления ──────────────────────────────────────────────────
+     Верхний уровень: площадка. Нижний (вкладки) относится только к
+     каналам — у Дзена и Инстаграма своей очереди нет, и показывать им
+     пустую очередь было бы обманом. Поэтому при переключении прячем
+     не только экраны, но и всю обвязку каналов: вкладки, счётчики,
+     кнопки импорта и сохранения. */
+  var plat = 'mt';
+
+  function setPlat(pv) {
+    plat = pv;
+    $('topMt').hidden = (pv !== 'mt');
+    ['queue', 'calendar', 'hyp', 'rub', 'chans'].forEach(function (k) {
+      if (pv !== 'mt') $('view-' + k).hidden = true;
+    });
+    $('plat-dzen').hidden = (pv !== 'dzen');
+    $('plat-inst').hidden = (pv !== 'inst');
+    // Нижняя панель сохранения относится к очереди каналов.
+    var bar = document.querySelector('.bar');
+    if (bar) bar.hidden = (pv !== 'mt');
+    Array.prototype.forEach.call($('plat').querySelectorAll('[data-plat]'), function (b) {
+      b.classList.toggle('is-on', b.getAttribute('data-plat') === pv);
+    });
+    if (pv === 'mt') setView(view);
+    if (pv === 'dzen') loadDzen();
+    try { localStorage.setItem('sfera_plat', pv); } catch (e) {}
+  }
+
+  $('plat').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-plat]');
+    if (b) setPlat(b.getAttribute('data-plat'));
+  });
+
+  /* ── Дзен: список статей из репозитория ───────────────────────────
+     Данные собирает сборка сайта (admin/platforms.json): тексты лежат
+     в content/dzen, а что из них вышло — видно по календарю публикаций.
+     Кабинет только показывает, чтобы не знать про устройство репозитория. */
+  var dzenAll = null;
+
+  function loadDzen() {
+    if (dzenAll) { renderDzen(); return; }
+    $('dzList').innerHTML = '<div class="note" style="padding:14px">Загружаю…</div>';
+    fetch('/admin/platforms.php', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        dzenAll = (d && d.dzen) || [];
+        renderDzen();
+      })
+      .catch(function () {
+        dzenAll = [];
+        $('dzList').innerHTML = '<div class="note" style="padding:14px">'
+          + 'Список не загрузился. Он собирается при выкладке сайта — '
+          + 'возможно, сборка ещё не проходила после добавления раздела.</div>';
+      });
+  }
+
+  function renderDzen() {
+    var q = ($('dzFind').value || '').toLowerCase().trim();
+    var f = $('dzFilter').value;
+    var rows = dzenAll.filter(function (d) {
+      var ok = (d.status && d.status !== 'Черновик');
+      if (f === 'ok' && !ok) return false;
+      if (f === 'draft' && ok) return false;
+      if (q && (d.title || '').toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    var done = dzenAll.filter(function (d) { return d.status && d.status !== 'Черновик'; }).length;
+    $('dzSum').textContent = dzenAll.length + ' статей · опубликовано ' + done;
+    if (!rows.length) {
+      $('dzList').innerHTML = '<div class="note" style="padding:14px">Ничего не найдено.</div>';
+      return;
+    }
+    $('dzList').innerHTML = rows.map(function (d) {
+      var ok = (d.status && d.status !== 'Черновик');
+      var meta = [];
+      if (d.badge) meta.push(esc(d.badge));
+      if (d.chars) meta.push(Math.round(d.chars / 100) / 10 + ' тыс. знаков');
+      if (d.date) meta.push(esc(d.date));
+      return '<div class="dz__row">'
+        + '<span class="dz__t"><b title="' + esc(d.title) + '">' + esc(d.title) + '</b>'
+        + '<span>' + meta.join(' · ') + '</span></span>'
+        + '<span class="dz__st ' + (ok ? 'dz__st--ok' : 'dz__st--draft') + '">'
+        + esc(ok ? 'в Дзене' : 'черновик') + '</span>'
+        + (d.url
+            ? '<a class="btn btn--sm" href="' + esc(d.url) + '" target="_blank" rel="noopener">Открыть ↗</a>'
+            : '<span class="note">' + esc(d.file || '') + '</span>')
+        + '</div>';
+    }).join('');
+  }
+
+  $('dzFind').addEventListener('input', function () { if (dzenAll) renderDzen(); });
+  $('dzFilter').addEventListener('change', function () { if (dzenAll) renderDzen(); });
+
+  // Возвращаемся туда, где человек был в прошлый раз: площадки — это
+  // разные занятия, и сбрасывать на каналы каждый раз неудобно.
+  try {
+    var saved = localStorage.getItem('sfera_plat');
+    if (saved === 'dzen' || saved === 'inst') setPlat(saved);
+  } catch (e) {}
 
   /* ── календарь каналов ──────────────────────────────────────────────
      Отдельный от общего календаря публикаций: здесь только каналы, и
