@@ -32,7 +32,8 @@ BG = os.path.join(SRC, 'bg')
 OUT = os.path.join(ROOT, 'build', 'instagram')
 LOGO = os.path.join(ROOT, 'public', 'assets', 'logo-mark.png')
 CHROME = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'
-SIZE = (1080, 1350)
+SIZE = (1080, 1350)          # 4:5 — по умолчанию
+SQUARE = (1080, 1080)
 
 
 def data_uri(path, mime):
@@ -133,7 +134,7 @@ body{font-family:'Manrope','DejaVu Sans',sans-serif;-webkit-font-smoothing:antia
 .arc{position:absolute;border-radius:50%%;border:20px solid #ff5a1f}
 .arc--a{width:420px;height:420px;right:-190px;top:-180px}
 .arc--b{width:250px;height:250px;right:-95px;top:-95px;border-width:17px}
-.in{position:relative;z-index:3;height:100%%;padding:72px 74px 66px;display:flex;
+.in{position:relative;z-index:3;height:100%%;padding:%(pad)s;display:flex;
   flex-direction:column}
 .brand{display:flex;align-items:center;gap:16px}
 .brand img{width:66px;height:66px}
@@ -148,14 +149,14 @@ body{font-family:'Manrope','DejaVu Sans',sans-serif;-webkit-font-smoothing:antia
 .foot i{font-style:normal;opacity:.45}
 
 h1{font-size:%(h1)dpx;line-height:1.04;font-weight:800;letter-spacing:-.03em;color:#15171f;
-  text-transform:uppercase;margin-top:58px}
+  text-transform:uppercase;margin-top:42px}
 h1 em{font-style:normal;color:#fff;background:#ff5a1f;padding:0 16px 8px;
   box-shadow:0 12px 36px rgba(255,90,31,.3);display:inline-block;margin:6px 0}
 .dark h1{color:#fff}
-.sub{margin-top:30px;font-size:33px;line-height:1.34;font-weight:600;color:#3b4252;max-width:860px}
+.sub{margin-top:24px;font-size:33px;line-height:1.34;font-weight:600;color:#3b4252;max-width:860px}
 .dark .sub{color:rgba(255,255,255,.88)}
 .rule{width:96px;height:7px;background:#ff5a1f;border-radius:4px;margin-top:38px}
-.pts{list-style:none;margin-top:44px;display:grid;gap:16px;justify-items:start}
+.pts{list-style:none;margin-top:28px;display:grid;gap:13px;justify-items:start}
 .pts li{display:flex;align-items:center;gap:18px;background:#fff;border-radius:22px;
   padding:16px 32px 16px 16px;box-shadow:0 14px 38px rgba(13,16,32,.1);max-width:100%%}
 .pts li i{flex:0 0 56px;width:56px;height:56px;border-radius:16px;background:rgba(255,90,31,.12);
@@ -163,7 +164,7 @@ h1 em{font-style:normal;color:#fff;background:#ff5a1f;padding:0 16px 8px;
 .pts li svg{width:30px;height:30px;fill:none;stroke:#ff5a1f;stroke-width:2.4;
   stroke-linecap:round;stroke-linejoin:round}
 .pts li span{font-size:30px;font-weight:700;color:#15171f;line-height:1.2}
-.mets{margin-top:52px;display:grid;gap:22px}
+.mets{margin-top:34px;display:grid;gap:16px}
 .met{background:#fff;border-radius:24px;padding:26px 34px;display:flex;align-items:baseline;
   gap:22px;box-shadow:0 16px 42px rgba(13,16,32,.1)}
 .met b{font-size:76px;font-weight:800;color:#ff5a1f;letter-spacing:-.03em;line-height:1}
@@ -252,7 +253,8 @@ def html(font, logo, bg, kind, num, total, head, sub, size, block='', pos='cente
     %s
   </div>
 </div></body></html>""" % (
-        CSS % {'font': font, 'w': SIZE[0], 'h': SIZE[1], 'bg': bg, 'h1': size, 'pos': pos},
+        CSS % {'font': font, 'w': SIZE[0], 'h': SIZE[1], 'bg': bg, 'h1': size, 'pos': pos,
+               'pad': '52px 56px 46px' if SIZE == SQUARE else '72px 74px 66px'},
         cls, layers, logo, head,
         ('<div class="sub">%s</div>' % esc(sub)) if sub else '',
         block or '<div class="rule"></div>', tail)
@@ -286,7 +288,7 @@ def build(slug):
         return 0
 
     font, logo = font_uri(), data_uri(LOGO, 'image/png')
-    out = os.path.join(OUT, slug)
+    out = os.path.join(OUT, slug + ('-kvadrat' if SIZE == SQUARE else ''))
     os.makedirs(out, exist_ok=True)
     total = len(slides)
     made = []
@@ -304,6 +306,8 @@ def build(slug):
             else:
                 kind, bgf = 'plain', bgs[0]
             size = 92 if len(head) <= 26 else (78 if len(head) <= 42 else 64)
+            if SIZE == SQUARE:
+                size = int(size * 0.82)
             # Рисованный план ставим низом кадра: под текстом тогда
             # остаётся пустой стол, а не выцветшие подписи чертежа.
             pos = '82%' if bgf == 'chertezh' else 'center'
@@ -342,7 +346,10 @@ def build(slug):
 
 
 def main():
-    args = sys.argv[1:]
+    global SIZE
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    if '--kvadrat' in sys.argv:
+        SIZE = SQUARE
     slugs = args or [os.path.basename(f)[:-3]
                      for f in sorted(glob.glob(os.path.join(SRC, '*.md')))]
     total = 0
