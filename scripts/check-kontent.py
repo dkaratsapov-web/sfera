@@ -249,6 +249,35 @@ def check_vc():
                 say(ERR, 'vc', n, 'прямое предложение услуги: «%s»' % s)
 
 
+# ── Инстаграм ─────────────────────────────────────────────────────────
+def check_instagram():
+    for p in sorted(glob.glob(os.path.join(ROOT, 'content/instagram/*.md'))):
+        n = os.path.basename(p)
+        meta, body, _ = fm(p)
+        if not meta.get('title'):
+            say(ERR, 'инстаграм', n, 'нет заголовка')
+        kind = meta.get('type', '')
+        if kind not in ('carousel', 'post', 'reels'):
+            say(ERR, 'инстаграм', n, 'тип «%s» неизвестен: carousel, post или reels' % kind)
+        if not meta.get('visual'):
+            say(WARN, 'инстаграм', n, 'не сказано, что на картинке (поле visual)')
+        if kind == 'carousel':
+            slides = len(re.findall(r'^\*\*Слайд', body, re.M))
+            want = meta.get('slides', '')
+            if slides < 3:
+                say(ERR, 'инстаграм', n, 'в карусели %d слайдов — мало' % slides)
+            elif slides > 10:
+                say(WARN, 'инстаграм', n, 'слайдов %d: площадка показывает до 10' % slides)
+            if want.isdigit() and int(want) != slides:
+                say(WARN, 'инстаграм', n,
+                    'в поле slides %s, а в тексте %d' % (want, slides))
+        # Подпись под постом: длиннее 2200 знаков площадка обрезает.
+        cap = re.search(r'\*\*Подпись\.\*\*(.*)$', body, re.S)
+        text = cap.group(1) if cap else body
+        if len(text) > 2200:
+            say(WARN, 'инстаграм', n, 'подпись %d знаков — площадка обрежет' % len(text))
+
+
 # ── гео-страницы ──────────────────────────────────────────────────────
 def check_geo():
     for p in sorted(glob.glob(os.path.join(ROOT, 'content/geo/*.md'))):
@@ -279,7 +308,8 @@ STIL_PATS = {'sait': ('content/articles/*.md', 'сайт'),
              'dzen': ('content/dzen/*.md', 'дзен'),
              'vc': ('content/vc/*.md', 'vc'),
              'kanaly': ('content/max/posts/*.md', 'каналы'),
-             'geo': ('content/geo/*.md', 'гео')}
+             'geo': ('content/geo/*.md', 'гео'),
+             'instagram': ('content/instagram/*.md', 'инстаграм')}
 
 
 def check_stil(areas=None):
@@ -304,7 +334,7 @@ def check_stil(areas=None):
 
 
 AREAS = {'kanaly': check_kanaly, 'sait': check_sait, 'dzen': check_dzen,
-         'vc': check_vc, 'geo': check_geo}
+         'vc': check_vc, 'geo': check_geo, 'instagram': check_instagram}
 
 
 def main():

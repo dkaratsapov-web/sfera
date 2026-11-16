@@ -217,6 +217,10 @@ if (fs.existsSync(seedSrc)) {
       const slug = fm.slug || f.replace(/\.md$/, '');
       const body = text.replace(/^---[\s\S]*?---\n/, '').trim();
       const rec = publishedVc.get(slug) || {};
+      // Текст нужен кабинету так же, как у Дзена: в списке видно только
+      // заголовок, а решают по тексту.
+      fs.mkdirSync(ROOT + '/admin/vc-text', { recursive: true });
+      fs.writeFileSync(ROOT + '/admin/vc-text/' + slug + '.md', body + '\n');
       out.vc.push({
         slug,
         file: 'content/vc/' + f,
@@ -263,6 +267,31 @@ if (fs.existsSync(seedSrc)) {
       // отдаётся по запросу (admin/platforms.php?text=...).
       fs.mkdirSync(ROOT + '/admin/dzen-text', { recursive: true });
       fs.writeFileSync(ROOT + '/admin/dzen-text/' + slug + '.md', body + '\n');
+    }
+  }
+
+  // Инстаграм: варианты публикаций, подготовленные для ручной выкладки.
+  // Своя структура — карусель со слайдами или одиночный пост.
+  const instDir = path.join(SRC, 'instagram');
+  if (fs.existsSync(instDir)) {
+    for (const f of fs.readdirSync(instDir).sort()) {
+      if (!f.endsWith('.md')) continue;
+      const text = fs.readFileSync(path.join(instDir, f), 'utf8');
+      const fm = frontmatter(text);
+      const slug = fm.slug || f.replace(/\.md$/, '');
+      const body = text.replace(/^---[\s\S]*?---\n/, '').trim();
+      fs.mkdirSync(ROOT + '/admin/instagram-text', { recursive: true });
+      fs.writeFileSync(ROOT + '/admin/instagram-text/' + slug + '.md', body + '\n');
+      out.instagram.push({
+        slug,
+        file: 'content/instagram/' + f,
+        title: fm.title || slug,
+        kind: fm.type || 'post',
+        slides: fm.slides || '',
+        visual: fm.visual || '',
+        chars: body.length,
+        status: fm.status || 'Черновик',
+      });
     }
   }
 

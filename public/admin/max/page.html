@@ -274,6 +274,7 @@
     .dz__row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;
       padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
     .dz__row:hover{border-color:var(--ink)}
+    .dz__row--open{grid-template-columns:minmax(0,1fr) auto auto;row-gap:12px}
     .dz__t{min-width:0}
     .dz__t b{display:block;font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;
       white-space:nowrap}
@@ -418,8 +419,7 @@
     <button data-plat="inst">
       <span class="plat__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r="1.1"/></svg></span>
       <span class="plat__t"><b>Инстаграм</b>
-        <i>Карусели и посты. Контент свой, не повтор каналов.</i>
-        <em>готовится</em></span>
+        <i>Карусели и посты. Свой контент, не повтор каналов.</i></span>
     </button>
   </div>
 
@@ -672,30 +672,23 @@
 
   <div id="plat-inst" hidden>
     <div class="panel">
-      <div class="panel__hd"><b>Инстаграм</b><span class="grow"></span>
-        <span class="note">направление готовится</span></div>
+      <div class="panel__hd"><b>Публикации для Инстаграма</b><span class="grow"></span>
+        <span class="note" id="igSum"></span></div>
       <div class="panel__bd">
-        <div class="soon">
-          <h3>Чего здесь пока нет и почему</h3>
-          <p class="note">
-            Инстаграм — единственное из трёх направлений, где контент не пересекается
-            с остальными: в каналы уходит текст, в Дзен — статья, а здесь нужен
-            визуальный материал. Копировать сюда посты каналов бессмысленно, поэтому
-            раздел не сделан «по аналогии», а ждёт своей структуры.
-          </p>
-          <h3 style="margin-top:16px">Что планируется</h3>
-          <ol>
-            <li><b>Карусели</b> — слайды с текстом, собираются как посты каналов,
-                но с разбивкой по кадрам.</li>
-            <li><b>Посты</b> — одиночные с картинкой и подписью.</li>
-            <li><b>Рилсы</b> — позже: нужен сценарий и отдельная работа с видео.</li>
-          </ol>
-          <p class="note" style="margin-top:14px">
-            Публикация в Инстаграм из кабинета потребует бизнес-аккаунта и доступа
-            к его API — это отдельный разговор. До тех пор раздел будет работать так
-            же, как Дзен: материал готовится здесь, выкладывается руками.
-          </p>
+        <p class="note" style="margin-bottom:14px">
+          Карусели и посты: текст готов, визуал — отдельно. Выкладывается руками,
+          как Дзен: публикация из кабинета потребует бизнес-аккаунта и доступа
+          к его API. Нажмите «Текст», чтобы увидеть материал целиком со слайдами.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+          <input id="igFind" placeholder="Поиск по заголовку" style="flex:1 1 220px" />
+          <select id="igFilter" style="flex:0 0 190px">
+            <option value="">все публикации</option>
+            <option value="carousel">карусели</option>
+            <option value="post">посты</option>
+          </select>
         </div>
+        <div class="dz" id="igList"></div>
       </div>
     </div>
   </div>
@@ -2061,6 +2054,7 @@
     if (pv === 'mt') setView(view);
     if (pv === 'dzen') loadPlatform('dzen');
     if (pv === 'vc') loadPlatform('vc');
+    if (pv === 'inst') loadPlatform('inst');
     try { localStorage.setItem('sfera_plat', pv); } catch (e) {}
   }
 
@@ -2079,18 +2073,21 @@
     dzen: { key: 'dzen', list: 'dzList', sum: 'dzSum', find: 'dzFind', filter: 'dzFilter',
             word: 'в Дзене' },
     vc:   { key: 'vc',   list: 'vcList', sum: 'vcSum', find: 'vcFind', filter: 'vcFilter',
-            word: 'на VC' }
+            word: 'на VC' },
+    inst: { key: 'instagram', list: 'igList', sum: 'igSum', find: 'igFind', filter: 'igFilter',
+            word: 'в Инстаграме' }
   };
 
   function loadPlatform(kind) {
     var c = LISTS[kind];
-    if (platData) { renderList(kind); if (kind === 'dzen') dzLoad(); return; }
+    var draw = (kind === 'inst') ? renderIg : function () { renderList(kind); };
+    if (platData) { draw(); if (kind === 'dzen') dzLoad(); return; }
     $(c.list).innerHTML = '<div class="note" style="padding:14px">Загружаю…</div>';
     fetch('/admin/platforms.php', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
-        platData = d || { dzen: [], vc: [] };
-        renderList(kind);
+        platData = d || { dzen: [], vc: [], instagram: [] };
+        draw();
         if (kind === 'dzen') dzLoad();
       })
       .catch(function () {
@@ -2125,22 +2122,97 @@
       if (d.badge) meta.push(esc(d.badge));
       if (d.chars) meta.push(Math.round(d.chars / 100) / 10 + ' тыс. знаков');
       if (d.date) meta.push(esc(d.date));
-      return '<div class="dz__row">'
+      var key = kind + ':' + d.slug;
+      // Текст открывается прямо в строке: по заголовку и пути к файлу
+      // решить ничего нельзя, а материал смотрят целиком.
+      var body = dzOpen[key]
+        ? '<div class="dzp__bd" style="grid-column:1/-1"><div class="dzp__text">'
+          + dzHtml(dzOpen[key]) + '</div></div>'
+        : '';
+      return '<div class="dz__row' + (body ? ' dz__row--open' : '') + '">'
         + '<span class="dz__t"><b title="' + esc(d.title) + '">' + esc(d.title) + '</b>'
         + '<span>' + meta.join(' · ') + '</span></span>'
         + '<span class="dz__st ' + (ok ? 'dz__st--ok' : 'dz__st--draft') + '">'
         + esc(ok ? c.word : 'черновик') + '</span>'
+        + '<span style="display:flex;gap:6px;align-items:center">'
+        + '<button type="button" class="btn btn--sm" data-txt="' + esc(d.slug) + '"'
+        + ' data-kind="' + kind + '">' + (body ? 'Скрыть' : 'Текст') + '</button>'
         + (d.url
             ? '<a class="btn btn--sm" href="' + esc(d.url) + '" target="_blank" rel="noopener">Открыть ↗</a>'
-            : '<span class="note">' + esc(d.file || '') + '</span>')
-        + '</div>';
+            : '')
+        + '</span>'
+        + body + '</div>';
     }).join('');
   }
 
-  ['dzen', 'vc'].forEach(function (kind) {
+  /* Открыть или закрыть текст материала в списке. Тексты собираются при
+     выкладке и отдаются по одному: 53 материала в одном ответе — это
+     сотни килобайт на каждое открытие раздела. */
+  /* Инстаграм: список вариантов публикаций. Статуса «опубликовано» тут
+     нет — выкладка ручная и площадка о ней не сообщает, поэтому вместо
+     статуса показываем тип материала и то, что нужно от визуала. */
+  function renderIg() {
+    var all = (platData && platData.instagram) || [];
+    var q = ($('igFind').value || '').toLowerCase().trim();
+    var f = $('igFilter').value;
+    var rows = all.filter(function (d) {
+      if (f && d.kind !== f) return false;
+      if (q && (d.title || '').toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    var car = all.filter(function (d) { return d.kind === 'carousel'; }).length;
+    $('igSum').textContent = all.length + ' публикаций · каруселей ' + car;
+    if (!rows.length) {
+      $('igList').innerHTML = '<div class="note" style="padding:14px">Ничего не найдено.</div>';
+      return;
+    }
+    $('igList').innerHTML = rows.map(function (d) {
+      var key = 'instagram:' + d.slug;
+      var meta = [];
+      if (d.slides) meta.push(d.slides + ' слайдов');
+      if (d.chars) meta.push(Math.round(d.chars / 100) / 10 + ' тыс. знаков');
+      if (d.visual) meta.push('визуал: ' + esc(d.visual));
+      var body = dzOpen[key]
+        ? '<div class="dzp__bd" style="grid-column:1/-1"><div class="dzp__text">'
+          + dzHtml(dzOpen[key]) + '</div></div>'
+        : '';
+      return '<div class="dz__row' + (body ? ' dz__row--open' : '') + '">'
+        + '<span class="dz__t"><b title="' + esc(d.title) + '">' + esc(d.title) + '</b>'
+        + '<span>' + meta.join(' · ') + '</span></span>'
+        + '<span class="dz__st ' + (d.kind === 'carousel' ? 'dz__st--ok' : 'dz__st--draft') + '">'
+        + esc(d.kind === 'carousel' ? 'карусель' : 'пост') + '</span>'
+        + '<button type="button" class="btn btn--sm" data-txt="' + esc(d.slug) + '"'
+        + ' data-kind="instagram">' + (body ? 'Скрыть' : 'Текст') + '</button>'
+        + body + '</div>';
+    }).join('');
+  }
+
+  function listText(e, kind) {
+    var b = e.target.closest('[data-txt]');
+    if (!b) return;
+    var slug = b.getAttribute('data-txt');
+    var k = b.getAttribute('data-kind') || kind;
+    var key = k + ':' + slug;
+    var redraw = (k === 'instagram') ? renderIg : function () { renderList(k); };
+    if (dzOpen[key]) { delete dzOpen[key]; redraw(); return; }
+    b.disabled = true;
+    b.textContent = 'Загружаю…';
+    fetch('/admin/platforms.php?text=' + encodeURIComponent(slug) + '&kind=' + k, { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        dzOpen[key] = (d && d.ok && d.text) ? d.text
+          : ((d && d.error) || 'Текст не собрался. Он появляется при выкладке сайта.');
+        redraw();
+      })
+      .catch(function () { b.disabled = false; b.textContent = 'Текст'; alert('Текст не загрузился.'); });
+  }
+
+  ['dzen', 'vc', 'inst'].forEach(function (kind) {
     var c = LISTS[kind];
-    $(c.find).addEventListener('input', function () { if (platData) renderList(kind); });
-    $(c.filter).addEventListener('change', function () { if (platData) renderList(kind); });
+    var draw = (kind === 'inst') ? renderIg : function () { renderList(kind); };
+    $(c.find).addEventListener('input', function () { if (platData) draw(); });
+    $(c.filter).addEventListener('change', function () { if (platData) draw(); });
+    $(c.list).addEventListener('click', function (e) { listText(e, kind); });
   });
 
   /* ── Дзен: план на месяц по дням ────────────────────────────────────

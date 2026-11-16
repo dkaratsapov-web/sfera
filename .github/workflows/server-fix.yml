@@ -163,6 +163,18 @@ jobs:
           ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" \
             'sudo -u www-data touch /var/www/sfera/lead-queue/.probe 2>/dev/null && echo "php пишет в очередь: да" && sudo -u www-data rm -f /var/www/sfera/lead-queue/.probe || echo "php писать НЕ МОЖЕТ — заявки будут теряться"'
 
+      - name: Создать папку очереди публикаций
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+        run: |
+          # Очередь постов каналов: сюда queue.php складывает пачку из
+          # сборки и состояние публикаций. Если папки нет или php не может
+          # в неё писать, раздел «Каналы» показывает пустую очередь и
+          # ничего не говорит — именно так это и выглядело 16.11.2026.
+          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" \
+            'mkdir -p /var/www/sfera/max-queue/media && chgrp -R www-data /var/www/sfera/max-queue && chmod -R 2775 /var/www/sfera/max-queue && sudo -u www-data touch /var/www/sfera/max-queue/.probe 2>/dev/null && echo "php пишет в очередь публикаций: да" && sudo -u www-data rm -f /var/www/sfera/max-queue/.probe || echo "php писать в max-queue НЕ МОЖЕТ — очередь будет пустой"; ls -la /var/www/sfera/max-queue/ | head -5; echo "--- пачки из сборки:"; ls -la /var/www/sfera/public_html/bot/import/ 2>/dev/null | head -10 || echo "каталога bot/import нет — выкладка не довезла пачку"'
+
       - name: Создать папку состояния плана Дзена
         env:
           HOST: ${{ secrets.VPS_HOST }}

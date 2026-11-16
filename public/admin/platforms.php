@@ -32,14 +32,17 @@ if ($slug !== '') {
     echo json_encode(array('ok' => false, 'error' => 'Неверное имя статьи.'), JSON_UNESCAPED_UNICODE);
     exit;
   }
-  $f = __DIR__ . '/dzen-text/' . $slug . '.md';
+  // Площадка указывается явно: слаги у Дзена и VC могут совпасть.
+  $kind = isset($_GET['kind']) ? (string)$_GET['kind'] : 'dzen';
+  if (!in_array($kind, array('dzen', 'vc', 'instagram'), true)) $kind = 'dzen';
+  $f = __DIR__ . '/' . $kind . '-text/' . $slug . '.md';
   header('Content-Type: application/json; charset=utf-8');
   if (!is_readable($f)) {
     http_response_code(404);
     echo json_encode(array('ok' => false, 'error' => 'Текст статьи не собран.'), JSON_UNESCAPED_UNICODE);
     exit;
   }
-  echo json_encode(array('ok' => true, 'slug' => $slug,
+  echo json_encode(array('ok' => true, 'slug' => $slug, 'kind' => $kind,
     'text' => (string)file_get_contents($f)), JSON_UNESCAPED_UNICODE);
   exit;
 }
