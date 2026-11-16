@@ -20,10 +20,13 @@ function sfera_admin_nav() {
     array('key' => 'svodka',    'href' => '/admin/svodka/',    'title' => 'Главное',
           'icon' => 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10'),
     array('key' => 'content',   'href' => '/admin/',           'title' => 'Контент',
+          'note' => 'страницы сайта',
           'icon' => 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5'),
     array('key' => 'plan',      'href' => '/admin/plan/',      'title' => 'Календарь',
+          'note' => 'что и когда выходит',
           'icon' => 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4'),
     array('key' => 'max',       'href' => '/admin/max/',       'title' => 'Каналы',
+          'note' => 'посты в MAX и Telegram',
           'icon' => 'M4 5h16v11H9l-5 4z'),
     array('key' => 'analytics', 'href' => '/admin/analytics/', 'title' => 'Аналитика',
           'icon' => 'M5 20V9M12 20V4M19 20v-7'),
@@ -40,10 +43,17 @@ function sfera_admin_shell_html($active = '') {
   $items = '';
   foreach (sfera_admin_nav() as $n) {
     $on = ($n['key'] === $active);
+    // Подпись под названием: «Контент» и «Каналы» на слух одинаковы, и
+    // по названию не видно, что первое про страницы сайта, а второе про
+    // посты в мессенджерах. Подпись снимает вопрос без наведения мыши.
+    $note = isset($n['note']) ? $n['note'] : '';
     $items .= '<a class="sfa-nav__item' . ($on ? ' is-on' : '') . '" href="' . $esc($n['href']) . '"'
-            . ($on ? ' aria-current="page"' : '') . '>'
+            . ($on ? ' aria-current="page"' : '')
+            . ($note !== '' ? ' title="' . $esc($n['title'] . ' — ' . $note) . '"' : '') . '>'
             . '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' . $esc($n['icon']) . '"/></svg>'
-            . '<span>' . $esc($n['title']) . '</span></a>';
+            . '<span class="sfa-nav__text"><b>' . $esc($n['title']) . '</b>'
+            . ($note !== '' ? '<i>' . $esc($note) . '</i>' : '')
+            . '</span></a>';
   }
 
   // Имя для подписи профиля: до собаки, чтобы не растягивать панель.
@@ -77,7 +87,7 @@ function sfera_admin_page_shell($file, $active = '') {
   if (!is_readable($file)) { http_response_code(404); exit('Страница не найдена.'); }
   $html = (string)file_get_contents($file);
 
-  $head = '<link rel="stylesheet" href="/admin/shell.css?v=5" />';
+  $head = '<link rel="stylesheet" href="/admin/shell.css?v=6" />';
   if (strpos($html, '</head>') !== false) {
     $html = preg_replace('~</head>~', $head . "\n</head>", $html, 1);
   }

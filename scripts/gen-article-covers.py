@@ -2603,6 +2603,173 @@ def cover_primykanie():
     return ''.join(o)
 
 
+def cover_razryv():
+    """Противопожарные расстояния: два объёма и размерная линия между
+    ними — расстояние считается от зданий, а не от участка."""
+    ox, oy, sc = 880, 330, 1.0
+    o = []
+    o.append(shadow(890, 650, 300, 46, 0.11))
+    o.append(plate(-160, -140, 0, 320, 280, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    P = lambda a, b, z: proj(a, b, z, ox, oy, sc)
+    # два здания, между ними зазор
+    o.append(box(-130, -70, 0.7, 86, 140, 74, False, ox, oy, sc))
+    o.append(box(44, -70, 0.7, 86, 140, 62, False, ox, oy, sc,
+                 top='#ffffff', left='#e2e6ef', right='#d0d5e2'))
+    # размерная линия в зазоре
+    o.append(line(P(-44, 0, 2), P(44, 0, 2), ORANGE, 3.0))
+    for gx in (-44, 44):
+        o.append(line(P(gx, -26, 2), P(gx, 26, 2), ORANGE, 2.4))
+        o.append(line(P(gx, 0, 2), P(gx, 0, 48), ORANGE, 2.0, dash='8 7', opacity=0.7))
+    # карточка: от чего зависит расстояние
+    o.append('<g transform="translate(150 206)">')
+    o.append('<rect x="-6" y="10" width="286" height="248" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="286" height="248" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="26" y="26" width="128" height="14" rx="7" fill="%s"/>' % ORANGE)
+    o.append(line((26, 60), (260, 60), MUTED, 2, opacity=0.3))
+    for i in range(3):
+        y = 84 + i * 50
+        o.append('<rect x="26" y="%d" width="34" height="34" rx="9" fill="%s" opacity="0.12"/>' % (y, ORANGE))
+        o.append('<rect x="36" y="%d" width="14" height="14" rx="3" fill="%s"/>' % (y + 10, ORANGE))
+        o.append('<rect x="74" y="%d" width="%d" height="10" rx="5" fill="%s" opacity="0.42"/>'
+                 % (y + 5, (150, 124, 138)[i], MUTED))
+        o.append('<rect x="74" y="%d" width="%d" height="9" rx="4" fill="%s" opacity="0.24"/>'
+                 % (y + 22, (96, 112, 86)[i], MUTED))
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_otstupy():
+    """Отступы: участок, внутри пунктиром место допустимого размещения,
+    здание стоит внутри него, полоса по краю остаётся пустой."""
+    ox, oy, sc = 880, 330, 1.0
+    o = []
+    o.append(shadow(890, 650, 296, 46, 0.11))
+    o.append(plate(-150, -130, 0, 300, 260, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    P = lambda a, b, z: proj(a, b, z, ox, oy, sc)
+    # внутренняя рамка — место допустимого размещения
+    inner = [P(-96, -78, 1.2), P(96, -78, 1.2), P(96, 78, 1.2), P(-96, 78, 1.2)]
+    for i in range(4):
+        o.append(line(inner[i], inner[(i + 1) % 4], ORANGE, 2.6, dash='12 9'))
+    # стрелки отступа по двум сторонам
+    for a, b in ((-150, -96), (96, 150)):
+        o.append(line(P(a, 0, 1.6), P(b, 0, 1.6), ORANGE, 2.2))
+    o.append(box(-74, -56, 1.4, 148, 112, 70, False, ox, oy, sc))
+    # карточка: регламент зоны
+    o.append('<g transform="translate(146 206)">')
+    o.append('<rect x="-6" y="10" width="290" height="252" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="290" height="252" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="26" y="26" width="112" height="14" rx="7" fill="%s"/>' % ORANGE)
+    o.append(line((26, 60), (264, 60), MUTED, 2, opacity=0.3))
+    for i in range(4):
+        y = 80 + i * 40
+        o.append('<rect x="26" y="%d" width="%d" height="10" rx="5" fill="%s" opacity="0.4"/>'
+                 % (y, (170, 142, 156, 128)[i], MUTED))
+        o.append('<rect x="214" y="%d" width="46" height="10" rx="5" fill="%s" opacity="0.5"/>'
+                 % (y, ORANGE))
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_dve_zony():
+    """Две зоны: участок разрезан линией, половины разного тона,
+    у каждой свой набор правил."""
+    ox, oy, sc = 884, 332, 1.0
+    o = []
+    o.append(shadow(890, 650, 300, 46, 0.11))
+    P = lambda a, b, z: proj(a, b, z, ox, oy, sc)
+    o.append(plate(-150, -130, 0, 150, 260, '#eef1f8', STROKE, 1.6, ox, oy, sc))
+    o.append(plate(0, -130, 0, 150, 260, '#f7f3ee', STROKE, 1.6, ox, oy, sc))
+    # граница зон
+    o.append(line(P(0, -130, 1.4), P(0, 130, 1.4), ORANGE, 3.4))
+    o.append(line(P(0, -130, 1.4), P(0, -130, 56), ORANGE, 2.2, dash='10 8', opacity=0.7))
+    o.append(line(P(0, 130, 1.4), P(0, 130, 56), ORANGE, 2.2, dash='10 8', opacity=0.7))
+    o.append(box(-110, -52, 1.2, 84, 104, 66, False, ox, oy, sc))
+    o.append(box(28, -44, 1.2, 70, 88, 40, False, ox, oy, sc,
+                 top='#ffffff', left='#e4e2de', right='#d6d2cb'))
+    # две карточки правил
+    for k, dx in enumerate((112, 404)):
+        o.append('<g transform="translate(%d 214)">' % dx)
+        o.append('<rect x="-6" y="10" width="252" height="226" rx="14" fill="#38405c" opacity="0.10"/>')
+        o.append('<rect x="0" y="0" width="252" height="226" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+        o.append('<rect x="24" y="24" width="%d" height="14" rx="7" fill="%s"/>'
+                 % ((96, 118)[k], ORANGE if k == 0 else MUTED))
+        o.append(line((24, 56), (228, 56), MUTED, 2, opacity=0.3))
+        for i in range(3):
+            y = 78 + i * 42
+            o.append('<rect x="24" y="%d" width="%d" height="10" rx="5" fill="%s" opacity="0.4"/>'
+                     % (y, (150, 126, 138, 110)[i], MUTED))
+        o.append('</g>')
+    return ''.join(o)
+
+
+def cover_tehplan():
+    """Технический план: здание и запись в реестре с номером —
+    объект становится существующим для закона."""
+    ox, oy, sc = 848, 340, 1.0
+    o = []
+    o.append(shadow(866, 648, 272, 44, 0.11))
+    o.append(plate(-132, -124, 0, 264, 250, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    o.append(box(-86, -80, 0.7, 172, 162, 78, False, ox, oy, sc))
+    P = lambda a, b, z: proj(a, b, z, ox, oy, sc)
+    # обмерные линии по контуру здания
+    for (a1, b1, a2, b2) in ((-86, -80, 86, -80), (86, -80, 86, 82)):
+        o.append(line(P(a1, b1, 82), P(a2, b2, 82), ORANGE, 2.4, dash='10 7'))
+    # карточка реестра
+    o.append('<g transform="translate(150 196)">')
+    o.append('<rect x="-6" y="10" width="300" height="296" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="300" height="296" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="26" y="26" width="150" height="14" rx="7" fill="%s"/>' % ORANGE)
+    o.append(line((26, 62), (274, 62), MUTED, 2, opacity=0.3))
+    # строка с кадастровым номером
+    o.append('<rect x="26" y="84" width="248" height="42" rx="10" fill="%s" opacity="0.10"/>' % ORANGE)
+    for i in range(4):
+        o.append('<rect x="%d" y="100" width="%d" height="10" rx="5" fill="%s"/>'
+                 % (42 + i * 58, (28, 28, 34, 46)[i], ORANGE))
+    for i in range(3):
+        y = 150 + i * 46
+        o.append('<rect x="26" y="%d" width="%d" height="10" rx="5" fill="%s" opacity="0.4"/>'
+                 % (y, (164, 136, 150)[i], MUTED))
+        o.append('<rect x="214" y="%d" width="60" height="10" rx="5" fill="%s" opacity="0.5"/>' % (y, MUTED))
+    o.append('</g>')
+    return ''.join(o)
+
+
+def cover_krasnye_linii():
+    """Красные линии: полоса общего пользования вдоль участка,
+    застройка отодвинута за линию."""
+    ox, oy, sc = 884, 326, 1.0
+    o = []
+    o.append(shadow(890, 650, 304, 46, 0.11))
+    P = lambda a, b, z: proj(a, b, z, ox, oy, sc)
+    # проезжая часть
+    o.append(plate(-160, 86, 0, 320, 70, '#e8eaf1', STROKE, 1.6, ox, oy, sc))
+    for i in range(6):
+        x = -140 + i * 52
+        o.append(line(P(x, 121, 0.6), P(x + 26, 121, 0.6), '#ffffff', 3.2))
+    # участок
+    o.append(plate(-160, -140, 0, 320, 220, '#f2f3f7', STROKE, 1.6, ox, oy, sc))
+    # красная линия — граница территории общего пользования
+    o.append(line(P(-160, 80, 1.6), P(160, 80, 1.6), ORANGE, 3.6))
+    o.append(line(P(-160, 80, 1.6), P(-160, 80, 46), ORANGE, 2.2, dash='10 8', opacity=0.7))
+    o.append(line(P(160, 80, 1.6), P(160, 80, 46), ORANGE, 2.2, dash='10 8', opacity=0.7))
+    # отступ от линии до здания
+    o.append(line(P(0, 20, 2), P(0, 80, 2), ORANGE, 2.2, dash='9 7'))
+    o.append(box(-104, -96, 1.2, 208, 116, 72, False, ox, oy, sc))
+    # карточка: что отделяет линия
+    o.append('<g transform="translate(142 212)">')
+    o.append('<rect x="-6" y="10" width="282" height="230" rx="14" fill="#38405c" opacity="0.10"/>')
+    o.append('<rect x="0" y="0" width="282" height="230" rx="14" fill="#ffffff" stroke="%s" stroke-width="2"/>' % LINE)
+    o.append('<rect x="26" y="26" width="134" height="14" rx="7" fill="%s"/>' % ORANGE)
+    o.append(line((26, 60), (256, 60), MUTED, 2, opacity=0.3))
+    o.append('<rect x="26" y="82" width="230" height="4" rx="2" fill="%s"/>' % ORANGE)
+    for i in range(3):
+        y = 108 + i * 38
+        o.append('<rect x="26" y="%d" width="%d" height="10" rx="5" fill="%s" opacity="0.4"/>'
+                 % (y, (158, 132, 144)[i], MUTED))
+    o.append('</g>')
+    return ''.join(o)
+
+
 SCENES = {
     'gpzu-gradostroitelnyy-plan': cover_gpzu,
     'razreshenie-na-vvod-v-ekspluataciyu': cover_vvod,
@@ -2655,6 +2822,11 @@ SCENES = {
     'avtonomnye-inzhenernye-sistemy': cover_avtonom,
     'vynos-setey-iz-pyatna-zastroyki': cover_vynos,
     'antiterroristicheskaya-zashchishchennost': cover_antiterror,
+    'protivopozharnye-rasstoyaniya': cover_razryv,
+    'otstupy-ot-granic-uchastka': cover_otstupy,
+    'uchastok-v-dvuh-zonah': cover_dve_zony,
+    'tehplan-i-kadastrovyy-uchet': cover_tehplan,
+    'krasnye-linii-i-zastroyka': cover_krasnye_linii,
 }
 
 if __name__ == '__main__':
