@@ -1,0 +1,85 @@
+name: Площадки — Дзен и VC
+
+# Из рабочей сессии Дзен и VC недоступны: прокси их не пускает. Этот прогон
+# и есть руки на площадках — он запускается там, где интернет открыт, а
+# результат (список публикаций, снимки экрана, разметка страницы) забирает
+# артефактом, по которому дальше видно, что происходит.
+#
+# Вход — сохранённой сессией браузера из секретов DZEN_STATE и VC_STATE.
+# Как их снять — docs/publikaciya-na-ploshchadkah.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ploshchadka:
+        description: 'Площадка'
+        required: true
+        type: choice
+        options: [dzen, vc]
+      deystvie:
+        description: 'Что сделать'
+        required: true
+        default: list
+        type: choice
+        options: [list, stats, draft]
+      slug:
+        description: 'Какой материал (для draft): имя файла без .md, например 37-uchastok-v-dvuh-zonah'
+        required: false
+        type: string
+      publikovat:
+        description: 'Публиковать сразу (иначе останется черновиком)'
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  rabota:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Поставить Playwright
+        run: |
+          npm i -D playwright@1.49.1
+          npx playwright install --with-deps chromium
+
+      - name: Проверить, что сессия задана
+        env:
+          DZEN_STATE: ${{ secrets.DZEN_STATE }}
+          VC_STATE: ${{ secrets.VC_STATE }}
+          VC_TOKEN: ${{ secrets.VC_TOKEN }}
+        run: |
+          # Говорим о пустом секрете сразу, а не через пять минут браузера.
+          case "${{ inputs.ploshchadka }}" in
+            dzen) [ -n "$DZEN_STATE" ] || { echo "Секрет DZEN_STATE пуст — как его снять, в docs/publikaciya-na-ploshchadkah.md"; exit 1; } ;;
+            vc)   [ -n "$VC_STATE" ] || [ -n "$VC_TOKEN" ] || { echo "Нет ни VC_STATE, ни VC_TOKEN"; exit 1; } ;;
+          esac
+          echo "сессия на месте"
+
+      - name: Выполнить
+        env:
+          DZEN_STATE: ${{ secrets.DZEN_STATE }}
+          VC_STATE: ${{ secrets.VC_STATE }}
+          VC_TOKEN: ${{ secrets.VC_TOKEN }}
+        run: |
+          set -o pipefail
+          FLAG=""
+          if [ "${{ inputs.publikovat }}" = "true" ]; then FLAG="--publish"; fi
+          node scripts/platforms/${{ inputs.ploshchadka }}.mjs \
+            "${{ inputs.deystvie }}" "${{ inputs.slug }}" $FLAG 2>&1 | tee build-log.txt
+
+      - name: Забрать снимки и результат
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ploshchadki-${{ inputs.ploshchadka }}-${{ inputs.deystvie }}
+          path: |
+            build/platforms/
+            build-log.txt
+          retention-days: 7
+          if-no-files-found: warn
