@@ -78,8 +78,13 @@ def parse(path):
         mm = re.match(r'\*\*Слайд\s+(\d+)[^*]*\*\*\s*(.*)$', chunk.strip(), re.S)
         if not mm:
             continue
-        text = ' '.join(mm.group(2).split())
-        slides.append({'n': int(mm.group(1)), 'text': text})
+        raw = mm.group(2)
+        viz = ''
+        mv = re.search(r'^виз:\s*(.+)$', raw, re.M)
+        if mv:
+            viz = mv.group(1).strip()
+            raw = raw[:mv.start()] + raw[mv.end():]
+        slides.append({'n': int(mm.group(1)), 'text': ' '.join(raw.split()), 'viz': viz})
     return meta, slides
 
 
@@ -90,7 +95,10 @@ def split_head(text):
     """Заголовок слайда и пояснение под ним. Читатель видит кадр две
     секунды: без разделения он не видит ничего, а длинный заголовок
     капслоком — это стена, которую пролистывают."""
-    m = re.match(r'^(.{10,%d}?)\s*[.!?:—]\s+(.*)$' % LIMIT, text)
+    # Разделитель обязателен, иначе заголовок обрывается на первом
+    # пробеле. Вопросительный знак остаётся в заголовке: «Нет чёткого ТЗ»
+    # без него звучит утверждением, которого мы не делали.
+    m = re.match(r'^(.{10,%d}?[.!?:])\s+(.*)$' % LIMIT, text)
     if m:
         return m.group(1).rstrip(' .,:—'), m.group(2)
     if len(text) <= LIMIT:
@@ -144,6 +152,19 @@ h1 em{font-style:normal;color:#fff;background:#ff5a1f;padding:0 16px 8px;
 .sub{margin-top:30px;font-size:33px;line-height:1.34;font-weight:600;color:#3b4252;max-width:860px}
 .dark .sub{color:rgba(255,255,255,.88)}
 .rule{width:96px;height:7px;background:#ff5a1f;border-radius:4px;margin-top:38px}
+.pts{list-style:none;margin-top:44px;display:grid;gap:16px;justify-items:start}
+.pts li{display:flex;align-items:center;gap:18px;background:#fff;border-radius:22px;
+  padding:16px 32px 16px 16px;box-shadow:0 14px 38px rgba(13,16,32,.1);max-width:100%%}
+.pts li i{flex:0 0 56px;width:56px;height:56px;border-radius:16px;background:rgba(255,90,31,.12);
+  display:grid;place-items:center}
+.pts li svg{width:30px;height:30px;fill:none;stroke:#ff5a1f;stroke-width:2.4;
+  stroke-linecap:round;stroke-linejoin:round}
+.pts li span{font-size:30px;font-weight:700;color:#15171f;line-height:1.2}
+.mets{margin-top:52px;display:grid;gap:22px}
+.met{background:#fff;border-radius:24px;padding:26px 34px;display:flex;align-items:baseline;
+  gap:22px;box-shadow:0 16px 42px rgba(13,16,32,.1)}
+.met b{font-size:76px;font-weight:800;color:#ff5a1f;letter-spacing:-.03em;line-height:1}
+.met span{font-size:28px;font-weight:700;color:#3b4252;line-height:1.2}
 .big{position:absolute;right:-30px;bottom:-120px;z-index:1;font-size:460px;font-weight:800;
   line-height:.8;color:rgba(21,23,31,.045);letter-spacing:-.06em}
 .ticks{position:absolute;left:74px;bottom:168px;z-index:2;display:flex;gap:10px}
@@ -162,7 +183,34 @@ h1 em{font-style:normal;color:#fff;background:#ff5a1f;padding:0 16px 8px;
 """
 
 
-def html(font, logo, bg, kind, num, total, head, sub, size):
+ICON = ('<svg viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></svg>')
+
+
+def viz_block(viz):
+    """Нижняя половина кадра. Пустое поле в ленте читается как
+    недоделанный слайд, поэтому у каждого кадра есть своё содержание:
+    пункты, цифры или фотография."""
+    if not viz:
+        return '', 'plain'
+    parts = [x.strip() for x in viz.split('|')]
+    kind = parts[0].lower()
+    rest = parts[1:]
+    if kind.startswith('фото'):
+        return '', 'photo:' + (kind.split(None, 1)[1] if ' ' in kind else '')
+    if kind.startswith('пункты'):
+        li = ''.join('<li><i>%s</i><span>%s</span></li>' % (ICON, esc(t)) for t in rest[:4])
+        return '<ul class="pts">%s</ul>' % li, 'plain'
+    if kind.startswith('цифры'):
+        cells = ''
+        for t in rest[:3]:
+            big, _, small = t.partition('/')
+            cells += ('<div class="met"><b>%s</b><span>%s</span></div>'
+                      % (esc(big.strip()), esc(small.strip())))
+        return '<div class="mets">%s</div>' % cells, 'plain'
+    return '', 'plain'
+
+
+def html(font, logo, bg, kind, num, total, head, sub, size, block=''):
     dark = 'dark' if kind == 'photo-dark' in kind else ''
     is_photo = kind.startswith('photo')
     cls = 'dark' if kind == 'photo-dark' else ''
@@ -193,13 +241,14 @@ def html(font, logo, bg, kind, num, total, head, sub, size):
       <div><b>СФЕРА</b><span>Проектирование<br>и РНС под ключ</span></div></div>
     <h1>%s</h1>
     %s
-    <div class="rule"></div>
+    %s
     %s
   </div>
 </div></body></html>""" % (
         CSS % {'font': font, 'w': SIZE[0], 'h': SIZE[1], 'bg': bg, 'h1': size},
         cls, layers, num, total, logo, head,
-        ('<div class="sub">%s</div>' % esc(sub)) if sub else '', tail)
+        ('<div class="sub">%s</div>' % esc(sub)) if sub else '',
+        block or '<div class="rule"></div>', tail)
 
 
 def accent(head):
@@ -240,19 +289,16 @@ def build(slug):
         for i, sl in enumerate(slides):
             n = i + 1
             head, sub = split_head(sl['text'])
-            # Фото — на обложке, на кадре с кейсом и на финале: они держат
-            # внимание, а между ними текст читается лучше на светлом.
-            if n == 1:
-                kind, bgf = 'photo', bgs[0]
-            elif n == total:
-                kind, bgf = 'photo-dark', bgs[0]
-            elif n == (total // 2) + 1:
-                kind, bgf = 'photo', bgs[-1]
+            block, vkind = viz_block(sl.get('viz', ''))
+            if vkind.startswith('photo'):
+                want = vkind.split(':', 1)[1].strip()
+                bgf = want if want and os.path.exists(os.path.join(BG, want + '.jpg')) else bgs[0]
+                kind = 'photo-dark' if n == total else 'photo'
             else:
                 kind, bgf = 'plain', bgs[0]
             size = 92 if len(head) <= 26 else (78 if len(head) <= 42 else 64)
             page.set_content(html(font, logo, data_uri(os.path.join(BG, bgf + '.jpg'), 'image/jpeg'),
-                                  kind, n, total, accent(head), sub, size))
+                                  kind, n, total, accent(head), sub, size, block))
             page.wait_for_timeout(260)
             f = os.path.join(out, '%02d.jpg' % n)
             page.screenshot(path=f, type='jpeg', quality=92)
