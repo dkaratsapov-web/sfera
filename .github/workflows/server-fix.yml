@@ -163,6 +163,18 @@ jobs:
           ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" \
             'sudo -u www-data touch /var/www/sfera/lead-queue/.probe 2>/dev/null && echo "php пишет в очередь: да" && sudo -u www-data rm -f /var/www/sfera/lead-queue/.probe || echo "php писать НЕ МОЖЕТ — заявки будут теряться"'
 
+      - name: Создать папку состояния плана Дзена
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+        run: |
+          # Сюда кабинет пишет, какие статьи Дзена согласованы. Решение
+          # владельца должно переживать выкладку сайта, поэтому оно лежит
+          # выше корня. Пишет php (www-data) — отсюда общая группа и
+          # setgid, как у очереди заявок.
+          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" \
+            'mkdir -p /var/www/sfera/dzen-plan && chgrp www-data /var/www/sfera/dzen-plan && chmod 2775 /var/www/sfera/dzen-plan && sudo -u www-data touch /var/www/sfera/dzen-plan/.probe 2>/dev/null && echo "php пишет в dzen-plan: да" && sudo -u www-data rm -f /var/www/sfera/dzen-plan/.probe || echo "php писать в dzen-plan НЕ МОЖЕТ — согласование не сохранится"'
+
       - name: Вписать токены из секретов
         env:
           HOST: ${{ secrets.VPS_HOST }}

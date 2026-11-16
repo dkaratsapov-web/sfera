@@ -250,7 +250,19 @@ if (fs.existsSync(seedSrc)) {
         status: rec.status || 'Черновик',
         date: rec.date || '',
         url: rec.url || '',
+        // Плановая дата выхода и ссылка на парную страницу сайта: по ним
+        // кабинет строит план на месяц. У статей, которые вышли до того,
+        // как план завёлся, поля нет — они остаются архивом.
+        at: fm.at || '',
+        target: fm.target || '',
+        cover_idea: fm.cover_idea || '',
       });
+      // Текст статьи кабинету нужен целиком: согласовывают не заголовок.
+      // Складывать его в общий список нельзя — он весит в сотни раз
+      // больше остального, поэтому каждый текст лежит своим файлом и
+      // отдаётся по запросу (admin/platforms.php?text=...).
+      fs.mkdirSync(ROOT + '/admin/dzen-text', { recursive: true });
+      fs.writeFileSync(ROOT + '/admin/dzen-text/' + slug + '.md', body + '\n');
     }
   }
 
@@ -258,7 +270,8 @@ if (fs.existsSync(seedSrc)) {
   fs.writeFileSync(ROOT + '/admin/platforms.json', JSON.stringify(out, null, 1));
   const gotov = out.dzen.filter((d) => d.status && d.status !== 'Черновик').length;
   const vcGotov = out.vc.filter((d) => d.status && d.status !== 'Черновик').length;
+  const planned = out.dzen.filter((d) => d.at).length;
   console.log('площадки для кабинета: дзен ' + out.dzen.length
-    + ' (опубликовано ' + gotov + '), vc ' + out.vc.length
+    + ' (опубликовано ' + gotov + ', в плане по дням ' + planned + '), vc ' + out.vc.length
     + ' (опубликовано ' + vcGotov + '), инстаграм ' + out.instagram.length);
 }

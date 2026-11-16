@@ -282,6 +282,39 @@
     .dz__st--ok{background:rgba(17,194,167,.14);color:#0a7c6b}
     .dz__st--draft{background:rgba(255,90,31,.12);color:var(--orange)}
     @media (max-width:700px){.dz__row{grid-template-columns:1fr;gap:6px}}
+    /* План Дзена по дням. День — не строка таблицы, а карточка: внутри
+       заголовок, объём, этап и раскрывающийся текст. Так видно, где в
+       сетке месяца дырка, и не нужно сверять список с календарём. */
+    .dzp{display:grid;gap:10px}
+    .dzp__day{border:1px solid var(--line);border-radius:14px;background:var(--paper);overflow:hidden}
+    .dzp__day--empty{border-style:dashed;background:transparent}
+    .dzp__hd{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;
+      padding:12px 14px}
+    .dzp__dt{text-align:center;line-height:1.1}
+    .dzp__dt b{display:block;font-size:19px;font-weight:800}
+    .dzp__dt i{font-size:10.5px;font-style:normal;color:var(--muted);text-transform:uppercase;
+      letter-spacing:.04em}
+    .dzp__t{min-width:0}
+    .dzp__t b{display:block;font-size:14px;font-weight:700;line-height:1.35}
+    .dzp__t span{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
+    .dzp__acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+    .dzp__st{font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap}
+    .dzp__st--draft{background:rgba(255,90,31,.12);color:var(--orange)}
+    .dzp__st--ok{background:rgba(17,194,167,.14);color:#0a7c6b}
+    .dzp__st--out{background:rgba(20,22,26,.08);color:var(--ink)}
+    .dzp__bd{border-top:1px solid var(--line);padding:14px;background:var(--mist)}
+    .dzp__text{max-height:420px;overflow:auto;font-size:13px;line-height:1.6;white-space:pre-wrap;
+      background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px}
+    .dzp__text .dzp__h{display:block;font-size:14.5px;margin:2px 0 -4px}
+    .dzp__cover{display:flex;gap:12px;align-items:flex-start;margin-top:12px;font-size:12px;
+      color:var(--muted)}
+    .dzp__cover img{width:160px;border-radius:8px;border:1px solid var(--line)}
+    .dzp__mon{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+    .dzp__mon b{font-size:14px;min-width:150px;text-align:center;text-transform:capitalize}
+    @media (max-width:700px){
+      .dzp__hd{grid-template-columns:52px minmax(0,1fr);gap:10px}
+      .dzp__acts{grid-column:1/-1;justify-content:flex-start}
+    }
     .vtabs{display:flex;gap:6px;flex-wrap:wrap}
     .vtabs button{font:inherit;font-size:13.5px;font-weight:700;border:1px solid var(--line);
       background:var(--paper);color:var(--muted);border-radius:10px;padding:7px 14px;cursor:pointer}
@@ -565,21 +598,44 @@
       <div class="panel__hd"><b>Статьи для Дзена</b><span class="grow"></span>
         <span class="note" id="dzSum"></span></div>
       <div class="panel__bd">
-        <p class="note" style="margin-bottom:14px">
-          Дзен не публикуется из кабинета: у площадки нет для этого открытого способа,
-          а готовить статью всё равно удобнее здесь. Поэтому текст живёт в репозитории
-          рядом с остальным контентом, а в Дзен переносится руками — по готовому файлу,
-          без переписывания.
-        </p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-          <input id="dzFind" placeholder="Поиск по заголовку" style="flex:1 1 220px" />
-          <select id="dzFilter" style="flex:0 0 190px">
-            <option value="">все статьи</option>
-            <option value="ok">опубликованные</option>
-            <option value="draft">черновики</option>
-          </select>
+        <div class="vtabs" style="margin-bottom:14px">
+          <button type="button" data-dzv="plan" class="is-on">План по дням</button>
+          <button type="button" data-dzv="arch">Все статьи</button>
         </div>
-        <div class="dz" id="dzList"></div>
+
+        <div id="dzv-plan">
+          <p class="note" style="margin-bottom:14px">
+            План на месяц: по одной статье на день выхода. Пока статья в черновике —
+            это тема и текст. Обложку рисуем только для согласованной: она уникальная,
+            и делать её для темы, которую ещё могут снять, — выброшенные деньги.
+          </p>
+          <div class="dzp__mon">
+            <button type="button" class="btn btn--sm" id="dzPrev">←</button>
+            <b id="dzMon"></b>
+            <button type="button" class="btn btn--sm" id="dzNext">→</button>
+            <span class="grow"></span>
+            <span class="note" id="dzPlanSum"></span>
+          </div>
+          <div class="dzp" id="dzPlan"></div>
+        </div>
+
+        <div id="dzv-arch" hidden>
+          <p class="note" style="margin-bottom:14px">
+            Дзен не публикуется из кабинета: у площадки нет для этого открытого способа,
+            а готовить статью всё равно удобнее здесь. Поэтому текст живёт в репозитории
+            рядом с остальным контентом, а в Дзен переносится руками — по готовому файлу,
+            без переписывания.
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+            <input id="dzFind" placeholder="Поиск по заголовку" style="flex:1 1 220px" />
+            <select id="dzFilter" style="flex:0 0 190px">
+              <option value="">все статьи</option>
+              <option value="ok">опубликованные</option>
+              <option value="draft">черновики</option>
+            </select>
+          </div>
+          <div class="dz" id="dzList"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -2028,13 +2084,14 @@
 
   function loadPlatform(kind) {
     var c = LISTS[kind];
-    if (platData) { renderList(kind); return; }
+    if (platData) { renderList(kind); if (kind === 'dzen') dzLoad(); return; }
     $(c.list).innerHTML = '<div class="note" style="padding:14px">Загружаю…</div>';
     fetch('/admin/platforms.php', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         platData = d || { dzen: [], vc: [] };
         renderList(kind);
+        if (kind === 'dzen') dzLoad();
       })
       .catch(function () {
         platData = { dzen: [], vc: [] };
@@ -2084,6 +2141,185 @@
     var c = LISTS[kind];
     $(c.find).addEventListener('input', function () { if (platData) renderList(kind); });
     $(c.filter).addEventListener('change', function () { if (platData) renderList(kind); });
+  });
+
+  /* ── Дзен: план на месяц по дням ────────────────────────────────────
+     Отдельный вид, потому что это другая работа. Список «все статьи»
+     отвечает на вопрос «что у нас есть», план — на вопрос «что выходит
+     и что от меня нужно». Этап согласования живёт вне корня сайта
+     (admin/dzen.php), чтобы выкладка его не затирала. */
+  var dzState = null;          // {slug: {stage, note, at, by}}
+  var dzMonth = null;          // начало показываемого месяца
+  var dzOpen = {};             // раскрытые тексты: slug → текст
+  var MON = ['январь','февраль','март','апрель','май','июнь','июль',
+             'август','сентябрь','октябрь','ноябрь','декабрь'];
+  var WD = ['вс','пн','вт','ср','чт','пт','сб'];
+
+  function dzParse(at) {        // ДД.ММ.ГГГГ → Date
+    var m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(String(at || ''));
+    return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null;
+  }
+
+  function dzStage(d) {
+    var rec = dzState && dzState[d.slug];
+    if (rec && rec.stage) return rec.stage;
+    // Календарь публикаций — источник правды по тому, что уже вышло.
+    if (d.status && d.status !== 'Черновик') return 'опубликована';
+    return 'черновик';
+  }
+
+  function dzPlanned() {
+    return ((platData && platData.dzen) || []).filter(function (d) { return dzParse(d.at); });
+  }
+
+  function dzDefaultMonth() {
+    var now = new Date();
+    var cur = new Date(now.getFullYear(), now.getMonth(), 1);
+    var best = null;
+    dzPlanned().forEach(function (d) {
+      var at = dzParse(d.at);
+      var m = new Date(at.getFullYear(), at.getMonth(), 1);
+      if (m < cur) return;
+      if (!best || m < best) best = m;
+    });
+    return best || cur;
+  }
+
+  function dzLoad() {
+    if (dzState) { renderPlan(); return; }
+    fetch('/admin/dzen.php', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { dzState = (d && d.state) || {}; renderPlan(); })
+      .catch(function () { dzState = {}; renderPlan(); });
+  }
+
+  function renderPlan() {
+    if (!platData || !dzState) return;
+    if (!dzMonth) dzMonth = dzDefaultMonth();
+    var y = dzMonth.getFullYear(), m = dzMonth.getMonth();
+    $('dzMon').textContent = MON[m] + ' ' + y;
+
+    var rows = dzPlanned().filter(function (d) {
+      var at = dzParse(d.at);
+      return at.getFullYear() === y && at.getMonth() === m;
+    }).sort(function (a, b) { return dzParse(a.at) - dzParse(b.at); });
+
+    var ok = rows.filter(function (d) { return dzStage(d) !== 'черновик'; }).length;
+    $('dzPlanSum').textContent = rows.length
+      ? rows.length + ' статей · согласовано ' + ok
+      : '';
+
+    if (!rows.length) {
+      $('dzPlan').innerHTML = '<div class="dzp__day dzp__day--empty"><div class="dzp__hd">'
+        + '<span class="note" style="grid-column:1/-1">В этом месяце статей не запланировано. '
+        + 'План заводится в репозитории: поле <b>at</b> во фронтматтере статьи '
+        + 'content/dzen/*.md — дата выхода.</span></div></div>';
+      return;
+    }
+
+    $('dzPlan').innerHTML = rows.map(function (d) {
+      var at = dzParse(d.at);
+      var st = dzStage(d);
+      var cls = st === 'опубликована' ? 'out' : (st === 'черновик' ? 'draft' : 'ok');
+      var rec = dzState[d.slug] || {};
+      var meta = [];
+      if (d.badge) meta.push(esc(d.badge));
+      if (d.chars) meta.push(Math.round(d.chars / 100) / 10 + ' тыс. знаков');
+      if (d.target) meta.push('ссылка: ' + esc(d.target));
+      if (rec.note) meta.push('замечание есть');
+
+      var acts = '<span class="dzp__st dzp__st--' + cls + '">' + esc(st) + '</span>'
+        + '<button type="button" class="btn btn--sm" data-dz-text="' + esc(d.slug) + '">'
+        + (dzOpen[d.slug] ? 'Скрыть' : 'Текст') + '</button>';
+      if (st === 'черновик') {
+        acts += '<button type="button" class="btn btn--sm btn--accent" data-dz-ok="' + esc(d.slug) + '">Согласовать</button>';
+      } else if (st === 'согласована') {
+        acts += '<button type="button" class="btn btn--sm" data-dz-back="' + esc(d.slug) + '">В черновик</button>';
+      }
+
+      var body = '';
+      if (dzOpen[d.slug]) {
+        var cover = d.cover_idea
+          ? '<div class="dzp__cover"><span>Обложка: ' + esc(d.cover_idea)
+            + (st === 'черновик'
+                ? ' — рисуем после согласования.'
+                : ' — в работе, уникальная, через Higgsfield.') + '</span></div>'
+          : '';
+        body = '<div class="dzp__bd"><div class="dzp__text">' + dzHtml(dzOpen[d.slug]) + '</div>'
+          + cover
+          + (rec.note ? '<p class="note" style="margin:10px 0 0"><b>Замечание:</b> ' + esc(rec.note) + '</p>' : '')
+          + '</div>';
+      }
+
+      return '<div class="dzp__day">'
+        + '<div class="dzp__hd">'
+        + '<span class="dzp__dt"><b>' + at.getDate() + '</b><i>' + WD[at.getDay()] + '</i></span>'
+        + '<span class="dzp__t"><b>' + esc(d.title) + '</b><span>' + meta.join(' · ') + '</span></span>'
+        + '<span class="dzp__acts">' + acts + '</span>'
+        + '</div>' + body + '</div>';
+    }).join('');
+  }
+
+  /* Текст статьи показываем так, как его увидит читатель, а не исходником:
+     согласовывают материал, а не разметку. Заголовки — отдельной строкой,
+     жирный и курсив — на месте, ссылка остаётся видимой подписью. */
+  function dzHtml(md) {
+    return String(md).split('\n').map(function (line) {
+      var h = line.match(/^#{2,4}\s+(.*)$/);
+      return h ? '<b class="dzp__h">' + esc(h[1]) + '</b>' : esc(line);
+    }).join('\n').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/\[(.+?)\]\((https?:[^)]+)\)/g, '<u>$1</u>');
+  }
+
+  function dzSetStage(slug, stage) {
+    var body = 'slug=' + encodeURIComponent(slug) + '&stage=' + encodeURIComponent(stage);
+    fetch('/admin/dzen.php', {
+      method: 'POST', cache: 'no-store',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+      body: body
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok) { alert((d && d.error) || 'Не сохранилось.'); return; }
+      dzState[slug] = d.rec;
+      renderPlan();
+    }).catch(function () { alert('Не сохранилось: сервер не ответил.'); });
+  }
+
+  $('dzPlan').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-dz-text],[data-dz-ok],[data-dz-back]');
+    if (!b) return;
+    var slug = b.getAttribute('data-dz-text') || b.getAttribute('data-dz-ok')
+             || b.getAttribute('data-dz-back');
+    if (b.hasAttribute('data-dz-ok')) { dzSetStage(slug, 'согласована'); return; }
+    if (b.hasAttribute('data-dz-back')) { dzSetStage(slug, 'черновик'); return; }
+    if (dzOpen[slug]) { delete dzOpen[slug]; renderPlan(); return; }
+    b.disabled = true;
+    fetch('/admin/platforms.php?text=' + encodeURIComponent(slug), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        dzOpen[slug] = (d && d.ok && d.text) ? d.text
+          : ((d && d.error) || 'Текст не собрался. Он появляется при выкладке сайта.');
+        renderPlan();
+      })
+      .catch(function () { b.disabled = false; alert('Текст не загрузился.'); });
+  });
+
+  $('dzPrev').addEventListener('click', function () {
+    dzMonth = new Date(dzMonth.getFullYear(), dzMonth.getMonth() - 1, 1); renderPlan();
+  });
+  $('dzNext').addEventListener('click', function () {
+    dzMonth = new Date(dzMonth.getFullYear(), dzMonth.getMonth() + 1, 1); renderPlan();
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-dzv]'), function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-dzv');
+      $('dzv-plan').hidden = (v !== 'plan');
+      $('dzv-arch').hidden = (v !== 'arch');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-dzv]'), function (x) {
+        x.classList.toggle('is-on', x === b);
+      });
+      if (v === 'plan') dzLoad();
+    });
   });
 
   // Возвращаемся туда, где человек был в прошлый раз: площадки — это
