@@ -67,33 +67,33 @@ svg{position:absolute;inset:0;width:100%%;height:100%%}
 .mez{fill:rgba(255,90,31,.16);stroke:#ff5a1f;stroke-width:3.4}
 .col{stroke:#9aa2b1;stroke-width:2.6}
 .lbl{fill:#2a2f3a;font-weight:800;letter-spacing:.05em}
-.lbl--mute{fill:#79818f;font-weight:700}
-.note{fill:#ff5a1f;font-weight:800;letter-spacing:.03em}
+.lbl--mute{fill:#69707e;font-weight:700}
+.note{fill:#cc3c08;font-weight:800;letter-spacing:.03em}
 .dim{stroke:#9aa2b1;stroke-width:1.6;fill:none}
 .num{fill:#2a2f3a;font-weight:800}
-.num--hot{fill:#ff5a1f;font-weight:800}
+.num--hot{fill:#cc3c08;font-weight:800}
 .rule{stroke:#c8cedb;stroke-width:1.6}
 </style></head><body><div class="c">
   <div class="grid2"></div><div class="grid"></div>
-  <svg viewBox="0 0 600 600">
+  <svg viewBox="0 0 600 600"><g transform="translate(0,-10)">
     <!-- разрез здания: правая нижняя четверть кадра. Верх занят заголовком,
          левый низ — пунктами карточки. -->
     <rect class="shell" x="300" y="306" width="268" height="146"/>
     <rect class="floor" x="300" y="434" width="268" height="18"/>
     <!-- антресоль: тот самый ярус, из-за которого цифры разошлись -->
-    <rect class="mez" x="300" y="368" width="150" height="14"/>
+    <rect class="mez" x="306" y="368" width="144" height="14"/>
     <text class="note" x="378" y="360" text-anchor="middle" font-size="12">АНТРЕСОЛЬ</text>
     <path class="col" d="M330 382 L330 434 M390 382 L390 434 M444 382 L444 434"/>
     <!-- габарит здания -->
     <path class="dim" d="M300 472 L568 472 M300 464 L300 480 M568 464 L568 480"/>
-    <text class="lbl--mute" x="434" y="496" text-anchor="middle" font-size="11">УСЛОВНЫЙ ПРИМЕР</text>
+    <text class="lbl--mute" x="568" y="496" text-anchor="end" font-size="11">УСЛОВНЫЙ ПРИМЕР</text>
     <!-- две цифры на один и тот же бетон -->
     <text class="lbl--mute" x="300" y="530" font-size="11">ПО ПРОЕКТУ</text>
     <text class="num" x="568" y="534" text-anchor="end" font-size="17">4 200 м²</text>
     <path class="rule" d="M300 550 L568 550"/>
     <text class="lbl--mute" x="300" y="576" font-size="11">В ТЕХПЛАНЕ</text>
     <text class="num--hot" x="568" y="580" text-anchor="end" font-size="17">4 386 м²</text>
-  </svg>
+  </g></svg>
 </div></body></html>"""
 
 
