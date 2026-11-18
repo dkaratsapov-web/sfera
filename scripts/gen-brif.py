@@ -78,9 +78,11 @@ def main():
             # Вопрос и пояснение «Зачем» лежат в одном блоке, разделённые
             # переводом строки: вопрос идёт жирным, пояснение — курсивом,
             # между ними ставится строка под ответ заказчика.
-            vopros, zachem = line, ''
-            if '*Зачем:*' in line:
-                vopros, zachem = line.split('*Зачем:*', 1)
+            vopros, zachem, primer = line, '', ''
+            if '*Например:*' in vopros:
+                vopros, primer = vopros.split('*Например:*', 1)
+            if '*Зачем:*' in vopros:
+                vopros, zachem = vopros.split('*Зачем:*', 1)
             p = doc.add_paragraph()
             add_runs(p, vopros.strip())
             p.paragraph_format.space_after = Pt(4)
@@ -91,6 +93,13 @@ def main():
                 r.font.size = Pt(10)
                 r.font.color.rgb = MUTE
                 z.paragraph_format.space_after = Pt(4)
+            if primer.strip():
+                e = doc.add_paragraph()
+                r = e.add_run('Например: ' + primer.strip().strip('*'))
+                r.italic = True
+                r.font.size = Pt(10)
+                r.font.color.rgb = MUTE
+                e.paragraph_format.space_after = Pt(4)
             if vopros.strip().startswith('**'):
                 a = doc.add_paragraph()
                 r = a.add_run('Ответ: ' + '_' * 68)
