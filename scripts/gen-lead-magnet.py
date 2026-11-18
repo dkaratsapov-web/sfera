@@ -28,15 +28,10 @@ import subprocess
 import sys
 
 def _chrome():
-    """Chromium из окружения: версия каталога меняется, путь — нет."""
-    import glob as _g
-    for pat in ('/opt/pw-browsers/chromium*/chrome-linux*/chrome',
-                '/opt/pw-browsers/chromium*/chrome-linux*/headless_shell',
-                '/usr/bin/google-chrome', '/usr/bin/chromium'):
-        found = sorted(_g.glob(pat))
-        if found:
-            return found[-1]
-    return '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'
+    """Путь к Chromium — общий для всех генераторов (scripts/browser.py)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from browser import chrome
+    return chrome()
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TITLE = ''

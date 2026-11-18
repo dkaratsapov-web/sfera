@@ -15,6 +15,23 @@ import { fileURLToPath } from 'node:url';
 import pw from '/opt/node22/lib/node_modules/playwright/index.js';
 
 const { chromium } = pw;
+
+import { globSync } from 'node:fs';
+
+/** Путь к Chromium: версия каталога в окружении меняется, путь — нет. */
+function chromePath() {
+  if (process.env.SFERA_CHROME) return process.env.SFERA_CHROME;
+  const pats = [
+    '/opt/pw-browsers/chromium-*/chrome-linux*/chrome',
+    '/opt/pw-browsers/chromium/chrome-linux*/chrome',
+  ];
+  for (const p of pats) {
+    const found = globSync(p).sort();
+    if (found.length) return found[found.length - 1];
+  }
+  return '/usr/bin/google-chrome';
+}
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'build', 'case');
 const PORT = 8411;
@@ -258,7 +275,7 @@ mkdirSync(OUT, { recursive: true });
 const raw = join(OUT, '_raw');
 mkdirSync(raw, { recursive: true });
 
-const br = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+const br = await chromium.launch({ executablePath: chromePath() });
 try {
   for (const [tab, name, caption] of TABS) {
     const page = await br.newPage({ viewport: { width: 1440, height: 1250 }, deviceScaleFactor: 2 });

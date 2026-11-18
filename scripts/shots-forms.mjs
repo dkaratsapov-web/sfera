@@ -3,6 +3,23 @@
 // их подхватывает scripts/gen-forms-report.py при сборке PDF.
 import pkg from '/opt/node22/lib/node_modules/playwright/index.js';
 const { chromium } = pkg;
+
+import { globSync } from 'node:fs';
+
+/** Путь к Chromium: версия каталога в окружении меняется, путь — нет. */
+function chromePath() {
+  if (process.env.SFERA_CHROME) return process.env.SFERA_CHROME;
+  const pats = [
+    '/opt/pw-browsers/chromium-*/chrome-linux*/chrome',
+    '/opt/pw-browsers/chromium/chrome-linux*/chrome',
+  ];
+  for (const p of pats) {
+    const found = globSync(p).sort();
+    if (found.length) return found[found.length - 1];
+  }
+  return '/usr/bin/google-chrome';
+}
+
 import { mkdirSync } from 'node:fs';
 const B = 'http://127.0.0.1:8231';
 const OUT = '/home/user/sfera/build/forms';
@@ -22,7 +39,7 @@ const shots = [
   { id: 'voprosy',     url: '/voprosy/',            sel: 'form[data-form="voprosy"]' },
 ];
 
-const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+const b = await chromium.launch({ executablePath: chromePath() });
 const ctx = await b.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 2 });
 const p = await ctx.newPage();
 p.on('dialog', d => d.dismiss());
