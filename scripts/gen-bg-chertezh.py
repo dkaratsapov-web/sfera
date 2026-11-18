@@ -20,9 +20,20 @@ import os, io, base64, glob
 
 from playwright.sync_api import sync_playwright
 
+def _chrome():
+    """Chromium из окружения: версия каталога меняется, путь — нет."""
+    import glob as _g
+    for pat in ('/opt/pw-browsers/chromium*/chrome-linux*/chrome',
+                '/opt/pw-browsers/chromium*/chrome-linux*/headless_shell',
+                '/usr/bin/google-chrome', '/usr/bin/chromium'):
+        found = sorted(_g.glob(pat))
+        if found:
+            return found[-1]
+    return '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'content', 'instagram', 'bg', 'chertezh.jpg')
-CHROME = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'
+CHROME = _chrome()
 SIZE = (1856, 2304)
 
 

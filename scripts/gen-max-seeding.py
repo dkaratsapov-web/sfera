@@ -22,11 +22,22 @@ import subprocess
 
 from playwright.sync_api import sync_playwright
 
+def _chrome():
+    """Chromium из окружения: версия каталога меняется, путь — нет."""
+    import glob as _g
+    for pat in ('/opt/pw-browsers/chromium*/chrome-linux*/chrome',
+                '/opt/pw-browsers/chromium*/chrome-linux*/headless_shell',
+                '/usr/bin/google-chrome', '/usr/bin/chromium'):
+        found = sorted(_g.glob(pat))
+        if found:
+            return found[-1]
+    return '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'content', 'max', 'seeding.json')
 OUT = os.path.join(ROOT, 'build', 'max')
 PDF_DIR = os.path.join(ROOT, 'build')
-CHROME = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'
+CHROME = _chrome()
 LOGO = os.path.join(ROOT, 'public', 'assets', 'logo-mark.png')
 SIZE = (1080, 1080)
 E = lambda s: html.escape(str(s))

@@ -23,11 +23,22 @@ import os
 import re
 import subprocess
 
+def _chrome():
+    """Chromium из окружения: версия каталога меняется, путь — нет."""
+    import glob as _g
+    for pat in ('/opt/pw-browsers/chromium*/chrome-linux*/chrome',
+                '/opt/pw-browsers/chromium*/chrome-linux*/headless_shell',
+                '/usr/bin/google-chrome', '/usr/bin/chromium'):
+        found = sorted(_g.glob(pat))
+        if found:
+            return found[-1]
+    return '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_HTML = os.path.join(ROOT, 'out')
 SHOTS = os.path.join(ROOT, 'build', 'forms')
 PDF_DIR = os.path.join(ROOT, 'build')
-CHROME = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'
+CHROME = _chrome()
 LOGO = os.path.join(ROOT, 'public', 'assets', 'logo-mark.png')
 E = lambda s: html.escape(str(s))
 

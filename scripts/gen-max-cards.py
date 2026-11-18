@@ -20,12 +20,23 @@
 """
 import os, io, re, sys, glob, base64, json
 
+def _chrome():
+    """Chromium из окружения: версия каталога меняется, путь — нет."""
+    import glob as _g
+    for pat in ('/opt/pw-browsers/chromium*/chrome-linux*/chrome',
+                '/opt/pw-browsers/chromium*/chrome-linux*/headless_shell',
+                '/usr/bin/google-chrome', '/usr/bin/chromium'):
+        found = sorted(_g.glob(pat))
+        if found:
+            return found[-1]
+    return '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 POSTS = os.path.join(ROOT, 'content', 'max', 'posts')
 BG = os.path.join(ROOT, 'content', 'max', 'bg')
 OUT = os.path.join(ROOT, 'public', 'bot', 'import', 'media')
 LOGO = os.path.join(ROOT, 'public', 'assets', 'logo-mark.png')
-CHROME = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'
+CHROME = _chrome()
 SIZE = (1080, 1080)
 
 

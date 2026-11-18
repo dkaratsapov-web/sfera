@@ -27,6 +27,17 @@ import re
 import subprocess
 import sys
 
+def _chrome():
+    """Chromium из окружения: версия каталога меняется, путь — нет."""
+    import glob as _g
+    for pat in ('/opt/pw-browsers/chromium*/chrome-linux*/chrome',
+                '/opt/pw-browsers/chromium*/chrome-linux*/headless_shell',
+                '/usr/bin/google-chrome', '/usr/bin/chromium'):
+        found = sorted(_g.glob(pat))
+        if found:
+            return found[-1]
+    return '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TITLE = ''
 SUBJECT = ''
@@ -35,7 +46,7 @@ COLOR_LIGHT = (1, 1, 1)            # итог стоит на тёмной пл�
 NAME = sys.argv[1] if len(sys.argv) > 1 else 'plan-rns'
 SRC = os.path.join(ROOT, 'content', 'lead-magnets', NAME + '.md')
 OUT_DIR = os.path.join(ROOT, 'build')
-CHROME = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'
+CHROME = _chrome()
 LOGO = os.path.join(ROOT, 'public', 'assets', 'logo-mark.png')
 
 
