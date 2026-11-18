@@ -76,31 +76,31 @@ svg{position:absolute;inset:0;width:100%%;height:100%%}
 </style></head><body><div class="c">
   <div class="grid2"></div><div class="grid"></div>
   <svg viewBox="0 0 600 600">
-    <!-- участок: правая половина кадра, слева место под заголовок и пункты -->
-    <rect class="lot" x="300" y="150" width="268" height="400"/>
-    <!-- дорога справа внизу -->
-    <rect class="road" x="300" y="566" width="268" height="30"/>
-    <text class="lbl--mute" x="434" y="586" text-anchor="middle" font-size="13">ДОРОГА</text>
+    <!-- участок: правая нижняя четверть кадра. Верх занят заголовком,
+         левый низ — пунктами карточки. -->
+    <rect class="lot" x="300" y="300" width="272" height="252"/>
+    <rect class="road" x="300" y="566" width="272" height="26"/>
+    <text class="lbl--mute" x="436" y="584" text-anchor="middle" font-size="12">ДОРОГА</text>
     <!-- то, что посчитали -->
-    <rect class="bld" x="320" y="176" width="140" height="150"/>
-    <text class="lbl" x="390" y="246" text-anchor="middle" font-size="17">СКЛАД</text>
-    <text class="lbl--mute" x="390" y="268" text-anchor="middle" font-size="12">как считали</text>
-    <rect class="road" x="320" y="338" width="140" height="120"/>
-    <text class="lbl--mute" x="390" y="400" text-anchor="middle" font-size="12">ПЛОЩАДКА</text>
-    <text class="lbl--mute" x="390" y="418" text-anchor="middle" font-size="12">ПОД ФУРЫ</text>
+    <rect class="bld" x="318" y="322" width="148" height="92"/>
+    <text class="lbl" x="392" y="362" text-anchor="middle" font-size="15">СКЛАД</text>
+    <text class="lbl--mute" x="392" y="382" text-anchor="middle" font-size="11">как считали</text>
+    <rect class="road" x="318" y="424" width="148" height="78"/>
+    <text class="lbl--mute" x="392" y="458" text-anchor="middle" font-size="11">ПЛОЩАДКА</text>
+    <text class="lbl--mute" x="392" y="474" text-anchor="middle" font-size="11">ПОД ФУРЫ</text>
     <!-- то, что всплывает -->
-    <rect class="hatch" x="476" y="176" width="72" height="282"/>
-    <circle class="tank" cx="512" cy="216" r="26"/>
-    <circle class="tank" cx="512" cy="282" r="26"/>
-    <rect class="pump" x="492" y="326" width="40" height="30"/>
-    <text class="lbl" x="512" y="221" text-anchor="middle" font-size="11">ЗАПАС</text>
-    <text class="lbl" x="512" y="287" text-anchor="middle" font-size="11">ВОДЫ</text>
-    <text class="lbl--mute" x="512" y="374" text-anchor="middle" font-size="10">НАСОСНАЯ</text>
-    <text class="note" x="512" y="428" text-anchor="middle" font-size="11">ПОДЪЕЗД</text>
+    <rect class="hatch" x="480" y="322" width="72" height="180"/>
+    <circle class="tank" cx="516" cy="356" r="22"/>
+    <circle class="tank" cx="516" cy="408" r="22"/>
+    <rect class="pump" x="498" y="440" width="36" height="26"/>
+    <text class="lbl" x="516" y="360" text-anchor="middle" font-size="10">ЗАПАС</text>
+    <text class="lbl" x="516" y="412" text-anchor="middle" font-size="10">ВОДЫ</text>
+    <text class="lbl--mute" x="516" y="482" text-anchor="middle" font-size="9">НАСОСНАЯ</text>
     <!-- сколько участка уходит под узел -->
-    <path class="dim" d="M476 164 L548 164 M476 156 L476 172 M548 156 L548 172"/>
-    <text class="note" x="512" y="150" text-anchor="middle" font-size="12">ТОЖЕ УЧАСТОК</text>
-    <path class="dim" d="M512 458 L512 566" stroke-dasharray="8 6"/>
+    <path class="dim" d="M480 312 L552 312 M480 304 L480 320 M552 304 L552 320"/>
+    <text class="note" x="516" y="296" text-anchor="middle" font-size="11">ТОЖЕ УЧАСТОК</text>
+    <path class="dim" d="M516 502 L516 566" stroke-dasharray="7 5"/>
+    <text class="note" x="516" y="528" text-anchor="middle" font-size="10">ПОДЪЕЗД</text>
   </svg>
 </div></body></html>"""
 
