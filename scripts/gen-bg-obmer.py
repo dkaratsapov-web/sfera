@@ -86,7 +86,7 @@ svg{position:absolute;inset:0;width:100%%;height:100%%}
     <path class="col" d="M330 382 L330 434 M390 382 L390 434 M444 382 L444 434"/>
     <!-- габарит здания -->
     <path class="dim" d="M300 472 L568 472 M300 464 L300 480 M568 464 L568 480"/>
-    <text class="lbl--mute" x="434" y="496" text-anchor="middle" font-size="11">ОБМЕР ПО МЕСТУ</text>
+    <text class="lbl--mute" x="434" y="496" text-anchor="middle" font-size="11">УСЛОВНЫЙ ПРИМЕР</text>
     <!-- две цифры на один и тот же бетон -->
     <text class="lbl--mute" x="300" y="530" font-size="11">ПО ПРОЕКТУ</text>
     <text class="num" x="568" y="534" text-anchor="end" font-size="17">4 200 м²</text>
