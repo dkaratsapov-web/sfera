@@ -34,6 +34,9 @@ CHROME = _chrome()
 LOGO = os.path.join(ROOT, 'public', 'assets', 'logo-mark.png')
 
 COVER = (1280, 720)
+# Сцены Higgsfield к согласованным статьям: <slug>-cover.jpg ложится под текст
+# обложки, <slug>-photo.jpg идёт в статью отдельной картинкой без надписей.
+SCENES = os.path.join(ROOT, 'content', PLATFORM, 'scenes')
 INSIDE = (1200, 675)
 
 
@@ -80,7 +83,7 @@ def page(size, body, css=''):
 
 
 # --------------------------------------------------------------------------- обложка
-def cover_html(c):
+def cover_html(c, scene=None):
     lines = ''.join(
         '<span class="%s">%s</span>' % ('acc' if i == c.get('accent', -1) else '', E(t))
         for i, t in enumerate(c['lines']))
@@ -107,6 +110,20 @@ h1 .acc{color:#ff5a1f}
   background-size:105px 70px;border-top:2px solid rgba(255,90,31,.42);border-left:2px solid rgba(255,90,31,.42)}
 .grid-deco:after{content:'';position:absolute;left:105px;top:70px;width:52px;height:34px;background:rgba(255,90,31,.4)}
 """
+    if scene:
+        # Фирменная сетка уступает место сцене. Текст белый по тёмной вуали
+        # слева: сцену рисовали с пустой левой половиной именно под него.
+        css += """
+.slide{background:#131c40 url('%s') right center/cover no-repeat}
+.slide:before{background-image:none;
+  background:linear-gradient(0deg,rgba(17,22,58,.82) 0%%,rgba(17,22,58,0) 24%%),
+    linear-gradient(90deg,rgba(17,22,58,.94) 0%%,rgba(17,22,58,.86) 38%%,rgba(17,22,58,.35) 66%%,rgba(17,22,58,0) 88%%)}
+.slide:after{display:none}
+.grid-deco{display:none}
+.sub{color:#d4d9ea;max-width:640px}
+h1{max-width:760px;text-shadow:0 2px 18px rgba(0,0,0,.25)}
+.foot{border-top-color:rgba(255,255,255,.22);color:#b9c1dc}
+""" % scene
     body = """<div class="slide">
       <div class="grid-deco"></div>
       <div>
@@ -308,13 +325,19 @@ def inside_html(x):
 
 def main():
     data = json.load(open(SRC, encoding='utf-8'))
+    # Номера статей после имени площадки: «dzen 37 38» — пересобрать только их.
+    only = [a for a in sys.argv[2:] if a.isdigit()]
+    if only:
+        data = [a for a in data if a['slug'].split('-')[0] in only]
     os.makedirs(OUT, exist_ok=True)
     made = []
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         for art in data:
             slug = art['slug']
-            jobs = [(cover_html(art['cover']), COVER, '%s-cover.png' % slug)]
+            sc = os.path.join(SCENES, '%s-cover.jpg' % slug)
+            scene = data_uri(sc, 'image/jpeg') if os.path.exists(sc) else None
+            jobs = [(cover_html(art['cover'], scene), COVER, '%s-cover.png' % slug)]
             for i, ins in enumerate(art['inside'], 1):
                 jobs.append((inside_html(ins), INSIDE, '%s-%d.png' % (slug, i)))
             for markup, size, name in jobs:
@@ -324,10 +347,27 @@ def main():
                 pg.locator('.slide').screenshot(path=path)
                 pg.close()
                 made.append(name)
+            ph = os.path.join(SCENES, '%s-photo.jpg' % slug)
+            if os.path.exists(ph):
+                made.append(photo(ph, '%s-photo.jpg' % slug))
         b.close()
     print('Готово: %d файлов в %s' % (len(made), OUT))
     for n in made:
         print('  ' + n)
+
+
+def photo(src, name):
+    """Сцена внутрь статьи: кадрируем по центру в 16:9 той же ширины,
+    что и инфографика, чтобы в ленте картинки шли одним размером."""
+    from PIL import Image
+    im = Image.open(src).convert('RGB')
+    w, h = im.size
+    tw, th = INSIDE[0] * 2, INSIDE[1] * 2
+    k = max(tw / w, th / h)
+    im = im.resize((round(w * k), round(h * k)), Image.LANCZOS)
+    l, t = (im.width - tw) // 2, (im.height - th) // 2
+    im.crop((l, t, l + tw, t + th)).save(os.path.join(OUT, name), quality=90)
+    return name
 
 
 if __name__ == '__main__':
