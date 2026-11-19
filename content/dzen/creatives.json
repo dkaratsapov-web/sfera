@@ -2707,7 +2707,7 @@
     "Смотря где участок"
    ],
    "accent": 1,
-   "sub": "В Подмосковье на облик сейчас мораторий — но не для всех зданий"
+   "sub": "Мораторий в Подмосковье — не для всех зданий и не навсегда"
   },
   "inside": [
    {
@@ -2718,12 +2718,12 @@
      [
       "Магазин до 1 500 м², Подмосковье",
       false,
-      "сейчас действует мораторий"
+      "пока действует мораторий"
      ],
      [
       "Склад, цех, автосервис до 1 500 м², Подмосковье",
       false,
-      "сейчас действует мораторий"
+      "пока действует мораторий"
      ],
      [
       "Школа, поликлиника, спортзал, Подмосковье",
@@ -2736,9 +2736,9 @@
       "исключение из моратория"
      ],
      [
-      "Объект в Тверской области",
+      "Объект в Тверской области — если строка есть в градплане",
       true,
-      "если требование есть в градплане"
+      "требование записано в градплане"
      ],
      [
       "Объект в Москве",
@@ -2907,7 +2907,7 @@
      [
       "Защита от воды",
       "Укрытие, водоотвод, уклоны; металлу — защита от коррозии",
-      "до зимы"
+      "сразу"
      ],
      [
       "Решение и акт",
@@ -2923,7 +2923,7 @@
    }
   ],
   "scene_cover": "Photorealistic wide landscape photograph, 16:9. An unfinished single-storey steel-frame building standing idle in early winter on the edge of a quiet provincial town: bare grey steel columns and roof trusses with no wall or roof panels, a thin layer of snow on the beams and on the concrete floor slab, faint rust streaks on the steel, a plain temporary metal mesh fence around the site. No people, no machinery, no vehicles, no tracks in the snow, a feeling that nothing has moved here for months. The skeleton structure occupies the right half of the frame; the left half is calm and almost empty: soft overcast sky and smooth untouched snow-covered ground in even muted tones, free of detail, leaving space for text. Cold muted palette, soft diffused daylight, light haze, eye-level view, 35mm lens. Generic structure, not a recognisable real building. Absolutely no text, letters, numbers, signs, banners, posters, logos, markings or labels anywhere in the image.",
-  "scene_inside": "Photorealistic photograph, 16:9, low-angle view from inside an unfinished steel-frame building on a construction site that has been paused for the winter. Foreground: the edge of a concrete foundation slab with short steel reinforcement bars, a shallow puddle of meltwater with thin ice and a little snow. Background: bare steel columns and roof purlins against a pale grey sky, a few icicles on a beam, open sides without walls, a snowy field beyond. No people, no machinery. Calm, quiet winter mood, cool natural palette, soft daylight, shallow depth of field, 24mm lens. Generic structure, not a recognisable real building.",
+  "scene_inside": "Photorealistic 16:9 photograph from ground level: an unfinished steel frame of a one-storey warehouse standing on a concrete slab in a snowy field, winter, overcast sky, light snow on the beams. Quiet, calm, documentary style.",
   "captions": {
    "cover": "Стройка может стоять, а срок разрешения на строительство при этом идёт.",
    "photo": "Каркас без стен зимой: вода и мороз портят то, что уже построено.",
