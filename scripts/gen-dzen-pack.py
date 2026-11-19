@@ -20,7 +20,7 @@ import shutil
 import sys
 
 from docx import Document
-from docx.shared import Pt, RGBColor
+from docx.shared import Cm, Pt, RGBColor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Площадка задаётся первым аргументом: dzen (по умолчанию) или vc.
@@ -49,14 +49,22 @@ def parse(path):
     return meta, body
 
 
+# Метка картинки — отдельная строка в тексте статьи: автор ставит её туда,
+# где картинка нужна по смыслу. Без меток картинки идут по-старому,
+# после заголовков из IMG_AFTER.
+MARK = {'[картинка 1]': 'img-1.png', '[картинка 2]': 'img-2.png', '[фото]': 'photo.jpg'}
+
+
 def blocks(body):
-    """Разбивает текст на блоки: ('h2'|'p', текст)."""
+    """Разбивает текст на блоки: ('h2'|'p'|'img', текст)."""
     out = []
     for chunk in re.split(r'\n\s*\n', body):
         chunk = chunk.strip()
         if not chunk:
             continue
-        if chunk.startswith('## '):
+        if chunk.lower() in MARK:
+            out.append(('img', MARK[chunk.lower()]))
+        elif chunk.startswith('## '):
             out.append(('h2', chunk[3:].strip()))
         else:
             out.append(('p', chunk))
@@ -74,12 +82,15 @@ def write_txt(path, meta, bl, notes):
     lines = [meta['title'], '', 'Теги: ' + meta.get('tags', ''), '', '-' * 60, '']
     n = 0
     for kind, text in bl:
+        if kind == 'img':
+            lines += ['[ КАРТИНКА — файл %s ]' % text, '']
+            continue
         if kind == 'h2':
             n += 1
             lines += [text.upper(), '']
         else:
             lines += [plain(text), '']
-        if kind == 'h2' and n in IMG_AFTER:
+        if kind == 'h2' and n in IMG_AFTER and not marked(bl):
             i = IMG_AFTER.index(n) + 1
             lines += ['[ КАРТИНКА %d — файл img-%d.png ]' % (i, i)]
             if len(notes) > i:
@@ -93,7 +104,25 @@ def write_txt(path, meta, bl, notes):
     io.open(path, 'w', encoding='utf-8-sig', newline='\r\n').write('\n'.join(lines))
 
 
-def write_docx(path, meta, bl, notes):
+def marked(bl):
+    return any(k == 'img' for k, _ in bl)
+
+
+def picture(doc, folder, name, label=None):
+    """Вставляет в Word саму картинку, а не пометку о ней: заказчик
+    согласует статью такой, какой она выйдет, а не текст с дырами."""
+    p = os.path.join(folder, name) if folder else ''
+    if p and os.path.exists(p):
+        doc.add_picture(p, width=Cm(16))
+        cap = doc.add_paragraph('%sфайл %s' % ((label + ' — ') if label else '', name))
+    else:
+        cap = doc.add_paragraph('[ КАРТИНКА — файл %s, ещё не готова ]' % name)
+        cap.runs[0].bold = True
+    cap.runs[0].font.size = Pt(9)
+    cap.runs[0].font.color.rgb = RGBColor(0x8B, 0x91, 0xA4)
+
+
+def write_docx(path, meta, bl, notes, folder=None):
     doc = Document()
     st = doc.styles['Normal']
     st.font.name = 'Calibri'
@@ -104,14 +133,19 @@ def write_docx(path, meta, bl, notes):
     p.runs[0].font.size = Pt(10)
     p.runs[0].font.color.rgb = RGBColor(0x66, 0x66, 0x66)
 
+    picture(doc, folder, 'cover.png', 'Обложка')
+
     n = 0
     for kind, text in bl:
+        if kind == 'img':
+            picture(doc, folder, text)
+            continue
         if kind == 'h2':
             n += 1
             doc.add_heading(text, level=2)
         else:
             doc.add_paragraph(plain(text))
-        if kind == 'h2' and n in IMG_AFTER:
+        if kind == 'h2' and n in IMG_AFTER and not marked(bl):
             i = IMG_AFTER.index(n) + 1
             mark = doc.add_paragraph('[ КАРТИНКА %d — файл img-%d.png ]' % (i, i))
             if len(notes) > i:
@@ -358,15 +392,16 @@ def main(only):
         notes = CAPTIONS.get(slug, ['', ''])
         d = os.path.join(OUT, slug)
         os.makedirs(d, exist_ok=True)
-        write_txt(os.path.join(d, 'статья.txt'), meta, bl, notes)
-        write_docx(os.path.join(d, 'статья.docx'), meta, bl, notes)
         for src, dst in (('%s-cover.png' % slug, 'cover.png'),
                          ('%s-1.png' % slug, 'img-1.png'),
-                         ('%s-2.png' % slug, 'img-2.png')):
+                         ('%s-2.png' % slug, 'img-2.png'),
+                         ('%s-photo.jpg' % slug, 'photo.jpg')):
             p = os.path.join(IMG, src)
             if os.path.exists(p):
                 shutil.copy(p, os.path.join(d, dst))
-        chars = sum(len(t) for _, t in bl)
+        write_txt(os.path.join(d, 'статья.txt'), meta, bl, notes)
+        write_docx(os.path.join(d, 'статья.docx'), meta, bl, notes, d)
+        chars = sum(len(t) for k, t in bl if k != 'img')
         index.append((slug, meta['title'], meta.get('tags', ''), chars, notes))
         print('%-32s %5d знаков' % (slug, chars))
 

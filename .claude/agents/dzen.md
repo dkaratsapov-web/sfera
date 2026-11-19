@@ -81,7 +81,7 @@ python3 scripts/check-temy.py "<ключ>"
 деньги.
 
 ```bash
-/opt/node22/bin/higgsfield generate create nano_banana_2 --prompt "<сцена>" --aspect-ratio 1:1
+/opt/node22/bin/higgsfield generate create nano_banana_pro --prompt "<сцена>" --aspect-ratio 1:1
 /opt/node22/bin/higgsfield generate wait <job_id>
 ```
 
