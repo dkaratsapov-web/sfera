@@ -78,12 +78,16 @@ def plain(s):
     return s
 
 
-def write_txt(path, meta, bl, notes):
+def write_txt(path, meta, bl, notes, caps=None):
+    caps = caps or {}
     lines = [meta['title'], '', 'Теги: ' + meta.get('tags', ''), '', '-' * 60, '']
     n = 0
     for kind, text in bl:
         if kind == 'img':
-            lines += ['[ КАРТИНКА — файл %s ]' % text, '']
+            lines += ['[ КАРТИНКА — файл %s ]' % text]
+            if caps.get(text):
+                lines += ['[ подпись под картинкой: %s ]' % caps[text]]
+            lines += ['']
             continue
         if kind == 'h2':
             n += 1
@@ -98,9 +102,14 @@ def write_txt(path, meta, bl, notes):
             lines += ['']
     lines += ['-' * 60, '', 'ПОДПИСИ К КАРТИНКАМ', '',
               'Каждая вставляется в Дзене в поле «Добавьте описание» под картинкой.', '']
-    names = ['cover.png'] + ['img-%d.png' % i for i in range(1, len(notes))]
-    for name, cap in zip(names, notes):
-        lines += ['%s — %s' % (name, cap), '']
+    if caps:
+        for name in ('cover.png', 'img-1.png', 'img-2.png', 'photo.jpg'):
+            if caps.get(name):
+                lines += ['%s — %s' % (name, caps[name]), '']
+    else:
+        names = ['cover.png'] + ['img-%d.png' % i for i in range(1, len(notes))]
+        for name, cap in zip(names, notes):
+            lines += ['%s — %s' % (name, cap), '']
     io.open(path, 'w', encoding='utf-8-sig', newline='\r\n').write('\n'.join(lines))
 
 
@@ -108,12 +117,20 @@ def marked(bl):
     return any(k == 'img' for k, _ in bl)
 
 
-def picture(doc, folder, name, label=None):
+def picture(doc, folder, name, label=None, caption=''):
     """Вставляет в Word саму картинку, а не пометку о ней: заказчик
     согласует статью такой, какой она выйдет, а не текст с дырами."""
     p = os.path.join(folder, name) if folder else ''
     if p and os.path.exists(p):
         doc.add_picture(p, width=Cm(16))
+        if caption:
+            # Подпись под картинкой — то, что вставляется в поле Дзена
+            # «Добавьте описание». Стоит в самом тексте, а не только в
+            # списке в конце: так её не забудут при вёрстке.
+            c = doc.add_paragraph(caption)
+            c.runs[0].italic = True
+            c.runs[0].font.size = Pt(10.5)
+            c.runs[0].font.color.rgb = RGBColor(0x5C, 0x63, 0x74)
         cap = doc.add_paragraph('%sфайл %s' % ((label + ' — ') if label else '', name))
     else:
         cap = doc.add_paragraph('[ КАРТИНКА — файл %s, ещё не готова ]' % name)
@@ -122,7 +139,8 @@ def picture(doc, folder, name, label=None):
     cap.runs[0].font.color.rgb = RGBColor(0x8B, 0x91, 0xA4)
 
 
-def write_docx(path, meta, bl, notes, folder=None):
+def write_docx(path, meta, bl, notes, folder=None, caps=None):
+    caps = caps or {}
     doc = Document()
     st = doc.styles['Normal']
     st.font.name = 'Calibri'
@@ -133,12 +151,12 @@ def write_docx(path, meta, bl, notes, folder=None):
     p.runs[0].font.size = Pt(10)
     p.runs[0].font.color.rgb = RGBColor(0x66, 0x66, 0x66)
 
-    picture(doc, folder, 'cover.png', 'Обложка')
+    picture(doc, folder, 'cover.png', 'Обложка', caps.get('cover.png', ''))
 
     n = 0
     for kind, text in bl:
         if kind == 'img':
-            picture(doc, folder, text)
+            picture(doc, folder, text, caption=caps.get(text, ''))
             continue
         if kind == 'h2':
             n += 1
@@ -157,13 +175,33 @@ def write_docx(path, meta, bl, notes, folder=None):
 
     doc.add_page_break()
     doc.add_heading('Подписи к картинкам', level=2)
-    names = ['cover.png'] + ['img-%d.png' % i for i in range(1, len(notes))]
-    for name, cap in zip(names, notes):
-        doc.add_paragraph('%s — %s' % (name, cap))
+    if caps:
+        for name in ('cover.png', 'img-1.png', 'img-2.png', 'photo.jpg'):
+            if caps.get(name):
+                doc.add_paragraph('%s — %s' % (name, caps[name]))
+    else:
+        names = ['cover.png'] + ['img-%d.png' % i for i in range(1, len(notes))]
+        for name, cap in zip(names, notes):
+            doc.add_paragraph('%s — %s' % (name, cap))
     doc.save(path)
 
 
-# Подписи к картинкам: слаг -> [подпись к img-1, подпись к img-2]
+def captions(slug):
+    """Подписи из content/<площадка>/creatives.json, поле captions:
+    {"cover", "img-1", "img-2", "photo"}. Одно место для подписей — чтобы
+    в Word, в блокноте и в списке для площадки стояло одно и то же."""
+    import json
+    p = os.path.join(SRC, 'creatives.json')
+    if not os.path.exists(p):
+        return {}
+    for a in json.load(io.open(p, encoding='utf-8')):
+        if a.get('slug') == slug:
+            c = a.get('captions') or {}
+            return {('%s.%s' % (k, 'jpg' if k == 'photo' else 'png')): v for k, v in c.items()}
+    return {}
+
+
+# Старые подписи для статей без меток: слаг -> [подпись к img-1, подпись к img-2]
 CAPTIONS = {
     '27-pandus-est-zayti-nelzya': [
         'Доступность — это непрерывный путь от машины до прилавка, а не одна конструкция у входа.',
@@ -399,8 +437,9 @@ def main(only):
             p = os.path.join(IMG, src)
             if os.path.exists(p):
                 shutil.copy(p, os.path.join(d, dst))
-        write_txt(os.path.join(d, 'статья.txt'), meta, bl, notes)
-        write_docx(os.path.join(d, 'статья.docx'), meta, bl, notes, d)
+        caps = captions(slug)
+        write_txt(os.path.join(d, 'статья.txt'), meta, bl, notes, caps)
+        write_docx(os.path.join(d, 'статья.docx'), meta, bl, notes, d, caps)
         chars = sum(len(t) for k, t in bl if k != 'img')
         index.append((slug, meta['title'], meta.get('tags', ''), chars, notes))
         print('%-32s %5d знаков' % (slug, chars))

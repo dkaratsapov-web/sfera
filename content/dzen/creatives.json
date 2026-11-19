@@ -2604,7 +2604,13 @@
    }
   ],
   "scene_cover": "Photorealistic wide 16:9 aerial drone photograph at a low oblique angle, early morning, soft overcast light with light ground mist. The entire left half of the frame is calm and empty: pale hazy sky blending into soft fog over a flat horizon, no objects, smooth gradient, suitable for overlaying text. The subject sits in the right half: a single flat rural land plot at the edge of a small town, crossed diagonally by an old rutted dirt track. On one side of the track the ground is a compacted gravel pad touching an asphalt road; on the other side the same plot turns into an overgrown meadow with low shrubs and young birch trees. There is no fence along the track — the contrast in ground texture alone shows that the plot lives by two different sets of rules. Plain generic metal warehouse roofs far in the background, out of focus. Natural muted colors, realistic textures, documentary style. Absolutely no text, letters, numbers, signs, road markings, logos, flags or brand marks anywhere in the image.",
-  "scene_inside": "Photorealistic 16:9 ground-level photograph, eye height, overcast daylight. Looking along an old rutted dirt track that runs straight across a flat field into the distance. To the left of the track: bare compacted gravel with tire marks; to the right: tall wild grass and scattered birch saplings — the track is the only boundary between two very different ground surfaces. In the middle distance a surveyor's tripod with a plain unmarked GNSS receiver stands right on the track, nobody around. Soft depth of field, muted natural palette, realistic documentary look. Absolutely no text, letters, numbers, labels, signs, logos or brand marks on the equipment or anywhere in the frame."
+  "scene_inside": "Photorealistic 16:9 ground-level photograph, eye height, overcast daylight. Looking along an old rutted dirt track that runs straight across a flat field into the distance. To the left of the track: bare compacted gravel with tire marks; to the right: tall wild grass and scattered birch saplings — the track is the only boundary between two very different ground surfaces. In the middle distance a surveyor's tripod with a plain unmarked GNSS receiver stands right on the track, nobody around. Soft depth of field, muted natural palette, realistic documentary look. Absolutely no text, letters, numbers, labels, signs, logos or brand marks on the equipment or anywhere in the frame.",
+  "captions": {
+   "cover": "Граница территориальных зон на местности не видна — она есть только в градплане.",
+   "photo": "Снаружи участок один и тот же. Где проходит граница зоны, показывает только градплан.",
+   "img-1": "Одна и та же граница зоны: узнать о ней до покупки или получить в отказе.",
+   "img-2": "Если участок уже куплен: четыре выхода и что нужно для каждого."
+  }
  },
  {
   "slug": "38-krasnye-linii",
@@ -2684,7 +2690,13 @@
    }
   ],
   "scene_cover": "Photorealistic wide 16:9 landscape, overcast late-autumn morning in the Moscow region countryside. Left half of the frame is calm and empty: soft pale grey sky fading into low ground fog over a flat field, no objects, plenty of negative space. Right half: a two-lane rural asphalt highway with a gravel shoulder runs into the distance; beside it an empty grassy roadside plot with an old low wire fence near the shoulder, and several metres further inside the plot a straight line of thin wooden survey stakes with a taut orange string running parallel to the road, clearly set back from the fence. The string line is the focal point, sharp, at eye level, shallow depth of field toward the horizon. No buildings, no construction, no vehicles, no people. Muted natural colours, documentary photo style, 35mm lens. Absolutely no text, letters, numbers, signs, road markings with numbers, logos or watermarks anywhere in the image.",
-  "scene_inside": "Photorealistic 16:9 high-angle drone view looking straight down at the edge of a rural asphalt road and an adjacent empty grassy plot in late autumn. A narrow strip of grass separates the road shoulder from a straight orange survey string stretched between wooden stakes, parallel to the road; a shallow tyre-track driveway crosses the strip from the road into the plot. Beyond the string the plot is open, flat and empty. Soft diffuse overcast light, muted greens and greys, crisp detail on the stakes and string. No buildings, no machinery, no people, no vehicles. Absolutely no text, letters, numbers, signs, road markings, logos or watermarks anywhere in the image."
+  "scene_inside": "Photorealistic 16:9 high-angle drone view looking straight down at the edge of a rural asphalt road and an adjacent empty grassy plot in late autumn. A narrow strip of grass separates the road shoulder from a straight orange survey string stretched between wooden stakes, parallel to the road; a shallow tyre-track driveway crosses the strip from the road into the plot. Beyond the string the plot is open, flat and empty. Soft diffuse overcast light, muted greens and greys, crisp detail on the stakes and string. No buildings, no machinery, no people, no vehicles. Absolutely no text, letters, numbers, signs, road markings, logos or watermarks anywhere in the image.",
+  "captions": {
+   "cover": "Красная линия есть в документах, но не на земле — забор о ней ничего не скажет.",
+   "photo": "Полоса между дорогой и красной линией — не место под здание, даже если участок ваш.",
+   "img-1": "Что каждый документ говорит о красной линии: искать её нужно в проекте планировки и градплане.",
+   "img-2": "Случай собирательный: как линия, утверждённая за время паузы, легла на готовый проект."
+  }
  },
  {
   "slug": "39-arhitekturnyy-oblik",
@@ -2750,7 +2762,13 @@
    }
   ],
   "scene_cover": "Photorealistic still life, 16:9 landscape, soft natural daylight falling from the right. On the right half of a pale smooth concrete tabletop sits a small arrangement of building facade material samples: a matte light-grey metal cladding panel offcut, a short stack of pale clay bricks, a vivid red-orange composite facade panel piece standing slightly apart from the calm neutral ones, and a fanned-out deck of blank paint colour chips, with a mechanical pencil lying beside them. The left half of the frame is calm and nearly empty: a softly out-of-focus warm grey wall and the bare tabletop in a gentle gradient, clean space for overlaid text. Shallow depth of field, quiet architecture-studio mood, muted palette with a single bright accent. No text, no letters, no numbers, no logos, no labels, no signage, no paper documents, no maps, no buildings, no people.",
-  "scene_inside": "Photorealistic top-down flat lay, 16:9 landscape, seen from directly above. On a pale concrete surface: a light-grey metal cladding offcut, a single pale brick, a bright red-orange composite panel piece, blank colour chips spread in a loose fan, and a sheet of plain white tracing paper with a few faint freehand pencil strokes suggesting an abstract low building outline with window openings, no annotations, plus a pencil. Even soft overcast light, gentle natural shadows, generous negative space around the objects, calm muted palette with one bright accent. No text, no letters, no numbers, no logos, no stamps, no labels, no handwriting, no maps, no people."
+  "scene_inside": "Photorealistic top-down flat lay photograph, 16:9 landscape. On a pale concrete surface: a light-grey metal cladding sample, a pale brick, a bright red-orange composite facade panel sample, a loose fan of blank paint colour chips and a pencil. Soft overcast light, gentle natural shadows, plenty of empty space around the objects, calm muted palette with one bright accent. No people.",
+  "captions": {
+   "cover": "Нужно ли согласовывать фасад, зависит от того, где находится участок.",
+   "photo": "Фасад под брендбук арендатора: прежде чем выбирать отделку, стоит выяснить, нужно ли согласование облика.",
+   "img-1": "Где согласование облика нужно, а где нет — по региону и типу объекта.",
+   "img-2": "Порядок, при котором фасад не приходится рисовать дважды."
+  }
  },
  {
   "slug": "40-livnevka",
@@ -2821,7 +2839,13 @@
    }
   ],
   "scene_cover": "Photorealistic wide 16:9 photograph, overcast day with light rain. On the right third of the frame: the corner of a generic, unbranded light-grey metal-clad single-storey warehouse; rainwater pours from a roof downpipe onto a large wet asphalt yard, spreads across it in a thin sheet and pools in a wide puddle against the base of the wall, with no drain to take it away. The left half of the frame is calm and low-detail: soft even grey sky and smooth wet asphalt with gentle reflections, empty space for text. Eye-level camera, natural muted colours, realistic water and rain. No text, no letters, no numbers, no signs, no logos, no markings, no people, no vehicles.",
-  "scene_inside": "Photorealistic 16:9 photograph, low camera close to the ground on a wet asphalt parking area right after rain. A thin stream of rainwater with a faint oily rainbow sheen runs down a gentle slope along the asphalt toward a plain cast-iron storm drain grate set in a concrete channel at the edge of the lot; beyond the edge, a grassy drainage swale leads away. In the soft-focus background: a generic unbranded warehouse wall with a roof gutter and downpipe. Overcast diffused light, muted natural colours, shallow depth of field. No text, no letters, no numbers, no embossed markings on the grate, no logos, no signs, no road markings, no people, no vehicles."
+  "scene_inside": "Photorealistic 16:9 photograph, low camera close to the ground on a wet asphalt parking area right after rain. A thin stream of rainwater with a faint oily rainbow sheen runs down a gentle slope along the asphalt toward a plain cast-iron storm drain grate set in a concrete channel at the edge of the lot; beyond the edge, a grassy drainage swale leads away. In the soft-focus background: a generic unbranded warehouse wall with a roof gutter and downpipe. Overcast diffused light, muted natural colours, shallow depth of field. No text, no letters, no numbers, no embossed markings on the grate, no logos, no signs, no road markings, no people, no vehicles.",
+  "captions": {
+   "cover": "Дождевая вода с кровли и асфальта должна куда-то уходить — это решают до планировки площадки.",
+   "photo": "Сток с парковки уходит в дождеприёмник, только если рядом есть сеть, готовая его принять.",
+   "img-1": "Четыре пути для дождевой воды и от чего зависит каждый.",
+   "img-2": "Пять вопросов, на которые нужен ответ до того, как нарисовано здание."
+  }
  },
  {
   "slug": "41-konservaciya",
@@ -2899,6 +2923,12 @@
    }
   ],
   "scene_cover": "Photorealistic wide landscape photograph, 16:9. An unfinished single-storey steel-frame building standing idle in early winter on the edge of a quiet provincial town: bare grey steel columns and roof trusses with no wall or roof panels, a thin layer of snow on the beams and on the concrete floor slab, faint rust streaks on the steel, a plain temporary metal mesh fence around the site. No people, no machinery, no vehicles, no tracks in the snow, a feeling that nothing has moved here for months. The skeleton structure occupies the right half of the frame; the left half is calm and almost empty: soft overcast sky and smooth untouched snow-covered ground in even muted tones, free of detail, leaving space for text. Cold muted palette, soft diffused daylight, light haze, eye-level view, 35mm lens. Generic structure, not a recognisable real building. Absolutely no text, letters, numbers, signs, banners, posters, logos, markings or labels anywhere in the image.",
-  "scene_inside": "Photorealistic photograph, 16:9, low-angle view from inside an unfinished steel-frame building on a construction site that has been paused for the winter. Foreground: the edge of a concrete foundation slab with short steel reinforcement bars, a shallow puddle of meltwater with thin ice and a little snow. Background: bare steel columns and roof purlins against a pale grey sky, a few icicles on a beam, open sides without walls, a snowy field beyond. No people, no machinery. Calm, quiet winter mood, cool natural palette, soft daylight, shallow depth of field, 24mm lens. Generic structure, not a recognisable real building."
+  "scene_inside": "Photorealistic photograph, 16:9, low-angle view from inside an unfinished steel-frame building on a construction site that has been paused for the winter. Foreground: the edge of a concrete foundation slab with short steel reinforcement bars, a shallow puddle of meltwater with thin ice and a little snow. Background: bare steel columns and roof purlins against a pale grey sky, a few icicles on a beam, open sides without walls, a snowy field beyond. No people, no machinery. Calm, quiet winter mood, cool natural palette, soft daylight, shallow depth of field, 24mm lens. Generic structure, not a recognisable real building.",
+  "captions": {
+   "cover": "Стройка может стоять, а срок разрешения на строительство при этом идёт.",
+   "photo": "Каркас без стен зимой: вода и мороз портят то, что уже построено.",
+   "img-1": "Брошенная стройка и законсервированная: разница и в документах, и в состоянии объекта.",
+   "img-2": "Что делать, если стройка встала: по шагам, начиная со срока разрешения."
+  }
  }
 ]
