@@ -77,6 +77,9 @@ def dow(d, m, y):
 
 
 # ── посты каналов ─────────────────────────────────────────────────────
+CTA = r'пришлите|напишите|обращайтесь|позвоните|звоните|приходите'
+
+
 def check_kanaly():
     dates = {}
     for p in sorted(glob.glob(os.path.join(ROOT, 'content/max/posts/*.md'))):
@@ -84,6 +87,17 @@ def check_kanaly():
         meta, body, _ = fm(p)
         at = meta.get('at', '')
         rub = meta.get('rubric', '')
+
+        # Заказчик 20.11.2026: каждый пост канала подводит к обращению.
+        # Дайджест — список ссылок, к нему правило не относится.
+        # Вышедшие посты не переписываем — правило для тех, что впереди.
+        _d = re.match(r'(\d{2})\.(\d{2})\.(\d{4})', at)
+        _ahead = bool(_d) and (int(_d.group(3)), int(_d.group(2)), int(_d.group(1))) >= \
+            tuple(int(x) for x in __import__('datetime').date.today().isoformat().split('-'))
+        if _ahead and rub != 'digest' and 'ЗАГОТОВКА' not in body:
+            tail = [x for x in body.strip().split('\n\n') if x.strip()][-1:] or ['']
+            if not re.search(CTA, tail[0].lower()):
+                say(ERR, 'каналы', n, 'нет призыва в конце: «пришлите кадастровый номер…» или «напишите нам…»')
 
         if not at:
             say(ERR, 'каналы', n, 'нет времени выхода (поле at)')
