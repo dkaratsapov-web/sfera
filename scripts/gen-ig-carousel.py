@@ -158,7 +158,10 @@ body{font-family:'Manrope','DejaVu Sans',sans-serif;-webkit-font-smoothing:antia
 .foot i{font-style:normal;opacity:.45}
 
 h1{font-size:%(h1)dpx;line-height:1.04;font-weight:800;letter-spacing:-.03em;color:#15171f;
-  text-transform:uppercase;margin-top:42px}
+  text-transform:uppercase;margin-top:42px;max-width:820px}
+/* Ширина заголовка кончается до фирменных дуг справа сверху: длинная
+   первая строка уходила под дугу, и последнее слово читалось поверх
+   оранжевого кольца (карусель про адрес, 20.11.2026). */
 h1 em{font-style:normal;color:#fff;background:#ff5a1f;padding:0 16px 8px;
   box-shadow:0 12px 36px rgba(255,90,31,.3);display:inline-block;margin:6px 0}
 .dark h1{color:#fff}
@@ -172,6 +175,8 @@ h1 em{font-style:normal;color:#fff;background:#ff5a1f;padding:0 16px 8px;
   display:grid;place-items:center}
 .pts li svg{width:30px;height:30px;fill:none;stroke:#ff5a1f;stroke-width:2.4;
   stroke-linecap:round;stroke-linejoin:round}
+.pts li.no i{background:rgba(21,23,31,.08)}
+.pts li.no svg{stroke:#15171f}
 .pts li span{font-size:30px;font-weight:700;color:#15171f;line-height:1.2}
 .mets{margin-top:34px;display:grid;gap:16px}
 .met{background:#fff;border-radius:24px;padding:26px 34px;display:flex;align-items:baseline;
@@ -201,6 +206,9 @@ h1 em{font-style:normal;color:#fff;background:#ff5a1f;padding:0 16px 8px;
 
 
 ICON = ('<svg viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></svg>')
+# Пункт, который начинается с «✕», — это то, чего нет или нельзя. Галочка
+# рядом с «в реестре — нет» читалась бы как «всё в порядке», ровно наоборот.
+CROSS = ('<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg>')
 
 
 def viz_block(viz):
@@ -215,7 +223,10 @@ def viz_block(viz):
     if kind.startswith('фото'):
         return '', 'photo:' + (kind.split(None, 1)[1] if ' ' in kind else '')
     if kind.startswith('пункты'):
-        li = ''.join('<li><i>%s</i><span>%s</span></li>' % (ICON, esc(t)) for t in rest[:4])
+        li = ''.join(
+            '<li class="no"><i>%s</i><span>%s</span></li>' % (CROSS, esc(t[1:].strip()))
+            if t.startswith('✕') else
+            '<li><i>%s</i><span>%s</span></li>' % (ICON, esc(t)) for t in rest[:4])
         return '<ul class="pts">%s</ul>' % li, 'plain'
     if kind.startswith('цифры'):
         cells = ''
@@ -227,7 +238,7 @@ def viz_block(viz):
     return '', 'plain'
 
 
-def html(font, logo, bg, kind, num, total, head, sub, size, block='', pos='center'):
+def html(font, logo, bg, kind, num, total, head, sub, size, block='', pos='center', cta=''):
     dark = 'dark' if kind == 'photo-dark' in kind else ''
     is_photo = kind.startswith('photo')
     cls = 'dark' if kind == 'photo-dark' else ('photo-kadr' if kind == 'photo' else '')
@@ -246,7 +257,8 @@ def html(font, logo, bg, kind, num, total, head, sub, size, block='', pos='cente
     if num == 1:
         act = '<div class="swipe">Листайте →</div>'
     elif num == total:
-        act = '<div class="cta">Расскажите, что хотите построить</div>'
+        # Текст кнопки — поле cta публикации: призыв под тему карусели.
+        act = '<div class="cta">%s</div>' % esc(cta or 'Расскажите, что хотите построить')
     tail = ('<div class="bottom">%s<div class="foot">'
             '<span>проектирование-под-ключ.рф</span><i>·</i><b>%02d / %02d</b>'
             '</div></div>' % (act, num, total))
@@ -321,7 +333,7 @@ def build(slug):
             # остаётся пустой стол, а не выцветшие подписи чертежа.
             pos = '82%' if bgf == 'chertezh' else 'center'
             page.set_content(html(font, logo, data_uri(os.path.join(BG, bgf + '.jpg'), 'image/jpeg'),
-                                  kind, n, total, accent(head), sub, size, block, pos))
+                                  kind, n, total, accent(head), sub, size, block, pos, meta.get('cta', '')))
             page.wait_for_timeout(260)
             f = os.path.join(out, '%02d.jpg' % n)
             page.screenshot(path=f, type='jpeg', quality=92)
