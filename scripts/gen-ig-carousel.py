@@ -138,8 +138,12 @@ body{font-family:'Manrope','DejaVu Sans',sans-serif;-webkit-font-smoothing:antia
 .veil{position:absolute;inset:0;background:linear-gradient(180deg,
   rgba(255,255,255,.985) 0%%,rgba(255,255,255,.97) 31%%,rgba(255,255,255,.86) 38%%,
   rgba(255,255,255,.4) 47%%,rgba(255,255,255,0) 57%%)}
-.veilDown{position:absolute;inset:0;background:linear-gradient(0deg,
-  rgba(10,12,24,.94) 0%%,rgba(10,12,24,.88) 38%%,rgba(10,12,24,.72) 64%%,rgba(10,12,24,.5) 100%%)}
+/* Финал: тёмное только под текстом сверху и под кнопкой снизу, середина
+   открыта. Сплошная вуаль на тёмной сцене давала чёрное пятно, в котором
+   не разобрать, что на фото (заказчик, 20.11.2026). */
+.veilDown{position:absolute;inset:0;background:linear-gradient(180deg,
+  rgba(10,12,24,.93) 0%%,rgba(10,12,24,.86) 30%%,rgba(10,12,24,.4) 46%%,rgba(10,12,24,.08) 60%%,
+  rgba(10,12,24,.12) 72%%,rgba(10,12,24,.7) 88%%,rgba(10,12,24,.9) 100%%)}
 .arc{position:absolute;border-radius:50%%;border:20px solid #ff5a1f}
 .arc--a{width:420px;height:420px;right:-190px;top:-180px}
 .arc--b{width:250px;height:250px;right:-95px;top:-95px;border-width:17px}
