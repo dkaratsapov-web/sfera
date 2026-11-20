@@ -134,7 +134,7 @@ body{font-family:'Manrope','DejaVu Sans',sans-serif;-webkit-font-smoothing:antia
   linear-gradient(rgba(21,23,31,.055) 1px,transparent 1px),
   linear-gradient(90deg,rgba(21,23,31,.055) 1px,transparent 1px);
   background-size:54px 54px}
-.photo{position:absolute;inset:0;background:url('%(bg)s') center %(pos)s/cover no-repeat}
+.photo{position:absolute;inset:0;background:url('%(bg)s') %(pos)s no-repeat}
 .veil{position:absolute;inset:0;background:linear-gradient(180deg,
   rgba(255,255,255,.985) 0%%,rgba(255,255,255,.97) 31%%,rgba(255,255,255,.86) 38%%,
   rgba(255,255,255,.4) 47%%,rgba(255,255,255,0) 57%%)}
@@ -324,8 +324,14 @@ def build(slug):
             n = i + 1
             head, sub = split_head(sl['text'])
             block, vkind = viz_block(sl.get('viz', ''))
+            zoom = ''
             if vkind.startswith('photo'):
                 want = vkind.split(':', 1)[1].strip()
+                # «фото имя 128%» — увеличить сцену от верхнего края: объект
+                # уходит ниже и не попадает под подпись и черту слайда.
+                zoom = ''
+                if ' ' in want:
+                    want, zoom = want.split(None, 1)
                 bgf = want if want and os.path.exists(os.path.join(BG, want + '.jpg')) else bgs[0]
                 kind = 'photo-dark' if n == total else 'photo'
             else:
@@ -335,7 +341,9 @@ def build(slug):
                 size = int(size * 0.82)
             # Рисованный план ставим низом кадра: под текстом тогда
             # остаётся пустой стол, а не выцветшие подписи чертежа.
-            pos = '82%' if bgf == 'chertezh' else 'center'
+            pos = 'center 82%/cover' if bgf == 'chertezh' else 'center center/cover'
+            if vkind.startswith('photo') and zoom.endswith('%'):
+                pos = 'center top/auto ' + zoom
             page.set_content(html(font, logo, data_uri(os.path.join(BG, bgf + '.jpg'), 'image/jpeg'),
                                   kind, n, total, accent(head), sub, size, block, pos, meta.get('cta', '')))
             page.wait_for_timeout(260)
