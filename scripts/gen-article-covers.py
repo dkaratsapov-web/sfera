@@ -2770,7 +2770,82 @@ def cover_krasnye_linii():
     return ''.join(o)
 
 
+def cover_skladskie_doki():
+    ox, oy, sc = 805, 365, 1.55
+    o = [plate(-190, -145, 0, 400, 335, ox=ox, oy=oy, s=sc)]
+    o.append(box(-150, -120, 1, 280, 145, 68, ox=ox, oy=oy, s=sc))
+    for x in (-105, -18, 69):
+        o.append(box(x, 25, 3, 44, 14, 42, True, ox, oy, sc))
+        o.append(box(x+6, 59, 2, 32, 72, 24, False, ox, oy, sc))
+        o.append(box(x+6, 131, 2, 32, 25, 25, True, ox, oy, sc))
+    return ''.join(o)
+
+
+def cover_skladskoy_pol():
+    ox, oy, sc = 687, 345, 1.68
+    o = [box(-155, -115, -18, 310, 240, 18, ox=ox, oy=oy, s=sc)]
+    P = lambda x, y, z: proj(x, y, z, ox, oy, sc)
+    o.append(line(P(-155, 43, 1), P(155, 43, 1), ORANGE, 3.2, dash='10 6'))
+    for x in (-108, -28, 52, 126):
+        for y in (-70, -10):
+            o.append(box(x, y, 1, 16, 16, 5, True, ox, oy, sc))
+            o.append(box(x+6, y+6, 6, 4, 4, 95, False, ox, oy, sc))
+    for z in (42, 75):
+        for y in (-62, -2):
+            o.append(line(P(-101, y, z), P(133, y, z), MUTED, 4.5))
+    return ''.join(o)
+
+
+def cover_temperaturnye_zony():
+    ox, oy, sc = 713, 362, 1.62
+    o = [plate(-172, -126, 0, 344, 250, ox=ox, oy=oy, s=sc)]
+    o.append(box(-163, -116, 1, 150, 190, 17, False, ox, oy, sc,
+                 top='#e0ecf7', left='#c3daed', right='#a5c5df'))
+    o.append(box(8, -116, 1, 153, 190, 17, True, ox, oy, sc,
+                 top='#ffd8c7', left='#ffa782', right='#ff8f5e'))
+    o.append(box(-10, -116, 18, 8, 124, 74, False, ox, oy, sc))
+    for x in (-137, 35):
+        for y in (-83, -22, 38):
+            o.append(box(x, y, 18, 84, 29, 24, False, ox, oy, sc))
+    return ''.join(o)
+
+
+def cover_rasshirenie_sklada():
+    ox, oy, sc = 692, 343, 1.45
+    o = [plate(-224, -153, 0, 450, 310, ox=ox, oy=oy, s=sc)]
+    o.append(box(-186, -100, 1, 200, 174, 67, False, ox, oy, sc))
+    o.append(box(18, -100, 1, 150, 174, 5, True, ox, oy, sc))
+    P = lambda x, y, z: proj(x, y, z, ox, oy, sc)
+    for x in (24, 69, 114, 161):
+        o.append(line(P(x, -92, 6), P(x, -92, 68), ORANGE, 6))
+        o.append(line(P(x, 68, 6), P(x, 68, 68), ORANGE, 6))
+        o.append(line(P(x, -92, 68), P(x, 68, 68), ORANGE, 6))
+    for y in (-92, 68):
+        o.append(line(P(20, y, 68), P(166, y, 68), ORANGE, 5))
+    return ''.join(o)
+
+
+def cover_proemy_v_krovle():
+    ox, oy, sc = 696, 387, 1.55
+    o = [plate(-199, -139, 0, 398, 247, ox=ox, oy=oy, s=sc)]
+    o.append(box(-146, -105, 1, 292, 177, 42, False, ox, oy, sc))
+    o.append(box(-146, -105, 103, 292, 177, 9, False, ox, oy, sc))
+    o.append(box(-97, -69, 112, 112, 31, 8, True, ox, oy, sc))
+    o.append(box(64, -51, 112, 43, 36, 20, True, ox, oy, sc))
+    o.append(box(-33, 14, 112, 58, 28, 14, True, ox, oy, sc))
+    P = lambda x, y, z: proj(x, y, z, ox, oy, sc)
+    for x, y in ((-146, 72), (146, 72), (146, -105)):
+        o.append(line(P(x,y,45), P(x,y,103), MUTED, 1.7, dash='6 5'))
+    return ''.join(o)
+
+
 SCENES = {
+    'doki-sklada': cover_skladskie_doki,
+    'betonnyy-pol-sklada': cover_skladskoy_pol,
+    'temperaturnye-zony-sklada': cover_temperaturnye_zony,
+    'rasshirenie-deystvuyushchego-sklada': cover_rasshirenie_sklada,
+    'proemy-v-krovle-sklada': cover_proemy_v_krovle,
+
     'gpzu-gradostroitelnyy-plan': cover_gpzu,
     'razreshenie-na-vvod-v-ekspluataciyu': cover_vvod,
     'legalizaciya-samostroya': cover_samostroy,
