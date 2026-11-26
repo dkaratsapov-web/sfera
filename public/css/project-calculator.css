@@ -1,0 +1,23 @@
+.project-calc [hidden] { display: none !important; }
+.project-calc__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; margin-top: 28px; }
+.project-calc__panel { background: #fff; border: 1px solid #e4e5e8; border-radius: 22px; padding: clamp(18px, 3vw, 34px); }
+.project-calc__panel h2 { font-size: clamp(20px, 2vw, 27px); margin: 0 0 14px; }
+.project-calc__result { background: #fff8f3; border-color: #f2dfd2; }
+.project-calc__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.project-calc__fields select { width: 100%; min-width: 0; border: 1px solid #d8d9de; border-radius: 12px; padding: 12px; background: white; color: #232327; font: inherit; }
+.project-calc__options { display: grid; gap: 12px; margin-top: 20px; }
+.project-calc__options label { display: flex; gap: 10px; align-items: flex-start; }
+.project-calc__options input { margin-top: 4px; accent-color: #be430e; }
+.project-calc__badge { background: #ffe5d6; color: #8b320b; display: inline-block; padding: 5px 11px; border-radius: 22px; font-size: 14px; font-weight: 700; margin: 0 0 8px; }
+.project-calc__total { font-size: clamp(30px, 5vw, 53px); line-height: 1.12; }
+.project-calc__rows { margin: 20px 0 0; }
+.project-calc__rows div { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; padding: 8px 0; border-top: 1px solid #eddfd5; }
+.project-calc__rows dd { margin: 0; font-weight: 700; white-space: nowrap; }
+.project-calc__stages { margin-top: 14px; }
+.project-calc__muted, .project-calc__details p { color: #59565a; font-size: 14px; }
+.project-calc__muted:empty { display: none; }
+.project-calc__details { margin-top: 22px; }
+.project-calc__details a { display: inline-block; margin: 10px 14px; text-decoration: underline; }
+@media (max-width: 760px) { .project-calc__grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 430px) { .project-calc__fields { grid-template-columns: minmax(0, 1fr); } .project-calc__rows { font-size: 14px; } }
+.project-calc__details button { max-width: 100%; white-space: normal; }
