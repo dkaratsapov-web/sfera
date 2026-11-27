@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { renderHeader, renderFooter, breadcrumbJsonLd } from '../../lib/getBlocks';
+import { renderHeader, breadcrumbJsonLd } from '../../lib/getBlocks';
 
 const slug = '/kalkulyator-proektirovaniya/';
 const title = 'Калькулятор стоимости проектирования и РНС';
@@ -14,7 +14,6 @@ export const metadata = {
 
 export default function ProjectCalculatorPage() {
   const header = renderHeader(JSON.parse(read('parts/header.json')));
-  const footer = renderFooter(JSON.parse(read('parts/footer.json')));
   const system = read('parts/system.html').replace('<!-- QUIZ:AUTO -->', '');
   const main = `<main class="project-calc">
     <section class="section page-head"><div class="container">
@@ -22,6 +21,12 @@ export default function ProjectCalculatorPage() {
       <h1 class="h2">Калькулятор стоимости проектирования и РНС</h1>
       <p class="section__desc">Укажите параметры коммерческого объекта. Калькулятор покажет бюджет до разрешения на строительство и отдельную стоимость ввода после стройки.</p>
       <noscript><p>Для расчёта включите JavaScript в браузере.</p></noscript>
+      <div class="project-calc__switch">
+        <input type="radio" id="project-view-input" name="project-view" checked>
+        <label for="project-view-input">Параметры</label>
+        <input type="radio" id="project-view-result" name="project-view">
+        <label for="project-view-result">Расчёт</label>
+      </div>
       <div class="project-calc__grid">
         <form id="project-calc-form" class="project-calc__panel">
           <h2>Параметры объекта</h2>
@@ -71,15 +76,16 @@ export default function ProjectCalculatorPage() {
         </div>
       </div>
       <div class="project-calc__details">
+        <details><summary>Что входит в расчёт</summary><div class="project-calc__note">
         <p>Расчёт предварительный, без НДС. Строки округлены до 10 000 ₽. Стоимость стройки, рабочая документация, АГР, СТУ и выезды за пределы 150 км от МКАД в расчёт не входят. Индивидуальные опции уточняются отдельно.</p>
         <p>Калькулятор показывает сценарий по ценовой модели. Необходимость экспертизы и состав процедур проверяются отдельно по документам объекта и участка.</p>
+        </div></details>
         <button class="btn btn--orange" type="button" data-lead-open>Уточнить расчёт со специалистом</button>
-        <a href="/kalkulyator-byudzheta/">Рассчитать бюджет строительства</a>
       </div>
     </div></section>
   </main>
-  <link rel="stylesheet" href="/css/project-calculator.css?v=1">
+  <link rel="stylesheet" href="/css/project-calculator.css?v=2">
   <script type="module" src="/js/project-calculator.js?v=1"></script>`;
   const crumbs = breadcrumbJsonLd([{ name: 'Главная', path: '/' }, { name: 'Калькулятор проектирования', path: slug }]);
-  return <div dangerouslySetInnerHTML={{ __html: header + main + system + footer + crumbs }} />;
+  return <div className="project-calc-screen" dangerouslySetInnerHTML={{ __html: header + main + system + crumbs }} />;
 }
