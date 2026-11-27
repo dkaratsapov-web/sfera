@@ -132,7 +132,7 @@ export default function ProjectCalculatorPage() {
     </div></section>
   </main>
   <link rel="stylesheet" href="/css/project-calculator.css?v=5">
-  <script type="module" src="/js/project-calculator.js?v=4"></script>`;
+  <script type="module" src="/js/project-calculator.js?v=5"></script>`;
   const crumbs = breadcrumbJsonLd([{ name: 'Главная', path: '/' }, { name: 'Калькулятор проектирования', path: slug }]);
   return <div className="project-calc-screen" dangerouslySetInnerHTML={{ __html: header + main + system + crumbs }} />;
 }

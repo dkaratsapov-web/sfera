@@ -1,0 +1,29 @@
+<section class="section home-project-calc" id="kalkulyator-proektirovaniya" aria-labelledby="home-project-calc-title">
+  <div class="container">
+    <form class="home-project-calc__card" action="/kalkulyator-proektirovaniya/" method="get" id="home-project-calc">
+      <div class="home-project-calc__intro">
+        <h2 id="home-project-calc-title">Калькулятор проектирования и РНС</h2>
+        <p>Предварительная смета для вашего объекта.</p>
+      </div>
+      <div class="home-project-calc__fields">
+        <label class="field"><span>Тип объекта</span><select name="type">
+              <option value="warehouse">Склад или ангар</option><option value="shop">Магазин</option><option value="cafe">Кафе</option>
+              <option value="services">Бытовое обслуживание</option><option value="autoservice">Автосервис</option>
+              <option value="production">Производство</option><option value="accommodation">Гостиница, хостел или мотель</option><option value="gas">АЗС</option>
+            </select></label>
+        <label class="field"><span>Регион</span><select name="region">
+              <option value="mo">Московская область</option><option value="lo">Ленинградская область</option>
+              <option value="capitals">Москва или Санкт-Петербург</option><option value="other">Остальные регионы</option>
+            </select></label>
+        <label class="field"><span>Площадь, м²</span><input name="area" type="number" inputmode="decimal" min="0.01" step="any" value="1000" required></label>
+        <label class="field"><span>Этажей над землёй</span><input name="floors" type="number" inputmode="numeric" min="0" value="1" required></label>
+      </div>
+      <div class="home-project-calc__estimate">
+        <div><span>Итого до РНС</span><output name="permit" aria-live="polite">1 200 000 ₽</output></div>
+        <button type="submit" class="btn btn--orange">Подробная смета</button>
+      </div>
+    </form>
+  </div>
+</section>
+<link rel="stylesheet" href="/css/home-project-calc.css?v=1">
+<script type="module" src="/js/home-project-calc.js?v=1"></script>

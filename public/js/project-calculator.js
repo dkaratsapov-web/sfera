@@ -54,6 +54,15 @@ form.addEventListener('submit', (event) => {
     resultTab.focus();
   }
 });
+const params = new URLSearchParams(location.search);
+for (const key of ['area', 'floors', 'type', 'region']) {
+  const value = params.get(key);
+  if (value === null || value === '') continue;
+  const field = fields[key];
+  const original = field.value;
+  field.value = value;
+  if (!field.value || !field.validity.valid) field.value = original;
+}
 update();
 
 const dialog = document.querySelector('#project-send-dialog');

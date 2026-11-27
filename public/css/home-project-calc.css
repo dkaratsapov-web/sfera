@@ -1,0 +1,31 @@
+.home-project-calc { padding-block: clamp(18px, 3vw, 38px); }
+.home-project-calc__card { display: grid; grid-template-columns: minmax(230px, .95fr) minmax(290px, 1.35fr) minmax(195px, .75fr); gap: 18px 28px; align-items: center; padding: clamp(18px, 2.8vw, 33px); border: 1px solid #e3dde0; border-top: 3px solid #eb5b27; border-radius: 22px; background: #fff; }
+.home-project-calc__intro h2 { font-size: clamp(21px, 2.25vw, 34px); line-height: 1.12; text-wrap: balance; margin: 0 0 6px; }
+.home-project-calc__intro p { color: #56596b; margin: 0; }
+.home-project-calc__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 12px; }
+.home-project-calc__fields .field { min-width: 0; }
+.home-project-calc__fields select { width: 100%; border: 1px solid #d8dce7; border-radius: 11px; color: #232327; background: white; font: inherit; padding: 8px 20px 8px 9px; }
+.home-project-calc__fields :is(input,select) { min-width: 0; min-height: 40px; }
+.home-project-calc__estimate { display: grid; gap: 8px; }
+.home-project-calc__estimate > div { padding: 9px 12px; border-radius: 10px; color: #89350d; background: #fff1e8; display: grid; }
+.home-project-calc__estimate > div span { font-size: 13px; font-weight: 700; }
+.home-project-calc__estimate output { font-size: clamp(21px, 2.5vw, 32px); line-height: 1.2; font-weight: 800; font-variant-numeric: tabular-nums; }
+.home-project-calc__estimate button { min-height: 44px; }
+@media(max-width: 920px) {
+  .home-project-calc__card { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  .home-project-calc__intro { grid-column: 1 / -1; }
+}
+@media(max-width: 580px) {
+  .home-project-calc__card { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .home-project-calc__fields label:has(select) { grid-column: 1 / -1; }
+  .home-project-calc__fields :is(input,select) { font-size: 16px; min-height: 44px; }
+  .home-project-calc__estimate { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+  .home-project-calc__estimate button { min-width: 0; padding-inline: 8px; white-space: normal; }
+}
+@media(max-width: 580px) {
+  .home-project-calc__intro p { display: none; }
+  .home-project-calc__card { padding: 14px; gap: 10px; }
+  .home-project-calc__fields .field { gap: 3px; }
+  .home-project-calc__estimate > div { padding: 7px 8px; }
+  .home-project-calc__estimate .btn { font-size: 13px; }
+}

@@ -91,6 +91,8 @@ export default function Home() {
     '<div class="drawing-sheet">\n$1\n\n$2\n</div>'
   );
 
+  html = html.replace('<section class="section" id="telegram">', () => readFile('home-project-calc.html') + '\n<section class="section" id="telegram">');
+
   html += extraJsonLd();
 
   return <div dangerouslySetInnerHTML={{ __html: html }} />;
