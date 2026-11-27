@@ -31,7 +31,8 @@ export default function ProjectCalculatorPage() {
         <label for="project-view-result">Расчёт</label>
       </div>
       <div class="project-calc__grid">
-        <form id="project-calc-form" class="project-calc__panel">
+        <div class="project-calc__panel project-calc__input">
+        <form id="project-calc-form">
           <h2>Параметры объекта</h2>
           <div class="project-calc__fields">
             <label class="field"><span>Общая площадь, м²</span><input name="area" type="number" inputmode="decimal" min="0.01" step="any" value="1000" required></label>
@@ -53,6 +54,8 @@ export default function ProjectCalculatorPage() {
             <label><input name="fso" type="checkbox"> Требуется согласование ФСО</label>
           </div>
         </form>
+          <button type="submit" form="project-calc-form" class="btn btn--orange project-calc__next">Посмотреть расчёт</button>
+        </div>
         <div class="project-calc__panel project-calc__result" aria-live="polite" aria-atomic="true">
           <p id="project-calc-note" hidden>Укажите площадь больше нуля и целое число надземных этажей.</p>
           <div id="project-calc-result" hidden>
@@ -128,8 +131,8 @@ export default function ProjectCalculatorPage() {
       </dialog>
     </div></section>
   </main>
-  <link rel="stylesheet" href="/css/project-calculator.css?v=4">
-  <script type="module" src="/js/project-calculator.js?v=3"></script>`;
+  <link rel="stylesheet" href="/css/project-calculator.css?v=5">
+  <script type="module" src="/js/project-calculator.js?v=4"></script>`;
   const crumbs = breadcrumbJsonLd([{ name: 'Главная', path: '/' }, { name: 'Калькулятор проектирования', path: slug }]);
   return <div className="project-calc-screen" dangerouslySetInnerHTML={{ __html: header + main + system + crumbs }} />;
 }

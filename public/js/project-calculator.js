@@ -46,7 +46,14 @@ function update() {
 
 form.addEventListener('input', update);
 form.addEventListener('change', update);
-form.addEventListener('submit', (event) => event.preventDefault());
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const resultTab = document.querySelector('#project-view-result');
+  if (document.querySelector('.project-calc__next').getClientRects().length) {
+    resultTab.checked = true;
+    resultTab.focus();
+  }
+});
 update();
 
 const dialog = document.querySelector('#project-send-dialog');
