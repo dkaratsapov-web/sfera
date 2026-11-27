@@ -56,11 +56,13 @@ export default function ProjectCalculatorPage() {
         <div class="project-calc__panel project-calc__result" aria-live="polite" aria-atomic="true">
           <p id="project-calc-note" hidden>Укажите площадь больше нуля и целое число надземных этажей.</p>
           <div id="project-calc-result" hidden>
-            <p class="project-calc__badge" data-scenario></p>
+            <header class="project-estimate__header">
+              <h2>Предварительная смета</h2>
+              <p class="project-calc__badge" data-scenario></p>
+            </header>
             <p class="project-calc__muted" data-reasons></p>
-            <h2>Бюджет до РНС</h2>
-            <strong class="project-calc__total" data-price="permit"></strong>
-            <dl class="project-calc__rows">
+            <div class="project-estimate__columns"><span>01 / Работы до РНС</span><span>Стоимость, ₽</span></div>
+            <dl class="project-calc__rows project-estimate__lines">
               <div><dt>Проект и сопровождение РНС</dt><dd data-price="project"></dd></div>
               <div><dt>Инженерные изыскания</dt><dd data-price="surveys"></dd></div>
               <div data-optional hidden><dt>Негосударственная экспертиза</dt><dd data-price="expertise"></dd></div>
@@ -68,11 +70,16 @@ export default function ProjectCalculatorPage() {
               <div data-optional hidden><dt>Проект СЗЗ</dt><dd data-price="sanitary"></dd></div>
               <div data-optional hidden><dt>Согласование ФСО</dt><dd data-price="security"></dd></div>
             </dl>
-            <dl class="project-calc__rows project-calc__stages">
+            <div class="project-estimate__subtotal">
+              <span>Итого до РНС</span>
+              <strong class="project-calc__total" data-price="permit"></strong>
+            </div>
+            <div class="project-estimate__columns"><span>02 / После строительства</span><span>Стоимость, ₽</span></div>
+            <dl class="project-calc__rows project-estimate__lines project-calc__stages">
               <div><dt>Ввод после строительства</dt><dd data-price="commissioning"></dd></div>
-              <div><dt>Всего с вводом</dt><dd data-price="total"></dd></div>
-              <div><dt>Проект и подача на РНС</dt><dd data-time></dd></div>
+              <div class="project-estimate__total"><dt>Всего с вводом</dt><dd data-price="total"></dd></div>
             </dl>
+            <div class="project-estimate__duration"><span>Проект и подача на РНС</span><strong data-time></strong></div>
             <p class="project-calc__muted" data-ecology hidden>По умолчанию экологические изыскания включены. Для обычного объекта в МО их необходимость уточняется по ответу Минэкологии.</p>
             <p class="project-calc__muted" data-gas hidden>Типовой коэффициент для обычной АЗС в модели не задан. Расчёт показывает базовую ставку, итог уточнит специалист.</p>
           </div>
@@ -121,7 +128,7 @@ export default function ProjectCalculatorPage() {
       </dialog>
     </div></section>
   </main>
-  <link rel="stylesheet" href="/css/project-calculator.css?v=3">
+  <link rel="stylesheet" href="/css/project-calculator.css?v=4">
   <script type="module" src="/js/project-calculator.js?v=2"></script>`;
   const crumbs = breadcrumbJsonLd([{ name: 'Главная', path: '/' }, { name: 'Калькулятор проектирования', path: slug }]);
   return <div className="project-calc-screen" dangerouslySetInnerHTML={{ __html: header + main + system + crumbs }} />;
