@@ -49,7 +49,7 @@ export default function ProjectCalculatorPage() {
           <div class="project-calc__options">
             <label><input name="reconstruction" type="checkbox"> Реконструкция</label>
             <label hidden><input name="outsideZone" type="checkbox" disabled> СЗЗ выходит за границу участка</label>
-            <label hidden><input name="omitEcology" type="checkbox" checked disabled> Рассчитать без экологических изысканий</label>
+            <label hidden><input name="omitEcology" type="checkbox" checked disabled> Ответ Минэкологии МО подтверждает, что экологические изыскания не нужны</label>
             <label><input name="fso" type="checkbox"> Требуется согласование ФСО</label>
           </div>
         </form>
@@ -80,7 +80,7 @@ export default function ProjectCalculatorPage() {
               <div class="project-estimate__total"><dt>Всего с вводом</dt><dd data-price="total"></dd></div>
             </dl>
             <div class="project-estimate__duration"><span>Проект и подача на РНС</span><strong data-time></strong></div>
-            <p class="project-calc__muted" data-ecology hidden>Экологические изыскания включены. Для обычного объекта в МО их необходимость уточняется по ответу Минэкологии.</p>
+            <p class="project-calc__muted" data-ecology hidden>По умолчанию экологические изыскания включены. Для обычного объекта в МО их необходимость уточняется по ответу Минэкологии.</p>
             <p class="project-calc__muted" data-gas hidden>Типовой коэффициент для обычной АЗС в модели не задан. Расчёт показывает базовую ставку, итог уточнит специалист.</p>
           </div>
           <button type="button" class="btn btn--orange project-calc__send" data-project-send hidden>Отправить расчёт специалисту</button>
