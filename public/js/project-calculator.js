@@ -64,7 +64,7 @@ send.addEventListener('click', () => {
   const options = [
     fields.reconstruction.checked && 'Реконструкция',
     !fields.outsideZone.disabled && fields.outsideZone.checked && 'СЗЗ за границей',
-    !fields.omitEcology.disabled && fields.omitEcology.checked && 'Экология исключена по ответу Минэкологии',
+    !fields.omitEcology.disabled && fields.omitEcology.checked && 'Экологические изыскания не включены',
     fields.fso.checked && 'ФСО'
   ].filter(Boolean).join(', ');
   const amounts = rows.map((element) => {

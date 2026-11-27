@@ -49,7 +49,7 @@ export default function ProjectCalculatorPage() {
           <div class="project-calc__options">
             <label><input name="reconstruction" type="checkbox"> Реконструкция</label>
             <label hidden><input name="outsideZone" type="checkbox" disabled> СЗЗ выходит за границу участка</label>
-            <label hidden><input name="omitEcology" type="checkbox" checked disabled> Ответ Минэкологии МО подтверждает, что экологические изыскания не нужны</label>
+            <label hidden><input name="omitEcology" type="checkbox" checked disabled> Рассчитать без экологических изысканий</label>
             <label><input name="fso" type="checkbox"> Требуется согласование ФСО</label>
           </div>
         </form>
@@ -129,7 +129,7 @@ export default function ProjectCalculatorPage() {
     </div></section>
   </main>
   <link rel="stylesheet" href="/css/project-calculator.css?v=4">
-  <script type="module" src="/js/project-calculator.js?v=2"></script>`;
+  <script type="module" src="/js/project-calculator.js?v=3"></script>`;
   const crumbs = breadcrumbJsonLd([{ name: 'Главная', path: '/' }, { name: 'Калькулятор проектирования', path: slug }]);
   return <div className="project-calc-screen" dangerouslySetInnerHTML={{ __html: header + main + system + crumbs }} />;
 }
