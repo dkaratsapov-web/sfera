@@ -143,3 +143,27 @@ body:has(.project-calc-screen) :is(.float-msgs, .mfab, .chat-fab, .quiz-fab) { d
   .project-contact__links a { padding: 4px 0; }
   .project-contact__fields input { font-size: 16px; }
 }
+
+/* The portfolio, calculator and channel sections share a single grid. */
+.home-project-sheet {
+  background-color: #f3f5fb;
+  background-image: linear-gradient(rgba(17,22,58,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(17,22,58,.03) 1px, transparent 1px);
+  background-size: 46px 46px;
+}
+.home-project-sheet #projects {
+  background-color: transparent;
+  background-image: radial-gradient(1100px 520px at 6% -6%, rgba(255,90,31,.07), transparent 56%);
+  background-size: auto;
+}
+.home-project-sheet #telegram { background: transparent; }
+.project-calc--embedded .page-head { height: auto; padding-block: clamp(14px, 2vw, 28px); }
+.project-calc--embedded .page-head > .container { height: auto; }
+.project-calc--embedded .project-calc__grid { grid-template-rows: auto; }
+.project-calc--embedded :is(.project-calc__panel, #project-calc-form, #project-calc-result) { overflow: visible; }
+.project-calc--embedded .project-contact { border-color: #dce0eb; }
+.project-calc--embedded .project-calc__note { position: absolute; left: 0; bottom: calc(100% + 4px); width: min(400px, calc(100vw - 48px)); }
+@media (max-width: 760px) {
+  .project-calc--embedded .project-calc__input { overflow: visible; }
+  .project-calc--embedded .project-contact { margin-top: 4px; }
+}

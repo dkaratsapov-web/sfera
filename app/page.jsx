@@ -3,6 +3,7 @@ import path from 'path';
 import { renderBlocks, renderHeader, renderFooter, getBlocks } from '../lib/getBlocks';
 import { renderCasesHTML } from '../lib/getCases';
 import { renderQuiz } from '../lib/getQuiz';
+import { renderProjectCalculator } from '../lib/projectCalculator';
 
 const DOMAIN = 'https://проектирование-под-ключ.рф/';
 
@@ -72,7 +73,8 @@ function readFile(p) {
 }
 
 export default function Home() {
-  const header = renderHeader(readJSON('header.json'));
+  const contacts = readJSON('header.json');
+  const header = renderHeader(contacts);
   const footer = renderFooter(readJSON('footer.json'));
   const system = readFile('system.html');
 
@@ -91,7 +93,11 @@ export default function Home() {
     '<div class="drawing-sheet">\n$1\n\n$2\n</div>'
   );
 
-  html = html.replace('<section class="section" id="telegram">', () => readFile('home-project-calc.html') + '\n<section class="section" id="telegram">');
+  html = html.replace(
+    /(<section class="section section--mist" id="projects">[\s\S]*?<\/section>)\s*(<section class="section" id="telegram">[\s\S]*?<\/section>)/,
+    (_, projects, channels) => '<div class="home-project-sheet">' + projects +
+      renderProjectCalculator(contacts, { embedded: true }) + channels + '</div>'
+  );
 
   html += extraJsonLd();
 

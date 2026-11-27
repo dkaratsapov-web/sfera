@@ -54,7 +54,7 @@ form.addEventListener('submit', (event) => {
     resultTab.focus();
   }
 });
-const params = new URLSearchParams(location.search);
+const params = new URLSearchParams(form.closest('.project-calc--embedded') ? '' : location.search);
 for (const key of ['area', 'floors', 'type', 'region']) {
   const value = params.get(key);
   if (value === null || value === '') continue;
