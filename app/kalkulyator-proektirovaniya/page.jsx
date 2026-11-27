@@ -13,8 +13,11 @@ export const metadata = {
 };
 
 export default function ProjectCalculatorPage() {
-  const header = renderHeader(JSON.parse(read('parts/header.json')));
+  const contacts = JSON.parse(read('parts/header.json'));
+  const header = renderHeader(contacts);
   const system = read('parts/system.html').replace('<!-- QUIZ:AUTO -->', '');
+  const consent = '<label class="consent"><input type="checkbox" required><span>Согласен на <a href="/soglasie-na-obrabotku-personalnyh-dannyh/" target="_blank" rel="noopener">обработку персональных данных</a></span></label>';
+  const phone = '<input type="tel" name="phone" aria-label="Номер телефона" placeholder="+7 (___) ___-__-__" autocomplete="tel" required>';
   const main = `<main class="project-calc">
     <section class="section page-head"><div class="container">
       <nav class="breadcrumbs"><a href="/">Главная</a> — Калькулятор проектирования</nav>
@@ -73,19 +76,53 @@ export default function ProjectCalculatorPage() {
             <p class="project-calc__muted" data-ecology hidden>По умолчанию экологические изыскания включены. Для обычного объекта в МО их необходимость уточняется по ответу Минэкологии.</p>
             <p class="project-calc__muted" data-gas hidden>Типовой коэффициент для обычной АЗС в модели не задан. Расчёт показывает базовую ставку, итог уточнит специалист.</p>
           </div>
+          <button type="button" class="btn btn--orange project-calc__send" data-project-send hidden>Отправить расчёт специалисту</button>
         </div>
       </div>
       <div class="project-calc__details">
-        <details><summary>Что входит в расчёт</summary><div class="project-calc__note">
-        <p>Расчёт предварительный, без НДС. Строки округлены до 10 000 ₽. Стоимость стройки, рабочая документация, АГР, СТУ и выезды за пределы 150 км от МКАД в расчёт не входят. Индивидуальные опции уточняются отдельно.</p>
-        <p>Калькулятор показывает сценарий по ценовой модели. Необходимость экспертизы и состав процедур проверяются отдельно по документам объекта и участка.</p>
-        </div></details>
-        <button class="btn btn--orange" type="button" data-lead-open>Уточнить расчёт со специалистом</button>
+        <details><summary>Что входит в расчёт</summary>
+          <div class="project-calc__note">
+            <ul>
+              <li>Расчёт предварительный, без НДС.</li>
+              <li>Строки округлены до 10 000 ₽.</li>
+              <li>Стоимость стройки, рабочая документация, АГР, СТУ и выезды за пределы 150 км от МКАД в расчёт не входят.</li>
+              <li>Индивидуальные опции уточняются отдельно.</li>
+              <li>Калькулятор показывает сценарий по ценовой модели.</li>
+              <li>Необходимость экспертизы и состав процедур проверяются отдельно по документам объекта и участка.</li>
+            </ul>
+          </div>
+        </details>
       </div>
+      <section class="project-contact" aria-labelledby="project-contact-title">
+        <div class="project-contact__links">
+          <h2 id="project-contact-title">Связаться со специалистом</h2>
+          <div>
+            <a href="${contacts.phone_href}">${contacts.phone}</a>
+            <a href="https://t.me/Sferaproekt" target="_blank" rel="noopener">Telegram</a>
+            <a href="https://max.ru/u/f9LHodD0cOJnnRGxFYuB6jjD595V60rUP_dC4slTL9vbu1ZBiY3dTpJfwj0" target="_blank" rel="noopener">MAX</a>
+            <a href="https://wa.me/79105319508" target="_blank" rel="noopener">WhatsApp</a>
+          </div>
+        </div>
+        <form class="form project-contact__form" data-form="project-contact">
+          <div class="project-contact__fields"><label class="field">${phone}</label><button type="submit" class="btn btn--ghost">Перезвоните мне</button></div>
+          ${consent}
+        </form>
+      </section>
+      <dialog class="project-send-dialog" aria-labelledby="project-send-title" id="project-send-dialog">
+        <button class="project-send-dialog__close" type="button" aria-label="Закрыть" data-project-close>×</button>
+        <h2 id="project-send-title">Отправить расчёт специалисту</h2>
+        <p data-project-preview></p>
+        <form class="form" data-form="project-price">
+          <input type="hidden" name="raschet">
+          <label class="field"><span>Телефон для обратной связи</span>${phone}</label>
+          ${consent}
+          <button type="submit" class="btn btn--orange">Отправить расчёт</button>
+        </form>
+      </dialog>
     </div></section>
   </main>
-  <link rel="stylesheet" href="/css/project-calculator.css?v=2">
-  <script type="module" src="/js/project-calculator.js?v=1"></script>`;
+  <link rel="stylesheet" href="/css/project-calculator.css?v=3">
+  <script type="module" src="/js/project-calculator.js?v=2"></script>`;
   const crumbs = breadcrumbJsonLd([{ name: 'Главная', path: '/' }, { name: 'Калькулятор проектирования', path: slug }]);
   return <div className="project-calc-screen" dangerouslySetInnerHTML={{ __html: header + main + system + crumbs }} />;
 }

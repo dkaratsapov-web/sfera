@@ -4,6 +4,7 @@ const form = document.querySelector('#project-calc-form');
 const result = document.querySelector('#project-calc-result');
 const note = document.querySelector('#project-calc-note');
 const fields = form.elements;
+const send = document.querySelector('[data-project-send]');
 const rubles = new Intl.NumberFormat('ru-RU');
 const money = (value) => rubles.format(value) + ' ₽';
 
@@ -26,6 +27,7 @@ function update() {
   fields.omitEcology.closest('label').hidden = !ecologyVisible;
   result.hidden = !price;
   note.hidden = !!price;
+  send.hidden = !price;
   if (!price) return;
 
   for (const element of result.querySelectorAll('[data-price]')) {
@@ -46,3 +48,35 @@ form.addEventListener('input', update);
 form.addEventListener('change', update);
 form.addEventListener('submit', (event) => event.preventDefault());
 update();
+
+const dialog = document.querySelector('#project-send-dialog');
+const selectedText = (select) => select.selectedOptions[0].textContent.trim();
+
+send.addEventListener('click', () => {
+  const rows = [...result.querySelectorAll('[data-price]')].filter(
+    (element) => !element.closest('[hidden]')
+  );
+  const summary = [
+    selectedText(fields.type), fields.area.value + ' м²',
+    fields.floors.value + ' надземн. эт.', selectedText(fields.region),
+    result.querySelector('[data-scenario]').textContent
+  ].join(' · ');
+  const options = [
+    fields.reconstruction.checked && 'Реконструкция',
+    !fields.outsideZone.disabled && fields.outsideZone.checked && 'СЗЗ за границей',
+    !fields.omitEcology.disabled && fields.omitEcology.checked && 'Экология исключена по ответу Минэкологии',
+    fields.fso.checked && 'ФСО'
+  ].filter(Boolean).join(', ');
+  const amounts = rows.map((element) => {
+    const label = element.closest('dl div')?.querySelector('dt')?.textContent || 'До РНС';
+    return label + ': ' + element.textContent;
+  });
+  const duration = result.querySelector('[data-time]').textContent;
+  dialog.querySelector('[name=raschet]').value =
+    [summary, options, ...amounts, 'Проект и подача: ' + duration, 'Без НДС'].filter(Boolean).join('; ');
+  dialog.querySelector('[data-project-preview]').textContent =
+    summary + '. До РНС: ' + result.querySelector('[data-price=permit]').textContent + '.';
+  dialog.showModal();
+});
+
+dialog.querySelector('[data-project-close]').addEventListener('click', () => dialog.close());
