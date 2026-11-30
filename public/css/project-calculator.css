@@ -87,7 +87,7 @@ body:has(.project-calc-screen) :is(.float-msgs, .mfab, .chat-fab, .quiz-fab) { d
 }
 .project-calc__result { display: flex; flex-direction: column; overflow: hidden; }
 #project-calc-result { min-height: 0; overflow: auto; overscroll-behavior: contain; }
-.project-calc__send { align-self: flex-start; flex: none; }
+.project-calc__send { align-self: center; flex: none; }
 .project-contact__form { gap: 3px; }
 @media (max-width: 760px) {
   .project-calc .page-head { padding-top: 18px; }
@@ -167,3 +167,5 @@ body:has(.project-calc-screen) :is(.float-msgs, .mfab, .chat-fab, .quiz-fab) { d
   .project-calc--embedded .project-calc__input { overflow: visible; }
   .project-calc--embedded .project-contact { margin-top: 4px; }
 }
+
+.project-calc__send { text-align: center; }
