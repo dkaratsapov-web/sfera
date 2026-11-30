@@ -2093,3 +2093,20 @@ html.chat-open { overflow: hidden; }
   .geo .stages { grid-template-columns: 1fr; }
   .geo .geo-hero__ph::after { background: linear-gradient(rgba(10, 14, 38, .9), rgba(10, 14, 38, .95)); }
 }
+
+/* Mobile counterpart of the desktop project calculator shortcut. */
+.mobile-project-calc { display: none; }
+@media (max-width: 860px) {
+  .chat-fab { display: none; }
+  .mobile-project-calc {
+    position: fixed; z-index: 96; left: 12px;
+    bottom: calc(14px + var(--fab-lift, 0px));
+    display: grid; place-items: center; width: 48px; height: 48px;
+    border-radius: 50%; background: var(--ink); color: #fff;
+    box-shadow: 0 10px 24px -10px rgba(20, 24, 60, .55);
+  }
+  .mobile-project-calc:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+  body.modal-open .mobile-project-calc,
+  body.nav-lock .mobile-project-calc,
+  body:has(.project-calc-screen) .mobile-project-calc { display: none; }
+}
