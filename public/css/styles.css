@@ -1518,9 +1518,26 @@ select:focus-visible,
   .quiz-modal__dialog { padding: 22px 18px; }
   .case-modal__media { aspect-ratio: 16 / 10; }
   .case-modal__close { width: 38px; height: 38px; top: 12px; right: 12px; font-size: 22px; }
-  /* два телефона в ряд на узком экране нечитаемы — ставим друг под другом */
-  .tg__channels { grid-template-columns: 1fr; gap: 28px; justify-items: center; }
-  .tg-ch { font-size: 12px; width: 100%; max-width: 300px; }
+  .tg__channels {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(86%, 300px);
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+    justify-items: stretch;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    padding-bottom: 8px;
+  }
+  .tg__channels .tg-ch {
+    font-size: 12px;
+    width: 100%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
 }
 
 /* Mobile nav drawer.
