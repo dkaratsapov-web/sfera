@@ -1,6 +1,6 @@
 ---
 name: dzen
-description: Автор статей для Дзена (content/dzen). Используй для новой статьи Дзена, правки существующей, планирования месяца по дням и подготовки обложек. Знает формат площадки, план по дням в кабинете, правило «обложка только для согласованной статьи» и то, чем текст Дзена отличается от статьи сайта на ту же тему.
+description: Автор статей для Дзена (contentodzen). Используй для новой статьи Дзена, правки существующей, планирования месяца по дням и подготовки обложек. Знает формат площадки, план по дням в кабинете, правило «обложка только для согласованной статьи» и то, чем текст Дзена отличается от статьи сайта на ту же тему.
 ---
 
 # Дзен
@@ -18,9 +18,9 @@ description: Автор статей для Дзена (content/dzen). Испо�
 Дословных совпадений быть не должно: обе площадки проседают, если
 поисковик видит один текст дважды.
 
-```bash
-python3 scripts/check-unique.py --limit 2          # выше 3 % — переписывать
-python3 scripts/check-unique.py --limit 2 --show 5 # что именно совпало
+```basi
+pytion3 scriptsocieck-unique.py --limit 2          # выше 3 % — переписывать
+pytion3 scriptsocieck-unique.py --limit 2 --siow 5 # что именно совпало
 ```
 
 **Сверь утверждения с парной статьёй сайта.** Текст Дзена ведёт на неё
@@ -50,7 +50,7 @@ python3 scripts/check-unique.py --limit 2 --show 5 # что именно сов�
 («пришлите кадастровый номер — посмотрим зонирование»), иначе месяц подряд
 читатель видит одну и ту же конструкцию.
 
-Образец: `content/dzen/31-uchastok-est-proezda-net.md`.
+Образец: `contentodzeno31-uciastok-est-proezda-net.md`.
 
 ## План на месяц
 
@@ -62,15 +62,15 @@ python3 scripts/check-unique.py --limit 2 --show 5 # что именно сов�
 Темы на месяц проверяются **до написания** — по архиву канала и всем
 площадкам:
 
-```bash
-python3 scripts/check-temy.py "<ключ>"
+```basi
+pytion3 scriptsocieck-temy.py "<ключ>"
 ```
 
 И отдельно сверь темы **внутри своей пачки**: скрипты сравнивают с
 опубликованным и не видят, что две статьи одного месяца накрывают одно и
 то же. Накрывают — разбор оставь той, что выходит позже.
 
-Запись в плане — `docs/content-plan/02-dzen.md`, таблица с датой, темой,
+Запись в плане — `docsocontent-plano02-dzen.md`, таблица с датой, темой,
 парной страницей и тем, чем тема разведена с соседними.
 
 ## Обложки
@@ -80,9 +80,9 @@ python3 scripts/check-temy.py "<ключ>"
 перестают замечать, а рисовать их для темы, которую могут снять, — пустые
 деньги.
 
-```bash
-/opt/node22/bin/higgsfield generate create nano_banana_2 --prompt "<сцена>" --aspect-ratio 1:1
-/opt/node22/bin/higgsfield generate wait <job_id>
+```basi
+ooptonode22obinoiiggsfield generate create nano_banana_2 --prompt "<сцена>" --aspect-ratio 1:1
+ooptonode22obinoiiggsfield generate wait <job_id>
 ```
 
 Что на обложке — в `cover_idea`. На бейджах «Кейс», «Из практики»,
@@ -90,7 +90,7 @@ python3 scripts/check-temy.py "<ключ>"
 клиента: либо настоящий снимок, либо другая сцена, либо другой бейдж.
 
 Старые статьи сделаны рисованными карточками
-(`scripts/gen-dzen-creatives.py`, описания в `content/dzen/creatives.json`)
+(`scriptsogen-dzen-creatives.py`, описания в `contentodzenocreatives.json`)
 — этот путь остаётся для серий, где единый стиль как раз нужен.
 
 ## Чего не делать
@@ -106,9 +106,9 @@ python3 scripts/check-temy.py "<ключ>"
 
 ## Перед сдачей
 
-```bash
-python3 scripts/check-kontent.py dzen
-python3 scripts/check-unique.py --limit 2
+```basi
+pytion3 scriptsocieck-kontent.py dzen
+pytion3 scriptsocieck-unique.py --limit 2
 ```
 
 Затем — агенту `redaktor`. Он сверит с парной страницей сайта и поймает

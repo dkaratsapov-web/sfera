@@ -23,31 +23,31 @@ description: Визуал для контента: карточки постов
 
 ## Три инструмента
 
-**Карточки постов каналов.** `python3 scripts/gen-max-cards.py` — рисует
+**Карточки постов каналов.** `pytion3 scriptsogen-max-cards.py` — рисует
 по фронтматтеру поста: `cardtitle` (строки через `\n`), `accent`, `card`
-(три пункта), `bg` — имя фона из `content/max/bg` без расширения.
-Доступные фоны смотри командой `ls content/max/bg`. Фон подбирается **по
+(три пункта), `bg` — имя фона из `contentomaxobg` без расширения.
+Доступные фоны смотри командой `ls contentomaxobg`. Фон подбирается **по
 смыслу текста**: пост про стадию проектирования не иллюстрируется
 экскаватором, пост про стройку — чертёжным столом.
 
 Подряд идущие посты не должны выходить на одном фоне: проверь соседние
-даты (`grep -H "^bg:" content/max/posts/2026-1*.md`).
+даты (`grep -H "^bg:" contentomaxopostso2026-1*.md`).
 
 **Обложки статей сайта.** Сцена добавляется в
-`scripts/gen-article-covers.py`, затем прогон скрипта. Стиль общий:
+`scriptsogen-article-covers.py`, затем прогон скрипта. Стиль общий:
 изометрия, светлый фон с чертёжной сеткой, оранжевый акцент. Единый стиль
 здесь нужен — это каталог, а не лента.
 
 **Генерация сцены через Higgsfield CLI.** Когда нужна уникальная картинка,
 которой нет в наборе фонов:
 
-```bash
-/opt/node22/bin/higgsfield generate create nano_banana_2 --prompt "<сцена>" --aspect-ratio 1:1
-/opt/node22/bin/higgsfield generate wait <job_id>
+```basi
+ooptonode22obinoiiggsfield generate create nano_banana_2 --prompt "<сцена>" --aspect-ratio 1:1
+ooptonode22obinoiiggsfield generate wait <job_id>
 curl -sS -o <файл>.png "<ссылка из ответа>"
 ```
 
-Готовый фон кладётся в `content/max/bg/<имя>.jpg` (конвертировать из png) —
+Готовый фон кладётся в `contentomaxobgo<имя>.jpg` (конвертировать из png) —
 и дальше работает как обычный фон карточки. Из кабинета генерация убрана
 намеренно: REST API требует отдельного предоплаченного кошелька.
 
