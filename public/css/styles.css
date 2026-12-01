@@ -1,3 +1,26 @@
+/* Локальный шрифт Manrope (кириллица + латиница, сборка без Google Fonts) */
+@font-face {
+  font-family: 'Manrope'; font-style: normal; font-weight: 200 800; font-display: swap;
+  src: url('/fonts/a1f87af3f44fadbb-s.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Manrope'; font-style: normal; font-weight: 200 800; font-display: swap;
+  src: url('/fonts/86f65e8637cc94e3-s.p.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Manrope'; font-style: normal; font-weight: 200 800; font-display: swap;
+  src: url('/fonts/f9e1dbe9676d9bb6-s.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Manrope'; font-style: normal; font-weight: 200 800; font-display: swap;
+  src: url('/fonts/8760c4774489e4ba-s.p.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+:root { --font-manrope: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; }
+
 /* ============================================================
    СФЕРА — лендинг. Дизайн-система
    ============================================================ */
@@ -329,7 +352,7 @@ ul { list-style: none; }
 .consent--full { flex-basis: 100%; width: 100%; margin-top: 8px; line-height: 1.45; }
 .consent span { line-height: 1.45; }
 .consent input { flex-shrink: 0; width: 15px; height: 15px; cursor: pointer; }
-.consent input:invalid { outline: 2px solid var(--orange); outline-offset: 1px; border-radius: 3px; }
+.consent input:user-invalid { outline: 2px solid var(--orange); outline-offset: 1px; border-radius: 3px; }
 .types__cta .form__note { font-size: 12px; font-weight: 400; color: var(--muted); max-width: none; }
 
 /* ============ STATS ============ */
@@ -2126,4 +2149,168 @@ html.chat-open { overflow: hidden; }
   body.modal-open .mobile-project-calc,
   body.nav-lock .mobile-project-calc,
   body:has(.project-calc-screen) .mobile-project-calc { display: none; }
+}
+
+/* === ПАКЕТ 1 И 2: анти-перекрытия, первый экран, шапка === */
+
+/* 1. Плотная шапка без просвечивания и чистая иерархия кнопок (1 главный CTA) */
+.header__inner {
+  background: rgba(255, 255, 255, .97);
+  backdrop-filter: blur(14px);
+}
+.header.is-scrolled .header__inner {
+  background: #ffffff;
+  box-shadow: 0 14px 34px -18px rgba(20, 24, 60, .42);
+}
+.header__articles {
+  border-color: transparent;
+  background: transparent;
+  padding: 6px 10px;
+  font-size: 14.5px;
+}
+.header__articles::after { display: none; animation: none; }
+.header__articles:hover { border-color: var(--line); background: var(--mist); }
+.header__dzen {
+  background: var(--mist);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  height: 34px;
+  padding: 0 12px 0 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.header__dzen i { color: var(--ink); }
+.header__dzen:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+.header__dzen:hover i { color: #fff; }
+
+/* 2. Главный экран (ПК 1440x900): форма и кнопка целиком выше линии сгиба */
+.hero { padding: clamp(12px, 1.5vw, 22px) 0 clamp(20px, 2.2vw, 32px); }
+.hero__inner { gap: clamp(24px, 3vw, 42px); }
+.hero__title { font-size: clamp(31px, 4.2vw, 54px); }
+.hero__subhead { font-size: clamp(20px, 2.3vw, 28px); margin-top: 10px; }
+.hero__lead { margin: 14px 0 16px; font-size: clamp(15.5px, 1.45vw, 18.5px); }
+.hero__utp-dots { gap: 9px; }
+.hero__utp-dots li { font-size: 16px; }
+.hero__mockup { max-width: 425px; }
+.hero__cta-form { margin: 18px auto 0; }
+.hero__form-head { margin-bottom: 10px; }
+.hero__form-head b { font-size: 21px; }
+.hero__form-head span { margin-top: 2px; font-size: 13.5px; }
+.hero__form-bar { padding: 14px 18px; gap: 14px; }
+.hero__form-bar .btn { height: 48px; }
+.hero__cta-form .consent { margin-top: 10px; }
+
+/* Мобильные кнопки CTA в первом экране — видны до чертежа */
+.hero__mob-actions { display: none; }
+@media (max-width: 860px) {
+  .hero__mob-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .hero__mob-actions .btn { width: 100%; justify-content: center; }
+  .hero__mockup { max-width: 280px; margin-top: 8px; }
+}
+
+/* 3. Компактный неблокирующий cookie-тост в правом нижнем углу */
+.cookie-banner {
+  left: auto;
+  right: 18px;
+  bottom: 18px;
+  max-width: 370px;
+  margin: 0;
+  padding: 13px 16px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  border-radius: 14px;
+  box-shadow: 0 16px 42px rgba(10, 14, 38, .34);
+}
+.cookie-banner__text { flex: 0 1 auto; font-size: 12.5px; line-height: 1.45; }
+.cookie-banner__btn { width: 100%; padding: 9px 18px; font-size: 13.5px; }
+body.has-cookie .float-msgs,
+body.has-cookie .mfab,
+body.has-cookie .mobile-project-calc {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+@media (max-width: 560px) {
+  .cookie-banner {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    max-width: none;
+  }
+}
+
+/* 4. Плавающие виджеты: компактность + отсутствие перекрытий контента и футера */
+.float-msgs,
+.quiz-fab,
+.chat-fab,
+.mfab,
+.mobile-project-calc {
+  transition: opacity .22s ease, transform .22s ease, background .2s ease;
+}
+body.near-footer .float-msgs,
+body.near-footer .quiz-fab,
+body.near-footer .chat-fab,
+body.near-footer .mfab,
+body.near-footer .mobile-project-calc {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(14px);
+}
+@media (min-width: 981px) and (max-width: 1580px) {
+  .float-msgs { right: 12px; bottom: 18px; gap: 8px; }
+  .float-msgs .msg-btn { width: 44px; height: 44px; }
+  .float-msgs .msg-btn svg { width: 22px; height: 22px; }
+  .quiz-fab {
+    left: 14px;
+    bottom: 18px;
+    padding: 4px;
+    width: 48px;
+    height: 48px;
+    justify-content: center;
+    gap: 0;
+  }
+  .quiz-fab__txt { display: none; }
+  .quiz-fab__ico { width: 40px; height: 40px; font-size: 18px; }
+  .chat-fab {
+    left: 14px;
+    bottom: 76px;
+    padding: 0;
+    width: 48px;
+    height: 48px;
+    justify-content: center;
+    gap: 0;
+  }
+  .chat-fab > span:not(.chat-fab__ic) { display: none; }
+}
+/* На страницах Контактов и Калькулятора бюджета убираем боковые виджеты, перекрывавшие форму и таблицу */
+@media (min-width: 981px) and (max-width: 1580px) {
+  body:has(.contacts) .float-msgs,
+  body:has(.contacts) .quiz-fab,
+  body:has(.calc) .float-msgs,
+  body:has(.calc) .quiz-fab,
+  body:has(.calc) .chat-fab {
+    display: none !important;
+  }
+}
+@media (max-width: 860px) {
+  body:has(.calc) .mobile-project-calc,
+  body:has(input:focus, textarea:focus, select:focus) .mobile-project-calc,
+  body:has(input:focus, textarea:focus, select:focus) .mfab {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  .footer { padding-bottom: 24px; }
+}
+
+/* Аккуратный круглый фокус на мобильной кнопке связи вместо синего квадрата */
+.mfab__toggle:focus { outline: none; }
+.mfab__toggle:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+  border-radius: 50%;
 }

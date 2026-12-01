@@ -101,7 +101,7 @@ export default function CalcPage() {
             <label class="field"><span>Кадастровый номер участка</span>
               <input type="text" name="object" placeholder="если есть — посчитаем точно" /></label>
             <button type="submit" class="btn btn--orange">Проверить расчёт с инженером</button>
-            <label class="consent"><input type="checkbox" required checked /><span>Я согласен с <a href="/politika-konfidencialnosti/" target="_blank" rel="noopener">политикой конфиденциальности</a> и даю согласие на <a href="/soglasie-na-obrabotku-personalnyh-dannyh/" target="_blank" rel="noopener">обработку персональных данных</a></span></label>
+            <label class="consent"><input type="checkbox" required /><span>Я согласен с <a href="/politika-konfidencialnosti/" target="_blank" rel="noopener">политикой конфиденциальности</a> и даю согласие на <a href="/soglasie-na-obrabotku-personalnyh-dannyh/" target="_blank" rel="noopener">обработку персональных данных</a></span></label>
           </form>
         </div>
       </div>

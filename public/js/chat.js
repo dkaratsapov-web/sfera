@@ -249,7 +249,7 @@
     var hp = make('input'); hp.type = 'text'; hp.name = 'website'; hp.tabIndex = -1; hp.autocomplete = 'off'; hp.className = 'chat__hp';
     var btn = make('button', 'btn btn--primary chat__send-lead', 'Жду звонка'); btn.type = 'submit';
     var ok = make('label', 'chat__consent');
-    var box = make('input'); box.type = 'checkbox'; box.required = true; box.checked = true;
+    var box = make('input'); box.type = 'checkbox'; box.required = true; box.checked = false;
     var sp = make('span');
     sp.innerHTML = 'Согласен на <a href="/soglasie-na-obrabotku-personalnyh-dannyh/" target="_blank" rel="noopener">обработку персональных данных</a>';
     ok.appendChild(box); ok.appendChild(sp);

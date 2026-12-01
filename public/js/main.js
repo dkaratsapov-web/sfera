@@ -15,8 +15,10 @@
         '<button type="button" class="cookie-banner__btn">Принять</button>';
       var show = function () {
         document.body.appendChild(cb);
+        document.body.classList.add('has-cookie');
         cb.querySelector('.cookie-banner__btn').addEventListener('click', function () {
           try { localStorage.setItem('cookie_ok', '1'); } catch (e) {}
+          document.body.classList.remove('has-cookie');
           cb.classList.add('is-hide');
           setTimeout(function () { if (cb.parentNode) cb.parentNode.removeChild(cb); }, 300);
         });
@@ -977,6 +979,17 @@ var points = [
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('resize', function () { vh = innerHeight; onScroll(); }, { passive: true });
     update();
+  })();
+
+
+  /* ---------- Авто-скрытие плавающих виджетов в зоне футера ---------- */
+  (function () {
+    var foot = document.querySelector('footer.footer');
+    if (!foot || typeof IntersectionObserver === 'undefined') return;
+    var io = new IntersectionObserver(function (entries) {
+      document.body.classList.toggle('near-footer', entries[0].isIntersecting);
+    }, { threshold: 0.04 });
+    io.observe(foot);
   })();
 
 })();

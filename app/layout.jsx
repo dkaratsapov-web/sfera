@@ -1,13 +1,3 @@
-import { Manrope } from 'next/font/google';
-
-const manrope = Manrope({
-  subsets: ['latin', 'cyrillic'],
-  variable: '--font-manrope',
-  display: 'optional',
-  adjustFontFallback: true,
-  fallback: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Arial', 'sans-serif']
-});
-
 export const metadata = {
   metadataBase: new URL('https://проектирование-под-ключ.рф'),
   title: 'Проектирование коммерческой недвижимости и РНС под ключ — СФЕРА',
@@ -33,14 +23,14 @@ export const viewport = { themeColor: '#ffffff' };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="ru" className={`${manrope.variable}`}>
+    <html lang="ru">
       <head>
         <meta name="yandex-verification" content="dd25e47bfaa20076" />
         {/* Подтверждение прав на сайт в Дзене: ключ выдан в кабинете канала.
             Нужен на главной странице, но стоит в общем layout — так он не
             потеряется при пересборке и виден на любой странице. */}
         <meta name="zen-verification" content="SdKGypgGlZwJsF99LFAXixgkVWDiJDXtEIrzwGt5cy7aOdIaFYmvfF8xz5OvAK2p" />
-        <link rel="stylesheet" href="/css/styles.css?v=116" />
+        <link rel="stylesheet" href="/css/styles.css?v=117" />
         <link rel="icon" type="image/png" href="/favicon.png?v=3" />
         <link rel="apple-touch-icon" href="/favicon.png?v=3" />
         <link rel="manifest" href="/site.webmanifest" />
@@ -80,7 +70,7 @@ export default function RootLayout({ children }) {
             <svg className="mfab__i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
           </button>
         </div>
-        <script src="/js/main.js?v=40" defer></script>
+        <script src="/js/main.js?v=41" defer></script>
         <script dangerouslySetInnerHTML={{ __html: `
           (function(m,e,t,r,i,k,a){
             m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
@@ -106,7 +96,7 @@ export default function RootLayout({ children }) {
             задержкой, чтобы не мешать первому экрану. Подробности —
             docs/ai-assistant.md. */}
         <script dangerouslySetInnerHTML={{ __html: `
-          addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='/js/chat.js?v=5';s.defer=true;document.body.appendChild(s);},900);});
+          addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='/js/chat.js?v=6';s.defer=true;document.body.appendChild(s);},900);});
         ` }} />
       </body>
     </html>
