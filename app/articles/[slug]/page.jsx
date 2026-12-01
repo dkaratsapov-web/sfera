@@ -77,7 +77,7 @@ export default function ArticlePage({ params }) {
     '<div class="article-cta"><div><b>Нужна консультация по вашему объекту?</b><span>Бесплатно проверим участок и подскажем по <a href="/razreshenie-na-stroitelstvo/">получению разрешения на строительство</a> под ключ.</span></div><button type="button" class="btn btn--orange" data-lead-open>Получить консультацию</button></div>' +
     '</article></div></section>' +
     '<section class="section article-related"><div class="container"><h2>Читайте также</h2><div class="article-related__list">' + related + '</div>' +
-    '<p class="article-related__more"><a href="/articles/">Все статьи о проектировании и РНС</a> · <a href="/razreshenie-na-stroitelstvo/">Получение разрешения на строительство под ключ</a></p></div></section>' +
+    '<div class="article-related__more"><a class="btn btn--ghost" href="/articles/">Все статьи о проектировании и РНС</a><a class="btn btn--orange" href="/razreshenie-na-stroitelstvo/">Получение разрешения на строительство под ключ →</a></div></div></section>' +
     '</main>';
 
   const html = renderHeader(readJSON('header.json')) + main + stripSharedJsonLd(part('parts/system.html').replace('<!-- QUIZ:AUTO -->', renderQuiz())) + renderFooter(readJSON('footer.json')) + '<div class="toast" id="toast"></div>' + jsonld;

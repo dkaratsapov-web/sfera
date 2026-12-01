@@ -34,6 +34,7 @@ export default function ProjectsPage() {
     </div></section>
 
     <section class="section" style="padding-top:0"><div class="container">
+      <h2 class="sr-only">Список реализованных проектов</h2>
       <div class="projects projects--page">
         ${renderCasesHTML()}
       </div>

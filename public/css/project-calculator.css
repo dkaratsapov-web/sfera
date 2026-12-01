@@ -169,3 +169,60 @@ body:has(.project-calc-screen) :is(.float-msgs, .mfab, .chat-fab, .quiz-fab) { d
 }
 
 .project-calc__send { text-align: center; }
+
+/* === Пакет 3: скролл к футеру и кнопка состава расчёта === */
+body:has(.project-calc-screen) { overflow-x: hidden; overflow-y: auto; }
+.project-calc-screen { height: auto; min-height: 100dvh; display: flex; flex-direction: column; }
+.project-calc-screen > .project-calc { flex: 1 0 auto; }
+.project-calc-screen > .footer { flex: none; margin-top: 20px; }
+.project-calc-screen .project-calc .page-head { height: auto; padding-bottom: 24px; }
+.project-calc-screen .project-calc .page-head > .container { height: auto; }
+.project-calc-screen .project-calc__grid { grid-template-rows: auto; align-items: start; }
+.project-calc-screen .project-calc__panel,
+.project-calc-screen .project-calc__result,
+.project-calc-screen #project-calc-result,
+.project-calc-screen .project-calc__input,
+.project-calc-screen #project-calc-form { overflow: visible; }
+.project-calc__details summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid #d9dce8;
+  background: #fff;
+  color: var(--ink, #11163a);
+  font-size: 13px;
+  font-weight: 600;
+  transition: border-color .18s, background .18s, color .18s;
+}
+.project-calc__details summary:hover {
+  border-color: var(--orange, #ff5a1f);
+  color: var(--orange-d, #e0460d);
+  background: #fff8f3;
+}
+.project-calc__details details[open] summary {
+  border-color: var(--indigo, #2b36ff);
+  color: var(--indigo, #2b36ff);
+  background: #f3f5ff;
+}
+@media (max-width: 760px) {
+  .project-calc-screen .project-calc__note {
+    position: static;
+    width: 100%;
+    max-height: none;
+    margin-top: 8px;
+  }
+}
+
+/* Раскрываем состав расчёта аккуратно вниз, не перекрывая поля формы на ПК */
+.project-calc-screen .project-calc__details { align-items: flex-start; }
+.project-calc-screen .project-calc__details details { width: 100%; }
+.project-calc-screen .project-calc__note {
+  position: static;
+  width: min(680px, 100%);
+  max-height: none;
+  margin-top: 10px;
+  box-shadow: none;
+}

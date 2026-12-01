@@ -8,7 +8,7 @@ const RNS_MOCKUP = `<div class="rns-mock" aria-hidden="true">
             <div class="rns-doc">
               <div class="rns-doc__scan"></div>
               <span class="rns-doc__badge">Госстройнадзор · РФ</span>
-              <h4 class="rns-doc__title">Разрешение<br/>на строительство</h4>
+              <p class="rns-doc__title">Разрешение<br/>на строительство</p>
               <div class="rns-doc__no">№ RU50-08-33310-2026</div>
               <div class="rns-doc__rows">
                 <div class="rns-doc__row" style="--d:.6s"><span style="width:44px"></span><i></i></div>

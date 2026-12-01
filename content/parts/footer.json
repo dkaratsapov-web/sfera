@@ -5,12 +5,12 @@
   "nav": [
     {
       "label": "Объекты",
-      "href": "#types",
+      "href": "/#types",
       "quiz": false
     },
     {
       "label": "Услуги",
-      "href": "#services",
+      "href": "/#services",
       "quiz": false
     },
     {
@@ -20,13 +20,13 @@
     },
     {
       "label": "Проекты",
-      "href": "#projects",
+      "href": "/#projects",
       "quiz": false
     },
     {
       "label": "Расчёт стоимости",
-      "href": "#",
-      "quiz": true
+      "href": "/kalkulyator-proektirovaniya/",
+      "quiz": false
     },
     {
       "label": "Калькулятор бюджета",
