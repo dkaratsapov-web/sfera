@@ -38,7 +38,7 @@ $T = array(
   /* Про «напишите готово» сказано вскользь и последней строкой: это
      запасной путь, а не шаг. Основной — расчёт приходит сам. Делать из
      подпорки пункт инструкции значит показывать человеку нашу поломку. */
-  'welcome'   => "Подготовил для вас «%s» — разложит бюджет по статьям: проект и РНС (с автопроверкой экспертизы > 1 500 м²), коробка, пол, сети, благоустройство и ввод.\n\nДоступ бесплатный для подписчиков канала «Сфера»:\n1. Подпишитесь на канал по первой кнопке.\n2. Вернитесь сюда и нажмите «Готово — открыть калькулятор» (или напишите «готово»).\n\nВ канале разбираем реальные отказы, сметы и ограничения участков.",
+  'welcome'   => "Здравствуйте!\n\nПодготовил для вас «%s» — разложит бюджет по статьям: проект и РНС (с автопроверкой экспертизы > 1 500 м²), коробка, пол, сети, благоустройство и ввод.\n\nДоступ бесплатный для подписчиков канала «Сфера»:\n1. Подпишитесь на канал по первой кнопке.\n2. Вернитесь сюда и нажмите «Готово — открыть калькулятор» (или напишите «готово»).\n\nВ канале разбираем реальные отказы, сметы и ограничения участков.",
   'pick_obj'  => "Здравствуйте! Под какой объект считаем бюджет строительства?\n\nВыберите вариант кнопкой ниже (или отправьте цифру 1, 2 или 3):",
   'btn_sub'   => "1. Подписаться на канал «Сфера»",
   'btn_check' => "2. Готово — открыть калькулятор",
@@ -704,14 +704,15 @@ function max_deliver($user_id, $key) {
       if ($key === 'budget' && $POST_URL !== '') {
         $btns[] = array(array('type' => 'link', 'text' => 'Открыть пост с разбором в канале', 'url' => $POST_URL));
         $btns[] = array(array('type' => 'link', 'text' => 'Открыть калькулятор сразу', 'url' => $link));
+        $msg = sprintf($T['sent_calc'], $m['title']) . "\n\nПрямая ссылка: " . $link;
       } else {
-        $btns[] = array(array('type' => 'link', 'text' => $m['btn'], 'url' => $link));
-        if ($CH_URL !== '') {
-          $btns[] = array(array('type' => 'link', 'text' => 'Перейти в канал «Сфера»', 'url' => $CH_URL));
-        }
+        $btns[] = array(array('type' => 'link', 'text' => 'Открыть калькулятор', 'url' => $link));
+        $msg = "Готово! Вот ваш калькулятор бюджета строительства:\n" . $link
+             . "\n\nЗадайте тип объекта, площадь, этажи и регион — расчёт посчитает проект, РНС, стройку и ввод. "
+             . "Не выходите из канала: в закрепе лежит план получения РНС и чек-лист проверки участка до сделки.";
       }
       $kb = array('type' => 'inline_keyboard', 'payload' => array('buttons' => $btns));
-      max_send($user_id, sprintf($T['sent_calc'], $m['title']), array($kb));
+      max_send($user_id, $msg, array($kb));
       sfera_seed_hit('max', $src, $key, 'sent');
       return;
     }
@@ -775,17 +776,7 @@ function max_greet($uid) {
     return;
   }
   $all = sfera_magnets($cfg);
-  $u = sfera_user_get('max', $uid);
-  $objCode = isset($u['obj_type']) ? (string)$u['obj_type'] : '';
-  if ($key === 'budget' && $objCode === '') {
-    max_send($uid, $T['pick_obj'], array(max_obj_keyboard()));
-    return;
-  }
-  $objName = max_obj_label($objCode);
-  $prefix = $objName !== '' ? ('Объект: ' . $objName . ".
-
-") : '';
-  max_send($uid, $prefix . sprintf($T['welcome'], $all[$key]['title']), array(max_keyboard()));
+  max_send($uid, sprintf($T['welcome'], $all[$key]['title']), array(max_keyboard()));
 }
 
 /**
@@ -922,20 +913,7 @@ elseif ($type === 'message_created') {
       exit;
     }
 
-    // 2) Текстовый дубль выбора типа объекта (1/2/3 или слово), если в MAX не сработали кнопки.
-    if ($want === 'budget' && empty($uu['obj_type']) && $txt !== '' && strpos($txt, '/start') !== 0) {
-      $tl = mb_strtolower($txt);
-      $picked = '';
-      if ($tl === '1' || preg_match('/(склад|ангар)/u', $tl)) $picked = 'sklad';
-      elseif ($tl === '2' || preg_match('/(магазин|торгов)/u', $tl)) $picked = 'magazin';
-      elseif ($tl === '3' || preg_match('/(производ|цех|завод)/u', $tl)) $picked = 'proizvodstvo';
-      if ($picked !== '') {
-        sfera_user_set('max', $uid, array('obj_type' => $picked));
-        max_greet($uid);
-        echo json_encode(array('ok' => true));
-        exit;
-      }
-    }
+    // Выбор типа объекта отключён по решению владельца — сразу ведём на подписку и выдачу.
 
     /* Что человек вообще написал. */
     $ai = array('intent' => 'other', 'reply' => '', 'how' => '');
