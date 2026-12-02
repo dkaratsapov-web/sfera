@@ -25,7 +25,7 @@ require_once __DIR__ . '/notify.php';
 require_once __DIR__ . '/ai.php';
 
 $TOKEN    = isset($cfg['max_token'])       ? $cfg['max_token']       : '';
-$CHAT_ID  = isset($cfg['max_chat_id'])     ? $cfg['max_chat_id']     : '';           // id канала в MAX (число)
+$CHAT_ID  = (isset($cfg['max_chat_id']) && trim((string)$cfg['max_chat_id']) !== '') ? trim((string)$cfg['max_chat_id']) : '-73485571037770'; // id закрытого канала «Сфера»
 $CH_URL_DEFAULT = 'https://max.ru/join/uBIqNc0W-kG2yKg1faKONsBhA2PuzlB5Xw7ONdVRdkM';
 $CH_URL   = (isset($cfg['max_channel_url']) && trim((string)$cfg['max_channel_url']) !== ''
              && strpos((string)$cfg['max_channel_url'], 'j13ka_jgcGihHoYc5Y40kgrVJoskLXqreTKbJA2M5J4') === false)

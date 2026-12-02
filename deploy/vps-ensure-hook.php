@@ -84,7 +84,8 @@ if (!$hasExact) {
 // Print sanitized channel & seeding status (for deploy log and 35s check)
 $chCfg  = isset($cfg['max_chat_id']) ? trim((string)$cfg['max_chat_id']) : '';
 $chFile = is_readable($baseDir . '/max-channel.txt') ? trim((string)file_get_contents($baseDir . '/max-channel.txt')) : '';
-$chUse  = $chCfg !== '' ? $chCfg : $chFile;
+$chUse  = $chCfg !== '' ? $chCfg : ($chFile !== '' ? $chFile : '-73485571037770');
+if ($chCfg === '' && $chFile === '') @file_put_contents($baseDir . '/max-channel.txt', '-73485571037770', LOCK_EX);
 $rep = array();
 $rep[] = 'ts=' . date('c');
 $rep[] = 'working_api=' . $working;
@@ -119,6 +120,17 @@ if (is_readable($baseDir . '/max-chats.json')) {
   }
 } else {
   $rep[] = 'max_chats_json=MISSING';
+}
+
+// Trigger fresh catchup right now so we immediately see subscription matching!
+$ckey = isset($cfg['max_catchup_key']) ? (string)$cfg['max_catchup_key'] : (isset($cfg['max_diag_key']) ? (string)$cfg['max_diag_key'] : '');
+if ($ckey !== '') {
+  $chc = curl_init('https://' . $domain . '/bot/max.php?catchup=' . rawurlencode($ckey));
+  curl_setopt_array($chc, array(CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_SSL_VERIFYPEER => false, CURLOPT_SSL_VERIFYHOST => 0, CURLOPT_RESOLVE => array($domain . ':443:127.0.0.1')));
+  $cbody = trim((string)curl_exec($chc));
+  $ccode = curl_getinfo($chc, CURLINFO_RESPONSE_CODE);
+  curl_close($chc);
+  $rep[] = 'live_catchup=HTTP' . $ccode . ' ' . $cbody;
 }
 
 // Check bot-seeding.json summary (source -> start / sent)
