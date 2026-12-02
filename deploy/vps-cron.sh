@@ -20,6 +20,18 @@ fi
 
 case "$MODE" in
   catchup)
+    # Если владелец обновил max_token в /admin/klyuchi/ — автоматически ставим вебхук в MAX
+    if [ -r "$BASE/vps-ensure-hook.php" ]; then
+      TOK_HASH="$(php -r '$c = @include $argv[1]; echo is_array($c) ? md5((string)($c["max_token"] ?? "") . "|" . (string)($c["max_webhook_secret"] ?? "")) : "";' "$CFG")"
+      OLD_HASH="$(cat "$BASE/.max-hook-hash" 2>/dev/null || true)"
+      if [ -n "$TOK_HASH" ] && [ "$TOK_HASH" != "$OLD_HASH" ]; then
+        OUT_H="$(php "$BASE/vps-ensure-hook.php" "$BASE" "$BASE/public_html" 2>&1 || true)"
+        echo "[$(date '+%F %T')] [hook] $OUT_H" >> "$LOG"
+        if printf '%s' "$OUT_H" | grep -q '^OK:'; then
+          printf '%s' "$TOK_HASH" > "$BASE/.max-hook-hash"
+        fi
+      fi
+    fi
     KEY="$(php -r '$c = @include $argv[1]; if (!is_array($c)) exit(0); $k = (string)($c["max_catchup_key"] ?? $c["max_diag_key"] ?? ""); if ($k !== "") echo rawurlencode($k);' "$CFG")"
     if [ -z "$KEY" ]; then
       echo "[$(date '+%F %T')] [catchup] skip: no max_catchup_key/max_diag_key" >> "$LOG"
