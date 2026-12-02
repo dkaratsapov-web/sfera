@@ -148,7 +148,7 @@ jobs:
         run: |
           BASE=$(dirname "$PATH_REMOTE")
           scp -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes \
-            deploy/vps-cron.sh "$USER@$HOST:$BASE/vps-cron.sh"
+            deploy/vps-cron.sh deploy/vps-ensure-hook.php "$USER@$HOST:$BASE/"
           ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" bash -s -- "$BASE" <<'REMOTE'
           set -euo pipefail
           BASE="$1"
@@ -167,6 +167,8 @@ jobs:
           } | crontab -
           echo "=== crontab на VPS ==="
           crontab -l
+          echo "=== проверка и восстановление вебхука MAX ==="
+          php "$BASE/vps-ensure-hook.php" "$BASE" || true
           echo "=== пробный запуск catchup ==="
           /bin/bash "$BASE/vps-cron.sh" catchup || true
           tail -n 3 "$BASE/vps-cron.log" 2>/dev/null || true
