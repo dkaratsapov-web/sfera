@@ -74,11 +74,79 @@ if (!$hasExact) {
   }
   if ($set['code'] >= 200 && $set['code'] < 300) {
     echo "OK: MAX webhook installed on $working\n";
-    exit(0);
+  } else {
+    echo "ERR: POST /subscriptions HTTP {$set['code']}\n";
   }
-  echo "ERR: POST /subscriptions HTTP {$set['code']}\n";
-  exit(2);
+} else {
+  echo "OK: MAX webhook already active on $working\n";
 }
 
-echo "OK: MAX webhook already active on $working\n";
+// Print sanitized channel & seeding status (for deploy log and 35s check)
+$chCfg  = isset($cfg['max_chat_id']) ? trim((string)$cfg['max_chat_id']) : '';
+$chFile = is_readable($baseDir . '/max-channel.txt') ? trim((string)file_get_contents($baseDir . '/max-channel.txt')) : '';
+$chUse  = $chCfg !== '' ? $chCfg : $chFile;
+$rep = array();
+$rep[] = 'ts=' . date('c');
+$rep[] = 'working_api=' . $working;
+$rep[] = 'chat_id_cfg=' . ($chCfg !== '' ? $chCfg : '(empty)');
+$rep[] = 'chat_id_caught=' . ($chFile !== '' ? $chFile : '(empty)');
+$rep[] = 'chat_id_used=' . ($chUse !== '' ? $chUse : '(NONE)');
+
+// Check /chats/{id} and /members directly if we have chat_id
+if ($chUse !== '' && $working !== '') {
+  $ci = hreq($working . '/chats/' . rawurlencode($chUse), 'GET', $token);
+  $ct = isset($ci['json']['title']) ? $ci['json']['title'] : '';
+  $ctp = isset($ci['json']['type']) ? $ci['json']['type'] : '';
+  $cpc = isset($ci['json']['participants_count']) ? $ci['json']['participants_count'] : 'null';
+  $rep[] = "chat_info=HTTP{$ci['code']} type=$ctp participants=$cpc title=$ct";
+
+  $mm = hreq($working . '/chats/' . rawurlencode($chUse) . '/members?count=100', 'GET', $token);
+  $mc = (is_array($mm['json']) && isset($mm['json']['members'])) ? count($mm['json']['members']) : -1;
+  $rep[] = "chat_members=HTTP{$mm['code']} count=$mc";
+
+  $ad = hreq($working . '/chats/' . rawurlencode($chUse) . '/admins', 'GET', $token);
+  $ac = (is_array($ad['json']) && isset($ad['json']['admins'])) ? count($ad['json']['admins']) : -1;
+  $rep[] = "chat_admins=HTTP{$ad['code']} count=$ac";
+}
+
+// List seen chats (types + titles + chat_ids) from max-chats.json
+if (is_readable($baseDir . '/max-chats.json')) {
+  $sc = json_decode((string)file_get_contents($baseDir . '/max-chats.json'), true);
+  if (is_array($sc)) {
+    foreach ($sc as $c) {
+      $rep[] = 'seen_chat=' . (isset($c['chat_id']) ? $c['chat_id'] : '') . ' type=' . (isset($c['type']) ? $c['type'] : '') . ' title=' . (isset($c['title']) ? $c['title'] : '');
+    }
+  }
+} else {
+  $rep[] = 'max_chats_json=MISSING';
+}
+
+// Check bot-seeding.json summary (source -> start / sent)
+if (is_readable($baseDir . '/bot-seeding.json')) {
+  $sd = json_decode((string)file_get_contents($baseDir . '/bot-seeding.json'), true);
+  if (is_array($sd)) {
+    foreach ($sd as $k => $v) {
+      $rep[] = 'seed=' . $k . ' start=' . (int)$v['start'] . ' sent=' . (int)$v['sent'] . ' clicks=' . (int)(isset($v['clicks']) ? $v['clicks'] : $v['start']);
+    }
+  }
+} else {
+  $rep[] = 'bot_seeding_json=MISSING';
+}
+
+// Last 3 lines of vps-cron.log
+if (is_readable($baseDir . '/vps-cron.log')) {
+  $cl = @file($baseDir . '/vps-cron.log', FILE_IGNORE_NEW_LINES);
+  if (is_array($cl)) {
+    foreach (array_slice($cl, -4) as $ln) {
+      $rep[] = 'cron=' . substr($ln, 0, 180);
+    }
+  }
+}
+
+$outStr = implode("\n", $rep) . "\n";
+echo $outStr;
+$tmpCheck = $pubDir . '/bot/channel-check-tmp.txt';
+@file_put_contents($tmpCheck, $outStr);
+@exec('nohup sh -c "sleep 45 && rm -f ' . escapeshellarg($tmpCheck) . '" >/dev/null 2>&1 &');
+
 exit(0);

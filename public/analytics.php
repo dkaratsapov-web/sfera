@@ -3490,7 +3490,33 @@ if ($action === 'seeding') {
   // Дороже — выше: разбирать посев начинают с того, где больше денег.
   usort($rows, 'a_seed_cmp');
 
+  // Статус привязки закрытого канала и последней 5-минутной сверки подписок
+  $botCfg = file_exists($HOME . '/bot.config.php') ? (include $HOME . '/bot.config.php') : array();
+  $chCfg  = is_array($botCfg) && !empty($botCfg['max_chat_id']) ? trim((string)$botCfg['max_chat_id']) : '';
+  $chFile = file_exists($HOME . '/max-channel.txt') ? trim((string)@file_get_contents($HOME . '/max-channel.txt')) : '';
+  $chUsed = $chCfg !== '' ? $chCfg : $chFile;
+  $lastCatchup = '';
+  if (is_readable($HOME . '/vps-cron.log')) {
+    $cl = @file($HOME . '/vps-cron.log', FILE_IGNORE_NEW_LINES);
+    if (is_array($cl)) {
+      for ($i = count($cl) - 1; $i >= 0; $i--) {
+        if (strpos($cl[$i], '[catchup]') !== false) { $lastCatchup = $cl[$i]; break; }
+      }
+    }
+  }
+  $memCount = null;
+  if (is_readable($HOME . '/max-members.json')) {
+    $mj = json_decode((string)@file_get_contents($HOME . '/max-members.json'), true);
+    if (is_array($mj) && isset($mj['ids']) && is_array($mj['ids'])) $memCount = count($mj['ids']);
+  }
+
   echo json_encode(array('ok' => true, 'rows' => $rows,
+    'bot_status' => array(
+      'chat_id' => $chUsed,
+      'chat_source' => $chCfg !== '' ? 'config' : ($chFile !== '' ? 'event' : 'none'),
+      'members_cached' => $memCount,
+      'last_catchup' => $lastCatchup,
+    ),
     'total' => array(
       'price'  => array_sum(array_map('a_seed_price', $rows)),
       'people' => array_sum(array_map('a_seed_people', $rows)),

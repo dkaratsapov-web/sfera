@@ -950,13 +950,13 @@
      ничего не значит: охват без переходов не говорит ни о чём, переходы
      без заявок — тоже. Решение о второй волне принимается по цене заявки,
      а не по просмотрам, которые показывает владелец канала. */
-  var SEED = { loaded: false, busy: false, rows: [], total: null, err: null };
+  var SEED = { loaded: false, busy: false, rows: [], total: null, bot: null, err: null };
 
   function seedLoad() {
     SEED.busy = true; render();
     post({ action: 'seeding' }, function (d) {
       SEED.busy = false; SEED.loaded = true;
-      SEED.rows = d.rows || []; SEED.total = d.total || null; SEED.err = null;
+      SEED.rows = d.rows || []; SEED.total = d.total || null; SEED.bot = d.bot_status || null; SEED.err = null;
       render();
     }, function (d) {
       SEED.busy = false; SEED.loaded = true;
@@ -972,6 +972,17 @@
       + 'сколько из них подписалось (без подписки бот файл не отдаёт) и сколько оставило '
       + 'телефон. Заявки считаются по метке канала в ссылке и за всё время: человек '
       + 'из поста может вернуться через месяц, и в недельное окно он не попадёт.</p>';
+    if (SEED.bot) {
+      var b = SEED.bot;
+      var ok = !!(b.chat_id && b.last_catchup && b.last_catchup.indexOf('HTTP 200') !== -1);
+      var bText = b.chat_id
+        ? ('Канал бота: <b>' + esc(b.chat_id) + '</b>'
+           + (b.members_cached !== null ? ' · бот видит ' + fmt(b.members_cached) + ' уч.' : '')
+           + (b.last_catchup ? '<br><span class="muted" style="font-size:12px">' + esc(b.last_catchup) + '</span>' : ''))
+        : 'Канал для сверки подписок ещё не привязан: опубликуйте пост в закрытом канале или передобавьте бота админом.';
+      out += '<div class="notice" style="margin-bottom:14px;border-left:4px solid '
+           + (ok ? '#0f9d58;background:#eefaf2' : '#ff5a1f;background:#fff4ee') + '">' + bText + '</div>';
+    }
 
     if (SEED.busy && !SEED.loaded) return out + '<p class="empty"><span class="load"></span> Собираем…</p></div>';
     if (SEED.err) return out + '<div class="notice">' + esc(SEED.err) + '</div></div>';
