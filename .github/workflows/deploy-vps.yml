@@ -154,6 +154,10 @@ jobs:
           BASE="$1"
           sed -i 's/\r$//' "$BASE/vps-cron.sh"
           chmod 750 "$BASE/vps-cron.sh"
+          if [ -w "$BASE/bot.config.php" ] && grep -q "j13ka_jgcGihHoYc5Y40kgrVJoskLXqreTKbJA2M5J4" "$BASE/bot.config.php"; then
+            sed -i "s|https://max.ru/join/j13ka_jgcGihHoYc5Y40kgrVJoskLXqreTKbJA2M5J4|https://max.ru/join/uBIqNc0W-kG2yKg1faKONsBhA2PuzlB5Xw7ONdVRdkM|g; s|j13ka_jgcGihHoYc5Y40kgrVJoskLXqreTKbJA2M5J4|uBIqNc0W-kG2yKg1faKONsBhA2PuzlB5Xw7ONdVRdkM|g" "$BASE/bot.config.php"
+            echo "bot.config.php: max_channel_url обновлён на новую ссылку закрытого канала"
+          fi
           CUR="$(crontab -l 2>/dev/null || true)"
           CLEAN="$(printf '%s\n' "$CUR" | grep -v 'sfera-max-catchup' | grep -v 'sfera-max-publish' || true)"
           {

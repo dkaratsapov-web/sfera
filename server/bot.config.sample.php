@@ -23,7 +23,7 @@ return array(
   // она открывает карточку вступления, подписка — в одно подтверждение.
   // Берётся в настройках канала в MAX («Пригласить» / «Поделиться»).
   'max_calc_post_url' => '', // прямая ссылка на пост с калькулятором в канале MAX
-  'max_channel_url'    => 'https://max.ru/join/j13ka_jgcGihHoYc5Y40kgrVJoskLXqreTKbJA2M5J4',
+  'max_channel_url'    => 'https://max.ru/join/uBIqNc0W-kG2yKg1faKONsBhA2PuzlB5Xw7ONdVRdkM',
   'max_api_base'       => 'https://botapi.max.ru',            // сверьте с dev.max.ru при необходимости
   'max_delivery'       => 'file',                             // 'file' — файлом; 'link' — ссылкой (нужен pdf_url)
   'max_webhook_secret' => 'ПРИДУМАЙТЕ_СЛУЧАЙНУЮ_СТРОКУ_32+',   // добавить в URL вебхука как ?s=...

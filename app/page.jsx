@@ -31,7 +31,7 @@ function extraJsonLd() {
     image: DOMAIN + 'og.png?v=2',
     description: 'Проектирование объектов коммерческой недвижимости под ключ, получение разрешения на строительство (РНС), рабочая документация и сопровождение.',
     areaServed: ['Москва', 'Московская область', 'Россия'],
-    sameAs: ['https://t.me/ProektSfera', 'https://dzen.ru/sfera_eng', 'https://max.ru/join/j13ka_jgcGihHoYc5Y40kgrVJoskLXqreTKbJA2M5J4'],
+    sameAs: ['https://t.me/ProektSfera', 'https://dzen.ru/sfera_eng', 'https://max.ru/join/uBIqNc0W-kG2yKg1faKONsBhA2PuzlB5Xw7ONdVRdkM'],
     telephone: '+7 (910) 531-95-08',
     priceRange: '$$',
     address: {
