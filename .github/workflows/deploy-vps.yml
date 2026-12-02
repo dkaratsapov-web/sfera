@@ -140,6 +140,34 @@ jobs:
             -e "ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes" \
             ./out/ "$USER@$HOST:$PATH_REMOTE/"
 
+      - name: Настроить cron на сервере (MAX catchup и publish)
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+          PATH_REMOTE: ${{ secrets.VPS_PATH }}
+        run: |
+          BASE=$(dirname "$PATH_REMOTE")
+          scp -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes \
+            deploy/vps-cron.sh "$USER@$HOST:$BASE/vps-cron.sh"
+          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" bash -s -- "$BASE" <<'REMOTE'
+          set -euo pipefail
+          BASE="$1"
+          sed -i 's/\r$//' "$BASE/vps-cron.sh"
+          chmod 750 "$BASE/vps-cron.sh"
+          CUR="$(crontab -l 2>/dev/null || true)"
+          CLEAN="$(printf '%s\n' "$CUR" | grep -v 'sfera-max-catchup' | grep -v 'sfera-max-publish' || true)"
+          {
+            [ -n "$CLEAN" ] && printf '%s\n' "$CLEAN"
+            printf '*/5 * * * * /bin/bash %s/vps-cron.sh catchup # sfera-max-catchup\n' "$BASE"
+            printf '*/10 * * * * /bin/bash %s/vps-cron.sh publish # sfera-max-publish\n' "$BASE"
+          } | crontab -
+          echo "=== crontab на VPS ==="
+          crontab -l
+          echo "=== пробный запуск catchup ==="
+          /bin/bash "$BASE/vps-cron.sh" catchup || true
+          tail -n 3 "$BASE/vps-cron.log" 2>/dev/null || true
+          REMOTE
+
       - name: Проверить, что сайт отвечает
         env:
           HOST: ${{ secrets.VPS_HOST }}

@@ -8,8 +8,9 @@ name: MAX — автопубликация из очереди
 # Секрет MAX_PUBLISH_URL — адрес вида https://домен/bot/publisher.php?run=КЛЮЧ
 # Ключ берётся из bot.config.php (max_publish_key).
 on:
-  schedule:
-    - cron: '*/10 * * * *'
+  # Расписание перенесено в crontab на VPS (deploy/vps-cron.sh), чтобы не жечь минуты Private-репозитория.
+  # schedule:
+  #   - cron: '*/10 * * * *'
   workflow_dispatch:
     inputs:
       dry:

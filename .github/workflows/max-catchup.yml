@@ -5,8 +5,9 @@ name: MAX — догоняющая выдача
 # мы обходим тех, кто ждёт, и спрашиваем у API сами. Адрес с ключом лежит
 # в секрете MAX_CATCHUP_URL — вида https://домен/bot/max.php?catchup=КЛЮЧ
 on:
-  schedule:
-    - cron: '*/5 * * * *'
+  # Расписание перенесено в crontab на VPS (deploy/vps-cron.sh), чтобы не жечь минуты Private-репозитория.
+  # schedule:
+  #   - cron: '*/5 * * * *'
   workflow_dispatch:
 
 jobs:

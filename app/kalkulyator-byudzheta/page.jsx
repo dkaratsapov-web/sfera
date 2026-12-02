@@ -69,8 +69,17 @@ export default function CalcPage() {
           <div class="calc__types">${types}</div>
 
           <div class="calc__grid">
-            <label class="field"><span>Площадь здания, м²</span>
-              <input type="number" id="c-area" min="50" step="10" value="1500" inputmode="numeric" /></label>
+            <div class="field field--area">
+              <label class="field__inner" for="c-area"><span>Площадь здания, м²</span>
+                <input type="number" id="c-area" min="50" step="10" value="1500" inputmode="numeric" /></label>
+              <div class="calc__presets" role="group" aria-label="Быстрый выбор площади">
+                <button type="button" class="calc__preset" data-area="500">500</button>
+                <button type="button" class="calc__preset" data-area="1000">1 000</button>
+                <button type="button" class="calc__preset is-active" data-area="1500">1 500</button>
+                <button type="button" class="calc__preset" data-area="3000">3 000</button>
+                <button type="button" class="calc__preset" data-area="5000">5 000 м²</button>
+              </div>
+            </div>
             <label class="field"><span>Надземных этажей</span>
               <input type="number" id="c-floors" min="1" step="1" value="1" inputmode="numeric" /></label>
             <label class="field"><span>Регион</span>
@@ -116,6 +125,14 @@ export default function CalcPage() {
             <label class="consent"><input type="checkbox" required /><span>Я согласен с <a href="/politika-konfidencialnosti/" target="_blank" rel="noopener">политикой конфиденциальности</a> и даю согласие на <a href="/soglasie-na-obrabotku-personalnyh-dannyh/" target="_blank" rel="noopener">обработку персональных данных</a></span></label>
           </form>
         </div>
+        <div class="calc__sticky" id="calc-sticky" hidden>
+          <div class="calc__sticky-nums">
+            <span class="calc__sticky-lbl">Итого под ключ</span>
+            <b class="calc__sticky-val" id="calc-sticky-total">—</b>
+            <small class="calc__sticky-sub" id="calc-sticky-sub">—</small>
+          </div>
+          <button type="button" class="calc__sticky-btn" id="calc-sticky-go">К смете ↓</button>
+        </div>
       </div>
       <script type="application/json" id="calc-rates">${JSON.stringify(R)}</script>
     </div></section>
@@ -136,7 +153,7 @@ export default function CalcPage() {
       <div class="faq">${faqHtml}</div>
     </div></section>
   </main>
-  <script type="module" src="/js/calc.js?v=5"></script>`;
+  <script type="module" src="/js/calc.js?v=6"></script>`;
 
   const jsonld =
     '<script type="application/ld+json">' + JSON.stringify({

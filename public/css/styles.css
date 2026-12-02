@@ -2657,3 +2657,227 @@ html.is-modal .calc {
     display: none !important;
   }
 }
+
+/* ============ Mobile UX Polish (2026-12-02) ============ */
+/* Чипы быстрого выбора площади в калькуляторе бюджета */
+.field--area { display: flex; flex-direction: column; gap: 7px; }
+.field--area .field__inner { display: flex; flex-direction: column; gap: 7px; }
+.field--area .field__inner > span { font-size: 13px; font-weight: 600; color: var(--muted); }
+.field--area input {
+  width: 100%; height: 50px; padding: 12px 14px;
+  border: 1.5px solid var(--line); border-radius: var(--radius-sm);
+  background: #fff; color: var(--text); font: inherit; font-size: 15.5px;
+}
+.field--area input:focus { outline: none; border-color: var(--indigo); box-shadow: 0 0 0 4px rgba(43, 54, 255, .12); }
+.calc__presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.calc__preset {
+  border: 1px solid var(--line); background: #f6f7fb; color: var(--muted);
+  border-radius: 999px; padding: 5px 10px; font: 700 12px/1.1 var(--font);
+  cursor: pointer; transition: background .16s, color .16s, border-color .16s;
+}
+.calc__preset:hover { border-color: var(--indigo); color: var(--ink); }
+.calc__preset.is-active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* Фикс сжатия чекбоксов с длинным текстом (#c-omit-ecology) */
+.calc__check input { flex: 0 0 20px; width: 20px; height: 20px; margin: 0; }
+.calc__hint a { color: var(--indigo); font-weight: 600; }
+
+/* Липкая панель итогов калькулятора бюджета — только на мобильных */
+.calc__sticky { display: none; }
+
+/* Стилизация мобильного бургер-меню: без системного синего, с кнопкой заявки */
+.nav.is-open .nav__more { color: var(--ink); text-decoration: none; }
+.nav.is-open .nav__dzen { color: var(--ink) !important; font-weight: 700; }
+.nav.is-open .nav__calc { color: var(--orange) !important; font-weight: 800; }
+.nav.is-open .nav__phone {
+  color: var(--ink) !important;
+  font-weight: 800;
+  font-size: 19px;
+  text-decoration: none;
+}
+.nav.is-open .nav__lead-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 10px;
+  color: #fff !important;
+  border-bottom: 0 !important;
+}
+
+@media (max-width: 900px) {
+  /* Убираем 14px щель над липкой шапкой, через которую просвечивал текст.
+     Намеренно без backdrop-filter на .header, чтобы не ломать position:fixed у .nav.is-open. */
+  .header {
+    top: 0;
+    padding: 8px 10px 6px;
+    background: linear-gradient(180deg, #f6f7fb 80%, rgba(246, 247, 251, 0) 100%);
+  }
+}
+
+@media (max-width: 860px) {
+  /* Убираем авто-зум в iOS Safari при фокусе в любые поля ввода и селекты */
+  .field input,
+  .field select,
+  .field textarea,
+  .field--area input,
+  .case-form input,
+  .art-search input,
+  .calc__grid .field select,
+  .calc__grid .field input {
+    font-size: 16px;
+  }
+
+  /* Убираем перекрытие правой колонки сметы кнопкой чата на калькуляторе бюджета */
+  body:has(.calc) .mfab { display: none !important; }
+  body:has(.calc) .footer { padding-bottom: 96px; }
+
+  /* Калькулятор бюджета: 3 типа объекта в ровный ряд, тап-зоны >= 44px */
+  .calc__types {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .calc__type { display: flex; }
+  .calc__type span {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 13.5px;
+    line-height: 1.2;
+  }
+  .calc__preset {
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 13px;
+  }
+  .calc__checks {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .calc__check {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    background: #f6f7fb;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    gap: 11px;
+    line-height: 1.35;
+  }
+
+  /* Липкая нижняя панель живого итога калькулятора бюджета */
+  .calc__sticky {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    z-index: 95;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 16px;
+    background: rgba(16, 21, 44, .96);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, .14);
+    box-shadow: 0 14px 36px -8px rgba(10, 14, 34, .58);
+    transition: opacity .22s ease, transform .22s ease;
+  }
+  .calc__sticky[hidden] { display: none !important; }
+  .calc__sticky.is-hidden,
+  body.has-cookie .calc__sticky,
+  body.nav-lock .calc__sticky,
+  body.modal-open .calc__sticky,
+  body:has(input:focus, textarea:focus, select:focus) .calc__sticky {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: translateY(16px);
+  }
+  .calc__sticky-nums { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .calc__sticky-lbl {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .62);
+  }
+  .calc__sticky-val {
+    font-size: 17px;
+    font-weight: 800;
+    color: #ff7a44;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .calc__sticky-sub {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, .78);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .calc__sticky-btn {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 11px;
+    background: var(--orange);
+    color: #fff;
+    font: 800 13.5px/1 var(--font);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .calc__sticky-btn:active { transform: scale(.96); }
+
+  /* Глобальные мобильные tap-таргеты (>= 44px) */
+  .consent {
+    min-height: 44px;
+    padding: 8px 0;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .consent input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    margin-top: 1px;
+  }
+  .projects-all a,
+  .articles-all a,
+  .types__phone,
+  .breadcrumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .types__msgs .msg-btn,
+  .final__msg-row .msg-btn {
+    width: 46px;
+    height: 46px;
+  }
+
+  /* Более быстрая и мягкая анимация появления секций при быстром скролле на телефоне */
+  .reveal {
+    transform: translateY(10px);
+    transition: opacity .28s var(--ease), transform .28s var(--ease);
+  }
+}
+
+html.is-modal .calc__sticky { display: none !important; }
+@media print {
+  .calc__sticky, .calc__presets { display: none !important; }
+}

@@ -228,6 +228,7 @@ import { calculatePrice } from './project-price.js?v=1';
     if (!r.area || !r.price) {
       out.innerHTML = '<p class="calc__hint">Укажите площадь здания больше нуля — и расчёт появится здесь.</p>';
       $('calc-act').hidden = true;
+      if ($('calc-sticky')) $('calc-sticky').hidden = true;
       return;
     }
     $('calc-act').hidden = false;
@@ -312,6 +313,17 @@ import { calculatePrice } from './project-price.js?v=1';
     lines.push('Итого бюджет объекта: ' + pair(r.lo, r.hi) + ' (' + pair(perLo, perHi) + ' за м²)');
     var f = document.querySelector('[name="raschet"]');
     if (f) f.value = lines.join('\n');
+    // Обновляем мобильную липкую мини-панель итогов
+    var sticky = $('calc-sticky');
+    if (sticky) {
+      sticky.hidden = false;
+      var stTotal = $('calc-sticky-total');
+      var stSub = $('calc-sticky-sub');
+      if (stTotal) stTotal.textContent = pair(r.lo, r.hi);
+      if (stSub) stSub.textContent = 'Проект и РНС: ' + exactMoney(p.permit) + ' · ' + (p.expert ? 'с экспертизой' : 'без экспертизы');
+      watchTotalVisible();
+    }
+    syncPresets();
   }
 
   root.addEventListener('input', render);
@@ -324,6 +336,43 @@ import { calculatePrice } from './project-price.js?v=1';
       if (radio) radio.checked = true;
     }
   } catch (e) {}
+
+  var totalObserver = null;
+  function watchTotalVisible() {
+    var sticky = $('calc-sticky');
+    var totalEl = root.querySelector('.calc__total');
+    if (!sticky || !totalEl || !('IntersectionObserver' in window)) return;
+    if (totalObserver) totalObserver.disconnect();
+    totalObserver = new IntersectionObserver(function (entries) {
+      var seen = entries.some(function (en) { return en.isIntersecting; });
+      sticky.classList.toggle('is-hidden', seen);
+    }, { threshold: 0.15 });
+    totalObserver.observe(totalEl);
+  }
+
+  function syncPresets() {
+    var val = String(Math.round(num('c-area')));
+    root.querySelectorAll('.calc__preset').forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.getAttribute('data-area') === val);
+    });
+  }
+
+  root.querySelectorAll('.calc__preset').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var areaInput = $('c-area');
+      if (!areaInput) return;
+      areaInput.value = btn.getAttribute('data-area') || '1500';
+      render();
+    });
+  });
+
+  var goBtn = $('calc-sticky-go');
+  if (goBtn) {
+    goBtn.addEventListener('click', function () {
+      var target = root.querySelector('.calc__total') || $('calc-out');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
 
   var dl = $('calc-print');
   if (dl) dl.addEventListener('click', function () { window.print(); });

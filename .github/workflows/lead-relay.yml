@@ -14,8 +14,9 @@ name: Заявки — доставить в Telegram
 # перестанет наполняться, а workflow — находить в ней что-либо.
 
 on:
+  # Резервная доставка раз в 2 часа (~360 мин/мес в Private-репозитории; основной канал — Cloudflare Worker).
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '0 */2 * * *'
   workflow_dispatch:
 
 jobs:
