@@ -91,6 +91,11 @@ jobs:
           put() {
             local data="$1" name="$2"
             [ -z "$data" ] && { echo "$name: секрет не задан, пропускаю"; return 0; }
+            # Не затираем уже существующий конфиг на сервере: иначе правки из /admin/klyuchi/ теряются при каждом деплое!
+            if ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" "test -s '$BASE/$name'"; then
+              echo "$name: уже есть на сервере — не перезаписываю (сохраняем правки из /admin/klyuchi/)"
+              return 0
+            fi
             echo "$data" | base64 -d > "/tmp/$name"
             php -l "/tmp/$name" >/dev/null 2>&1 || {
               echo "$name: секрет не похож на валидный php — не отправляю"; return 1; }

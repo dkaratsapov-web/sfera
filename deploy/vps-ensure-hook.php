@@ -70,8 +70,9 @@ function hreq($url, $method, $token, $authMode = 'plain', $body = null) {
 
 function probe_bot($label, $tok, $base, &$rep) {
   if ($tok === '') { $rep[] = "$label=EMPTY_TOKEN"; return null; }
-  $bases = array_values(array_unique(array($base, 'https://platform-api.max.ru', 'https://botapi.max.ru')));
+  $bases = array_values(array_unique(array($base, 'https://platform-api.max.ru', 'https://platform-api2.max.ru', 'https://botapi.max.ru')));
   $modes = array('plain', 'bearer', 'query');
+  $errs = array();
   foreach ($bases as $b) {
     foreach ($modes as $m) {
       $r = hreq($b . '/me', 'GET', $tok, $m);
@@ -81,10 +82,29 @@ function probe_bot($label, $tok, $base, &$rep) {
         $rep[] = "$label=OK base=$b auth=$m username=$un name=$nm";
         return array('base' => $b, 'auth' => $m, 'username' => $un);
       }
+      $host = parse_url($b, PHP_URL_HOST);
+      $errs[] = "$host/$m=" . $r['code'] . ($r['err'] ? '(' . substr($r['err'], 0, 30) . ')' : '');
     }
   }
-  $rep[] = "$label=ALL_FAILED";
+  $rep[] = "$label=ALL_FAILED " . implode(' ', $errs);
   return null;
+}
+
+// Check what files exist in $baseDir (names and sizes only, never contents!)
+$baseFiles = array();
+foreach (glob($baseDir . '/*') as $bf) {
+  if (is_file($bf)) $baseFiles[] = basename($bf) . '(' . filesize($bf) . 'b)';
+}
+$rep[] = 'base_files=' . implode(', ', $baseFiles);
+// Also check bot-seeding.json and bot-users.json counts
+foreach (array('bot-seeding.json', 'bot-users.json') as $jf) {
+  $jp = $baseDir . '/' . $jf;
+  if (is_readable($jp)) {
+    $jd = json_decode((string)file_get_contents($jp), true);
+    $rep[] = $jf . '_keys=' . (is_array($jd) ? count($jd) : 'invalid');
+  } else {
+    $rep[] = $jf . '=MISSING';
+  }
 }
 
 $p1 = probe_bot('bot1_max_token', $token, $base, $rep);
