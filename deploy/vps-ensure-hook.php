@@ -5,7 +5,7 @@ $baseDir = isset($argv[1]) ? rtrim($argv[1], '/') : dirname(__FILE__);
 $pubDir  = isset($argv[2]) ? rtrim($argv[2], '/') : ($baseDir . '/public_html');
 $cfgPath = $baseDir . '/bot.config.php';
 $domain  = 'xn-----6kchmccvcqimtidgflhe4b3i2g.xn--p1ai';
-$outFile = $pubDir . '/bot/.hook-diag.txt';
+$outFile = $pubDir . '/bot/hook-diag-tmp.txt';
 
 $rep = array();
 $rep[] = 'ts=' . date('c');
@@ -186,4 +186,5 @@ if (is_readable($clog)) {
 
 $text = implode("\n", $rep) . "\n";
 echo $text;
+@unlink($pubDir . '/bot/.hook-diag.txt');
 @file_put_contents($outFile, $text);
