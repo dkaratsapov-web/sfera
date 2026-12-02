@@ -2050,7 +2050,8 @@ html.chat-open { overflow: hidden; }
 
 /* Печать: на бумагу уходит только расчёт — шапка, подвал и форма не нужны. */
 @media print {
-  .header, .footer, .calc__act, .calc__types, .faq, .breadcrumbs, .float-contacts,
+  .header, .footer, .calc__act, .calc__types, .calc__alt-link, .faq, .breadcrumbs,
+  .float-contacts, .float-msgs, .mfab, .mobile-project-calc, .quiz-fab, .chat-fab, .chat,
   .chat-widget, .quiz, .cookie-banner, .toast, .section--mist { display: none !important; }
   .calc { border: 0; padding: 0; }
   .calc__total { background: #fff; border: 2px solid var(--ink); }
@@ -2381,3 +2382,98 @@ fieldset.field--radio .radios label:has(input:checked) {
 .article-related__more a.btn--orange { color: #fff; }
 .article-related__more a.btn--ghost { color: var(--ink); }
 .article-related__more a.btn--ghost:hover { color: var(--indigo); }
+
+/* === Синхронизация калькулятора бюджета с калькулятором проектирования === */
+.calc__grid {
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+.calc__alt-link .btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  height: auto;
+  padding-block: 11px;
+  line-height: 1.35;
+}
+.calc__grid .field select {
+  width: 100%;
+  min-width: 0;
+  height: 50px;
+  padding: 12px 14px;
+  line-height: 1.2;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  text-overflow: ellipsis;
+}
+.calc__grid .field select:focus {
+  outline: none;
+  border-color: var(--indigo);
+  box-shadow: 0 0 0 4px rgba(43, 54, 255, .12);
+}
+.calc__check[hidden],
+.calc__grid .field[hidden] {
+  display: none !important;
+}
+.calc__scenario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 16px;
+}
+.calc__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #eef1ff;
+  color: var(--indigo);
+  font-size: 13px;
+  font-weight: 700;
+}
+.calc__badge--expert {
+  background: #ffe5d6;
+  color: #8b320b;
+}
+.calc__reasons {
+  font-size: 13px;
+  color: var(--muted);
+}
+.calc__time {
+  margin-left: auto;
+  font-size: 13.5px;
+  color: var(--text);
+}
+.calc__warn {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fff4ec;
+  border: 1px solid #f5bfa0;
+  color: #7c2d09;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.calc__group td {
+  background: #f3f5fb !important;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  padding: 9px 10px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.calc__hint a {
+  color: var(--indigo);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (max-width: 860px) {
+  .calc__time { margin-left: 0; width: 100%; }
+}

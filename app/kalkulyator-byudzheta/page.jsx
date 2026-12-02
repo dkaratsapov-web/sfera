@@ -30,7 +30,7 @@ const FAQ = [
   },
   {
     q: 'Откуда взяты ставки в калькуляторе?',
-    a: 'Это рыночные ориентиры из открытых источников на октябрь 2026 года: предложения подрядчиков по быстровозводимым зданиям, промышленным полам, доковому оборудованию, системам пожаротушения и асфальтовым покрытиям. Прайсом компании они не являются — мы проектируем, а не строим, и цены подрядчиков в вашем регионе будут отличаться.'
+    a: 'Проектная часть (изыскания, проект и сопровождение РНС, экспертиза, обследование, СЗЗ, ФСО и ввод) считается по единой модели «Сферы» без НДС — точно так же, как в отдельном калькуляторе проектирования. Строительные статьи (коробка, пол, доки, пожаротушение, электросети, покрытия) — это рыночные ориентиры подрядчиков на 2026 год; мы проектируем, а не строим, поэтому сметы строителей в вашем регионе могут отличаться.'
   },
   {
     q: 'Что в расчёт не входит?',
@@ -71,6 +71,15 @@ export default function CalcPage() {
           <div class="calc__grid">
             <label class="field"><span>Площадь здания, м²</span>
               <input type="number" id="c-area" min="50" step="10" value="1500" inputmode="numeric" /></label>
+            <label class="field"><span>Надземных этажей</span>
+              <input type="number" id="c-floors" min="1" step="1" value="1" inputmode="numeric" /></label>
+            <label class="field"><span>Регион</span>
+              <select id="c-region">
+                <option value="mo">Московская область</option>
+                <option value="lo">Ленинградская область</option>
+                <option value="capitals">Москва или Санкт-Петербург</option>
+                <option value="other">Остальные регионы</option>
+              </select></label>
             <label class="field"><span>Площадь участка, соток</span>
               <input type="number" id="c-plot" min="1" step="1" value="100" inputmode="numeric" /></label>
             <label class="field"><span>Число ворот с доками</span>
@@ -83,7 +92,10 @@ export default function CalcPage() {
 
           <div class="calc__checks">
             <label class="calc__check"><input type="checkbox" id="c-warm" checked /><span>Отапливаемое здание</span></label>
-            <label class="calc__check"><input type="checkbox" id="c-expertise" /><span>Нужна экспертиза проекта</span></label>
+            <label class="calc__check"><input type="checkbox" id="c-reconstruction" /><span>Реконструкция</span></label>
+            <label class="calc__check" hidden><input type="checkbox" id="c-outside-zone" disabled /><span>СЗЗ выходит за границу участка</span></label>
+            <label class="calc__check"><input type="checkbox" id="c-omit-ecology" checked /><span>Ответ Минэкологии МО: экологические изыскания не нужны</span></label>
+            <label class="calc__check"><input type="checkbox" id="c-fso" /><span>Требуется согласование ФСО</span></label>
           </div>
         </div>
 
@@ -124,7 +136,7 @@ export default function CalcPage() {
       <div class="faq">${faqHtml}</div>
     </div></section>
   </main>
-  <script src="/js/calc.js?v=3" defer></script>`;
+  <script type="module" src="/js/calc.js?v=4"></script>`;
 
   const jsonld =
     '<script type="application/ld+json">' + JSON.stringify({
