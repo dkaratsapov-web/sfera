@@ -5,8 +5,10 @@
   'use strict';
 
   /* ---------- Cookie-уведомление (152-ФЗ) ---------- */
+  var IS_MODAL_FRAME = document.documentElement.classList.contains('is-modal') || location.search.indexOf('modal=1') > -1;
+  if (IS_MODAL_FRAME) document.documentElement.classList.add('is-modal');
   try {
-    if (!localStorage.getItem('cookie_ok')) {
+    if (!IS_MODAL_FRAME && !localStorage.getItem('cookie_ok')) {
       var cb = document.createElement('div');
       cb.className = 'cookie-banner';
       cb.innerHTML = '<p class="cookie-banner__text">Мы используем файлы cookie и сервисы аналитики (Яндекс.Метрика), ' +
@@ -406,8 +408,9 @@ var points = [
 
   function goThankYou() {
     if (location.pathname.indexOf('/spasibo') === 0) return;
-    var back = location.pathname + location.search + location.hash;
-    location.href = '/spasibo/?back=' + encodeURIComponent(back);
+    var targetWin = (IS_MODAL_FRAME && window.top && window.top !== window) ? window.top : window;
+    var back = targetWin.location.pathname + targetWin.location.search + targetWin.location.hash;
+    targetWin.location.href = '/spasibo/?back=' + encodeURIComponent(back);
   }
 
   document.querySelectorAll('form[data-form]').forEach(function (form) {
@@ -990,6 +993,94 @@ var points = [
       document.body.classList.toggle('near-footer', entries[0].isIntersecting);
     }, { threshold: 0.04 });
     io.observe(foot);
+  })();
+
+  /* ---------- Поп-ап калькулятора (по клику на кнопку калькулятора) ---------- */
+  (function () {
+    if (IS_MODAL_FRAME) return;
+    var triggers = document.querySelectorAll('.mobile-project-calc, .quiz-fab, .hero__mob-actions a[href*="kalkulyator"]');
+    if (!triggers.length) return;
+
+    var CALC_URLS = {
+      project: '/kalkulyator-proektirovaniya/?modal=1',
+      budget: '/kalkulyator-byudzheta/?modal=1'
+    };
+    var modal = null;
+    var iframe = null;
+    var activeTab = 'project';
+
+    function setTab(tab) {
+      activeTab = tab === 'budget' ? 'budget' : 'project';
+      if (!modal || !iframe) return;
+      modal.querySelectorAll('[data-calc-tab]').forEach(function (btn) {
+        var on = btn.getAttribute('data-calc-tab') === activeTab;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      var nextSrc = CALC_URLS[activeTab];
+      if (iframe.getAttribute('data-src') !== nextSrc) {
+        iframe.setAttribute('data-src', nextSrc);
+        iframe.src = nextSrc;
+      }
+    }
+
+    function closeCalcPopup() {
+      if (!modal || modal.hidden) return;
+      modal.hidden = true;
+      document.body.classList.remove('modal-open');
+    }
+
+    function ensureModal() {
+      if (modal) return;
+      modal = document.createElement('div');
+      modal.className = 'calc-popup';
+      modal.id = 'calcPopup';
+      modal.hidden = true;
+      modal.innerHTML =
+        '<div class="calc-popup__overlay" data-calc-close></div>' +
+        '<div class="calc-popup__dialog" role="dialog" aria-modal="true" aria-label="Калькулятор стоимости">' +
+          '<div class="calc-popup__bar">' +
+            '<div class="calc-popup__tabs" role="tablist" aria-label="Выбор калькулятора">' +
+              '<button type="button" class="calc-popup__tab is-active" role="tab" aria-selected="true" data-calc-tab="project">Проектирование и РНС</button>' +
+              '<button type="button" class="calc-popup__tab" role="tab" aria-selected="false" data-calc-tab="budget">Бюджет стройки</button>' +
+            '</div>' +
+            '<button type="button" class="calc-popup__close" data-calc-close aria-label="Закрыть">×</button>' +
+          '</div>' +
+          '<div class="calc-popup__body">' +
+            '<iframe class="calc-popup__frame" title="Калькулятор стоимости" loading="eager"></iframe>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(modal);
+      iframe = modal.querySelector('.calc-popup__frame');
+      modal.querySelectorAll('[data-calc-close]').forEach(function (el) {
+        el.addEventListener('click', closeCalcPopup);
+      });
+      modal.querySelectorAll('[data-calc-tab]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setTab(btn.getAttribute('data-calc-tab'));
+        });
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modal && !modal.hidden) closeCalcPopup();
+      });
+    }
+
+    function openCalcPopup(tab) {
+      ensureModal();
+      setTab(tab || activeTab);
+      modal.hidden = false;
+      document.body.classList.add('modal-open');
+      if (nav) nav.classList.remove('is-open');
+      if (burger) burger.classList.remove('is-open');
+    }
+
+    triggers.forEach(function (el) {
+      el.addEventListener('click', function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        openCalcPopup('project');
+      });
+    });
   })();
 
 })();

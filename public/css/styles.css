@@ -2477,3 +2477,183 @@ fieldset.field--radio .radios label:has(input:checked) {
 @media (max-width: 860px) {
   .calc__time { margin-left: 0; width: 100%; }
 }
+
+/* === Поп-ап калькулятора (по клику на плавающую кнопку) === */
+.calc-popup {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+.calc-popup[hidden] { display: none !important; }
+.calc-popup__overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 14, 34, .62);
+  backdrop-filter: blur(4px);
+}
+.calc-popup__dialog {
+  position: relative;
+  z-index: 2;
+  width: min(1080px, 100%);
+  height: min(88dvh, 800px);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 28px 80px rgba(10, 14, 38, .42);
+  animation: calcPopupIn .24s var(--ease) both;
+}
+@keyframes calcPopupIn {
+  from { opacity: 0; transform: translateY(18px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+.calc-popup__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--ink);
+  color: #fff;
+}
+.calc-popup__tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.calc-popup__tab {
+  border: 1px solid rgba(255, 255, 255, .18);
+  background: rgba(255, 255, 255, .08);
+  color: rgba(255, 255, 255, .86);
+  border-radius: 999px;
+  padding: 8px 15px;
+  font: 700 13.5px/1.15 var(--font);
+  cursor: pointer;
+  transition: background .18s, color .18s, border-color .18s;
+  white-space: nowrap;
+}
+.calc-popup__tab:hover {
+  background: rgba(255, 255, 255, .16);
+  color: #fff;
+}
+.calc-popup__tab.is-active {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #fff;
+}
+.calc-popup__close {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background .18s;
+}
+.calc-popup__close:hover { background: rgba(255, 255, 255, .26); }
+.calc-popup__body {
+  flex: 1;
+  min-height: 0;
+  background: #f6f7fb;
+}
+.calc-popup__frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #fff;
+}
+@media (max-width: 760px) {
+  .calc-popup {
+    padding: 0;
+    align-items: end;
+  }
+  .calc-popup__dialog {
+    width: 100%;
+    height: 92dvh;
+    border-radius: 20px 20px 0 0;
+  }
+  .calc-popup__bar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .calc-popup__tabs {
+    flex: 1;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .calc-popup__tabs::-webkit-scrollbar { display: none; }
+  .calc-popup__tab {
+    padding: 8px 12px;
+    font-size: 12.5px;
+  }
+  .calc-popup__close {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* Режим ?modal=1 внутри iframe поп-апа: только чистый калькулятор без шапки, футера и виджетов */
+html.is-modal .header,
+html.is-modal .footer,
+html.is-modal .breadcrumbs,
+html.is-modal .cookie-banner,
+html.is-modal .float-msgs,
+html.is-modal .mfab,
+html.is-modal .mobile-project-calc,
+html.is-modal .quiz-fab,
+html.is-modal .chat-fab,
+html.is-modal .chat,
+html.is-modal .calc__alt-link,
+html.is-modal main > section:not(.page-head) {
+  display: none !important;
+}
+html.is-modal .page-head {
+  padding: 16px 0 24px !important;
+}
+html.is-modal .project-calc-screen {
+  min-height: 0 !important;
+}
+html.is-modal .calc {
+  margin-top: 14px;
+}
+
+/* === Мобильный hero: убираем дубль формы и гарантируем кликабельность кнопок === */
+.hero__grid-bg,
+.hero__orbit {
+  pointer-events: none !important;
+}
+.hero__content,
+.hero__mob-actions {
+  position: relative;
+  z-index: 4;
+}
+.mfab {
+  pointer-events: none;
+}
+.mfab__toggle,
+.mfab.open .mfab__menu,
+.mfab.open .mfab__item {
+  pointer-events: auto;
+}
+.mfab:not(.open) .mfab__menu {
+  pointer-events: none !important;
+  visibility: hidden;
+}
+@media (max-width: 860px) {
+  .hero:has(.hero__mob-actions) .hero__cta-form {
+    display: none !important;
+  }
+}

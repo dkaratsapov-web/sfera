@@ -316,6 +316,15 @@ import { calculatePrice } from './project-price.js?v=1';
 
   root.addEventListener('input', render);
   root.addEventListener('change', render);
+  // Автовыбор типа объекта из ссылки бота (?type=sklad|magazin|proizvodstvo)
+  try {
+    var qType = new URLSearchParams(location.search).get('type');
+    if (qType && RATES.types[qType]) {
+      var radio = root.querySelector('input[name="objtype"][value="' + qType + '"]');
+      if (radio) radio.checked = true;
+    }
+  } catch (e) {}
+
   var dl = $('calc-print');
   if (dl) dl.addEventListener('click', function () { window.print(); });
   render();

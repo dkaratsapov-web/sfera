@@ -45,7 +45,10 @@ def data_uri(path, mime):
 
 
 def font_uri():
-    """Manrope берём из сборки сайта: карточка должна быть тем же шрифтом."""
+    """Manrope берём из локальных шрифтов сайта (public/fonts), с фолбэком на out/."""
+    local_cyr = os.path.join(ROOT, 'public', 'fonts', 'manrope-cyrillic.woff2')
+    if os.path.exists(local_cyr):
+        return data_uri(local_cyr, 'font/woff2')
     best, best_cyr = None, 0
     for f in glob.glob(os.path.join(ROOT, 'out', '_next', 'static', 'media', '*.woff2')):
         try:

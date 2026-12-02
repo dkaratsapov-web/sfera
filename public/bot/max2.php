@@ -35,7 +35,7 @@ $TOKEN  = !empty($cfg['max2_token']) ? (string)$cfg['max2_token'] : '';
 $BASE   = sfera_post_max_base($cfg);
 $SECRET = isset($cfg['max2_webhook_secret']) ? (string)$cfg['max2_webhook_secret'] : '';
 $SITE   = sfera_cat_site();
-$PHONE  = !empty($cfg['phone']) ? (string)$cfg['phone'] : '+7 (958) 295-01-62';
+$PHONE  = !empty($cfg['phone']) ? (string)$cfg['phone'] : '+7 (910) 531-95-08';
 $PLAT   = 'max2';
 
 /** Журнал второго бота — отдельный, чтобы разборы не путались. */

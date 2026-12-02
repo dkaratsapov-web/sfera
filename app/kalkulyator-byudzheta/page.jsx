@@ -136,7 +136,7 @@ export default function CalcPage() {
       <div class="faq">${faqHtml}</div>
     </div></section>
   </main>
-  <script type="module" src="/js/calc.js?v=4"></script>`;
+  <script type="module" src="/js/calc.js?v=5"></script>`;
 
   const jsonld =
     '<script type="application/ld+json">' + JSON.stringify({

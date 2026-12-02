@@ -22,6 +22,7 @@ return array(
   // ПРИГЛАСИТЕЛЬНАЯ ссылка вида https://max.ru/join/КОД, а не адрес канала:
   // она открывает карточку вступления, подписка — в одно подтверждение.
   // Берётся в настройках канала в MAX («Пригласить» / «Поделиться»).
+  'max_calc_post_url' => '', // прямая ссылка на пост с калькулятором в канале MAX
   'max_channel_url'    => 'https://max.ru/join/j13ka_jgcGihHoYc5Y40kgrVJoskLXqreTKbJA2M5J4',
   'max_api_base'       => 'https://botapi.max.ru',            // сверьте с dev.max.ru при необходимости
   'max_delivery'       => 'file',                             // 'file' — файлом; 'link' — ссылкой (нужен pdf_url)

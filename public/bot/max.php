@@ -32,28 +32,24 @@ $PDF_URL  = isset($cfg['pdf_url'])         ? $cfg['pdf_url']         : '';      
 $BASE     = isset($cfg['max_api_base'])    ? rtrim($cfg['max_api_base'], '/') : 'https://botapi.max.ru';
 $DELIVERY = isset($cfg['max_delivery'])    ? $cfg['max_delivery']    : 'file';        // 'file' | 'link'
 $SECRET   = isset($cfg['max_webhook_secret']) ? $cfg['max_webhook_secret'] : '';
+$POST_URL = isset($cfg['max_calc_post_url'])  ? trim((string)$cfg['max_calc_post_url']) : '';
 
 $T = array(
   /* Про «напишите готово» сказано вскользь и последней строкой: это
      запасной путь, а не шаг. Основной — расчёт приходит сам. Делать из
      подпорки пункт инструкции значит показывать человеку нашу поломку. */
-  'welcome'   => "Здравствуйте! 👋\n\n«%s» — считает склад, магазин или производство по статьям затрат: коробка, пол под нагрузку, площадка, сети, документы. В конце расчёт сохраняется в PDF.\n\nОн бесплатный, в обмен на подписку: нажмите кнопку ниже, подпишитесь — и расчёт придёт сюда сам.\n\nНа канале разбираем отказы, сроки и состав документации по реальным объектам.\n\nЕсли вдруг не придёт за пару минут — напишите мне «готово», пришлю сразу.",
-  'btn_sub'   => "Подписаться на канал",
-  'btn_check' => "Я подписался — дайте калькулятор",
-  'not_sub'   => "Пока не вижу вашу подписку. Подпишитесь на канал и нажмите кнопку ещё раз — или просто напишите сюда любое сообщение, я проверю сам.",
-  'sent'      => "Готово! «%s» — во вложении. Вопросы по объекту: +7 (958) 295-01-62 · проектирование-под-ключ.рф",
+  'welcome'   => "Подготовил для вас «%s» — разложит бюджет по статьям: проект и РНС (с автопроверкой экспертизы > 1 500 м²), коробка, пол, сети, благоустройство и ввод.\n\nДоступ бесплатный для подписчиков канала «Сфера»:\n1. Подпишитесь на канал по первой кнопке.\n2. Вернитесь сюда и нажмите «Готово — открыть калькулятор» (или напишите «готово»).\n\nВ канале разбираем реальные отказы, сметы и ограничения участков.",
+  'pick_obj'  => "Здравствуйте! Под какой объект считаем бюджет строительства?\n\nВыберите вариант кнопкой ниже (или отправьте цифру 1, 2 или 3):",
+  'btn_sub'   => "1. Подписаться на канал «Сфера»",
+  'btn_check' => "2. Готово — открыть калькулятор",
+  'not_sub'   => "Пока не вижу подписку в канале «Сфера».\n\nНажмите «1. Подписаться на канал», присоединитесь к каналу, затем вернитесь и нажмите «2. Готово» ещё раз.",
+  'sent'      => "Готово! «%s» — во вложении. Вопросы по объекту: +7 (910) 531-95-08 · проектирование-под-ключ.рф",
   'sent_link' => "Готово! Скачайте «%s»: %s",
-  'err_file'  => "Файл временно недоступен. Напишите нам: +7 (958) 295-01-62.",
-  // Когда человек пришёл без кода — например, нашёл бота сам, — спрашиваем,
-  // что прислать. Угадывать нельзя: пришлём не то, и это хуже вопроса.
-  'pick'      => "Здравствуйте! 👋\n\nВыберите, что прислать — файл уйдёт сразу после подписки на канал.",
-  // Расчёт отдаётся ссылкой, а не файлом: считать в живом калькуляторе
-  // удобнее, чем вписывать цифры в PDF.
-  // Мини-приложение к боту не подключено намеренно: кнопка «Открыть» внизу
-  // чата видна всем и всегда, минуя проверку подписки. Поэтому расчёт
-  // открывается ссылкой из этого сообщения — а оно приходит только тому,
-  // чья подписка подтверждена.
-  'sent_calc' => "Готово! «%s» — по кнопке ниже.\n\nЦифры подставляете свои: площадь, тип объекта, регион. В конце расчёт можно сохранить или прислать нам на проверку.",
+  'err_file'  => "Файл временно недоступен. Напишите нам: +7 (910) 531-95-08.",
+  'pick'      => "Здравствуйте! Выберите материал — пришлём сразу после подписки на канал «Сфера».",
+  'sent_calc' => "Готово! «%s» открыт для вас по кнопкам ниже.\n\nЗадайте площадь, этажи и регион — калькулятор посчитает проект, РНС, стройку и ввод. Не выходите из канала: в закрепе лежит план получения РНС и чек-лист проверки участка до сделки.",
+  'nudge1'    => "Расчёт бюджета%s всё ещё ждёт вас. Если уже подписались на канал «Сфера», просто нажмите кнопку «2. Готово — открыть калькулятор» ниже (или напишите «готово»).",
+  'nudge2'    => "Получилось прикинуть бюджет по вашему объекту?\n\nЕсли уже есть участок — пришлите кадастровый номер прямо в этот чат. Инженер бесплатно проверит ВРИ, ГПЗУ и ограничения (ЗОУИТ, СЗЗ, отступы) и уточнит смету под вашу задачу.",
 );
 if (!empty($cfg['max_texts']) && is_array($cfg['max_texts'])) $T = array_merge($T, $cfg['max_texts']);
 
@@ -116,20 +112,48 @@ if (isset($_GET['catchup'])) {
     exit;
   }
   $all = sfera_state_read('bot-users.json');
-  $sent = 0; $checked = 0; $waiting = 0;
-  $edge = date('c', time() - 3 * 86400);
+  $sent = 0; $checked = 0; $waiting = 0; $nudged1 = 0; $nudged2 = 0;
+  $now = time();
+  $edge = date('c', $now - 3 * 86400);
+  // Обновляем список участников один раз в начале прогона, чтобы видеть свежих подписчиков.
+  max_members(true);
   foreach ($all as $k => $u) {
     if (strpos($k, 'max:') !== 0) continue;
     $uid = substr($k, 4);
     $want = isset($u['magnet']) ? $u['magnet'] : '';
     if ($want === '') continue;
-    if (isset($u['sent']) && $u['sent'] === $want) continue;
+    $atTs = !empty($u['at']) ? @strtotime($u['at']) : 0;
+    $isSent = isset($u['sent']) && $u['sent'] === $want;
+
+    if ($isSent) {
+      // Второй авто-дожим (через 3.5 часа после выдачи калькулятора): перевод в лид по кадастровому номеру.
+      $sentTs = !empty($u['sent_at']) ? @strtotime($u['sent_at']) : 0;
+      if ($want === 'budget' && empty($u['nudge2_at']) && $sentTs > 0
+          && ($now - $sentTs) >= 12600 && ($now - $sentTs) <= 48 * 3600) {
+        max_send($uid, $T['nudge2']);
+        sfera_user_set('max', $uid, array('nudge2_at' => date('c')));
+        $nudged2++;
+      }
+      continue;
+    }
+
     if (isset($u['at']) && $u['at'] < $edge) continue;
     $waiting++;
     $checked++;
-    if (!max_is_subscribed($uid)) continue;
-    max_deliver($uid, $want);
-    $sent++;
+    if (max_is_subscribed($uid)) {
+      max_deliver($uid, $want);
+      $sent++;
+      continue;
+    }
+    // Первый авто-дожим (через 25 минут, если не нажал «Готово»): возвращает 20-30% отвалившихся.
+    if (empty($u['nudge1_at']) && $atTs > 0
+        && ($now - $atTs) >= 1500 && ($now - $atTs) <= 24 * 3600) {
+      $objLabel = max_obj_label(isset($u['obj_type']) ? $u['obj_type'] : '');
+      $suffix = $objLabel !== '' ? (' под ' . mb_strtolower($objLabel)) : '';
+      max_send($uid, sprintf($T['nudge1'], $suffix), array(max_keyboard()));
+      sfera_user_set('max', $uid, array('nudge1_at' => date('c')));
+      $nudged1++;
+    }
   }
   /* Число участников в ответе — не украшение. Когда «отдали 0», только по
      нему видно, в чём дело: список пуст — не читается канал; список полный,
@@ -285,7 +309,21 @@ function max_keyboard() {
   global $CH_URL, $T;
   return array('type' => 'inline_keyboard', 'payload' => array('buttons' => array(
     array(array('type' => 'link', 'text' => $T['btn_sub'], 'url' => $CH_URL)),
+    array(array('type' => 'callback', 'text' => $T['btn_check'], 'payload' => 'check')),
   )));
+}
+
+function max_obj_keyboard() {
+  return array('type' => 'inline_keyboard', 'payload' => array('buttons' => array(
+    array(array('type' => 'callback', 'text' => '1. Склад или ангар', 'payload' => 'obj_sklad')),
+    array(array('type' => 'callback', 'text' => '2. Магазин / торговля', 'payload' => 'obj_magazin')),
+    array(array('type' => 'callback', 'text' => '3. Производство / цех', 'payload' => 'obj_proizvodstvo')),
+  )));
+}
+
+function max_obj_label($code) {
+  $map = array('sklad' => 'Склад / ангар', 'magazin' => 'Магазин', 'proizvodstvo' => 'Производство');
+  return isset($map[$code]) ? $map[$code] : '';
 }
 
 /**
@@ -548,8 +586,8 @@ function max_remember_channel($update) {
  */
 function max_members($force = false) {
   $f = dirname($_SERVER['DOCUMENT_ROOT']) . '/max-members.json';
-  $ttl = 300;
-  if (!$force && is_readable($f)) {
+  $ttl = $force ? 10 : 120;
+  if (is_readable($f)) {
     $c = json_decode((string)@file_get_contents($f), true);
     if (is_array($c) && isset($c['at']) && (time() - $c['at']) < $ttl && isset($c['ids'])) {
       return $c['ids'];
@@ -579,7 +617,7 @@ function max_members($force = false) {
   return $ids;
 }
 
-function max_is_subscribed($user_id) {
+function max_is_subscribed($user_id, $fresh = false) {
   $CHAT_ID = max_channel_id();
   if ($CHAT_ID === '') { max_log('подписка: номер канала неизвестен'); return false; }
 
@@ -607,11 +645,11 @@ function max_is_subscribed($user_id) {
   }
 
   // Основной — по списку участников.
-  $ids = max_members();
+  $ids = max_members(false);
   $ok = in_array((string)$user_id, $ids, true);
-  // Пусто могло быть и потому, что список не собрался: тогда ответ «нет»
-  // был бы ложью. Пробуем один раз обновить принудительно.
-  if (!$ok && !$ids) {
+  // Если не нашли в кэше и человек явно просит проверить подписку ($fresh=true),
+  // или список пуст — обновляем список (с защитой 10 сек от шквала запросов).
+  if (!$ok && ($fresh || !$ids)) {
     $ids = max_members(true);
     $ok = in_array((string)$user_id, $ids, true);
   }
@@ -641,11 +679,14 @@ function max_upload_pdf($PDF, $as) {
 }
 
 function max_deliver($user_id, $key) {
-  global $DELIVERY, $PDF_URL, $T, $cfg;
+  global $DELIVERY, $PDF_URL, $POST_URL, $CH_URL, $T, $cfg;
   sfera_user_set('max', $user_id, array('sent' => $key, 'sent_at' => date('c')));
   $uu = sfera_user_get('max', $user_id);
   $all0 = sfera_magnets($cfg);
+  $objCode = isset($uu['obj_type']) ? (string)$uu['obj_type'] : '';
+  $objName = max_obj_label($objCode);
   sfera_notify($cfg, 'Забрал: ' . (isset($all0[$key]) ? $all0[$key]['title'] : $key)
+    . ($objName !== '' ? "\nОбъект: " . $objName : '')
     . "\nНомер в MAX: " . $user_id
     . "\nКанал посева: " . (isset($uu['source']) && $uu['source'] !== '' ? $uu['source'] : 'без кода'));
   $all = sfera_magnets($cfg);
@@ -654,17 +695,26 @@ function max_deliver($user_id, $key) {
   $u = sfera_user_get('max', $user_id);
   $src = isset($u['source']) ? $u['source'] : '';
 
-  /* Магнит-ссылка: отдаём кнопкой. Метки в адресе те же, что ловит сайт,
-     поэтому заявка из расчёта приходит с названием канала посева. */
+  /* Магнит-ссылка: отдаём кнопками (пост в канале + прямой калькулятор с автовыбором типа). */
   if ($m['kind'] === 'link') {
-    $link = sfera_magnet_url($cfg, $m, 'max', $src);
-    if ($link !== '' && max_send_open($user_id, sprintf($T['sent_calc'], $m['title']),
-                                      $m['btn'], $link)) {
+    $extra = $objCode !== '' ? array('type' => $objCode) : array();
+    $link = sfera_magnet_url($cfg, $m, 'max', $src, $extra);
+    if ($link !== '') {
+      $btns = array();
+      if ($key === 'budget' && $POST_URL !== '') {
+        $btns[] = array(array('type' => 'link', 'text' => 'Открыть пост с разбором в канале', 'url' => $POST_URL));
+        $btns[] = array(array('type' => 'link', 'text' => 'Открыть калькулятор сразу', 'url' => $link));
+      } else {
+        $btns[] = array(array('type' => 'link', 'text' => $m['btn'], 'url' => $link));
+        if ($CH_URL !== '') {
+          $btns[] = array(array('type' => 'link', 'text' => 'Перейти в канал «Сфера»', 'url' => $CH_URL));
+        }
+      }
+      $kb = array('type' => 'inline_keyboard', 'payload' => array('buttons' => $btns));
+      max_send($user_id, sprintf($T['sent_calc'], $m['title']), array($kb));
       sfera_seed_hit('max', $src, $key, 'sent');
       return;
     }
-    // Не открылось ни приложением, ни ссылкой — отдаём тем, что есть,
-    // вместо извинений: у расчёта рядом лежит тот же лист в PDF.
   }
 
   // Ссылкой отдаём только то, что задано в конфиге отдельно: общая ссылка
@@ -725,7 +775,52 @@ function max_greet($uid) {
     return;
   }
   $all = sfera_magnets($cfg);
-  max_send($uid, sprintf($T['welcome'], $all[$key]['title']), array(max_keyboard()));
+  $u = sfera_user_get('max', $uid);
+  $objCode = isset($u['obj_type']) ? (string)$u['obj_type'] : '';
+  if ($key === 'budget' && $objCode === '') {
+    max_send($uid, $T['pick_obj'], array(max_obj_keyboard()));
+    return;
+  }
+  $objName = max_obj_label($objCode);
+  $prefix = $objName !== '' ? ('Объект: ' . $objName . ".
+
+") : '';
+  max_send($uid, $prefix . sprintf($T['welcome'], $all[$key]['title']), array(max_keyboard()));
+}
+
+/**
+ * Умная проверка подписки (soft-v2):
+ * 1) Всегда обновляем список участников ($fresh = true, защита 10 сек).
+ * 2) Если API подтвердил — выдаём сразу.
+ * 3) На 1-й неудачной проверке просим подписаться в канале и нажать кнопку ещё раз.
+ * 4) На 2-й проверке в режиме soft отдаём по слову человека, чтобы не терять лиды из-за багов MAX API.
+ */
+function max_handle_check($uid) {
+  global $GATE, $T, $cfg;
+  $want = max_magnet_for($uid);
+  if ($want === '') { max_greet($uid); return; }
+  $u = sfera_user_get('max', $uid);
+  if (isset($u['sent']) && $u['sent'] === $want) {
+    max_deliver($uid, $want);
+    return;
+  }
+  if ($GATE === 'off' || max_is_subscribed($uid, true)) {
+    max_deliver($uid, $want);
+    return;
+  }
+  $tries = isset($u['check_tries']) ? (int)$u['check_tries'] : 0;
+  sfera_user_set('max', $uid, array('check_tries' => $tries + 1));
+  if ($tries >= 1 && $GATE !== 'strict') {
+    sfera_user_set('max', $uid, array('trusted' => date('c')));
+    max_log('выдано по слову человека (2-я попытка)', array('user' => $uid, 'магнит' => $want));
+    sfera_notify($cfg, "Расчёт выдан по слову человека (2-й клик)
+Номер в MAX: " . $uid
+      . "
+Подписку API не подтвердил — проверьте канал, если таких много.");
+    max_deliver($uid, $want);
+    return;
+  }
+  max_send($uid, $T['not_sub'], array(max_keyboard()));
 }
 
 // --- Роутинг апдейтов ---------------------------------------------------------
@@ -799,30 +894,60 @@ elseif ($type === 'message_created') {
     $want = max_magnet_for($uid);
     $gotten = isset($uu['sent']) ? $uu['sent'] : '';
 
-    /* Что человек вообще написал. Раньше любое сообщение означало одно и
-       то же, и на вопрос про цену приходило приветствие. Теперь просьбу
-       выдать обещанное отличаем от вопроса по делу. */
+    // 1) Прислали кадастровый номер (например после дожима) — сразу фиксируем тёплый лид!
+    if ($txt !== '' && preg_match('/\b\d{2}:\d{2}:\d{6,7}:\d+\b/u', $txt, $cm)) {
+      $cad = $cm[0];
+      $p = sfera_person($update);
+      $src = isset($uu['source']) ? $uu['source'] : '';
+      $objName = max_obj_label(isset($uu['obj_type']) ? $uu['obj_type'] : '');
+      sfera_user_set('max', $uid, array('cadastral' => $cad));
+      sfera_notify($cfg, "🔥 Тёплый лид из бота MAX (прислал кадастр)\nКадастр: " . $cad
+        . ($objName !== '' ? "\nОбъект: " . $objName : '')
+        . "\nИмя: " . ($p['name'] !== '' ? $p['name'] : 'не указано')
+        . "\nНомер в MAX: " . $uid . ($p['username'] !== '' ? ' · @' . $p['username'] : '')
+        . "\nКанал посева: " . ($src !== '' ? $src : 'без кода')
+        . "\nСообщение: " . mb_substr($txt, 0, 300));
+      sfera_bot_lead($cfg, array(
+        'form' => 'max-posev-cadastral',
+        'name' => $p['name'],
+        'phone' => 'в чате MAX (id ' . $uid . ')',
+        'object' => 'Кадастр ' . $cad . ($objName !== '' ? ' · ' . $objName : ''),
+        'page' => '/bot/max/',
+        'utm_source' => 'max',
+        'utm_medium' => 'posev',
+        'utm_campaign' => $src !== '' ? $src : 'bez-koda',
+      ));
+      max_send($uid, "Принял кадастровый номер " . $cad . " — передал инженеру. Проверим ВРИ, ГПЗУ и ограничения участка и вернёмся с разбором.\n\nЕсли удобнее по телефону: +7 (910) 531-95-08.");
+      echo json_encode(array('ok' => true));
+      exit;
+    }
+
+    // 2) Текстовый дубль выбора типа объекта (1/2/3 или слово), если в MAX не сработали кнопки.
+    if ($want === 'budget' && empty($uu['obj_type']) && $txt !== '' && strpos($txt, '/start') !== 0) {
+      $tl = mb_strtolower($txt);
+      $picked = '';
+      if ($tl === '1' || preg_match('/(склад|ангар)/u', $tl)) $picked = 'sklad';
+      elseif ($tl === '2' || preg_match('/(магазин|торгов)/u', $tl)) $picked = 'magazin';
+      elseif ($tl === '3' || preg_match('/(производ|цех|завод)/u', $tl)) $picked = 'proizvodstvo';
+      if ($picked !== '') {
+        sfera_user_set('max', $uid, array('obj_type' => $picked));
+        max_greet($uid);
+        echo json_encode(array('ok' => true));
+        exit;
+      }
+    }
+
+    /* Что человек вообще написал. */
     $ai = array('intent' => 'other', 'reply' => '', 'how' => '');
     if ($txt !== '' && strpos($txt, '/start') !== 0) {
       $ai = bot_ai_understand($cfg, $txt);
       max_log('ИИ разобрал', array('user' => $uid, 'намерение' => $ai['intent'], 'как' => $ai['how']));
     }
 
-    if ($want !== '' && $gotten !== $want) {
-      $subbed = max_is_subscribed($uid);
-      // Сказал, что подписался, а API молчит — верим человеку, но помечаем.
-      $trust = !$subbed && $ai['intent'] === 'give' && $GATE !== 'strict';
-      if ($subbed || $trust || $GATE === 'off') {
-        if ($trust) {
-          sfera_user_set('max', $uid, array('trusted' => date('c')));
-          max_log('выдано по слову человека', array('user' => $uid, 'магнит' => $want));
-          sfera_notify($cfg, "Расчёт выдан по слову человека\nНомер в MAX: " . $uid
-            . "\nПодписку API не подтвердил — проверьте канал, если таких много.");
-        }
-        max_deliver($uid, $want);
-        echo json_encode(array('ok' => true));
-        exit;
-      }
+    if ($want !== '' && $gotten !== $want && $ai['intent'] === 'give') {
+      max_handle_check($uid);
+      echo json_encode(array('ok' => true));
+      exit;
     }
 
     // Вопрос по делу — отвечаем на него, а не приветствием.
@@ -866,12 +991,20 @@ elseif ($type === 'message_callback') {
     if (isset($all[$key])) sfera_user_set('max', $uid, array('magnet' => $key));
     max_greet($uid);
   }
-  elseif ($uid !== null && $payload === 'check') {
-    if (max_is_subscribed($uid)) {
-      max_deliver($uid, max_magnet_for($uid));
-    } else {
-      max_send($uid, $T['not_sub'], array(max_keyboard()));
+  elseif ($uid !== null && strpos($payload, 'obj_') === 0) {
+    $obj = substr($payload, 4);
+    if (in_array($obj, array('sklad', 'magazin', 'proizvodstvo'), true)) {
+      sfera_user_set('max', $uid, array('obj_type' => $obj));
+      $uu = sfera_user_get('max', $uid);
+      if (empty($uu['magnet'])) sfera_user_set('max', $uid, array('magnet' => 'budget'));
+      sfera_notify($cfg, 'Выбрал объект в боте MAX: ' . max_obj_label($obj)
+        . "\nНомер в MAX: " . $uid
+        . "\nКанал посева: " . (isset($uu['source']) && $uu['source'] !== '' ? $uu['source'] : 'без кода'));
     }
+    max_greet($uid);
+  }
+  elseif ($uid !== null && $payload === 'check') {
+    max_handle_check($uid);
   }
 }
 

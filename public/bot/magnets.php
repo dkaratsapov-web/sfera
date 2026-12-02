@@ -67,7 +67,6 @@ function sfera_magnets($cfg) {
       // В MAX открываем мини-приложение — оно под тёмную тему мессенджера
       // и считает там же, не выкидывая человека в браузер. На сайте и в
       // Telegram — обычная страница калькулятора.
-      'app_url'  => '/max/',
       'path_url' => '/kalkulyator-byudzheta/',
       'file'  => 'magnit-budget.pdf',
       'title' => 'Бюджет объекта: расчёт по статьям',
@@ -126,7 +125,7 @@ function sfera_magnets($cfg) {
  * сайте, поэтому заявка из расчёта приходит с названием канала посева —
  * и в отчёте видно не просто «пришли из MAX», а из какого именно канала.
  */
-function sfera_magnet_url($cfg, $m, $platform, $source) {
+function sfera_magnet_url($cfg, $m, $platform, $source, $extra = array()) {
   $app = $platform === 'max' && !empty($m['app_url']);
   if ($app) $url = sfera_app_base($cfg);
   elseif (!empty($m['url'])) $url = $m['url'];
@@ -135,6 +134,11 @@ function sfera_magnet_url($cfg, $m, $platform, $source) {
   $q = array('utm_source' => $platform, 'utm_medium' => 'posev',
              'utm_campaign' => $source !== '' ? $source : 'bez-koda',
              'utm_content' => $m['key']);
+  if (is_array($extra)) {
+    foreach ($extra as $ek => $ev) {
+      if ($ev !== '' && $ev !== null) $q[$ek] = $ev;
+    }
+  }
   return $url . (strpos($url, '?') === false ? '?' : '&') . http_build_query($q);
 }
 
