@@ -3457,13 +3457,17 @@ if ($action === 'seeding') {
 
   $rows = array();
   $codes = array();
-  foreach ($seed as $x) if (!empty($x['source'])) $codes[$x['source']] = true;
+  foreach ($seed as $x) {
+    $sc = isset($x['source']) && trim((string)$x['source']) !== '' ? trim((string)$x['source']) : 'bez-koda';
+    $codes[$sc] = true;
+  }
   foreach ($chans as $code => $c) if (!empty($c['wave'])) $codes[$code] = true;
 
   foreach (array_keys($codes) as $code) {
     $people = 0; $clicks = 0; $took = 0; $last = '';
     foreach ($seed as $x) {
-      if (!isset($x['source']) || $x['source'] !== $code) continue;
+      $sc = isset($x['source']) && trim((string)$x['source']) !== '' ? trim((string)$x['source']) : 'bez-koda';
+      if ($sc !== $code) continue;
       $people += (int)$x['start'];
       $clicks += isset($x['clicks']) ? (int)$x['clicks'] : (int)$x['start'];
       $took   += (int)$x['sent'];
@@ -3475,7 +3479,7 @@ if ($action === 'seeding') {
     $leads = isset($leadsBy[$code]) ? $leadsBy[$code] : 0;
     $rows[] = array(
       'code' => $code,
-      'name' => isset($c['name']) ? $c['name'] : $code,
+      'name' => isset($c['name']) ? $c['name'] : ($code === 'bez-koda' ? 'Без кода / прямой заход' : $code),
       'wave' => isset($c['wave']) ? $c['wave'] : null,
       'price' => $price,
       'reach' => isset($c['reach']) ? (int)$c['reach'] : 0,

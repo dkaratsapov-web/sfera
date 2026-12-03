@@ -152,12 +152,29 @@ function sfera_magnet_default($cfg) {
  * с сайта или из нашего же канала приходит без него, и это нормально.
  */
 function sfera_code_parse($code) {
-  $code = strtolower(trim((string)$code));
-  $code = preg_replace('/^\/start\s+/', '', $code);
-  if (!preg_match('/^([a-z0-9]{2,16})(?:[_\-]([a-z0-9\-]{2,24}))?$/', $code, $m)) {
-    return array('magnet' => '', 'source' => '');
+  $code = trim((string)$code);
+  $code = preg_replace('/^\/start\s+/u', '', $code);
+  $code = mb_strtolower($code, 'UTF-8');
+  if ($code === '') return array('magnet' => '', 'source' => '');
+
+  // Известные ключи магнитов: если код начинается с одного из них, отделяем хвост как источник.
+  $known = array('budget', 'plan', 'retail', 'compare', 'sklad', 'shop', 'docs');
+  if (preg_match('/^([a-z0-9]{2,16})(?:[_\-](.+))?$/u', $code, $m) && in_array($m[1], $known, true)) {
+    $src = isset($m[2]) ? trim($m[2]) : '';
+    $src = preg_replace('/[^\p{L}\p{N}_\-\.]+/u', '-', $src);
+    $src = trim((string)$src, '-_.');
+    if (mb_strlen($src, 'UTF-8') > 48) $src = mb_substr($src, 0, 48, 'UTF-8');
+    return array('magnet' => $m[1], 'source' => $src);
   }
-  return array('magnet' => $m[1], 'source' => isset($m[2]) ? $m[2] : '');
+
+  // Если в посеве указали только имя канала без префикса «budget_» — не теряем источник.
+  $clean = preg_replace('/[^\p{L}\p{N}_\-\.]+/u', '-', $code);
+  $clean = trim((string)$clean, '-_.');
+  if ($clean !== '') {
+    if (mb_strlen($clean, 'UTF-8') > 48) $clean = mb_substr($clean, 0, 48, 'UTF-8');
+    return array('magnet' => 'budget', 'source' => $clean);
+  }
+  return array('magnet' => '', 'source' => '');
 }
 
 /** Чтение небольшого JSON-состояния рядом с конфигом. */
