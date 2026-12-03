@@ -950,13 +950,13 @@
      ничего не значит: охват без переходов не говорит ни о чём, переходы
      без заявок — тоже. Решение о второй волне принимается по цене заявки,
      а не по просмотрам, которые показывает владелец канала. */
-  var SEED = { loaded: false, busy: false, rows: [], total: null, bot: null, err: null };
+  var SEED = { loaded: false, busy: false, rows: [], incoming: [], total: null, bot: null, err: null };
 
   function seedLoad() {
     SEED.busy = true; render();
     post({ action: 'seeding' }, function (d) {
       SEED.busy = false; SEED.loaded = true;
-      SEED.rows = d.rows || []; SEED.total = d.total || null; SEED.bot = d.bot_status || null; SEED.err = null;
+      SEED.rows = d.rows || []; SEED.incoming = d.incoming || []; SEED.total = d.total || null; SEED.bot = d.bot_status || null; SEED.err = null;
       render();
     }, function (d) {
       SEED.busy = false; SEED.loaded = true;
@@ -1023,6 +1023,23 @@
       + '<p class="card__sub">«Людей» — разные человек, «нажатий» — сколько раз открывали '
       + 'ссылку всего: один человек нажимает её и с телефона, и с компьютера. Пустая цена '
       + 'значит, что считать ещё не из чего, а не что она нулевая.</p></div>';
+    if (SEED.incoming && SEED.incoming.length) {
+      out += '<div class="card" style="margin-top:16px"><div class="card__hd"><h2>Все входящие в бота (' + SEED.incoming.length + ')</h2></div>'
+        + '<p class="card__sub">Каждый запуск бота, включая переходы без метки или с нестандартным start-кодом (свежие сверху).</p>'
+        + '<table class="tbl"><thead><tr><th>Время</th><th>ID в MAX</th><th>Код из ссылки (raw)</th><th>Канал</th><th>Статус</th></tr></thead><tbody>'
+        + SEED.incoming.map(function (u) {
+            var dt = String(u.at || '').replace('T', ' ').slice(0, 16);
+            var st = u.subscribed
+              ? '<span class="pill" style="background:#e7f7ed;color:#0f7b3e">Подписался</span>'
+              : '<span class="pill" style="background:#fff2ea;color:#c7430d">Ждёт подписки</span>';
+            return '<tr><td>' + esc(dt || '—') + '</td>'
+              + '<td><code>' + esc(u.uid) + '</code></td>'
+              + '<td><code>' + esc(u.raw_code || '(пусто)') + '</code></td>'
+              + '<td>' + esc(u.source || 'без кода') + '</td>'
+              + '<td>' + st + '</td></tr>';
+          }).join('')
+        + '</tbody></table></div>';
+    }
     return out;
   }
 

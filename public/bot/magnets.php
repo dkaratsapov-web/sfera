@@ -220,7 +220,7 @@ function sfera_user_get($platform, $uid) {
  * просмотры в чужом канале об этом не говорят ничего.
  */
 function sfera_seed_hit($platform, $source, $magnet, $event, $uid = '') {
-  if ($source === '' && $magnet === '') return;
+  // Считаем ВСЕ входящие, включая переходы без кода (попадут в строку «bez-koda»).
   $all = sfera_state_read('bot-seeding.json');
   $k = $platform . '/' . ($source !== '' ? $source : 'без-кода') . '/' . ($magnet !== '' ? $magnet : '—');
   if (!isset($all[$k])) {

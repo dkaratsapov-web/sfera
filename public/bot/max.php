@@ -418,13 +418,14 @@ function max_remember_start($uid, $code) {
   global $cfg;
   $c = sfera_code_parse($code);
   $all = sfera_magnets($cfg);
-  $fields = array();
+  $fields = array('raw_code' => trim((string)$code));
   if ($c['magnet'] !== '' && isset($all[$c['magnet']])) $fields['magnet'] = $c['magnet'];
+  else $fields['magnet'] = 'budget';
   if ($c['source'] !== '') $fields['source'] = $c['source'];
-  if ($fields) sfera_user_set('max', $uid, $fields);
-  sfera_seed_hit('max', $c['source'], isset($fields['magnet']) ? $fields['magnet'] : '', 'start', $uid);
+  sfera_user_set('max', $uid, $fields);
+  sfera_seed_hit('max', $c['source'], $fields['magnet'], 'start', $uid);
   max_log('старт', array('user' => $uid, 'код' => $code, 'разобрано' => $c));
-  return isset($fields['magnet']) ? $fields['magnet'] : '';
+  return $fields['magnet'];
 }
 
 // Отправка текста (+ опц. вложения) пользователю

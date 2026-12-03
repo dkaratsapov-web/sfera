@@ -3514,7 +3514,65 @@ if ($action === 'seeding') {
     if (is_array($mj) && isset($mj['ids']) && is_array($mj['ids'])) $memCount = count($mj['ids']);
   }
 
-  echo json_encode(array('ok' => true, 'rows' => $rows,
+  // Все входящие в бота (из bot-users.json + дополняем сырыми кодами из max-bot.log)
+  $rawByUid = array();
+  $logEntries = array();
+  if (is_readable($HOME . '/max-bot.log')) {
+    $ml = @file($HOME . '/max-bot.log', FILE_IGNORE_NEW_LINES);
+    if (is_array($ml)) {
+      foreach ($ml as $ln) {
+        if (preg_match('/^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\]\s+старт\s+(\{.*\})$/u', $ln, $mm)) {
+          $j = json_decode($mm[2], true);
+          if (!is_array($j) || !isset($j['user'])) continue;
+          $uId = (string)$j['user'];
+          $rc = isset($j['код']) ? trim((string)$j['код']) : '';
+          $rawByUid[$uId] = array('at' => $mm[1], 'raw_code' => $rc);
+          $logEntries[$uId] = array(
+            'uid' => $uId,
+            'at' => $mm[1],
+            'raw_code' => $rc,
+            'source' => isset($j['разобрано']['source']) ? (string)$j['разобрано']['source'] : '',
+            'magnet' => isset($j['разобрано']['magnet']) ? (string)$j['разобрано']['magnet'] : '',
+            'subscribed' => false,
+            'sent_at' => '',
+          );
+        }
+      }
+    }
+  }
+  $usersFile = $HOME . '/bot-users.json';
+  $usersMap = array();
+  if (is_readable($usersFile)) {
+    $uj = json_decode((string)@file_get_contents($usersFile), true);
+    if (is_array($uj)) {
+      foreach ($uj as $uk => $uv) {
+        if (strpos($uk, 'max:') !== 0 || !is_array($uv)) continue;
+        $uId = substr($uk, 4);
+        $rc = isset($uv['raw_code']) ? (string)$uv['raw_code'] : (isset($rawByUid[$uId]) ? $rawByUid[$uId]['raw_code'] : '');
+        $at = !empty($uv['at']) ? (string)$uv['at'] : (isset($rawByUid[$uId]) ? $rawByUid[$uId]['at'] : '');
+        $usersMap[$uId] = array(
+          'uid' => $uId,
+          'at' => $at,
+          'raw_code' => $rc,
+          'source' => isset($uv['source']) ? (string)$uv['source'] : '',
+          'magnet' => isset($uv['magnet']) ? (string)$uv['magnet'] : '',
+          'subscribed' => !empty($uv['sent']),
+          'sent_at' => !empty($uv['sent_at']) ? (string)$uv['sent_at'] : '',
+        );
+      }
+    }
+  }
+  // Добавляем тех, кто был в max-bot.log, но не попал в bot-users.json (например, из-за отброшенного кода)
+  foreach ($logEntries as $uId => $le) {
+    if (!isset($usersMap[$uId])) $usersMap[$uId] = $le;
+  }
+  $incoming = array_values($usersMap);
+  usort($incoming, function ($a, $b) {
+    return strcmp((string)$b['at'], (string)$a['at']);
+  });
+  $incoming = array_slice($incoming, 0, 100);
+
+  echo json_encode(array('ok' => true, 'rows' => $rows, 'incoming' => $incoming,
     'bot_status' => array(
       'chat_id' => $chUsed,
       'chat_source' => $chCfg !== '' ? 'config' : ($chFile !== '' ? 'event' : 'none'),
