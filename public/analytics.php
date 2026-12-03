@@ -3504,7 +3504,7 @@ if ($action === 'seeding') {
     $cl = @file($HOME . '/vps-cron.log', FILE_IGNORE_NEW_LINES);
     if (is_array($cl)) {
       for ($i = count($cl) - 1; $i >= 0; $i--) {
-        if (strpos($cl[$i], '[catchup]') !== false) { $lastCatchup = $cl[$i]; break; }
+        if (strpos($cl[$i], '[catchup]') !== false) { $lastCatchup = function_exists('mb_convert_encoding') ? mb_convert_encoding($cl[$i], 'UTF-8', 'UTF-8') : $cl[$i]; break; }
       }
     }
   }
@@ -3584,7 +3584,7 @@ if ($action === 'seeding') {
       'people' => array_sum(array_map('a_seed_people', $rows)),
       'took'   => array_sum(array_map('a_seed_took', $rows)),
       'leads'  => array_sum(array_map('a_seed_leads', $rows)),
-    )), JSON_UNESCAPED_UNICODE);
+    )), JSON_UNESCAPED_UNICODE | (defined('JSON_INVALID_UTF8_SUBSTITUTE') ? JSON_INVALID_UTF8_SUBSTITUTE : 0));
   exit;
 }
 

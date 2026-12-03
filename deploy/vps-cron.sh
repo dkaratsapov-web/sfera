@@ -56,5 +56,5 @@ esac
 TMP="$(mktemp)"
 trap 'rm -f "$TMP"' EXIT
 CODE="$(curl -sk -o "$TMP" -w '%{http_code}' --max-time 90   --resolve "${DOMAIN}:443:127.0.0.1" "$URL" || echo 000)"
-BODY="$(tr '\n' ' ' < "$TMP" | cut -c1-240)"
+BODY="$(php -r '$s = preg_replace("/\s+/u", " ", trim((string)@file_get_contents($argv[1]))); echo function_exists("mb_substr") ? mb_substr($s, 0, 220, "UTF-8") : substr($s, 0, 220);' "$TMP")"
 echo "[$(date '+%F %T')] [$MODE] HTTP $CODE | $BODY" >> "$LOG"
