@@ -68,7 +68,7 @@ export default function ServicesHubPage() {
         <div class="hero__form-bar">
           <label class="field"><span>Номер телефона</span><input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required /></label>
           <label class="field"><span>Ваше имя</span><input type="text" name="name" placeholder="Андрей" /></label>
-          <button type="submit" class="btn btn--orange">Получить консультацию</button>
+          <button type="submit" class="btn btn--orange">Получить план процедур</button>
         </div>
         <label class="consent consent--full"><input type="checkbox" required /><span>Я согласен с <a href="/politika-konfidencialnosti/" target="_blank" rel="noopener">политикой конфиденциальности</a> и даю согласие на <a href="/soglasie-na-obrabotku-personalnyh-dannyh/" target="_blank" rel="noopener">обработку персональных данных</a></span></label>
       </form>
@@ -84,7 +84,7 @@ export default function ServicesHubPage() {
           <p>Один звонок — <b>и понятный план по вашему объекту</b></p>
           <form class="types__form form" data-form="uslugi-hub">
             <label class="field"><input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required /></label>
-            <button type="submit" class="btn btn--orange">Получить консультацию</button>
+            <button type="submit" class="btn btn--orange">Получить план процедур</button>
             <label class="consent consent--full"><input type="checkbox" required /><span>Я согласен с <a href="/politika-konfidencialnosti/" target="_blank" rel="noopener">политикой конфиденциальности</a> и даю согласие на <a href="/soglasie-na-obrabotku-personalnyh-dannyh/" target="_blank" rel="noopener">обработку персональных данных</a></span></label>
           </form>
         </div>

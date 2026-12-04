@@ -2881,3 +2881,120 @@ html.is-modal .calc__sticky { display: none !important; }
 @media print {
   .calc__sticky, .calc__presets { display: none !important; }
 }
+
+/* ===== STAGE 2 CRO & LAYOUT UPDATES ===== */
+/* Header calculator pill (replaces Dzen in desktop header) */
+.header__calc {
+  display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0;
+  height: 36px; padding: 0 14px 0 11px; border-radius: 999px;
+  background: rgba(255, 90, 31, .11); color: #c83e0c; border: 1px solid rgba(255, 90, 31, .28);
+  font-size: 14px; font-weight: 700; white-space: nowrap;
+  transition: background .2s, color .2s, border-color .2s, transform .2s;
+}
+.header__calc i { display: inline-flex; width: 16px; height: 16px; color: currentColor; }
+.header__calc:hover { background: var(--orange); color: #fff; border-color: var(--orange); transform: translateY(-1px); }
+@media (max-width: 1400px) {
+  .header__calc { font-size: 13px; padding: 0 12px 0 10px; height: 34px; }
+}
+@media (max-width: 1330px) {
+  .header__calc span { display: none; }
+  .header__calc { padding: 0; width: 36px; justify-content: center; }
+}
+@media (max-width: 1120px) {
+  .header__calc { display: none; }
+}
+
+/* Hero quick calculator links (desktop) */
+.hero__calc-links {
+  display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px;
+}
+.hero__calc-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 15px; border-radius: 999px;
+  font-size: 13.5px; font-weight: 700; text-decoration: none;
+  background: rgba(43, 54, 255, .08); color: var(--indigo);
+  border: 1px solid rgba(43, 54, 255, .2);
+  transition: background .2s, color .2s, border-color .2s, transform .2s;
+}
+.hero__calc-pill:hover { background: var(--indigo); color: #fff; border-color: var(--indigo); transform: translateY(-1px); }
+.hero__calc-pill--ghost {
+  background: #fff; color: var(--ink); border-color: var(--line);
+}
+.hero__calc-pill--ghost:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+@media (max-width: 768px) {
+  .hero__calc-links { display: none; }
+}
+
+/* Hero 3-field form bar (Phone + Cadastral + Name + CTA) */
+.hero__cta-form:has(.hero__form-bar--3) {
+  max-width: 980px;
+}
+.hero__form-bar--3 {
+  grid-template-columns: 1.05fr 1.15fr .85fr auto;
+  align-items: end;
+}
+.hero__form-bar--3 .field span {
+  white-space: nowrap;
+}
+@media (max-width: 1024px) {
+  .hero__form-bar--3 { grid-template-columns: 1fr 1fr; }
+  .hero__form-bar--3 .btn { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .hero__form-bar--3 { grid-template-columns: 1fr; }
+}
+
+/* Types CTA buttons (instead of duplicate form) */
+.types__actions {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px;
+}
+.btn--on-dark {
+  color: #fff; border-color: rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .06);
+}
+.btn--on-dark:hover {
+  background: #fff; color: var(--ink); border-color: #fff;
+}
+
+/* Embedded calculator alt strip (links to 2nd budget calculator) */
+.project-calc__alt {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  margin-top: 22px; padding: 18px 22px; background: #fff;
+  border: 1px solid var(--line); border-radius: var(--radius);
+}
+.project-calc__alt span { font-size: 15px; font-weight: 600; color: var(--ink); }
+
+/* Commercial template calculator strip */
+.tpl-calc-strip { padding-top: 32px; padding-bottom: 32px; }
+.tpl-calc-strip__inner {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 24px 28px; box-shadow: var(--shadow-sm);
+}
+.tpl-calc-strip__inner strong { display: block; font-family: var(--display); font-size: 19px; color: var(--ink); margin-bottom: 4px; }
+.tpl-calc-strip__inner span { display: block; font-size: 14.5px; color: var(--muted); }
+.tpl-calc-strip__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* Fix /uslugi/ 7-card .chain layout on desktop: responsive 3-4 col grid instead of cramped horizontal strip */
+@media (min-width: 769px) {
+  .chain {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .chain__item {
+    flex: none;
+    padding: 22px 20px;
+  }
+  .chain__arrow {
+    display: none;
+  }
+}
+
+/* Hide social distractions on paid CPC traffic (Yandex.Direct) */
+html.is-cpc #telegram,
+html.is-cpc #dzen,
+html.is-cpc .header__dzen {
+  display: none !important;
+}

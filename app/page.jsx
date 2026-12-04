@@ -94,9 +94,9 @@ export default function Home() {
   );
 
   html = html.replace(
-    /(<section class="section section--mist" id="projects">[\s\S]*?<\/section>)\s*(<section class="section" id="telegram">[\s\S]*?<\/section>)/,
-    (_, projects, channels) => '<div class="home-project-sheet">' + projects +
-      renderProjectCalculator(contacts, { embedded: true }) + channels + '</div>'
+    /(<section class="section" id="services">[\s\S]*?<\/section>)/,
+    (_, servicesSec) => servicesSec + '\n<div class="home-project-sheet">' +
+      renderProjectCalculator(contacts, { embedded: true }) + '</div>'
   );
 
   html += extraJsonLd();

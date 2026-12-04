@@ -1,3 +1,16 @@
+/* Paid traffic (Yandex.Direct / CPC): hide social distractions (Telegram/Dzen) */
+(function () {
+  try {
+    var sp = new URLSearchParams(location.search);
+    var med = (sp.get('utm_medium') || '').toLowerCase();
+    var isPaidHit = med === 'cpc' || med === 'ppc' || med === 'cpm' || sp.has('yclid') || sp.has('gclid');
+    if (isPaidHit) sessionStorage.setItem('sfera_is_cpc', '1');
+    if (isPaidHit || sessionStorage.getItem('sfera_is_cpc') === '1') {
+      document.documentElement.classList.add('is-cpc');
+    }
+  } catch (e) {}
+})();
+
 /* ============================================================
    СФЕРА — интерактив лендинга
    ============================================================ */
