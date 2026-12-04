@@ -52,9 +52,13 @@ export default function ContactsPage() {
             <div><dt>География</dt><dd>Москва, Московская и Тверская области, работаем и в других регионах</dd></div>
           </dl>
 
-          <details class="contacts__req">
-            <summary>Реквизиты ООО «СФЕРА»<i></i></summary>
+          <details class="contacts__req" open>
+            <summary>Реквизиты ООО «СФЕРА» и допуски СРО<i></i></summary>
             <ul>${reqs}</ul>
+            <p class="contacts__sro-links" style="margin-top:12px;display:flex;gap:14px;flex-wrap:wrap;font-size:14px;">
+              <a href="/assets/docs/doc-full-proektirovanie.webp" target="_blank" rel="noopener">Выписка СРО: проектирование ↗</a>
+              <a href="/assets/docs/doc-full-izyskaniya.webp" target="_blank" rel="noopener">Выписка СРО: инженерные изыскания ↗</a>
+            </p>
           </details>
         </div>
 

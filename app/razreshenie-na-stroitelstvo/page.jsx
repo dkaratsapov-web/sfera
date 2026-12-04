@@ -239,8 +239,8 @@ export default function RnsPage() {
       <div class="section__head"><h2 class="h2">«Сфера» в цифрах</h2><p class="section__desc">Опыт, за которым реальные сданные объекты.</p></div>
       <div class="stats stats--row">
         <div class="stat"><b data-count="1500" data-suffix="+">1 500+</b><span>реализованных проектов</span></div>
-        <div class="stat"><b data-count="1000000" data-suffix=" м²">1 000 000 м²</b><span>площадь объектов за год</span></div>
-        <div class="stat"><b data-count="30" data-suffix="+">30+</b><span>квалифицированных специалистов</span></div>
+        <div class="stat"><b data-count="1000000" data-suffix=" м²">1 000 000 м²</b><span>спроектировано объектов с 2014 года</span></div>
+        <div class="stat"><b data-count="30" data-suffix="+">30+</b><span>штатных специалистов и ГИПов</span></div>
         <div class="stat"><b data-count="15" data-suffix="">15</b><span>дней — от старта проекта</span></div>
       </div>
     </div></section>
