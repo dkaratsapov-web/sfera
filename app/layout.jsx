@@ -31,7 +31,7 @@ export default function RootLayout({ children }) {
             потеряется при пересборке и виден на любой странице. */}
         <meta name="zen-verification" content="SdKGypgGlZwJsF99LFAXixgkVWDiJDXtEIrzwGt5cy7aOdIaFYmvfF8xz5OvAK2p" />
         <script dangerouslySetInnerHTML={{ __html: "if(location.search.indexOf('modal=1')>-1)document.documentElement.classList.add('is-modal');" }} />
-        <link rel="stylesheet" href="/css/styles.css?v=122" />
+        <link rel="stylesheet" href="/css/styles.css?v=123" />
         <link rel="icon" type="image/png" href="/favicon.png?v=3" />
         <link rel="apple-touch-icon" href="/favicon.png?v=3" />
         <link rel="manifest" href="/site.webmanifest" />

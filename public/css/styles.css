@@ -2994,7 +2994,19 @@ html.is-modal .calc__sticky { display: none !important; }
 
 /* Hide social distractions on paid CPC traffic (Yandex.Direct) */
 html.is-cpc #telegram,
-html.is-cpc #dzen,
-html.is-cpc .header__dzen {
+html.is-cpc #dzen {
   display: none !important;
+}
+
+/* Compact header spacing so Calc + Dzen fit comfortably in one row */
+@media (max-width: 1480px) {
+  .header__inner { gap: 10px; }
+  .nav { gap: 14px; margin-left: 10px; margin-right: 8px; }
+  .header__articles { padding: 7px 12px; font-size: 13.5px; }
+  .header__calc { padding: 0 12px 0 10px; font-size: 13.5px; }
+  .header__dzen { padding: 0 12px 0 10px; font-size: 13.5px; }
+}
+@media (max-width: 1380px) {
+  .header__dzen span { display: none; }
+  .header__dzen { padding: 0; width: 36px; justify-content: center; }
 }
