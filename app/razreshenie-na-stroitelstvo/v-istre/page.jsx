@@ -1,3 +1,4 @@
+import { clampTitle, clampDesc } from '../../../lib/seoClamp';
 import fs from 'fs';
 import path from 'path';
 import { renderHeader, renderFooter, renderTelegram, TYPES_CONTACT } from '../../../lib/getBlocks';
@@ -10,9 +11,8 @@ function readJSON(p) { return JSON.parse(fs.readFileSync(path.join(process.cwd()
 function readFile(p) { return fs.readFileSync(path.join(process.cwd(), 'content', 'parts', p), 'utf8'); }
 
 export const metadata = {
-  title: 'Разрешение на строительство в Истре — проект и получение РНС · Сфера',
-  description: 'Получение разрешения на строительство в округе Истра (Московская область): анализ участка, ГПЗУ через РПГУ МО, проектная документация, ввод в эксплуатацию. Реализованный объект в Истре — магазин 647,6 м². Коммерческие и промышленные объекты под ключ.',
-  keywords: 'разрешение на строительство в Истре, получить РНС Истра, разрешение на строительство округ Истра, проектирование Истра, РНС Истра Московская область, разрешение на строительство магазина Истра, ГПЗУ Истра',
+  title: clampTitle('Разрешение на строительство в Истре — проект и получение РНС · Сфера'),
+  description: clampDesc('Получение разрешения на строительство в округе Истра (Московская область): анализ участка, ГПЗУ через РПГУ МО, проектная документация, ввод в эксплуатацию. Реализованный объект в Истре — магазин 647,6 м². Коммерческие и промышленные объекты под ключ.'),
   alternates: { canonical: '/' + PATH },
   openGraph: {
     type: 'website', locale: 'ru_RU', url: '/' + PATH, siteName: 'СФЕРА',

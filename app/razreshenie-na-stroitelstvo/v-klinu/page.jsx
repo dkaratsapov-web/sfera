@@ -1,3 +1,4 @@
+import { clampTitle, clampDesc } from '../../../lib/seoClamp';
 import fs from 'fs';
 import path from 'path';
 import { renderHeader, renderFooter, renderTelegram, TYPES_CONTACT } from '../../../lib/getBlocks';
@@ -10,9 +11,8 @@ function readJSON(p) { return JSON.parse(fs.readFileSync(path.join(process.cwd()
 function readFile(p) { return fs.readFileSync(path.join(process.cwd(), 'content', 'parts', p), 'utf8'); }
 
 export const metadata = {
-  title: 'Разрешение на строительство в Клину — проект и получение РНС · Сфера',
-  description: 'Получение разрешения на строительство в городском округе Клин (Московская область): анализ участка, ГПЗУ через РПГУ МО, проектная документация, экспертиза, подача и получение РНС под ключ. Коммерческие и промышленные объекты.',
-  keywords: 'разрешение на строительство в Клину, получить РНС Клин, разрешение на строительство Клинский район, проектирование Клин, РНС городской округ Клин, разрешение на строительство склада Клин, ГПЗУ Клин',
+  title: clampTitle('Разрешение на строительство в Клину — проект и получение РНС · Сфера'),
+  description: clampDesc('Получение разрешения на строительство в городском округе Клин (Московская область): анализ участка, ГПЗУ через РПГУ МО, проектная документация, экспертиза, подача и получение РНС под ключ. Коммерческие и промышленные объекты.'),
   alternates: { canonical: '/' + PATH },
   openGraph: {
     type: 'website', locale: 'ru_RU', url: '/' + PATH, siteName: 'СФЕРА',

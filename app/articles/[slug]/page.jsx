@@ -1,3 +1,4 @@
+import { clampTitle, clampDesc } from '../../../lib/seoClamp';
 import fs from 'fs';
 import path from 'path';
 import { marked } from 'marked';
@@ -19,8 +20,8 @@ export function generateMetadata({ params }) {
   // Для соцсетей и поиска отдаём обложку самой статьи, а не общий баннер сайта
   const img = a.cover || '/og.png?v=2';
   return {
-    title: (a.metaTitle || a.title) + ' — СФЕРА',
-    description: a.description,
+    title: clampTitle((a.metaTitle || a.title) + ' — СФЕРА'),
+    description: clampDesc(a.description),
     alternates: { canonical: '/articles/' + a.slug + '/' },
     openGraph: {
       type: 'article', locale: 'ru_RU', url: '/articles/' + a.slug + '/', siteName: 'СФЕРА',

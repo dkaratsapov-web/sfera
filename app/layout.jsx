@@ -1,7 +1,8 @@
+import { clampTitle, clampDesc } from '../lib/seoClamp';
 export const metadata = {
   metadataBase: new URL('https://проектирование-под-ключ.рф'),
-  title: 'Проектирование коммерческой недвижимости и РНС под ключ — СФЕРА',
-  description: 'Сфера — проектирование объектов коммерческой недвижимости под ключ. Получение разрешения на строительство (РНС), рабочая документация, согласования, сопровождение. Срок от 15 дней.',
+  title: clampTitle('Проектирование коммерческой недвижимости и РНС под ключ — СФЕРА'),
+  description: clampDesc('Сфера — проектирование объектов коммерческой недвижимости под ключ. Получение разрешения на строительство (РНС), рабочая документация, согласования, сопровождение. Срок от 15 дней.'),
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } },
   alternates: { canonical: '/' },
   openGraph: {

@@ -1,3 +1,4 @@
+import { clampTitle, clampDesc } from '../../lib/seoClamp';
 import fs from 'fs';
 import path from 'path';
 import { renderHeader, renderFooter, breadcrumbJsonLd, orgJsonLd } from '../../lib/getBlocks';
@@ -10,9 +11,8 @@ const readJSON = (n) => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'con
 const rates = () => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', 'calc-budget.json'), 'utf8'));
 
 export const metadata = {
-  title: 'Калькулятор бюджета строительства склада и магазина — СФЕРА',
-  description: 'Онлайн-калькулятор бюджета коммерческого объекта: изыскания, проект, коробка, пол под нагрузку, доки, пожаротушение, сети, благоустройство и ввод. Считает вилку по статьям и цену за квадратный метр, показывает структуру затрат. Расчёт можно скачать или прислать нам на проверку.',
-  keywords: 'калькулятор строительства склада, расчёт стоимости строительства магазина, бюджет коммерческого объекта, стоимость склада за м2, сколько стоит построить склад, расчёт затрат на строительство',
+  title: clampTitle('Калькулятор бюджета строительства склада и магазина — СФЕРА'),
+  description: clampDesc('Онлайн-калькулятор бюджета коммерческого объекта: изыскания, проект, коробка, пол под нагрузку, доки, пожаротушение, сети, благоустройство и ввод. Считает вилку по статьям и цену за квадратный метр, показывает структуру затрат. Расчёт можно скачать или прислать нам на проверку.'),
   alternates: { canonical: '/kalkulyator-byudzheta/' },
   openGraph: {
     type: 'website', locale: 'ru_RU', url: '/kalkulyator-byudzheta/', siteName: 'СФЕРА',

@@ -1,3 +1,4 @@
+import { clampTitle, clampDesc } from '../../lib/seoClamp';
 import fs from 'fs';
 import path from 'path';
 import { renderHeader, renderFooter, renderTelegram, TYPES_CONTACT } from '../../lib/getBlocks';
@@ -40,9 +41,8 @@ function readFile(p) {
 }
 
 export const metadata = {
-  title: 'Получение РНС на коммерческие объекты в Москве и МО — СФЕРА',
-  description: 'Поможем получить разрешение на строительство (РНС) для коммерческих и промышленных объектов под ключ: анализ участка, проектная документация, согласования, подача и получение РНС. Срок от 15 дней, без отказов.',
-  keywords: 'получение разрешения на строительство, получить РНС, разрешение на строительство под ключ, РНС Москва, разрешение на строительство коммерческого объекта, проектная документация для РНС, ГПЗУ, согласование строительства',
+  title: clampTitle('Получение РНС на коммерческие объекты в Москве и МО — СФЕРА'),
+  description: clampDesc('Поможем получить разрешение на строительство (РНС) для коммерческих и промышленных объектов под ключ: анализ участка, проектная документация, согласования, подача и получение РНС. Срок от 15 дней, без отказов.'),
   alternates: { canonical: '/' + PATH },
   openGraph: {
     type: 'website', locale: 'ru_RU', url: '/' + PATH, siteName: 'СФЕРА',
@@ -262,7 +262,7 @@ export default function RnsPage() {
         <a class="geo-city" href="/razreshenie-na-stroitelstvo/v-klinu/">Разрешение на строительство в Клину →</a>
         <a class="geo-city" href="/razreshenie-na-stroitelstvo/v-solnechnogorske/">Разрешение на строительство в Солнечногорске →</a>
         <a class="geo-city" href="/razreshenie-na-stroitelstvo/v-chehove/">Разрешение на строительство в Чехове →</a>
-        <a class="geo-city" href="/razreshenie-na-stroitelstvo/v-dmitrove/">Разрешение на строительство в Дмитрове →</a>
+        <a class="geo-city" href="/razreshenie-na-stroitelstvo/v-dmitrove/">Разрешение на строительство в Дмитрове →</a><a class="geo-city" href="/razreshenie-na-stroitelstvo/v-himkah/">Разрешение на строительство в Химках →</a><a class="geo-city" href="/razreshenie-na-stroitelstvo/v-podolske/">Разрешение на строительство в Подольске →</a><a class="geo-city" href="/razreshenie-na-stroitelstvo/v-domodedovo/">Разрешение на строительство в Домодедово →</a><a class="geo-city" href="/razreshenie-na-stroitelstvo/v-balashihe/">Разрешение на строительство в Балашихе →</a><a class="geo-city" href="/razreshenie-na-stroitelstvo/v-mytishchah/">Разрешение на строительство в Мытищах →</a><a class="geo-city" href="/razreshenie-na-stroitelstvo/v-noginske/">Разрешение на строительство в Ногинске →</a><a class="geo-city" href="/razreshenie-na-stroitelstvo/v-stupino/">Разрешение на строительство в Ступино →</a>
       </div>
     </div></section>
 

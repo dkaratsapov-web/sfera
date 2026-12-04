@@ -1,3 +1,4 @@
+import { clampTitle, clampDesc } from '../../lib/seoClamp';
 import fs from 'fs';
 import path from 'path';
 import { renderHeader, renderFooter, breadcrumbJsonLd, orgJsonLd } from '../../lib/getBlocks';
@@ -12,9 +13,8 @@ const OFFICE = 'Тверская обл., г. Тверь, б-р Цанова, д
 const MAP_LINK = 'https://yandex.ru/maps/?text=' + encodeURIComponent('Тверь, бульвар Цанова, 1');
 
 export const metadata = {
-  title: 'Контакты «Сферы»: Москва, МО и офис в Твери — СФЕРА',
-  description: 'Контакты проектной компании «Сфера»: телефон +7 (910) 531-95-08, почта sfera.eng@yandex.ru, офис в Твери, режим работы Пн–Пт 9:00–19:00. Реквизиты ООО «СФЕРА», мессенджеры и форма для заявки. Работаем по Москве, Московской и Тверской областям.',
-  keywords: 'контакты Сфера, проектная компания контакты, телефон проектной организации, проектирование Тверь контакты, реквизиты ООО Сфера, заказать проект связаться',
+  title: clampTitle('Контакты «Сферы»: Москва, МО и офис в Твери — СФЕРА'),
+  description: clampDesc('Контакты проектной компании «Сфера»: телефон +7 (910) 531-95-08, почта sfera.eng@yandex.ru, офис в Твери, режим работы Пн–Пт 9:00–19:00. Реквизиты ООО «СФЕРА», мессенджеры и форма для заявки. Работаем по Москве, Московской и Тверской областям.'),
   alternates: { canonical: '/kontakty/' },
   openGraph: {
     type: 'website', locale: 'ru_RU', url: '/kontakty/', siteName: 'СФЕРА',

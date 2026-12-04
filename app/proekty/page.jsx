@@ -1,3 +1,4 @@
+import { clampTitle, clampDesc } from '../../lib/seoClamp';
 import fs from 'fs';
 import path from 'path';
 import { renderHeader, renderFooter, breadcrumbJsonLd, orgJsonLd } from '../../lib/getBlocks';
@@ -10,9 +11,8 @@ const part = (n) => fs.readFileSync(path.join(process.cwd(), 'content', n), 'utf
 const readJSON = (n) => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', 'parts', n), 'utf8'));
 
 export const metadata = {
-  title: 'Кейсы «Сферы»: полученные РНС и ввод объектов в МО — СФЕРА',
-  description: 'Кейсы проектной компании «Сфера»: магазины, склады, здания бытового обслуживания, объекты дорожного сервиса и производственно-складские здания в Московской и Тверской областях — от проектной документации до разрешения на строительство и ввода в эксплуатацию.',
-  keywords: 'реализованные проекты, кейсы проектирования, примеры разрешений на строительство, проект магазина реализованный, производственно-складское здание проект, объект дорожного сервиса, ввод объекта в эксплуатацию кейс',
+  title: clampTitle('Кейсы «Сферы»: полученные РНС и ввод объектов в МО — СФЕРА'),
+  description: clampDesc('Кейсы проектной компании «Сфера»: магазины, склады, здания бытового обслуживания, объекты дорожного сервиса и производственно-складские здания в Московской и Тверской областях — от проектной документации до разрешения на строительство и ввода в эксплуатацию.'),
   alternates: { canonical: '/proekty/' },
   openGraph: {
     type: 'website', locale: 'ru_RU', url: '/proekty/', siteName: 'СФЕРА',
