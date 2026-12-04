@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { renderHeader, renderFooter, breadcrumbJsonLd } from '../../lib/getBlocks';
+import { renderHeader, renderFooter, breadcrumbJsonLd, orgJsonLd } from '../../lib/getBlocks';
 import { renderProjectCalculator } from '../../lib/projectCalculator';
 
 const slug = '/kalkulyator-proektirovaniya/';
@@ -20,5 +20,17 @@ export default function ProjectCalculatorPage() {
   const system = read('parts/system.html').replace('<!-- QUIZ:AUTO -->', '');
   const main = renderProjectCalculator(contacts);
   const crumbs = breadcrumbJsonLd([{ name: 'Главная', path: '/' }, { name: 'Калькулятор проектирования', path: slug }]);
-  return <div className="project-calc-screen" dangerouslySetInnerHTML={{ __html: header + main + footer + system + crumbs }} />;
+  const appLd = '<script type="application/ld+json">' + JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: title,
+    description,
+    url: 'https://проектирование-под-ключ.рф' + slug,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Web',
+    inLanguage: 'ru-RU',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'RUB' },
+    provider: { '@type': 'Organization', '@id': 'https://проектирование-под-ключ.рф/#organization', name: 'Проектная компания «Сфера»' }
+  }) + '</script>';
+  return <div className="project-calc-screen" dangerouslySetInnerHTML={{ __html: header + main + footer + system + orgJsonLd() + appLd + crumbs }} />;
 }

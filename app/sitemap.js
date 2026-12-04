@@ -45,6 +45,7 @@ export default function sitemap() {
   return [
     { url: DOMAIN + '/', lastModified: pageDate(DOMAIN + '/', today), changeFrequency: 'monthly', priority: 1 },
     { url: DOMAIN + '/razreshenie-na-stroitelstvo/', lastModified: pageDate(DOMAIN + '/razreshenie-na-stroitelstvo/', today), changeFrequency: 'monthly', priority: 0.9 },
+    { url: DOMAIN + '/proektirovanie/', lastModified: pageDate(DOMAIN + '/proektirovanie/', today), changeFrequency: 'monthly', priority: 0.9 },
     { url: DOMAIN + '/razreshenie-na-stroitelstvo/v-klinu/', lastModified: pageDate(DOMAIN + '/razreshenie-na-stroitelstvo/v-klinu/', today), changeFrequency: 'monthly', priority: 0.7 },
     { url: DOMAIN + '/razreshenie-na-stroitelstvo/v-istre/', lastModified: pageDate(DOMAIN + '/razreshenie-na-stroitelstvo/v-istre/', today), changeFrequency: 'monthly', priority: 0.7 },
     { url: DOMAIN + '/razreshenie-na-stroitelstvo/v-egorievske/', lastModified: pageDate(DOMAIN + '/razreshenie-na-stroitelstvo/v-egorievske/', today), changeFrequency: 'monthly', priority: 0.7 },

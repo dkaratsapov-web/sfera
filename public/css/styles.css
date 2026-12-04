@@ -3010,3 +3010,19 @@ html.is-cpc #dzen {
   .header__dzen span { display: none; }
   .header__dzen { padding: 0; width: 36px; justify-content: center; }
 }
+
+/* Stage 4: commercial service bridge inside informational articles */
+.article-service-bridge {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+  margin: 0 0 28px; padding: 20px 24px;
+  background: linear-gradient(135deg, #f5f7ff 0%, #fff7f3 100%);
+  border: 1px solid rgba(43, 54, 255, .18); border-left: 4px solid var(--orange);
+  border-radius: var(--radius);
+}
+.article-service-bridge__tag {
+  display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--orange); margin-bottom: 4px;
+}
+.article-service-bridge b { display: block; font-family: var(--display); font-size: 18px; color: var(--ink); margin-bottom: 4px; }
+.article-service-bridge p { margin: 0; font-size: 14.5px; color: var(--muted); max-width: 560px; }
+.article-service-bridge__actions { display: flex; gap: 10px; flex-wrap: wrap; }

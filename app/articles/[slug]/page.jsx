@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { marked } from 'marked';
 import { getAllArticles, getArticle, articleCover } from '../../../lib/getArticles';
-import { renderHeader, renderFooter } from '../../../lib/getBlocks';
+import { renderHeader, renderFooter, orgJsonLd } from '../../../lib/getBlocks';
 import { renderQuiz, stripSharedJsonLd } from '../../../lib/getQuiz';
 
 const DOMAIN = 'https://проектирование-под-ключ.рф/';
@@ -21,7 +21,6 @@ export function generateMetadata({ params }) {
   return {
     title: (a.metaTitle || a.title) + ' — СФЕРА',
     description: a.description,
-    keywords: a.keywords,
     alternates: { canonical: '/articles/' + a.slug + '/' },
     openGraph: {
       type: 'article', locale: 'ru_RU', url: '/articles/' + a.slug + '/', siteName: 'СФЕРА',
@@ -39,6 +38,32 @@ function relatedArticles(a, all, limit = 6) {
   const other = rest.filter((x) => x.category !== a.category);
   return same.concat(other).slice(0, limit);
 }
+
+
+// Коммерческий мост для разведения каннибализации: информационная статья
+// явно передаёт коммерческий интент и внутренний вес профильной услуге.
+const ARTICLE_TO_SERVICE = {
+  'gpzu-gradostroitelnyy-plan': { href: '/uslugi/gpzu/', title: 'Получение ГПЗУ под ключ', desc: 'Получим градплан и проверим пятно застройки, отступы и ограничения до старта проекта.' },
+  'tehnicheskie-usloviya-na-podklyuchenie': { href: '/uslugi/tehnicheskie-usloviya/', title: 'Технические условия на сети', desc: 'Параллельно запросим и получим ТУ на электричество, воду, канализацию, тепло и газ.' },
+  'primykanie-k-avtomobilnoy-doroge': { href: '/uslugi/tu-na-primykanie/', title: 'ТУ и проект примыкания к дороге', desc: 'Получим техусловия владельца дороги, разработаем и согласуем проект съезда.' },
+  'inzhenernye-izyskaniya': { href: '/uslugi/izyskaniya-geologiya/', title: 'Инженерные изыскания (СРО)', desc: 'Выполним геодезию, геологию и экологию под проект и прохождение экспертизы.' },
+  'obsledovanie-pered-rekonstrukciey': { href: '/uslugi/obsledovanie-zdaniy/', title: 'Обследование и обмеры зданий', desc: 'Оценим фактическое состояние и несущую способность конструкций перед реконструкцией.' },
+  'soglasovanie-arhitekturnogo-oblika': { href: '/uslugi/ago/', title: 'Разработка и согласование АГО', desc: 'Подготовим материалы архитектурно-градостроительного облика и получим свидетельство.' },
+  'proektnaya-i-rabochaya-dokumentaciya': { href: '/uslugi/rabochaya-dokumentaciya/', title: 'Проектная (П) и рабочая (Р) документация', desc: 'Разработаем комплект разделов для получения РНС и рабочие чертежи для стройки.' },
+  'sanitarno-zashchitnaya-zona': { href: '/uslugi/sez/', title: 'Проект СЗЗ и санэпидзаключение', desc: 'Разработаем проект санитарно-защитной зоны и получим заключение Роспотребнадзора.' },
+  'priaerodromnaya-territoriya': { href: '/uslugi/soglasovanie-aeroport/', title: 'Согласование с аэродромами', desc: 'Проверим подзоны приаэродромной территории и проведём согласование без отказа.' },
+  'ekspertiza-proektnoy-dokumentacii': { href: '/uslugi/ekspertiza/', title: 'Экспертиза проектной документации', desc: 'Проведём аудит комплекта до подачи и сопроводим до положительного заключения.' },
+  'razreshenie-na-vvod-v-ekspluataciyu': { href: '/uslugi/vvod-v-ekspluataciyu/', title: 'Ввод объекта в эксплуатацию (РнВ)', desc: 'Подготовим техплан, исполнительную документацию и получим разрешение на ввод.' },
+  'legalizaciya-samostroya': { href: '/uslugi/legalizaciya-samostroya/', title: 'Легализация самостроя', desc: 'Честно оценим перспективы и поможем узаконить построенный коммерческий объект.' },
+  'kak-izmenit-vri-uchastka': { href: '/uslugi/izmenenie-vri/', title: 'Изменение ВРИ участка', desc: 'Приведём вид разрешённого использования земли в соответствие с вашим проектом.' },
+  'rekonstrukciya-ili-kapremont': { href: '/uslugi/rekonstrukciya/', title: 'Проектирование реконструкции зданий', desc: 'Определим статус работ, обследуем конструкции и получим РНС на реконструкцию.' },
+  'prodlenie-razresheniya-na-stroitelstvo': { href: '/uslugi/prodlenie-rns/', title: 'Продление и изменение РНС', desc: 'Продлим действующее разрешение или внесём изменения при смене параметров объекта.' },
+  'tehnicheskiy-zakazchik': { href: '/uslugi/tehnicheskiy-zakazchik/', title: 'Услуги технического заказчика', desc: 'Возьмём на себя исходные данные, контроль подрядчиков, документы и ввод объекта.' },
+  'specialnye-tehnicheskie-usloviya': { href: '/uslugi/stu/', title: 'Разработка и согласование СТУ', desc: 'Подготовим спецтехусловия или найдём более выгодное решение в рамках типовых норм.' },
+  'kak-poluchit-razreshenie-na-stroitelstvo': { href: '/razreshenie-na-stroitelstvo/', title: 'Получение РНС под ключ', desc: 'От проверки участка и ГПЗУ до проектной документации, согласований и выданного РНС.' },
+  'razreshenie-na-stroitelstvo': { href: '/razreshenie-na-stroitelstvo/', title: 'Получение РНС под ключ', desc: 'Полный цикл получения разрешения на строительство коммерческих объектов.' },
+  'proektirovanie-kommercheskoy-nedvizhimosti': { href: '/proektirovanie/', title: 'Проектирование коммерческих объектов', desc: 'Склады, магазины, производства, автосервисы и офисы — с расчётом стоимости онлайн.' }
+};
 
 export default function ArticlePage({ params }) {
   const a = getArticle(params.slug);
@@ -61,7 +86,7 @@ export default function ArticlePage({ params }) {
 
   const imgAbs = DOMAIN.replace(/\/$/, '') + (a.cover || '/og.png?v=2');
   const jsonld =
-    '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: a.metaTitle || a.title, name: a.title, description: a.description, image: imgAbs, keywords: a.keywords, articleSection: a.category, author: { '@type': 'Organization', name: 'СФЕРА', url: DOMAIN }, publisher: { '@type': 'Organization', name: 'СФЕРА', logo: { '@type': 'ImageObject', url: DOMAIN + 'favicon.png' } }, datePublished: a.date || '2026-02-01', dateModified: a.date || '2026-02-01', inLanguage: 'ru-RU', isPartOf: { '@type': 'Blog', name: 'Статьи о проектировании и получении РНС', url: DOMAIN + 'articles/' }, mainEntityOfPage: { '@type': 'WebPage', '@id': DOMAIN + 'articles/' + a.slug + '/' } }) + '</script>' +
+    '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: a.metaTitle || a.title, name: a.title, description: a.description, image: imgAbs, keywords: a.keywords, articleSection: a.category, author: { '@type': 'Organization', '@id': DOMAIN + '#organization', name: 'Проектная компания «Сфера»', url: DOMAIN }, publisher: { '@type': 'Organization', '@id': DOMAIN + '#organization', name: 'Проектная компания «Сфера»', logo: { '@type': 'ImageObject', url: DOMAIN + 'favicon.png' } }, datePublished: a.date || '2026-02-01', dateModified: a.date || '2026-02-01', inLanguage: 'ru-RU', isPartOf: { '@type': 'Blog', name: 'Статьи о проектировании и получении РНС', url: DOMAIN + 'articles/' }, mainEntityOfPage: { '@type': 'WebPage', '@id': DOMAIN + 'articles/' + a.slug + '/' } }) + '</script>' +
     '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Главная', item: DOMAIN }, { '@type': 'ListItem', position: 2, name: 'Статьи', item: DOMAIN + 'articles/' }, { '@type': 'ListItem', position: 3, name: a.metaTitle || a.title, item: DOMAIN + 'articles/' + a.slug + '/' }] }) + '</script>' +
     (faq.length ? '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((q) => ({ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: q.answer } })) }) + '</script>' : '');
 
@@ -72,14 +97,19 @@ export default function ArticlePage({ params }) {
     '<div class="article-hero" style="--g1:' + cov.g1 + ';--g2:' + cov.g2 + '">' +
     (cov.cover ? '<img class="article-hero__img" src="' + cov.cover + '" alt="' + esc(a.title) + '" decoding="async" />' : '') +
     '<div class="article-hero__overlay"><span class="article-hero__cat">' + esc(a.category) + '</span><h1 class="article-hero__title">' + esc(a.title) + '</h1></div></div>' +
-    '<article class="article article--single">' +
-    bodyHtml + faqHtml +
-    '<div class="article-cta"><div><b>Нужна консультация по вашему объекту?</b><span>Бесплатно проверим участок и подскажем по <a href="/razreshenie-na-stroitelstvo/">получению разрешения на строительство</a> под ключ.</span></div><button type="button" class="btn btn--orange" data-lead-open>Получить консультацию</button></div>' +
+    (() => {
+      const svc = ARTICLE_TO_SERVICE[a.slug];
+      const bridgeHtml = svc
+        ? '<aside class="article-service-bridge"><div><span class="article-service-bridge__tag">Услуга «Сферы»</span><b>' + esc(svc.title) + '</b><p>' + esc(svc.desc) + '</p></div><div class="article-service-bridge__actions"><a class="btn btn--orange" href="' + svc.href + '">Перейти к услуге →</a><a class="btn btn--ghost" href="/kalkulyator-proektirovaniya/">Рассчитать стоимость</a></div></aside>'
+        : '';
+      return '<article class="article article--single">' + bridgeHtml + bodyHtml + faqHtml;
+    })() +
+    '<div class="article-cta"><div><b>Нужна консультация по вашему объекту?</b><span>Бесплатно проверим участок и подскажем по <a href="/razreshenie-na-stroitelstvo/">получению разрешения на строительство</a> под ключ.</span></div><button type="button" class="btn btn--orange" data-lead-open>Проверить участок бесплатно</button></div>' +
     '</article></div></section>' +
     '<section class="section article-related"><div class="container"><h2>Читайте также</h2><div class="article-related__list">' + related + '</div>' +
     '<div class="article-related__more"><a class="btn btn--ghost" href="/articles/">Все статьи о проектировании и РНС</a><a class="btn btn--orange" href="/razreshenie-na-stroitelstvo/">Получение разрешения на строительство под ключ →</a></div></div></section>' +
     '</main>';
 
-  const html = renderHeader(readJSON('header.json')) + main + stripSharedJsonLd(part('parts/system.html').replace('<!-- QUIZ:AUTO -->', renderQuiz())) + renderFooter(readJSON('footer.json')) + '<div class="toast" id="toast"></div>' + jsonld;
+  const html = renderHeader(readJSON('header.json')) + main + stripSharedJsonLd(part('parts/system.html').replace('<!-- QUIZ:AUTO -->', renderQuiz())) + renderFooter(readJSON('footer.json')) + '<div class="toast" id="toast"></div>' + orgJsonLd() + jsonld;
   return <div dangerouslySetInnerHTML={{ __html: html }} />;
 }
