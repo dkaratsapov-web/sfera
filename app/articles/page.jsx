@@ -23,7 +23,7 @@ export default function ArticlesPage() {
   const arts = getAllArticles();
   const cards = arts.map((a) => {
     const c = articleCover(a);
-    const img = c.cover ? '<img class="article-card__img" src="' + c.cover + '" alt="' + esc(a.title) + '" loading="lazy" decoding="async" />' : '';
+    const img = c.cover ? '<img class="article-card__img" src="' + c.cover + '" alt="' + esc(a.title) + '" width="640" height="360" loading="lazy" decoding="async" />' : '';
     // Ключи для поиска: заголовок, описание и keywords из фронтматтера.
     // Ё приводим к Е, чтобы «учет» находил «учёт», а поиск не зависел от раскладки привычек.
     const kw = [a.title, a.description, a.keywords, a.category]

@@ -95,7 +95,7 @@ export default function ArticlePage({ params }) {
     '<section class="section page-head"><div class="container"><nav class="breadcrumbs"><a href="/">Главная</a> — <a href="/articles/">Статьи</a> — ' + esc(a.category) + '</nav></div></section>' +
     '<section class="section" style="padding-top:0"><div class="container">' +
     '<div class="article-hero" style="--g1:' + cov.g1 + ';--g2:' + cov.g2 + '">' +
-    (cov.cover ? '<img class="article-hero__img" src="' + cov.cover + '" alt="' + esc(a.title) + '" decoding="async" />' : '') +
+    (cov.cover ? '<img class="article-hero__img" src="' + cov.cover + '" alt="' + esc(a.title) + '" width="1280" height="720" fetchpriority="high" decoding="async" />' : '') +
     '<div class="article-hero__overlay"><span class="article-hero__cat">' + esc(a.category) + '</span><h1 class="article-hero__title">' + esc(a.title) + '</h1></div></div>' +
     (() => {
       const svc = ARTICLE_TO_SERVICE[a.slug];

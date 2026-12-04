@@ -2,7 +2,6 @@ export const metadata = {
   metadataBase: new URL('https://проектирование-под-ключ.рф'),
   title: 'Проектирование коммерческой недвижимости и РНС под ключ — СФЕРА',
   description: 'Сфера — проектирование объектов коммерческой недвижимости под ключ. Получение разрешения на строительство (РНС), рабочая документация, согласования, сопровождение. Срок от 15 дней.',
-  keywords: 'проектирование коммерческой недвижимости, разрешение на строительство, получение РНС, проектная документация, проектирование склада, проектирование магазина, проектирование производства, ГПЗУ, согласование строительства, проект под ключ, проектирование Москва',
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } },
   alternates: { canonical: '/' },
   openGraph: {
@@ -37,7 +36,8 @@ export default function RootLayout({ children }) {
         <link rel="manifest" href="/site.webmanifest" />
         <link rel="dns-prefetch" href="https://api-maps.yandex.ru" />
         <link rel="preconnect" href="https://api-maps.yandex.ru" crossOrigin="anonymous" />
-        <link rel="dns-prefetch" href="https://mc.yandex.ru" />
+        <link rel="preconnect" href="https://mc.yandex.ru" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://cdn.callibri.ru" />
         <link rel="dns-prefetch" href="https://api.tgtrack.ru" />
         <link rel="dns-prefetch" href="https://max.tgtrack.ru" />
       </head>
