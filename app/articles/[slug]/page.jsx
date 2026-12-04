@@ -62,8 +62,68 @@ const ARTICLE_TO_SERVICE = {
   'specialnye-tehnicheskie-usloviya': { href: '/uslugi/stu/', title: 'Разработка и согласование СТУ', desc: 'Подготовим спецтехусловия или найдём более выгодное решение в рамках типовых норм.' },
   'kak-poluchit-razreshenie-na-stroitelstvo': { href: '/razreshenie-na-stroitelstvo/', title: 'Получение РНС под ключ', desc: 'От проверки участка и ГПЗУ до проектной документации, согласований и выданного РНС.' },
   'razreshenie-na-stroitelstvo': { href: '/razreshenie-na-stroitelstvo/', title: 'Получение РНС под ключ', desc: 'Полный цикл получения разрешения на строительство коммерческих объектов.' },
-  'proektirovanie-kommercheskoy-nedvizhimosti': { href: '/proektirovanie/', title: 'Проектирование коммерческих объектов', desc: 'Склады, магазины, производства, автосервисы и офисы — с расчётом стоимости онлайн.' }
+  'proektirovanie-kommercheskoy-nedvizhimosti': { href: '/proektirovanie/', title: 'Проектирование коммерческих объектов', desc: 'Склады, магазины, производства, автосервисы и офисы — с расчётом стоимости онлайн.' },
+  'analiz-zemelnogo-uchastka': { href: '/uslugi/gpzu/', title: 'Проверка участка и получение ГПЗУ', desc: 'Проверим ВРИ, ПЗЗ, ЗОУИТ и допустимые параметры застройки до покупки или старта проекта.' },
+  'zouit-na-uchastke': { href: '/uslugi/gpzu/', title: 'Аудит ЗОУИТ и ограничений участка', desc: 'Выявим охранные зоны сетей, аэродромов и водоёмов и подскажем, как согласовать стройку.' },
+  'soprovozhdenie-stroitelstva': { href: '/uslugi/tehnicheskiy-zakazchik/', title: 'Сопровождение строительства и техзаказчик', desc: 'Контроль подрядчиков, исполнительная документация и доведение объекта до ввода.' },
+  'stroitelnyy-kontrol-i-avtorskiy-nadzor': { href: '/uslugi/tehnicheskiy-zakazchik/', title: 'Авторский надзор и технический заказчик', desc: 'Проверим соответствие работ проекту, сметы и готовность к итоговой проверке надзора.' },
+  'arhitekturnye-i-konstruktivnye-resheniya': { href: '/uslugi/proekt-stadiya-p/', title: 'Проектирование разделов АР и КР', desc: 'Разработаем архитектурные и конструктивные решения под вашу технологию и нормы.' },
+  'spozu-planirovochnaya-organizaciya-uchastka': { href: '/uslugi/proekt-stadiya-p/', title: 'Разработка СПОЗУ и посадка здания', desc: 'Посадим объект в пятно застройки с учётом отступов, парковок и пожарных проездов.' },
+  'tehnicheskoe-zadanie-na-proektirovanie': { href: '/uslugi/arhitekturnaya-koncepciya/', title: 'Концепция и задание на проектирование', desc: 'Поможем сформировать ТЗ, посадить объект на участок и оценить бюджет до старта ПД.' },
+  'pozharnye-trebovaniya-k-zdaniyu': { href: '/uslugi/stu/', title: 'Пожарные разделы и СТУ', desc: 'Закладываем решения по ПБ в проект, а при нестандартных параметрах согласуем СТУ.' },
+  'naruzhnye-inzhenernye-seti': { href: '/uslugi/tehnicheskie-usloviya/', title: 'Наружные сети и получение ТУ', desc: 'Получим техусловия и спроектируем наружные сети без срыва сроков подключения.' },
+  'rasshirenie-deystvuyushchego-sklada': { href: '/proektirovanie/sklada/', title: 'Проектирование и расширение складов', desc: 'Спроектируем пристройку или новый корпус с сохранением логистики действующего склада.' },
+  'smena-naznacheniya-zdaniya': { href: '/uslugi/rekonstrukciya/', title: 'Смена назначения и реконструкция зданий', desc: 'Оценим, какие нормы и сети нужно менять, и оформим проект и РНС на реконструкцию.' },
+  'vynos-setey-iz-pyatna-zastroyki': { href: '/uslugi/tehnicheskie-usloviya/', title: 'Согласование и вынос инженерных сетей', desc: 'Оценим затраты на вынос или обход чужих коммуникаций и согласуем с владельцем сети.' },
+  'ekologicheskie-razdely-proekta': { href: '/uslugi/izyskaniya-ekologiya/', title: 'Экологические изыскания и разделы ООС', desc: 'Выполним инженерно-экологические изыскания и разделы проекта под требования экспертизы.' },
+  'blagoustroystvo-i-parkovka': { href: '/proektirovanie/magazina/', title: 'Генплан, парковки и посадка объекта', desc: 'Рассчитаем машиноместа, разгрузку фур и схему движения по нормативам.' },
+  'betonnyy-pol-sklada': { href: '/proektirovanie/sklada/', title: 'Проектирование складов и нагрузок', desc: 'Рассчитаем полы под стеллажи, шаг колонн, доки и инженерные системы склада.' },
+  'doki-sklada': { href: '/proektirovanie/sklada/', title: 'Проектирование складов и доков', desc: 'Спроектируем рампы, ворота и разворотные площадки под ваш грузопоток.' }
 };
+
+
+function articleCtaPreset(slug) {
+  if (/betonnyy-pol|doki-sklada|proemy-v-krovle|temperaturnye-zony/.test(slug)) {
+    return {
+      title: 'Проверим планировку и нагрузки склада до заказа конструкций',
+      desc: 'Сверим схему стеллажей, число доков и конструктив, чтобы избежать переделок на площадке.',
+      btn: 'Разобрать ТЗ на склад с ГИПом'
+    };
+  }
+  if (/rekonstrukciya|rasshirenie|smena-naznacheniya|razdel-zdaniya|uvelichenie-moshchnosti|legalizaciya|obsledovanie/.test(slug)) {
+    return {
+      title: 'Оценим сценарий по объекту: реконструкция, смена назначения или легализация',
+      desc: 'Разберём, нужно ли обследование и новое РНС, и сколько времени займёт оформление.',
+      btn: 'Оценить сценарий по объекту'
+    };
+  }
+  if (/stroitelnyy-kontrol|tehnicheskiy-zakazchik|soprovozhdenie|posle-polucheniya|konservaciya|etapy-stroitelstva/.test(slug)) {
+    return {
+      title: 'Подключим стройконтроль и техзаказчика до выхода подрядчика',
+      desc: 'Проверим сметы, исполнительную документацию и графики, чтобы объект прошёл проверки ГСН и ввёлся в срок.',
+      btn: 'Обсудить сопровождение стройки'
+    };
+  }
+  if (/razreshenie|ekspertiza|ago|oblika|stu|tehnicheskie-usloviya|vvod|tehplan|prisvoenie|antiterror|prodlenie|primykanie/.test(slug)) {
+    return {
+      title: 'Аудит комплекта документов перед подачей на РНС, экспертизу или ввод',
+      desc: 'Проверим пакет по требованиям ГПЗУ и назовём реальный срок прохождения инстанций без возвратов.',
+      btn: 'Проверить комплект документов'
+    };
+  }
+  if (/analiz|gpzu|vri|zouit|krasnye-linii|otstupy|otklonenie|servitut|kategoriya|uchastok|razdel-i-obedinenie|arendovannom|snose|vynos-setey|priaerodromnaya/.test(slug)) {
+    return {
+      title: 'Проверим участок по кадастровому номеру до сделки или старта проекта',
+      desc: 'Покажем ЗОУИТ, красные линии, реальное пятно застройки и риски отказа в РНС.',
+      btn: 'Проверить участок по кадастру'
+    };
+  }
+  return {
+    title: 'Рассчитаем состав разделов, сроки и бюджет проекта под ваш объект',
+    desc: 'Пришлите площадь и назначение — ГИП подскажет, какие разделы обязательны и на чём можно сэкономить.',
+    btn: 'Получить расчёт проекта'
+  };
+}
 
 export default function ArticlePage({ params }) {
   const a = getArticle(params.slug);
@@ -104,7 +164,12 @@ export default function ArticlePage({ params }) {
         : '';
       return '<article class="article article--single">' + bridgeHtml + bodyHtml + faqHtml;
     })() +
-    '<div class="article-cta"><div><b>Нужна консультация по вашему объекту?</b><span>Бесплатно проверим участок и подскажем по <a href="/razreshenie-na-stroitelstvo/">получению разрешения на строительство</a> под ключ.</span></div><button type="button" class="btn btn--orange" data-lead-open>Проверить участок бесплатно</button></div>' +
+    (() => {
+      const p = articleCtaPreset(a.slug);
+      const svc = ARTICLE_TO_SERVICE[a.slug];
+      const extraLink = svc ? ' · <a href="' + svc.href + '">Подробнее об услуге →</a>' : '';
+      return '<div class="article-cta"><div><b>' + esc(p.title) + '</b><span>' + esc(p.desc) + '</span><small style="display:block;margin-top:8px;opacity:.75;font-size:12.5px;">ООО «СФЕРА» · Допуски СРО (СРО-И-036-18122012) · Отвечает инженер, не колл-центр' + extraLink + '</small></div><button type="button" class="btn btn--orange" data-lead-open data-lead-title="' + esc(p.btn) + '" data-lead-sub="' + esc(p.desc) + '">' + esc(p.btn) + '</button></div>';
+    })() +
     '</article></div></section>' +
     '<section class="section article-related"><div class="container"><h2>Читайте также</h2><div class="article-related__list">' + related + '</div>' +
     '<div class="article-related__more"><a class="btn btn--ghost" href="/articles/">Все статьи о проектировании и РНС</a><a class="btn btn--orange" href="/razreshenie-na-stroitelstvo/">Получение разрешения на строительство под ключ →</a></div></div></section>' +

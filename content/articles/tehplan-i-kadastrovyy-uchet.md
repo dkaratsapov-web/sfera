@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/tehplan-i-kadastrovyy-uchet.webp
 title: 'Технический план и кадастровый учёт: что происходит с объектом после ввода'
-metaTitle: 'Техплан и кадастровый учёт'
+metaTitle: 'Техплан и кадастровый учёт: как поставить без отказа'
 category: Сопровождение
 order: 61
 date: '2026-11-16'

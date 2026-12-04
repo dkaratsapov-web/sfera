@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/etapy-stroitelstva-i-vvod-ocheredyami.webp
 title: 'Этапы строительства: как ввести объект частями и начать работать раньше'
-metaTitle: 'Строительство этапами'
+metaTitle: 'Этапы строительства: как запустить объект очередями'
 category: Разрешение на строительство
 order: 36
 date: '2026-09-17'

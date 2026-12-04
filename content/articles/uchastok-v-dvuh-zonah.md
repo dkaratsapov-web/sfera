@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/uchastok-v-dvuh-zonah.webp
 title: 'Участок в двух территориальных зонах: что на нём можно построить'
-metaTitle: 'Участок в двух зонах'
+metaTitle: 'Участок в двух зонах: как согласовать строительство'
 category: Анализ участка
 order: 60
 date: '2026-11-16'

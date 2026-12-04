@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/kak-izmenit-vri-uchastka.webp
 title: 'Как изменить вид разрешённого использования земельного участка'
-metaTitle: 'Как изменить ВРИ участка'
+metaTitle: 'Как изменить ВРИ участка под коммерческую стройку'
 category: Анализ участка
 order: 22
 date: '2026-09-02'

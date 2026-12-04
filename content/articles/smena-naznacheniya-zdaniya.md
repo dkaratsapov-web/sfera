@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/smena-naznacheniya-zdaniya.webp
 title: 'Смена назначения здания: что меняется, когда склад становится магазином'
-metaTitle: 'Смена назначения здания'
+metaTitle: 'Смена назначения здания: какие нормы и сети менять'
 category: Проектирование
 order: 38
 date: '2026-09-23'

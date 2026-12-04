@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/stroitelstvo-na-arendovannom-uchastke.webp
 title: 'Строительство на арендованном участке: что проверить в договоре'
-metaTitle: 'Стройка на арендованной земле'
+metaTitle: 'Стройка на арендованной земле: риски договора'
 category: Разрешение на строительство
 order: 33
 date: '2026-09-13'

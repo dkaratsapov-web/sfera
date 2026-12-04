@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/razdel-zdaniya-na-pomeshcheniya.webp
 title: 'Раздел здания на помещения: как сдавать объект по частям'
-metaTitle: 'Раздел на помещения'
+metaTitle: 'Раздел здания на помещения: как сдавать по частям'
 category: Проектирование
 order: 40
 date: '2026-09-27'

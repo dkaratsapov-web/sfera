@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/vybor-tipa-fundamenta.webp
 title: 'Какой фундамент нужен зданию: как выбор зависит от грунтов'
-metaTitle: 'Выбор типа фундамента'
+metaTitle: 'Выбор фундамента по грунтам: как снизить цену стройки'
 category: Проектирование
 order: 49
 date: '2026-10-18'

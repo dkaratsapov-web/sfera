@@ -58,7 +58,7 @@ export default function ArticlesPage() {
 
   const main =
     '<main>' +
-    '<section class="section page-head"><div class="container"><nav class="breadcrumbs"><a href="/">Главная</a> — Статьи</nav><h1 class="h2">Полезные статьи</h1><p class="section__desc">Разбираем, как получить разрешение на строительство, как устроено проектирование коммерческой недвижимости, зачем нужен анализ участка и как сопровождается стройка до ввода в эксплуатацию.</p></div></section>' +
+    '<section class="section page-head"><div class="container"><nav class="breadcrumbs"><a href="/">Главная</a> — Статьи</nav><h1 class="h2">Статьи о проектировании, участках и получении РНС</h1><p class="section__desc">Разбираем, как получить разрешение на строительство, как устроено проектирование коммерческой недвижимости, зачем нужен анализ участка и как сопровождается стройка до ввода в эксплуатацию.</p></div></section>' +
     '<section class="section" style="padding-top:0"><div class="container">' + filters +
       '<div class="articles-grid" id="articlesGrid">' + cards + '</div>' +
       '<p class="art-empty" hidden>Ничего не нашлось. Попробуйте другой запрос или снимите фильтр по направлению.</p></div></section>' +

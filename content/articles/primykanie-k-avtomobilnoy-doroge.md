@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/primykanie-k-avtomobilnoy-doroge.webp
 title: 'Примыкание к автомобильной дороге: как согласовать съезд к объекту'
-metaTitle: 'Примыкание к дороге'
+metaTitle: 'Примыкание к дороге: как согласовать съезд к объекту'
 category: Анализ участка
 order: 57
 date: '2026-10-26'

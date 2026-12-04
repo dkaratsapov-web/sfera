@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/otklonenie-ot-predelnyh-parametrov.webp
 title: 'Отклонение от предельных параметров: когда объект не вписывается в регламент'
-metaTitle: 'Отклонение от параметров'
+metaTitle: 'Отклонение от предельных параметров: как согласовать'
 category: Разрешение на строительство
 order: 37
 date: '2026-09-23'

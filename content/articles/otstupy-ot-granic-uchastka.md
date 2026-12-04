@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/otstupy-ot-granic-uchastka.webp
 title: 'Отступы от границ участка: откуда берутся и можно ли их сократить'
-metaTitle: 'Отступы от границ участка'
+metaTitle: 'Отступы от границ участка: как уложиться в нормы ГПЗУ'
 category: Анализ участка
 order: 59
 date: '2026-11-16'

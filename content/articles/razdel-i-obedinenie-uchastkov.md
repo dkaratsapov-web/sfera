@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/razdel-i-obedinenie-uchastkov.webp
 title: 'Раздел и объединение земельных участков под застройку: когда это нужно'
-metaTitle: 'Раздел и объединение участков'
+metaTitle: 'Раздел и объединение участков: когда нужно до стройки'
 category: Анализ участка
 order: 55
 date: '2026-10-26'

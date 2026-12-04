@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/sanitarno-zashchitnaya-zona.webp
 title: 'Санитарно-защитная зона: когда объект её образует и как её сокращают'
-metaTitle: 'Санитарно-защитная зона объекта'
+metaTitle: 'Санитарно-защитная зона (СЗЗ): как её сократить'
 category: Анализ участка
 order: 28
 date: '2026-09-09'

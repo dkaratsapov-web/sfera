@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/uvelichenie-moshchnosti-elektrosnabzheniya.webp
 title: 'Увеличение мощности электроснабжения для действующего объекта'
-metaTitle: 'Увеличение мощности объекта'
+metaTitle: 'Увеличение мощности электросети: 4 законных пути'
 category: Проектирование
 order: 45
 date: '2026-10-13'

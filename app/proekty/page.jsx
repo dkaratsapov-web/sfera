@@ -10,7 +10,7 @@ const part = (n) => fs.readFileSync(path.join(process.cwd(), 'content', n), 'utf
 const readJSON = (n) => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', 'parts', n), 'utf8'));
 
 export const metadata = {
-  title: 'Реализованные проекты и кейсы: разрешение на строительство и ввод объектов — СФЕРА',
+  title: 'Кейсы «Сферы»: полученные РНС и ввод объектов в МО — СФЕРА',
   description: 'Кейсы проектной компании «Сфера»: магазины, склады, здания бытового обслуживания, объекты дорожного сервиса и производственно-складские здания в Московской и Тверской областях — от проектной документации до разрешения на строительство и ввода в эксплуатацию.',
   keywords: 'реализованные проекты, кейсы проектирования, примеры разрешений на строительство, проект магазина реализованный, производственно-складское здание проект, объект дорожного сервиса, ввод объекта в эксплуатацию кейс',
   alternates: { canonical: '/proekty/' },
@@ -41,7 +41,7 @@ export default function ProjectsPage() {
     </div></section>
 
     <section class="section section--mist"><div class="container">
-      <div class="section__head"><h2 class="h2">Что стоит за каждым кейсом</h2><p class="section__desc">Мы не берём объект «на один этап»: заказчик получает результат, а не комплект бумаг, который потом нужно кому-то нести.</p></div>
+      <div class="section__head"><h2 class="h2">Что стоит за каждым кейсом</h2><p class="section__desc">Ведём коммерческие объекты от анализа участка до РНС, а также подключаемся на сложных этапах — при отказах, реконструкции и вводе в эксплуатацию.</p></div>
       <div class="why">
         <div class="why-card"><div class="why-card__ico">1</div><h3>Проверка участка до старта</h3><p>Сверяем задумку с ВРИ, ПЗЗ и параметрами <a href="/articles/gpzu-gradostroitelnyy-plan/">ГПЗУ</a> — до того, как вложены деньги в проект.</p></div>
         <div class="why-card"><div class="why-card__ico">2</div><h3>Проектная документация</h3><p>Разрабатываем разделы под конкретный объект и его технологию, а не по типовому шаблону.</p></div>
@@ -54,7 +54,7 @@ export default function ProjectsPage() {
       <div class="section__head"><h2 class="h2">География и типы объектов</h2></div>
       <p class="seo-note">В портфолио — торговые здания, объекты бытового обслуживания и дорожного сервиса, склады, производственно-складские и сельскохозяйственные объекты площадью от 240 до 1 331 м² в Московской и Тверской областях. Часть объектов доведена до ввода в эксплуатацию, часть — до полученного разрешения на строительство. Работаем и с новыми объектами, и со сложными ситуациями: корректировкой проекта под фактически построенное здание и <a href="/articles/legalizaciya-samostroya/">легализацией самостроя</a>.</p>
       <p class="seo-note">Получение разрешения на строительство по городам: <a href="/razreshenie-na-stroitelstvo/v-klinu/">Клин</a>, <a href="/razreshenie-na-stroitelstvo/v-istre/">Истра</a>, <a href="/razreshenie-na-stroitelstvo/v-egorievske/">Егорьевск</a>, <a href="/razreshenie-na-stroitelstvo/v-kolyubakino/">Колюбакино</a>, <a href="/razreshenie-na-stroitelstvo/v-lyubertsah/">Люберцы</a>, <a href="/razreshenie-na-stroitelstvo/v-kashine/">Кашин</a>, <a href="/razreshenie-na-stroitelstvo/v-solnechnogorske/">Солнечногорск</a>, <a href="/razreshenie-na-stroitelstvo/v-chehove/">Чехов</a>, <a href="/razreshenie-na-stroitelstvo/v-dmitrove/">Дмитров</a>. Отдельные объекты реализованы в Сергиево-Посадском и Рузском муниципальных округах, а также в сельских поселениях округов Истра и Солнечногорск. Разбираем процедуры подробно в <a href="/articles/">полезных статьях</a>, а короткие ответы на частые вопросы собраны в разделе <a href="/voprosy/">вопросов и ответов</a>.</p>
-      <div class="article-cta"><div><b>Хотите такой же результат по своему объекту?</b><span>Бесплатно проверим участок и скажем, что на нём можно построить и за какой срок.</span></div><button type="button" class="btn btn--orange" data-lead-open>Получить консультацию</button></div>
+      <div class="article-cta"><div><b>Хотите такой же результат по своему объекту?</b><span>Бесплатно проверим участок и скажем, что на нём можно построить и за какой срок.</span></div><button type="button" class="btn btn--orange" data-lead-open>Разобрать похожий объект</button></div>
     </div></section>
   </main>`;
 

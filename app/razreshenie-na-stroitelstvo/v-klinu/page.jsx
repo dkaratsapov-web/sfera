@@ -10,7 +10,7 @@ function readJSON(p) { return JSON.parse(fs.readFileSync(path.join(process.cwd()
 function readFile(p) { return fs.readFileSync(path.join(process.cwd(), 'content', 'parts', p), 'utf8'); }
 
 export const metadata = {
-  title: 'Разрешение на строительство в Клину под ключ — проектирование и получение РНС · Сфера',
+  title: 'Разрешение на строительство в Клину — проект и получение РНС · Сфера',
   description: 'Получение разрешения на строительство в городском округе Клин (Московская область): анализ участка, ГПЗУ через РПГУ МО, проектная документация, экспертиза, подача и получение РНС под ключ. Коммерческие и промышленные объекты.',
   keywords: 'разрешение на строительство в Клину, получить РНС Клин, разрешение на строительство Клинский район, проектирование Клин, РНС городской округ Клин, разрешение на строительство склада Клин, ГПЗУ Клин',
   alternates: { canonical: '/' + PATH },
@@ -63,7 +63,7 @@ function leadForm(name, head, sub) {
         <div class="hero__form-bar">
           <label class="field"><span>Номер телефона</span><input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required /></label>
           <label class="field"><span>Ваше имя</span><input type="text" name="name" placeholder="Андрей" /></label>
-          <button type="submit" class="btn btn--orange">Получить консультацию</button>
+          <button type="submit" class="btn btn--orange">Проверить участок бесплатно</button>
         </div>
         <label class="consent"><input type="checkbox" required /><span>Я даю согласие на <a href="/soglasie-na-obrabotku-personalnyh-dannyh/" target="_blank" rel="noopener">обработку персональных данных</a></span></label>
       </form>`;
@@ -100,7 +100,7 @@ export default function KlinPage() {
     </section>
 
     <section class="section" id="howto"><div class="container">
-      <div class="section__head"><h2 class="h2">Как получить разрешение на строительство в городском округе Клин</h2><p class="section__desc">Клин — часть Московской области, поэтому процедура идёт по региональным правилам МО.</p></div>
+      <div class="section__head"><h2 class="h2">Как получить разрешение на строительство в городском округе Клин</h2><p class="section__desc">Знаем специфику Клинского округа: съезды с Ленинградского шоссе, М-11 и А-108, водоохранные зоны реки Сестры и требования РПГУ МО.</p></div>
       <div class="why">
         <div class="why-card"><h3>Подача через РПГУ МО</h3><p>Разрешение на строительство в Клину оформляется в электронном виде через региональный портал госуслуг Московской области (uslugi.mosreg.ru). Мы формируем и подаём весь комплект за вас.</p></div>
         <div class="why-card"><h3>ГПЗУ и параметры участка</h3><p>Получаем градостроительный план участка (ГПЗУ) через РПГУ МО и сверяем допустимые параметры застройки с вашим объектом до начала проектирования.</p></div>
@@ -156,7 +156,7 @@ export default function KlinPage() {
           <label class="field"><span>Имя</span><input type="text" name="name" placeholder="Имя" /></label>
           <label class="field"><span>Телефон</span><input type="tel" name="phone" placeholder="+7 (___) ___-__-__" required /></label>
           <label class="field"><span>Тип объекта</span><input type="text" name="object" placeholder="например, склад 2 000 м² в Клину" /></label>
-          <button type="submit" class="btn btn--orange btn--block">Отправить →</button>
+          <button type="submit" class="btn btn--orange btn--block">Получить план и расчёт →</button>
           <label class="consent"><input type="checkbox" required /><span>Я согласен с <a href="/politika-konfidencialnosti/" target="_blank" rel="noopener">политикой конфиденциальности</a></span></label>
         </form>
       </div>

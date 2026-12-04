@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/molniezashchita-i-zazemlenie.webp
 title: 'Молниезащита и заземление коммерческого здания: что закладывают в проект'
-metaTitle: 'Молниезащита и заземление'
+metaTitle: 'Молниезащита и заземление здания: ошибки и приёмка'
 category: Проектирование
 order: 54
 date: '2026-10-26'

@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/krasnye-linii-i-zastroyka.webp
 title: 'Красные линии: как они ограничивают застройку участка'
-metaTitle: 'Красные линии'
+metaTitle: 'Красные линии: как не получить отказ в застройке'
 category: Анализ участка
 order: 62
 date: '2026-11-16'

@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/avtonomnye-inzhenernye-sistemy.webp
 title: 'Если сетей нет: скважина, очистные и автономное отопление'
-metaTitle: 'Автономные инженерные системы'
+metaTitle: 'Автономные сети объекта: скважина, ЛОС и котельная'
 category: Проектирование
 order: 50
 date: '2026-10-18'

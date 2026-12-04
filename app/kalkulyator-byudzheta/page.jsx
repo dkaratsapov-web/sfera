@@ -10,7 +10,7 @@ const readJSON = (n) => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'con
 const rates = () => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', 'calc-budget.json'), 'utf8'));
 
 export const metadata = {
-  title: 'Калькулятор бюджета строительства склада и магазина — расчёт онлайн',
+  title: 'Калькулятор бюджета строительства склада и магазина — СФЕРА',
   description: 'Онлайн-калькулятор бюджета коммерческого объекта: изыскания, проект, коробка, пол под нагрузку, доки, пожаротушение, сети, благоустройство и ввод. Считает вилку по статьям и цену за квадратный метр, показывает структуру затрат. Расчёт можно скачать или прислать нам на проверку.',
   keywords: 'калькулятор строительства склада, расчёт стоимости строительства магазина, бюджет коммерческого объекта, стоимость склада за м2, сколько стоит построить склад, расчёт затрат на строительство',
   alternates: { canonical: '/kalkulyator-byudzheta/' },
@@ -112,7 +112,7 @@ export default function CalcPage() {
 
         <div class="calc__act" id="calc-act" hidden>
           <div class="calc__save">
-            <button type="button" class="btn btn--ghost" id="calc-print">Сохранить расчёт в PDF</button>
+            <button type="button" class="btn btn--ghost" id="calc-print">Сохранить расчёт в PDF</button> <a class="btn btn--orange" href="/kalkulyator-proektirovaniya/">Рассчитать проект и РНС →</a> <button type="button" class="btn btn--ghost" data-lead-open data-lead-title="Проверить участок до стройки" data-lead-sub="Пришлите кадастровый номер — проверим ограничения и уточним бюджет">Проверить участок</button>
             <span>Откроется окно печати — выберите «Сохранить как PDF»</span>
           </div>
           <form class="calc__send form" data-form="calc-budget">

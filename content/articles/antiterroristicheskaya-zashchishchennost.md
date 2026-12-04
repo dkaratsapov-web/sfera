@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/antiterroristicheskaya-zashchishchennost.webp
 title: 'Антитеррористическая защищённость: категорирование и паспорт безопасности'
-metaTitle: 'Категорирование объекта'
+metaTitle: 'Паспорт безопасности АТЗ: что заложить в проект'
 category: Сопровождение
 order: 52
 date: '2026-10-18'

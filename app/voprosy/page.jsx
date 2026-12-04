@@ -14,7 +14,7 @@ const faqData = () => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'conte
 const plain = (s) => String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
 export const metadata = {
-  title: 'Вопросы и ответы о проектировании и разрешении на строительство — «Сфера»',
+  title: 'Вопросы по проектированию и РНС коммерческих зданий — СФЕРА',
   description: '30 частых вопросов о проектировании коммерческих объектов и получении разрешения на строительство: с чего начать, что нужно от заказчика, сколько стоит и сколько занимает, кто подаёт документы, что делать при отказе и как идёт работа. Отвечает проектная компания «Сфера».',
   keywords: 'вопросы о разрешении на строительство, часто задаваемые вопросы проектирование, сколько стоит проект здания, сколько занимает получение РНС, что нужно для проектирования, отказ в разрешении на строительство, проектирование коммерческой недвижимости вопросы',
   alternates: { canonical: '/voprosy/' },
@@ -58,7 +58,7 @@ export default function VoprosyPage() {
           <p>Оставьте номер — <b>перезвоним за 15 минут</b> и разберём вашу задачу</p>
           <form class="types__form form" data-form="voprosy">
             <label class="field"><input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required /></label>
-            <button type="submit" class="btn btn--orange">Задать вопрос</button>
+            <button type="submit" class="btn btn--orange">Задать вопрос инженеру по участку</button>
             <label class="consent consent--full"><input type="checkbox" required /><span>Я согласен с <a href="/politika-konfidencialnosti/" target="_blank" rel="noopener">политикой конфиденциальности</a></span></label>
           </form>
         </div>

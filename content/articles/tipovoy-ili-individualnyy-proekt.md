@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/tipovoy-ili-individualnyy-proekt.webp
 title: 'Типовой проект или индивидуальный: на чём реально можно сэкономить'
-metaTitle: 'Типовой или свой проект'
+metaTitle: 'Типовой или индивидуальный проект: на чём сэкономить'
 category: Проектирование
 order: 42
 date: '2026-09-27'

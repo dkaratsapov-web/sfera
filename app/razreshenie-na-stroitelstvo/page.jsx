@@ -40,7 +40,7 @@ function readFile(p) {
 }
 
 export const metadata = {
-  title: 'Получение разрешения на строительство (РНС) под ключ в Москве и МО — СФЕРА',
+  title: 'Получение РНС на коммерческие объекты в Москве и МО — СФЕРА',
   description: 'Поможем получить разрешение на строительство (РНС) для коммерческих и промышленных объектов под ключ: анализ участка, проектная документация, согласования, подача и получение РНС. Срок от 15 дней, без отказов.',
   keywords: 'получение разрешения на строительство, получить РНС, разрешение на строительство под ключ, РНС Москва, разрешение на строительство коммерческого объекта, проектная документация для РНС, ГПЗУ, согласование строительства',
   alternates: { canonical: '/' + PATH },
@@ -101,7 +101,7 @@ function leadForm(name, head, sub) {
         <div class="hero__form-bar">
           <label class="field"><span>Номер телефона</span><input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required /></label>
           <label class="field"><span>Ваше имя</span><input type="text" name="name" placeholder="Андрей" /></label>
-          <button type="submit" class="btn btn--orange">Получить консультацию</button>
+          <button type="submit" class="btn btn--orange">Проверить участок бесплатно</button>
         </div>
         <label class="consent"><input type="checkbox" required /><span>Я даю согласие на <a href="/soglasie-na-obrabotku-personalnyh-dannyh/" target="_blank" rel="noopener">обработку персональных данных</a></span></label>
       </form>`;
@@ -148,7 +148,7 @@ export default function RnsPage() {
     </section>
 
 <section class="section"><div class="container">
-      <div class="section__head"><h2 class="h2">Почему мы?</h2><p class="section__desc">Берём ответственность за результат и закрываем весь цикл — от проекта до ввода объекта.</p></div>
+      <div class="section__head"><h2 class="h2">Почему с нами получают РНС без возвратов</h2><p class="section__desc">Берём ответственность за результат и закрываем весь цикл — от проекта до ввода объекта.</p></div>
       <div class="why">
         <div class="why-card">
           <span class="why-card__ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>

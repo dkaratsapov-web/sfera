@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/protivopozharnye-rasstoyaniya.webp
 title: 'Противопожарные расстояния между зданиями: почему второй корпус не встаёт рядом'
-metaTitle: 'Противопожарные расстояния'
+metaTitle: 'Противопожарные расстояния: как вписать второе здание'
 category: Проектирование
 order: 58
 date: '2026-11-16'

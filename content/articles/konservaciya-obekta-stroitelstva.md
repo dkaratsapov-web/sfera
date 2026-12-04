@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/konservaciya-obekta-stroitelstva.webp
 title: 'Консервация объекта: что делать, если стройка остановилась'
-metaTitle: 'Консервация стройки'
+metaTitle: 'Консервация стройки: как сохранить объект и срок РНС'
 category: Сопровождение
 order: 39
 date: '2026-09-23'

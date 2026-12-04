@@ -10,7 +10,7 @@ function readJSON(p) { return JSON.parse(fs.readFileSync(path.join(process.cwd()
 function readFile(p) { return fs.readFileSync(path.join(process.cwd(), 'content', 'parts', p), 'utf8'); }
 
 export const metadata = {
-  title: 'Разрешение на строительство в Истре под ключ — проектирование и получение РНС · Сфера',
+  title: 'Разрешение на строительство в Истре — проект и получение РНС · Сфера',
   description: 'Получение разрешения на строительство в округе Истра (Московская область): анализ участка, ГПЗУ через РПГУ МО, проектная документация, ввод в эксплуатацию. Реализованный объект в Истре — магазин 647,6 м². Коммерческие и промышленные объекты под ключ.',
   keywords: 'разрешение на строительство в Истре, получить РНС Истра, разрешение на строительство округ Истра, проектирование Истра, РНС Истра Московская область, разрешение на строительство магазина Истра, ГПЗУ Истра',
   alternates: { canonical: '/' + PATH },
@@ -63,7 +63,7 @@ function leadForm(name, head, sub) {
         <div class="hero__form-bar">
           <label class="field"><span>Номер телефона</span><input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required /></label>
           <label class="field"><span>Ваше имя</span><input type="text" name="name" placeholder="Андрей" /></label>
-          <button type="submit" class="btn btn--orange">Получить консультацию</button>
+          <button type="submit" class="btn btn--orange">Проверить участок бесплатно</button>
         </div>
         <label class="consent"><input type="checkbox" required /><span>Я даю согласие на <a href="/soglasie-na-obrabotku-personalnyh-dannyh/" target="_blank" rel="noopener">обработку персональных данных</a></span></label>
       </form>`;
@@ -160,7 +160,7 @@ export default function IstraPage() {
           <label class="field"><span>Имя</span><input type="text" name="name" placeholder="Имя" /></label>
           <label class="field"><span>Телефон</span><input type="tel" name="phone" placeholder="+7 (___) ___-__-__" required /></label>
           <label class="field"><span>Тип объекта</span><input type="text" name="object" placeholder="например, магазин 600 м² в Истре" /></label>
-          <button type="submit" class="btn btn--orange btn--block">Отправить →</button>
+          <button type="submit" class="btn btn--orange btn--block">Получить план и расчёт →</button>
           <label class="consent"><input type="checkbox" required /><span>Я согласен с <a href="/politika-konfidencialnosti/" target="_blank" rel="noopener">политикой конфиденциальности</a></span></label>
         </form>
       </div>

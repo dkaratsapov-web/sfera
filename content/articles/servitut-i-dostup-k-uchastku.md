@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/servitut-i-dostup-k-uchastku.webp
 title: 'Сервитут: как обеспечить проезд и сети через чужой участок'
-metaTitle: 'Сервитут и доступ к участку'
+metaTitle: 'Сервитут на проезд и сети: как оформить без рисков'
 category: Анализ участка
 order: 47
 date: '2026-10-13'

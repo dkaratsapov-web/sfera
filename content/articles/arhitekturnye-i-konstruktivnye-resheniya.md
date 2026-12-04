@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/arhitekturnye-i-konstruktivnye-resheniya.webp
 title: 'Разделы АР и КР: что заказчику смотреть в проекте здания'
-metaTitle: 'Разделы АР и КР в проекте'
+metaTitle: 'Разделы АР и КР проекта: что проверить заказчику'
 category: Проектирование
 order: 48
 date: '2026-10-18'

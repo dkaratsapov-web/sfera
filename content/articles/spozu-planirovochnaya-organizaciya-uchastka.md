@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/spozu-planirovochnaya-organizaciya-uchastka.webp
 title: 'СПОЗУ: схема планировочной организации земельного участка'
-metaTitle: 'СПОЗУ: раздел проекта'
+metaTitle: 'СПОЗУ в проекте здания: как избежать отказа в РНС'
 category: Проектирование
 order: 35
 date: '2026-09-17'

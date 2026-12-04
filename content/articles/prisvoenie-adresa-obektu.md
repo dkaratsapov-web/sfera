@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/prisvoenie-adresa-obektu.webp
 title: 'Присвоение адреса объекту: шаг между вводом и регистрацией'
-metaTitle: 'Присвоение адреса'
+metaTitle: 'Присвоение адреса объекту: сроки и документы для ЕГРН'
 category: Сопровождение
 order: 41
 date: '2026-09-27'

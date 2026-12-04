@@ -58,7 +58,7 @@ export default function ServicesHubPage() {
   const main = `<main>
     <section class="section page-head"><div class="container">
       <nav class="breadcrumbs"><a href="/">Главная</a> — Услуги</nav>
-      <h1 class="h2">Услуги: процедуры по объектам капитального строительства</h1>
+      <h1 class="h2">Проектные работы и согласования для коммерческого строительства</h1>
       <p class="section__desc">Полный цикл мы ведём в разделах <a href="/proektirovanie/">проектирования</a> и <a href="/razreshenie-na-stroitelstvo/">получения разрешения на строительство</a>. Здесь — отдельные процедуры, которые можно заказать сами по себе: когда проект уже есть, когда нужен один недостающий документ или когда объект достался с проблемами.</p>
       <form class="hero__cta-form form uslugi-head-form" data-form="uslugi-head">
         <div class="hero__form-head">
@@ -68,7 +68,7 @@ export default function ServicesHubPage() {
         <div class="hero__form-bar">
           <label class="field"><span>Номер телефона</span><input type="tel" name="phone" inputmode="tel" placeholder="+7 (___) ___-__-__" required /></label>
           <label class="field"><span>Ваше имя</span><input type="text" name="name" placeholder="Андрей" /></label>
-          <button type="submit" class="btn btn--orange">Получить план процедур</button>
+          <button type="submit" class="btn btn--orange">Подобрать нужные процедуры →</button>
         </div>
         <label class="consent consent--full"><input type="checkbox" required /><span>Я согласен с <a href="/politika-konfidencialnosti/" target="_blank" rel="noopener">политикой конфиденциальности</a> и даю согласие на <a href="/soglasie-na-obrabotku-personalnyh-dannyh/" target="_blank" rel="noopener">обработку персональных данных</a></span></label>
       </form>

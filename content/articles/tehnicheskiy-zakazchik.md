@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/tehnicheskiy-zakazchik.webp
 title: 'Технический заказчик: кто это, какие у него функции и когда он нужен'
-metaTitle: Технический заказчик
+metaTitle: 'Технический заказчик на стройке: задачи и когда нужен'
 category: Сопровождение
 order: 18
 date: '2026-08-22'
