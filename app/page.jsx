@@ -94,8 +94,8 @@ export default function Home() {
   );
 
   html = html.replace(
-    /(<section class="section" id="services">[\s\S]*?<\/section>)/,
-    (_, servicesSec) => servicesSec + '\n<div class="home-project-sheet">' +
+    /(<section class="section section--mist" id="projects">[\s\S]*?<\/section>)/,
+    (_, projectsSec) => '<div class="home-project-sheet">' + projectsSec +
       renderProjectCalculator(contacts, { embedded: true }) + '</div>'
   );
 
