@@ -326,8 +326,14 @@ import { calculatePrice } from './project-price.js?v=1';
     syncPresets();
   }
 
-  root.addEventListener('input', render);
-  root.addEventListener('change', render);
+  var calcEngagedSent = false;
+  function trackCalcEngaged() {
+    if (calcEngagedSent) return;
+    calcEngagedSent = true;
+    try { if (window.ym) ym(110089691, 'reachGoal', 'calc_engaged'); } catch (e) {}
+  }
+  root.addEventListener('input', function () { trackCalcEngaged(); render(); });
+  root.addEventListener('change', function () { trackCalcEngaged(); render(); });
   // Автовыбор типа объекта из ссылки бота (?type=sklad|magazin|proizvodstvo)
   try {
     var qType = new URLSearchParams(location.search).get('type');
@@ -362,6 +368,7 @@ import { calculatePrice } from './project-price.js?v=1';
       var areaInput = $('c-area');
       if (!areaInput) return;
       areaInput.value = btn.getAttribute('data-area') || '1500';
+      trackCalcEngaged();
       render();
     });
   });
@@ -375,6 +382,9 @@ import { calculatePrice } from './project-price.js?v=1';
   }
 
   var dl = $('calc-print');
-  if (dl) dl.addEventListener('click', function () { window.print(); });
+  if (dl) dl.addEventListener('click', function () {
+    try { if (window.ym) ym(110089691, 'reachGoal', 'calc_pdf_download'); } catch (e) {}
+    window.print();
+  });
   render();
 })();

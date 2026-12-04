@@ -213,39 +213,34 @@
 var points = [
       { lat: 56.25169, lng: 34.34875, t: "Магазин / торговый объект", a: "Тверская область, г. Ржев, ул. Краностроителей" },
       { lat: 56.19584, lng: 36.96656, t: "Офисное здание", a: "Московская область, г. Солнечногорск, ул. Краснофлотская" },
-      { lat: 56.18872, lng: 36.80567, t: "Магазин / торговый объект", a: "Московская область, Солнечногорский район, С.П.Кривцовское, д.Кривцово 50:09:0030701:3982" },
-      { lat: 56.71113, lng: 36.78433, t: "Жилое здание", a: "Тверская область, муниципальный округ Конаковский, деревня Вараксино" },
-      { lat: 55.37628, lng: 39.05029, t: "Магазин / торговый объект", a: "Московская область, городской округ Егорьевск, город Егорьевск, улица Крестьянская" },
-      { lat: 57.25197, lng: 37.86294, t: "Магазин / торговый объект", a: "Тверская область, р-н Калязинский, г/п г. Калязин, ул. Коминтерна" },
-      { lat: 56.0744, lng: 37.05311, t: "Склад", a: "Московская область, г.о. Солнечногорский, дачный посёлок Поварово, мкр. Поваровка, уч. 12/1" },
-      { lat: 56.84899, lng: 35.93285, t: "Производственное здание", a: "Тверская область, город Тверь, улица Индустриальная" },
-      { lat: 56.06333, lng: 37.19257, t: "Производственное здание", a: "Московская область, городской округ Солнечногорск, деревня Хоругвино" },
-      { lat: 56.31351, lng: 37.44747, t: "Склад", a: "Московская область, городской округ Дмитровский, вблизи дер. Рождествено" },
-      { lat: 55.41148, lng: 38.27922, t: "Жилое здание", a: "Московская область, г. Бронницы, ул. Строительная. Многоквартирный жилой дом по адресу: Московская область, г. Бронницы" },
-      { lat: 56.32142, lng: 36.73581, t: "Склад", a: "Московская область, городской округ Клин, г. Клин, ш. Волоколамское, участок №1, стр. 7 Помещения по адресу: г. Клин, Во" },
+      { lat: 56.18872, lng: 36.80567, t: "Магазин / торговый объект", a: "Московская область, г.о. Солнечногорск, д. Кривцово" },
+      { lat: 55.37628, lng: 39.05029, t: "Магазин / торговый объект", a: "Московская область, г.о. Егорьевск, г. Егорьевск, ул. Крестьянская" },
+      { lat: 57.25197, lng: 37.86294, t: "Магазин / торговый объект", a: "Тверская область, г. Калязин, ул. Коминтерна" },
+      { lat: 56.0744, lng: 37.05311, t: "Склад", a: "Московская область, г.о. Солнечногорск, д.п. Поварово, мкр. Поваровка, уч. 12/1" },
+      { lat: 56.84899, lng: 35.93285, t: "Производственное здание", a: "Тверская область, г. Тверь, ул. Индустриальная" },
+      { lat: 56.06333, lng: 37.19257, t: "Производственное здание", a: "Московская область, г.о. Солнечногорск, д. Хоругвино" },
+      { lat: 56.31351, lng: 37.44747, t: "Склад", a: "Московская область, Дмитровский г.о., вблизи д. Рождествено" },
+      { lat: 56.32142, lng: 36.73581, t: "Склад", a: "Московская область, г.о. Клин, г. Клин, Волоколамское ш., уч. 1, стр. 7" },
       { lat: 55.80125, lng: 37.93509, t: "Склад", a: "Московская область, г.о. Балашиха, г. Балашиха" },
       { lat: 55.96889, lng: 37.31786, t: "Склад", a: "Московская область, г.о. Солнечногорск, пгт. Андреевка, ул. Староандреевская" },
-      { lat: 55.97722, lng: 37.29394, t: "Гараж / стоянка", a: "Московская область, Солнечногорский район, г.п. Андреевка, деревня Голубое" },
-      { lat: 55.56483, lng: 38.22631, t: "Склад", a: "Московская область, Раменский муниципальный округ, д. Тимонино" },
-      { lat: 56.32804, lng: 37.50363, t: "Склад", a: "Московская область, м.о. Дмитровский, г. Дмитров" },
+      { lat: 55.97722, lng: 37.29394, t: "Гараж / стоянка", a: "Московская область, г.о. Солнечногорск, д. Голубое" },
+      { lat: 55.56483, lng: 38.22631, t: "Склад", a: "Московская область, Раменский м.о., д. Тимонино" },
+      { lat: 56.32804, lng: 37.50363, t: "Склад", a: "Московская область, Дмитровский м.о., г. Дмитров" },
       { lat: 55.78102, lng: 37.9644, t: "Склад", a: "Московская область, г.о. Балашиха, д. Дятловка" },
-      { lat: 55.89481, lng: 37.74562, t: "Жилое здание", a: "Московская область, г.о. Мытищи, г. Мытищи, пер. 10-й Ленинский, з/у 6 Афанасьев" },
       { lat: 55.58285, lng: 37.60924, t: "Бытовое обслуживание", a: "Московская область, Богородский г.о., с. Кудиново" },
-      { lat: 55.92498, lng: 37.72131, t: "Жилое здание", a: "Московская область, г.о. Мытищи, г. Мытищи, пер. 10-й Ленинский, з/у 6 под здание бытового обслуживания" },
-      { lat: 56.16812, lng: 36.99301, t: "Обследование / изыскания", a: "Московская область, город Солнечногорск, деревня Перепечино; - выполнение инженерно-геодезических изысканий на земельном" },
-      { lat: 55.59801, lng: 37.60402, t: "Магазин / торговый объект", a: "Московская область, г. Звенигород, ул. Парковая, д. 16" },
-      { lat: 55.58407, lng: 37.62107, t: "Автосервис / автомойка", a: "Московская область, р-н Истринский, сельское поселение Лучинское" },
-      { lat: 57.42338, lng: 34.95669, t: "Магазин / торговый объект", a: "Тверская область, р-н. Спировский, пгт. Спирово, ул. Железнодорожная, д. 6" },
-      { lat: 55.89992, lng: 37.72252, t: "Жилое здание", a: "Московская область, г.о. Мытищи, г. Мытищи, пер. 10-й Ленинский, з/у 6" },
-      { lat: 55.42558, lng: 38.28884, t: "Автосервис / автомойка", a: "Московская область, Московская область, г.о. Бронницы, г Бронницы, ул Советская, з/у 142б 33-26" },
-      { lat: 56.71418, lng: 36.76877, t: "Производственное здание", a: "Тверская область, м.р-н Конаковский, город Конаково" },
-      { lat: 55.59416, lng: 37.60776, t: "С/х объект", a: "р-н Сергиево-Посадский, с/о Митинский, в р-не д. Кудрино" },
-      { lat: 55.93114, lng: 36.8839, t: "Автосервис / автомойка", a: "Московская область, р-н Ногинский, Городское поселение Старая Купавна, г. Старая Купавна, ул. Магистральная 38-26" },
-      { lat: 56.84728, lng: 35.93587, t: "Производственное здание", a: "Тверь, проспект Николая Корыткова, д. 45" },
-      { lat: 54.17267, lng: 37.63496, t: "Прочее / инженерия", a: "Тульская область, Узловский район, с.п. муниципальное образование Каменецкое" },
-      { lat: 55.75859, lng: 37.61481, t: "Прочее / инженерия", a: "Москва, проезд Староватутинский, вл 4, стр 1 43-26" },
-      { lat: 55.06245, lng: 38.77519, t: "Магазин / торговый объект", a: "Московская область, г.о. Коломна, г Коломна, ул Спирина, д. 5" },
-      { lat: 55.59472, lng: 37.58339, t: "Магазин / торговый объект", a: "Московская область, р-н Щелковский, п. Свердловский, ул. Дзержинского, дом 21 45-26" },
+      { lat: 56.16812, lng: 36.99301, t: "Обследование / изыскания", a: "Московская область, г.о. Солнечногорск, д. Перепечино" },
+      { lat: 55.59801, lng: 37.60402, t: "Магазин / торговый объект", a: "Московская область, Одинцовский г.о., г. Звенигород, ул. Парковая, д. 16" },
+      { lat: 55.58407, lng: 37.62107, t: "Автосервис / автомойка", a: "Московская область, г.о. Истра, с.п. Лучинское" },
+      { lat: 57.42338, lng: 34.95669, t: "Магазин / торговый объект", a: "Тверская область, Спировский м.о., пгт. Спирово, ул. Железнодорожная, д. 6" },
+      { lat: 55.42558, lng: 38.28884, t: "Автосервис / автомойка", a: "Московская область, г.о. Бронницы, г. Бронницы, ул. Советская, з/у 142б" },
+      { lat: 56.71418, lng: 36.76877, t: "Производственное здание", a: "Тверская область, Конаковский м.о., г. Конаково" },
+      { lat: 55.59416, lng: 37.60776, t: "С/х объект", a: "Московская область, Сергиево-Посадский г.о., в р-не д. Кудрино" },
+      { lat: 55.93114, lng: 36.8839, t: "Автосервис / автомойка", a: "Московская область, Богородский г.о., г. Старая Купавна, ул. Магистральная" },
+      { lat: 56.84728, lng: 35.93587, t: "Производственное здание", a: "Тверская область, г. Тверь, пр-т Николая Корыткова, д. 45" },
+      { lat: 54.17267, lng: 37.63496, t: "Прочее / инженерия", a: "Тульская область, Узловский район, с.п. Каменецкое" },
+      { lat: 55.75859, lng: 37.61481, t: "Нежилое здание", a: "Москва, Староватутинский пр-д, вл. 4, стр. 1" },
+      { lat: 55.06245, lng: 38.77519, t: "Магазин / торговый объект", a: "Московская область, г.о. Коломна, г. Коломна, ул. Спирина, д. 5" },
+      { lat: 55.59472, lng: 37.58339, t: "Магазин / торговый объект", a: "Московская область, г.о. Лосино-Петровский, п. Свердловский, ул. Дзержинского, д. 21" }
     ];
     var initMap = function () {
       window.ymaps.ready(function () {
@@ -328,15 +323,38 @@ var points = [
   // Пока пусто — формы работают в демо-режиме (показывают «отправлено» без реальной отправки).
   var LEAD_ENDPOINT = '/lead.php';
 
-  // Первое касание: сохраняем источник перехода и UTM-метки (для аналитики заявок).
+  // Номер счётчика нужен и здесь, и ниже в целях по переходам.
+  var YM_COUNTER = 110089691;
+  var cachedYmClientId = '';
+
+  function readYmCookie() {
+    try {
+      var m = document.cookie.match(/(?:^|;\s*)_ym_uid=([^;]+)/);
+      return m ? decodeURIComponent(m[1]) : '';
+    } catch (e) { return ''; }
+  }
+
+  function refreshYmClientId() {
+    if (!cachedYmClientId) cachedYmClientId = readYmCookie();
+    try {
+      if (window.ym) {
+        ym(YM_COUNTER, 'getClientID', function (id) {
+          if (id) {
+            cachedYmClientId = String(id);
+            try { localStorage.setItem('lead_ym_cid', cachedYmClientId); } catch (e) {}
+          }
+        });
+      }
+    } catch (e) {}
+  }
+  refreshYmClientId();
+  window.addEventListener('load', function () { setTimeout(refreshYmClientId, 1200); });
+
+  // Первое и последнее касание: сохраняем UTM-метки и кликовые ID Директа (yclid/ysclid/gclid).
   try {
     var qp = new URLSearchParams(location.search);
     var utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
-    // Метки запоминаем дважды. Первый приход — чтобы знать, откуда человек
-    // вообще узнал о нас. Последний — чтобы заявка считалась по той же
-    // модели, что и визиты в Метрике: там «последний значимый источник».
-    // Раньше хранился только первый, и заявка после рекламного клика
-    // приписывалась тому каналу, с которого человек пришёл когда-то давно.
+    var clickKeys = ['yclid', 'ysclid', 'gclid'];
     if (utmKeys.some(function (k) { return qp.get(k); })) {
       var u = {}; utmKeys.forEach(function (k) { if (qp.get(k)) u[k] = qp.get(k); });
       localStorage.setItem('lead_utm', JSON.stringify(u));
@@ -344,42 +362,53 @@ var points = [
         localStorage.setItem('lead_utm_first', JSON.stringify(u));
       }
     }
+    if (clickKeys.some(function (k) { return qp.get(k); })) {
+      var cids = {};
+      try { cids = JSON.parse(localStorage.getItem('lead_click_ids') || '{}') || {}; } catch (e) { cids = {}; }
+      clickKeys.forEach(function (k) { if (qp.get(k)) cids[k] = qp.get(k); });
+      localStorage.setItem('lead_click_ids', JSON.stringify(cids));
+    }
     if (document.referrer && document.referrer.indexOf(location.host) === -1 && !localStorage.getItem('lead_ref')) {
       localStorage.setItem('lead_ref', document.referrer);
     }
   } catch (e) {}
 
-  // Номер счётчика нужен и здесь, и ниже в целях по переходам.
-  var YM_COUNTER = 110089691;
+  function getAttribution() {
+    var a = {};
+    var cid = cachedYmClientId || readYmCookie();
+    if (!cid) {
+      try { cid = localStorage.getItem('lead_ym_cid') || ''; } catch (e) {}
+    }
+    if (cid) a.ym_client_id = cid;
+    try {
+      var uu = localStorage.getItem('lead_utm');
+      if (uu) { var uo = JSON.parse(uu); for (var k in uo) a[k] = uo[k]; }
+      var cc = localStorage.getItem('lead_click_ids');
+      if (cc) { var co = JSON.parse(cc); for (var ck in co) a[ck] = co[ck]; }
+      var uf = localStorage.getItem('lead_utm_first');
+      if (uf) {
+        var fo = JSON.parse(uf);
+        if (fo.utm_source && fo.utm_source !== (JSON.parse(uu || '{}').utm_source || '')) {
+          a.first_source = fo.utm_source + (fo.utm_campaign ? ' / ' + fo.utm_campaign : '');
+        }
+      }
+      var rr = localStorage.getItem('lead_ref');
+      if (rr) a.referrer = rr;
+    } catch (e) {}
+    return a;
+  }
+  window.sferaGetAttribution = getAttribution;
 
   function collectForm(form) {
     var d = { form: form.getAttribute('data-form'), page: location.pathname };
-    // Номер посетителя в Метрике: по нему заявку можно связать с визитом
-    // и его настоящим источником — не на наших метках, а на данных Метрики.
-    try {
-      if (window.ym) ym(YM_COUNTER, 'getClientID', function (id) { d.ym_client_id = id; });
-    } catch (e) {}
+    var attr = getAttribution();
+    for (var ak in attr) d[ak] = attr[ak];
     form.querySelectorAll('input, select, textarea').forEach(function (el) {
       if (!el.name) return;
       if (el.type === 'checkbox') { d[el.name] = el.checked ? 'да' : 'нет'; return; }
       if (el.type === 'radio') { if (el.checked) d[el.name] = el.value; return; }
       if (el.value) d[el.name] = el.value;
     });
-    try {
-      var uu = localStorage.getItem('lead_utm');
-      if (uu) { var uo = JSON.parse(uu); for (var k in uo) d[k] = uo[k]; }
-      // Первый источник кладём отдельным полем: по нему видно, какой канал
-      // приводит людей, даже если заявку закрыл другой.
-      var uf = localStorage.getItem('lead_utm_first');
-      if (uf) {
-        var fo = JSON.parse(uf);
-        if (fo.utm_source && fo.utm_source !== (JSON.parse(uu || '{}').utm_source || '')) {
-          d.first_source = fo.utm_source + (fo.utm_campaign ? ' / ' + fo.utm_campaign : '');
-        }
-      }
-      var rr = localStorage.getItem('lead_ref');
-      if (rr) d.referrer = rr;
-    } catch (e) {}
     return d;
   }
 
@@ -408,6 +437,7 @@ var points = [
 
   function goThankYou() {
     if (location.pathname.indexOf('/spasibo') === 0) return;
+    try { sessionStorage.setItem('sfera_lead_just_sent', '1'); } catch (e) {}
     var targetWin = (IS_MODAL_FRAME && window.top && window.top !== window) ? window.top : window;
     var back = targetWin.location.pathname + targetWin.location.search + targetWin.location.hash;
     targetWin.location.href = '/spasibo/?back=' + encodeURIComponent(back);
@@ -740,9 +770,20 @@ var points = [
         stepLabel.textContent = 'Готово';
         doneStep.classList.add('is-active');
         navEl.style.display = 'none';
+        var quizPayload = getAttribution();
+        quizPayload.form = 'quiz';
+        quizPayload.page = location.pathname;
+        quizPayload.name = answers.name;
+        quizPayload.phone = answers.phone;
+        quizPayload.time = answers.time;
+        quizPayload.answers = answers;
         sendLead(
-          { form: 'quiz', page: location.pathname, name: answers.name, phone: answers.phone, time: answers.time, answers: answers },
-          function () { reachLead(null); goThankYou(); },
+          quizPayload,
+          function () {
+            reachLead(null);
+            try { if (window.ym) ym(YM_COUNTER, 'reachGoal', 'lead_quiz'); } catch (e) {}
+            goThankYou();
+          },
           function () { toast('Не удалось отправить. Позвоните нам: +7 (910) 531-95-08'); }
         );
       }
@@ -1065,6 +1106,7 @@ var points = [
       });
     }
 
+    var popupGoalSent = false;
     function openCalcPopup(tab) {
       ensureModal();
       setTab(tab || activeTab);
@@ -1072,6 +1114,10 @@ var points = [
       document.body.classList.add('modal-open');
       if (nav) nav.classList.remove('is-open');
       if (burger) burger.classList.remove('is-open');
+      if (!popupGoalSent) {
+        popupGoalSent = true;
+        try { if (window.ym) ym(YM_COUNTER, 'reachGoal', 'calc_popup_open'); } catch (e) {}
+      }
     }
 
     triggers.forEach(function (el) {
@@ -1081,6 +1127,20 @@ var points = [
         openCalcPopup('project');
       });
     });
+  })();
+
+  /* ---------- Микроцель Метрики: взаимодействие с калькулятором ПИР ---------- */
+  (function () {
+    var pf = document.getElementById('project-calc-form');
+    if (!pf) return;
+    var sent = false;
+    function fire() {
+      if (sent) return;
+      sent = true;
+      try { if (window.ym) ym(YM_COUNTER, 'reachGoal', 'calc_engaged'); } catch (e) {}
+    }
+    pf.addEventListener('input', fire, { once: true });
+    pf.addEventListener('change', fire, { once: true });
   })();
 
 })();

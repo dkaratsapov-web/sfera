@@ -48,3 +48,6 @@ skills-lock.json
 # пояснения. Имя отличается от настоящего конфига, который правилами
 # выше закрыт.
 !deploy/server-state/lead.config.template.php
+
+# случайные артефакты
+/undefined/

@@ -145,7 +145,7 @@ export default function CalcPage() {
         <div class="calc__card"><h3>Расстояние до сетей</h3><p>Стоимость подключения определяется не мощностью, а расстоянием до точки и тем, по чьим землям идёт трасса. Сто метров и восемьсот выглядят в технических условиях одинаково, а в смете — нет.</p></div>
         <div class="calc__card"><h3>Съезд с дороги</h3><p>Без примыкания к объекту не подъехать. На дорогах с высокой интенсивностью нужны полосы разгона и торможения — это отдельный проект со своим сроком и бюджетом.</p></div>
       </div>
-      <p class="section__desc">Когда исходные данные собраны, дальше идёт <a href="/razreshenie-na-stroitelstvo/">получение разрешения на строительство</a>, а до него — <a href="/proektirovanie/">проектная документация</a>. Что входит в комплект и сколько занимает каждый шаг, разобрано в статье <a href="/articles/etapy-proektirovaniya/">об этапах проектирования</a>.</p>
+      <p class="section__desc">Когда исходные данные собраны, дальше идёт <a href="/razreshenie-na-stroitelstvo/">получение разрешения на строительство</a>, а до него — <a href="/proektirovanie/">проектная документация</a>. Что входит в комплект и сколько занимает каждый шаг, разобрано в статье <a href="/articles/proektirovanie-kommercheskoy-nedvizhimosti/">об этапах проектирования</a>.</p>
     </div></section>
 
     <section class="section section--mist"><div class="container">
@@ -153,7 +153,7 @@ export default function CalcPage() {
       <div class="faq">${faqHtml}</div>
     </div></section>
   </main>
-  <script type="module" src="/js/calc.js?v=6"></script>`;
+  <script type="module" src="/js/calc.js?v=7"></script>`;
 
   const jsonld =
     '<script type="application/ld+json">' + JSON.stringify({

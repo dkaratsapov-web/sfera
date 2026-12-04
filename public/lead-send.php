@@ -178,7 +178,7 @@ function sfera_lead_send($cfg, $data) {
   $meta[] = array('📋', 'Форма', $formName);
   $meta[] = array('🔗', 'Страница', 'https://проектирование-под-ключ.рф' . $page);
   if (!empty($data['referrer'])) $meta[] = array('↩️', 'Источник перехода', $clean($data['referrer']));
-  foreach (array('utm_source','utm_medium','utm_campaign','utm_content','utm_term') as $u) {
+  foreach (array('utm_source','utm_medium','utm_campaign','utm_content','utm_term','yclid','ysclid','gclid') as $u) {
     if (!empty($data[$u])) $meta[] = array('🎯', $u, $clean($data[$u]));
   }
   // Первый источник приходит только когда он отличается от последнего:

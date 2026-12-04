@@ -47,7 +47,7 @@ export default function RootLayout({ children }) {
           <a className="msg-btn msg-btn--tg" href="https://t.me/Sferaproekt" target="_blank" rel="noopener" aria-label="Написать в Telegram">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.94 4.64 18.9 19c-.22 1.01-.83 1.26-1.68.78l-4.64-3.42-2.24 2.16c-.25.25-.46.46-.93.46l.33-4.73 8.6-7.77c.37-.33-.08-.52-.58-.19l-10.63 6.7-4.58-1.43c-1-.31-1.01-1 .21-1.48l17.9-6.9c.83-.31 1.56.19 1.29 1.48z" /></svg>
           </a>
-          <a className="msg-btn msg-btn--max" href="https://max.ru/u/f9LHodD0cOJnnRGxFYuB6jjD595V60rUP_dC4slTL9vbu1ZBiY3dTpJfwj0" target="_blank" rel="noopener" aria-label="Написать в MAX">
+          <a className="msg-btn msg-btn--max" href="https://max.ru/se14526328_bot?start=site" target="_blank" rel="noopener" aria-label="Написать в MAX">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.9 2 11.6c0 2.5 1.3 4.7 3.3 6.2-.12 1.1-.7 2.6-1.6 3.7 1.8-.2 3.6-.9 4.9-1.8 1.1.3 2.2.5 3.4.5 5.5 0 10-3.9 10-8.6S17.5 3 12 3z" /></svg>
           </a>
           <a className="msg-btn msg-btn--wa" href="https://wa.me/79105319508" target="_blank" rel="noopener" aria-label="Написать в WhatsApp">
@@ -63,7 +63,7 @@ export default function RootLayout({ children }) {
         <div className="mfab" id="mfab">
           <div className="mfab__menu" role="menu">
             <a className="mfab__item mfab__item--tg" href="https://t.me/Sferaproekt" target="_blank" rel="noopener" role="menuitem"><span className="mfab__ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.94 4.64 18.9 19c-.22 1.01-.83 1.26-1.68.78l-4.64-3.42-2.24 2.16c-.25.25-.46.46-.93.46l.33-4.73 8.6-7.77c.37-.33-.08-.52-.58-.19l-10.63 6.7-4.58-1.43c-1-.31-1.01-1 .21-1.48l17.9-6.9c.83-.31 1.56.19 1.29 1.48z"/></svg></span><span className="mfab__lbl">Telegram</span></a>
-            <a className="mfab__item mfab__item--max" href="https://max.ru/u/f9LHodD0cOJnnRGxFYuB6jjD595V60rUP_dC4slTL9vbu1ZBiY3dTpJfwj0" target="_blank" rel="noopener" role="menuitem"><span className="mfab__ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.9 2 11.6c0 2.5 1.3 4.7 3.3 6.2-.12 1.1-.7 2.6-1.6 3.7 1.8-.2 3.6-.9 4.9-1.8 1.1.3 2.2.5 3.4.5 5.5 0 10-3.9 10-8.6S17.5 3 12 3z"/></svg></span><span className="mfab__lbl">MAX</span></a>
+            <a className="mfab__item mfab__item--max" href="https://max.ru/se14526328_bot?start=site" target="_blank" rel="noopener" role="menuitem"><span className="mfab__ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.9 2 11.6c0 2.5 1.3 4.7 3.3 6.2-.12 1.1-.7 2.6-1.6 3.7 1.8-.2 3.6-.9 4.9-1.8 1.1.3 2.2.5 3.4.5 5.5 0 10-3.9 10-8.6S17.5 3 12 3z"/></svg></span><span className="mfab__lbl">MAX</span></a>
             <a className="mfab__item mfab__item--phone" href="tel:+79105319508" role="menuitem"><span className="mfab__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><span className="mfab__lbl">Позвонить</span></a>
           </div>
           <button type="button" className="mfab__toggle" aria-label="Связаться" aria-expanded="false" aria-controls="mfab">
@@ -71,7 +71,7 @@ export default function RootLayout({ children }) {
             <svg className="mfab__i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
           </button>
         </div>
-        <script src="/js/main.js?v=42" defer></script>
+        <script src="/js/main.js?v=43" defer></script>
         <script dangerouslySetInnerHTML={{ __html: `
           (function(m,e,t,r,i,k,a){
             m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
@@ -97,7 +97,7 @@ export default function RootLayout({ children }) {
             задержкой, чтобы не мешать первому экрану. Подробности —
             docs/ai-assistant.md. */}
         <script dangerouslySetInnerHTML={{ __html: `
-          addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='/js/chat.js?v=6';s.defer=true;document.body.appendChild(s);},900);});
+          addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='/js/chat.js?v=7';s.defer=true;document.body.appendChild(s);},900);});
         ` }} />
       </body>
     </html>

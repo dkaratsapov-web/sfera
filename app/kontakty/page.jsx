@@ -42,7 +42,7 @@ export default function ContactsPage() {
 
           <div class="contacts__ms">
             <a href="https://t.me/Sferaproekt" target="_blank" rel="noopener">Telegram</a>
-            <a href="https://max.ru/u/f9LHodD0cOJnnRGxFYuB6jjD595V60rUP_dC4slTL9vbu1ZBiY3dTpJfwj0" target="_blank" rel="noopener">MAX</a>
+            <a href="https://max.ru/se14526328_bot?start=site" target="_blank" rel="noopener">MAX</a>
             <a href="https://wa.me/79105319508" target="_blank" rel="noopener">WhatsApp</a>
           </div>
 

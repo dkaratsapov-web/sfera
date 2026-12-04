@@ -71,12 +71,25 @@
   }
 
   function ctx() {
-    return {
-      sid: sid,
-      page: location.pathname,
-      referrer: document.referrer || '',
-      dialog: msgs.map(function (m) { return (m.role === 'user' ? 'Клиент: ' : 'Ассистент: ') + m.text; }).join('\n')
-    };
+    var b = {};
+    if (typeof window.sferaGetAttribution === 'function') {
+      var a = window.sferaGetAttribution();
+      for (var k in a) b[k] = a[k];
+    } else {
+      try {
+        var uu = localStorage.getItem('lead_utm');
+        if (uu) { var uo = JSON.parse(uu); for (var uk in uo) b[uk] = uo[uk]; }
+        var cc = localStorage.getItem('lead_click_ids');
+        if (cc) { var co = JSON.parse(cc); for (var ck in co) b[ck] = co[ck]; }
+        var cid = localStorage.getItem('lead_ym_cid');
+        if (cid) b.ym_client_id = cid;
+      } catch (e) {}
+    }
+    b.sid = sid;
+    b.page = location.pathname;
+    if (!b.referrer) b.referrer = document.referrer || '';
+    b.dialog = msgs.map(function (m) { return (m.role === 'user' ? 'Клиент: ' : 'Ассистент: ') + m.text; }).join('\n');
+    return b;
   }
 
   /* ---------- отрисовка ---------- */

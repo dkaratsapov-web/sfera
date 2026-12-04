@@ -27,6 +27,14 @@ export default function ThanksPage() {
   </main>
   <script>
   (function(){
+    // Защита от повторных срабатываний URL-цели при F5 или прямом заходе
+    try {
+      var fresh = sessionStorage.getItem('sfera_lead_just_sent') === '1';
+      if (fresh) sessionStorage.removeItem('sfera_lead_just_sent');
+      else if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', '/spasibo/?visited=1');
+      }
+    } catch (e) {}
     var p = new URLSearchParams(location.search);
     var back = p.get('back') || '/';
     // только относительный путь своего сайта (защита от открытого редиректа)
