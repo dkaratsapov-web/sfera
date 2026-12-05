@@ -3233,3 +3233,100 @@ html.is-cpc #dzen {
 
 /* ===== CHAT ESTIMATE FORMATTING ===== */
 .chat__bubble { white-space: pre-line; }
+
+/* ===== GLOBAL ANTI-ORPHAN BALANCED GRIDS (ALL 195 PAGES) ===== */
+@media (min-width: 901px) {
+  /* 1. /uslugi/ .chain — exact balanced bento grids (zero 6+1 or 4+1 tails at any desktop width!) */
+  .chain[data-count="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .chain[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .chain[data-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .chain[data-count="5"] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .chain[data-count="5"] > .chain__item:nth-of-type(-n+3) {
+    grid-column: span 2;
+  }
+  .chain[data-count="5"] > .chain__item:nth-of-type(n+4) {
+    grid-column: span 3;
+  }
+  .chain[data-count="6"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .chain[data-count="7"] {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .chain[data-count="7"] > .chain__item:nth-of-type(-n+4) {
+    grid-column: span 3;
+  }
+  .chain[data-count="7"] > .chain__item:nth-of-type(n+5) {
+    grid-column: span 4;
+  }
+
+  /* 2. .stages across ALL 96+ pages (including geo pages without data-count) */
+  .stages:has(> .stage:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .stages:has(> .stage:nth-child(5):last-child) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .stages:has(> .stage:nth-child(5):last-child) > .stage:nth-child(-n+3) {
+    grid-column: span 2;
+  }
+  .stages:has(> .stage:nth-child(5):last-child) > .stage:nth-child(n+4) {
+    grid-column: span 3;
+  }
+  .stages:has(> .stage:nth-child(6):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .stages:has(> .stage:nth-child(7):last-child) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .stages:has(> .stage:nth-child(7):last-child) > .stage:nth-child(-n+4) {
+    grid-column: span 3;
+  }
+  .stages:has(> .stage:nth-child(7):last-child) > .stage:nth-child(n+5) {
+    grid-column: span 4;
+  }
+
+  /* 3. .why across 55 pages: 4 cards -> 2x2 (instead of 3+1), 8 cards -> 4x2 (instead of 3+3+2) */
+  .why:has(> .why-card:nth-child(2):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .why:has(> .why-card:nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .why:has(> .why-card:nth-child(5):last-child) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .why:has(> .why-card:nth-child(5):last-child) > .why-card:nth-child(-n+3) {
+    grid-column: span 2;
+  }
+  .why:has(> .why-card:nth-child(5):last-child) > .why-card:nth-child(n+4) {
+    grid-column: span 3;
+  }
+  .why:has(> .why-card:nth-child(8):last-child) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* 4. .types across 33 geo pages: 6 cards -> 3x2 (instead of 4+2) */
+  .types:has(> .type-card:nth-child(6):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .types:has(> .type-card:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* 5. .projects across 24 commercial pages: 3 cards -> 3 cols (instead of 3 + empty 4th col) */
+  .projects:has(> .project:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .projects:has(> .project:nth-child(2):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -51,7 +51,7 @@ export default function ServicesHubPage() {
     <section class="section${GROUPS.indexOf(g) % 2 ? ' section--mist' : ''}"><div class="container">
       <div class="section__head"><h2 class="h2">${esc(g.title)}</h2><p class="section__desc">${esc(g.sub)}</p></div>
       <div class="chain__hint scroll-hint" aria-hidden="true"><span>Листайте</span><i></i></div>
-      <div class="chain" data-chain>${chain}</div>
+      <div class="chain" data-chain data-count="${g.items.length}">${chain}</div>
     </div></section>`;
   }).join('');
 
