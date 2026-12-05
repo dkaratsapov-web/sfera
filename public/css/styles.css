@@ -3146,3 +3146,87 @@ html.is-cpc #dzen {
   .audit--case .case-specs li { flex-direction: column; gap: 4px; }
   .audit--case .case-specs li b { text-align: left; }
 }
+
+/* ===== SERVICE PAGES GRID & CARDS POLISH ===== */
+/* Balanced smart grid for .stages (zero orphan half-empty rows!) */
+@media (min-width: 901px) {
+  .stages--smart[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .stages--smart[data-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .stages--smart[data-count="5"] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .stages--smart[data-count="5"] > .stage:nth-child(-n+3) {
+    grid-column: span 2;
+  }
+  .stages--smart[data-count="5"] > .stage:nth-child(n+4) {
+    grid-column: span 3;
+  }
+  .stages--smart[data-count="6"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .stages--smart[data-count="7"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .stages--smart[data-count="7"] > .stage:last-child {
+    grid-column: 1 / -1;
+  }
+  .stages--smart[data-count="8"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Full-width 2-column card grid for "Когда нужна услуга" / checklist lists */
+.svc-when-grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.svc-when-grid li {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 18px 20px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  font-size: 15px; line-height: 1.5; color: var(--text);
+}
+.svc-when-grid li span {
+  flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border-radius: 10px;
+  background: rgba(255, 90, 31, .12); color: var(--orange);
+  font-family: var(--display); font-size: 13px; font-weight: 800;
+}
+.svc-when-grid li a {
+  color: var(--indigo); font-weight: 600; text-decoration: none;
+  border-bottom: 1px solid rgba(43, 54, 255, .3);
+}
+.svc-when-grid li a:hover { color: var(--orange); border-bottom-color: var(--orange); }
+@media (min-width: 769px) {
+  .svc-when-grid li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 768px) {
+  .svc-when-grid { grid-template-columns: 1fr; }
+}
+
+/* Clean elevated card for price/terms form next to specs */
+.svc-price-card {
+  background: #f8f9fd;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 26px 26px 24px;
+  box-shadow: var(--shadow-sm);
+}
+.svc-price-card p {
+  margin: 0 0 16px; font-size: 15.5px; line-height: 1.55; color: var(--ink);
+}
+.svc-price-card .types__form {
+  margin-top: 0;
+}
