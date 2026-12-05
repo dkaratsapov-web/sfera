@@ -1156,4 +1156,28 @@ var points = [
     pf.addEventListener('change', fire, { once: true });
   })();
 
+
+  /* ---------- Full-bleed Hero Slider ---------- */
+  (function () {
+    var root = document.querySelector('.hero--cinema');
+    if (!root) return;
+    var slides = root.querySelectorAll('[data-hero-slide]');
+    var dots = root.querySelectorAll('[data-hero-dot]');
+    if (slides.length < 2) return;
+    var idx = 0, timer = null;
+    function show(n) {
+      idx = (n + slides.length) % slides.length;
+      slides.forEach(function (s, i) { s.classList.toggle('is-active', i === idx); });
+      dots.forEach(function (d, i) { d.classList.toggle('is-active', i === idx); });
+    }
+    function start() { stop(); timer = setInterval(function () { show(idx + 1); }, 6500); }
+    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+    var prev = root.querySelector('[data-hero-prev]');
+    var next = root.querySelector('[data-hero-next]');
+    if (prev) prev.addEventListener('click', function () { show(idx - 1); start(); });
+    if (next) next.addEventListener('click', function () { show(idx + 1); start(); });
+    dots.forEach(function (d, i) { d.addEventListener('click', function () { show(i); start(); }); });
+    start();
+  })();
+
 })();
