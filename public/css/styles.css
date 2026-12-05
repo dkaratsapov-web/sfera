@@ -3773,3 +3773,45 @@ html.is-cpc #dzen {
 .hero-cinema__subhead .accent {
   color: var(--orange);
 }
+
+/* ===== CASE CARDS LEFT ALIGNMENT & RESULT FOOTER FIX ===== */
+.why-card--case {
+  text-align: left !important;
+  align-items: stretch !important;
+}
+.why-card--case .case-card__top {
+  justify-content: flex-start !important;
+  text-align: left !important;
+}
+.why-card--case .case-check {
+  text-align: left !important;
+  width: 100%;
+}
+.why-card--case .case-check li {
+  text-align: left !important;
+  justify-content: flex-start !important;
+  padding-left: 22px !important;
+  position: relative;
+}
+.why-card--case .case-check li::before {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+}
+.why-card--result {
+  justify-content: space-between !important;
+  gap: 22px;
+}
+.case-result__foot {
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, .14);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.case-result__foot span {
+  font-size: 13px;
+  color: rgba(255, 255, 255, .68);
+}
