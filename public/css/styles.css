@@ -3150,31 +3150,31 @@ html.is-cpc #dzen {
 /* ===== SERVICE PAGES GRID & CARDS POLISH ===== */
 /* Balanced smart grid for .stages (zero orphan half-empty rows!) */
 @media (min-width: 901px) {
-  .stages--smart[data-count="3"] {
+  .stages--smart[data-items="3"] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .stages--smart[data-count="4"] {
+  .stages--smart[data-items="4"] {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .stages--smart[data-count="5"] {
+  .stages--smart[data-items="5"] {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .stages--smart[data-count="5"] > .stage:nth-child(-n+3) {
+  .stages--smart[data-items="5"] > .stage:nth-child(-n+3) {
     grid-column: span 2;
   }
-  .stages--smart[data-count="5"] > .stage:nth-child(n+4) {
+  .stages--smart[data-items="5"] > .stage:nth-child(n+4) {
     grid-column: span 3;
   }
-  .stages--smart[data-count="6"] {
+  .stages--smart[data-items="6"] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .stages--smart[data-count="7"] {
+  .stages--smart[data-items="7"] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .stages--smart[data-count="7"] > .stage:last-child {
+  .stages--smart[data-items="7"] > .stage:last-child {
     grid-column: 1 / -1;
   }
-  .stages--smart[data-count="8"] {
+  .stages--smart[data-items="8"] {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
@@ -3237,34 +3237,34 @@ html.is-cpc #dzen {
 /* ===== GLOBAL ANTI-ORPHAN BALANCED GRIDS (ALL 195 PAGES) ===== */
 @media (min-width: 901px) {
   /* 1. /uslugi/ .chain — exact balanced bento grids (zero 6+1 or 4+1 tails at any desktop width!) */
-  .chain[data-count="2"] {
+  .chain[data-items="2"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .chain[data-count="3"] {
+  .chain[data-items="3"] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .chain[data-count="4"] {
+  .chain[data-items="4"] {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .chain[data-count="5"] {
+  .chain[data-items="5"] {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .chain[data-count="5"] > .chain__item:nth-of-type(-n+3) {
+  .chain[data-items="5"] > .chain__item:nth-of-type(-n+3) {
     grid-column: span 2;
   }
-  .chain[data-count="5"] > .chain__item:nth-of-type(n+4) {
+  .chain[data-items="5"] > .chain__item:nth-of-type(n+4) {
     grid-column: span 3;
   }
-  .chain[data-count="6"] {
+  .chain[data-items="6"] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .chain[data-count="7"] {
+  .chain[data-items="7"] {
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
-  .chain[data-count="7"] > .chain__item:nth-of-type(-n+4) {
+  .chain[data-items="7"] > .chain__item:nth-of-type(-n+4) {
     grid-column: span 3;
   }
-  .chain[data-count="7"] > .chain__item:nth-of-type(n+5) {
+  .chain[data-items="7"] > .chain__item:nth-of-type(n+5) {
     grid-column: span 4;
   }
 
