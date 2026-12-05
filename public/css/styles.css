@@ -3761,3 +3761,15 @@ html.is-cpc #dzen {
     padding-top: 136px !important;
   }
 }
+
+.hero-cinema__subhead {
+  margin: 0 auto 14px !important;
+  text-align: center;
+  font-size: clamp(19px, 2vw, 26px);
+  font-weight: 800;
+  letter-spacing: .02em;
+  color: var(--ink);
+}
+.hero-cinema__subhead .accent {
+  color: var(--orange);
+}
