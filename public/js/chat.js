@@ -97,7 +97,7 @@
     var wrap = make('div', 'chat__msg chat__msg--' + (m.role === 'user' ? 'me' : 'bot'));
     if (m.role === 'manager') {
       wrap.className += ' chat__msg--mgr';
-      wrap.appendChild(make('span', 'chat__who', 'Менеджер'));
+      wrap.appendChild(make('span', 'chat__who', 'Инженер'));
     }
     wrap.appendChild(make('div', 'chat__bubble', m.text));
     if (m.links && m.links.length) {
@@ -145,9 +145,9 @@
   // Состояние кнопки: вызван — ждём, ответил — на связи.
   function mgrState() {
     if (!el.mgr) return;
-    if (mgrJoined) { el.mgr.textContent = 'Менеджер на связи'; el.mgr.disabled = true; el.mgr.classList.add('chat__mgr--on'); }
-    else if (mgrCalled) { el.mgr.textContent = 'Менеджер вызван'; el.mgr.disabled = true; }
-    else { el.mgr.textContent = 'Позвать менеджера'; el.mgr.disabled = false; }
+    if (mgrJoined) { el.mgr.textContent = 'Инженер на связи'; el.mgr.disabled = true; el.mgr.classList.add('chat__mgr--on'); }
+    else if (mgrCalled) { el.mgr.textContent = 'Инженер вызван'; el.mgr.disabled = true; }
+    else { el.mgr.textContent = 'Позвать инженера'; el.mgr.disabled = false; }
   }
 
   function pollStart() {
@@ -176,14 +176,14 @@
     var b = ctx();
     b.action = 'manager';
     post(b, function (d) {
-      msgs.push({ role: 'bot', text: d.text || 'Менеджер приглашён в диалог.' });
+      msgs.push({ role: 'bot', text: d.text || 'Инженер приглашён в диалог.' });
       goal('chat_manager_call');
       save(); render();
       pollStart();
       mgrState();
     }, function () {
       mgrCalled = false;
-      msgs.push({ role: 'bot', text: 'Не получилось позвать менеджера. Оставьте телефон — перезвоним, или напишите в мессенджер.' });
+      msgs.push({ role: 'bot', text: 'Не получилось подключить инженера онлайн. Оставьте телефон — перезвоним в рабочее время.' });
       wantContact = !leadSent;
       save(); render();
     });
@@ -259,14 +259,15 @@
     tel.inputMode = 'tel';
     tel.maxLength = 18;
     maskTel(tel);
+    var cad = make('input', 'chat__inp'); cad.type = 'text'; cad.name = 'cadastral'; cad.placeholder = 'Кадастровый № или объект (если есть)';
     var hp = make('input'); hp.type = 'text'; hp.name = 'website'; hp.tabIndex = -1; hp.autocomplete = 'off'; hp.className = 'chat__hp';
-    var btn = make('button', 'btn btn--primary chat__send-lead', 'Жду звонка'); btn.type = 'submit';
+    var btn = make('button', 'btn btn--primary chat__send-lead', 'Получить расчёт и разбор'); btn.type = 'submit';
     var ok = make('label', 'chat__consent');
     var box = make('input'); box.type = 'checkbox'; box.required = true; box.checked = false;
     var sp = make('span');
     sp.innerHTML = 'Согласен на <a href="/soglasie-na-obrabotku-personalnyh-dannyh/" target="_blank" rel="noopener">обработку персональных данных</a>';
     ok.appendChild(box); ok.appendChild(sp);
-    f.appendChild(name); f.appendChild(tel); f.appendChild(hp); f.appendChild(btn); f.appendChild(ok);
+    f.appendChild(name); f.appendChild(tel); f.appendChild(cad); f.appendChild(hp); f.appendChild(btn); f.appendChild(ok);
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       if (tel.value.replace(/\D/g, '').length < 11) {
@@ -276,13 +277,13 @@
       }
       btn.disabled = true; btn.textContent = 'Отправляем…';
       var b = ctx();
-      b.action = 'lead'; b.name = name.value; b.phone = tel.value; b.website = hp.value;
+      b.action = 'lead'; b.name = name.value; b.phone = tel.value; if (cad.value) b.cadastral = cad.value; b.website = hp.value;
       post(b, function (d) {
         leadSent = true; wantContact = false;
         msgs.push({ role: 'bot', text: d.text || 'Заявка принята, спасибо.' });
         goal('chat_lead'); save(); render();
       }, function () {
-        btn.disabled = false; btn.textContent = 'Жду звонка';
+        btn.disabled = false; btn.textContent = 'Получить расчёт и разбор';
         f.appendChild(make('div', 'chat__err', 'Не отправилось. Позвоните или напишите в мессенджер — кнопки справа.'));
       });
     });
@@ -332,7 +333,7 @@
     var close = make('button', 'chat__x'); close.type = 'button'; close.setAttribute('aria-label', 'Закрыть чат');
     close.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
     close.addEventListener('click', toggle);
-    el.mgr = make('button', 'chat__mgr', 'Позвать менеджера');
+    el.mgr = make('button', 'chat__mgr', 'Позвать инженера');
     el.mgr.type = 'button';
     el.mgr.title = 'Ответит живой человек прямо здесь';
     el.mgr.addEventListener('click', function () { callManager(el.mgr); });
@@ -342,7 +343,7 @@
 
     var foot = make('form', 'chat__foot');
     el.input = make('input', 'chat__field');
-    el.input.type = 'text'; el.input.placeholder = 'Ваш вопрос…'; el.input.maxLength = 600;
+    el.input.type = 'text'; el.input.placeholder = 'Напишите вопрос, площадь объекта или кадастровый №…'; el.input.maxLength = 600;
     el.input.setAttribute('aria-label', 'Вопрос ассистенту');
     var go = make('button', 'chat__go'); go.type = 'submit'; go.setAttribute('aria-label', 'Отправить');
     go.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg>';

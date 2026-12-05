@@ -260,7 +260,7 @@ if ($action === 'manager') {
   $d = chat_load($sid);
   if (!$d) $d = chat_new($sid, $data);
   if (!empty($d['manager']['requested']) && time() - $d['manager']['requested'] < 300) {
-    echo json_encode(array('ok'=>true, 'text'=>'Менеджер уже вызван — он ответит здесь же.'));
+    echo json_encode(array('ok'=>true, 'text'=>'Инженер уже приглашён в диалог — он ответит здесь же.'));
     exit;
   }
   $esc = function ($x) { return htmlspecialchars((string)$x, ENT_QUOTES, 'UTF-8'); };
@@ -276,8 +276,8 @@ if ($action === 'manager') {
   $d['manager']['msg_id'] = $msgId;
   chat_save($d);
   echo json_encode(array('ok'=>true, 'sent'=>(bool)$msgId,
-    'text'=>$msgId ? 'Позвали менеджера — он ответит прямо здесь, обычно в течение нескольких минут. Можно продолжать спрашивать ассистента.'
-                   : 'Не удалось позвать менеджера. Оставьте телефон — перезвоним.'));
+    'text'=>$msgId ? 'Позвали инженера — он подключится прямо сюда в ближайшее время. Пока ждём, можете написать параметры объекта или кадастровый номер.'
+                   : 'Не удалось подключить инженера онлайн. Оставьте телефон — перезвоним в рабочее время.'));
   exit;
 }
 
@@ -521,6 +521,177 @@ if (mb_strlen($digits) >= 10 && preg_match('/[\d][\d\s\-()+]{9,}/u', $question))
   exit;
 }
 
+/* ── Умный расчёт стоимости по модели калькулятора (1-в-1 с project-price.js) ── */
+function chat_round10k($v) {
+  return (int)(round(($v + 1e-7) / 10000) * 10000);
+}
+function chat_rub($v) {
+  return number_format((int)$v, 0, ',', ' ') . ' ₽';
+}
+function chat_calc_price($in) {
+  $types = array('warehouse'=>1.0,'shop'=>1.1,'cafe'=>1.15,'services'=>1.15,'autoservice'=>1.15,'production'=>1.2,'accommodation'=>1.0,'gas'=>1.0);
+  $regions = array('capitals'=>1.2,'mo'=>1.0,'lo'=>1.0,'other'=>0.75);
+  $area = (float)$in['area'];
+  $floors = (int)$in['floors'];
+  $type = $in['type'];
+  $region = $in['region'];
+  if ($area <= 0 || $floors < 0 || !isset($types[$type]) || !isset($regions[$region])) return null;
+  $recon = !empty($in['reconstruction']);
+  $zone = !empty($in['outsideZone']) && ($type === 'production' || $type === 'gas');
+  $fso = !empty($in['fso']);
+  $reasons = array();
+  if ($area > 1500) $reasons[] = 'площадь больше 1 500 м²';
+  if ($floors > 2) $reasons[] = 'больше 2 надземных этажей';
+  if ($type === 'accommodation') $reasons[] = 'объект для проживания';
+  if ($zone) $reasons[] = 'СЗЗ выходит за границы участка';
+  $expert = count($reasons) > 0;
+  $regRate = $regions[$region];
+  $typeRate = $expert ? 1.0 : ($recon ? 1.15 : $types[$type]);
+  $base = $expert
+    ? 1600000 + 400 * min($area, 5000) + 300 * max($area - 5000, 0)
+    : 400000 + 800 * min($area, 500) + 400 * max($area - 500, 0);
+  $survey = $expert ? 650000 : 330000;
+  $project = chat_round10k($base * $typeRate * $regRate);
+  $surveys = chat_round10k($survey * $regRate);
+  $expertise = $expert ? 450000 : 0;
+  $inspection = $recon ? ($area > 1500 ? 350000 : 150000) : 0;
+  $sanitary = $zone ? 1200000 : 0;
+  $security = $fso ? 250000 : 0;
+  $permit = $project + $surveys + $expertise + $inspection + $sanitary + $security;
+  $commissioning = chat_round10k(($expert ? 1350000 : 450000) * $regRate);
+  $months = ($expert ? 6 : 5) + ($recon ? 1 : 0);
+  return array(
+    'expert'=>$expert,'reasons'=>$reasons,'project'=>$project,'surveys'=>$surveys,
+    'expertise'=>$expertise,'inspection'=>$inspection,'sanitary'=>$sanitary,'security'=>$security,
+    'permit'=>$permit,'commissioning'=>$commissioning,'total'=>$permit+$commissioning,'months'=>$months
+  );
+}
+
+function chat_parse_calc_params($text) {
+  $low = mb_strtolower($text, 'UTF-8');
+  $low = str_replace('ё', 'е', $low);
+  $area = 0;
+  if (preg_match('/(\d+(?:[.,]\d+)?)\s*(?:тыс\.?\s*)(?:м2|м²|кв)/u', $low, $m)) {
+    $area = (float)str_replace(',', '.', $m[1]) * 1000;
+  } elseif (preg_match('/(\d[\d\s]{1,6}(?:[.,]\d+)?)\s*(?:м2|м²|кв\.?\s*м|квадрат)/u', $low, $m)) {
+    $area = (float)str_replace(array(' ', ','), array('', '.'), $m[1]);
+  }
+  if ($area < 20 || $area > 200000) $area = 0;
+
+  $floors = 1;
+  $hasFloors = false;
+  if (preg_match('/(\d{1,2})\s*(?:-?\s*х?\s*)?(?:этаж|эт\b)/u', $low, $m)) {
+    $floors = max(1, min(30, (int)$m[1]));
+    $hasFloors = true;
+  } elseif (preg_match('/одноэтаж/u', $low)) { $floors = 1; $hasFloors = true; }
+  elseif (preg_match('/двухэтаж/u', $low)) { $floors = 2; $hasFloors = true; }
+  elseif (preg_match('/трехэтаж/u', $low)) { $floors = 3; $hasFloors = true; }
+
+  $type = '';
+  $typeLabel = 'Коммерческий объект';
+  $typeMap = array(
+    'warehouse' => array('склад|ангар|логист|хранен', 'Склад / ангар'),
+    'shop' => array('магазин|торгов|ритейл|супермаркет|тц\b', 'Магазин / торговое здание'),
+    'production' => array('производств|цех\b|завод|фабрик|промздан', 'Производство / цех'),
+    'autoservice' => array('автосервис|автомойк|мойк|сто\b|шиномонтаж|детейлинг', 'Автосервис / СТО'),
+    'cafe' => array('кафе|ресторан|общепит|столов|пекарн', 'Кафе / общепит'),
+    'accommodation' => array('гостиниц|отел|мотел|хостел|апарт', 'Гостиница / отель'),
+    'gas' => array('азс\b|заправк', 'АЗС'),
+    'services' => array('бытов|офис|администрат|абк\b|медцентр|клиник|спорт|фок\b', 'Бытовое / деловое здание'),
+  );
+  foreach ($typeMap as $k => $pair) {
+    if (preg_match('/(' . $pair[0] . ')/u', $low)) { $type = $k; $typeLabel = $pair[1]; break; }
+  }
+
+  $region = 'mo';
+  $regionLabel = 'Московская область';
+  if (preg_match('/(в\s+москве|\bмосква\b|мск\b|санкт-петербург|спб\b|питер)/u', $low) && !preg_match('/московск\w*\s+област|подмосков/u', $low)) {
+    $region = 'capitals'; $regionLabel = 'Москва / СПб';
+  } elseif (preg_match('/(ленинградск|\bло\b)/u', $low)) {
+    $region = 'lo'; $regionLabel = 'Ленинградская область';
+  } elseif (preg_match('/(твер|кашин|ржев|конаков|тул|калуг|рязан|ярослав|владимир|смоленск|другой\s+регион)/u', $low)) {
+    $region = 'other'; $regionLabel = 'Регионы РФ';
+  }
+
+  $recon = (bool)preg_match('/реконструкц|надстройк|пристройк|перестрой/u', $low);
+  $fso = (bool)preg_match('/\bфсо\b/u', $low);
+  $outsideZone = (bool)preg_match('/сзз\s+выход|за\s+границ\w*\s+участк/u', $low);
+
+  return array(
+    'area'=>$area,'floors'=>$floors,'hasFloors'=>$hasFloors,'type'=>$type,'typeLabel'=>$typeLabel,
+    'region'=>$region,'regionLabel'=>$regionLabel,'reconstruction'=>$recon,'fso'=>$fso,'outsideZone'=>$outsideZone
+  );
+}
+
+// 1) Кадастровый номер прямо в сообщении — фиксируем и предлагаем бесплатный разбор
+if (preg_match('/\b(\d{2}:\d{2}:\d{6,7}:\d{1,6})\b/', $question, $cm)) {
+  $cad = $cm[1];
+  $ans = "Принял кадастровый номер " . $cad . ".\n\n"
+       . "По нему инженер бесплатно за 1 рабочий день проверит ВРИ, ПЗЗ, охранные зоны (ЗОУИТ, аэродромы, сети, красные линии), предельное пятно застройки и скажет, дадут ли РНС.\n\n"
+       . "Оставьте номер телефона ниже — пришлём разбор участка и сориентируем по срокам и бюджету.";
+  if (chat_sid_ok($sid)) chat_add($sid, 'bot', $ans, $data);
+  echo json_encode(array(
+    'ok'=>true,'mode'=>'cadastral','text'=>$ans,'ask_contact'=>true,
+    'links'=>array(array('url'=>'/uslugi/gpzu/','title'=>'Получение ГПЗУ и проверка участка'))
+  ), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+// 2) Автоматический точный расчёт, если клиент указал площадь (в текущем или соседнем сообщении)
+$calcContext = $question . ' ' . $prevQ;
+$isCalcIntent = (bool)preg_match('/(скольк|стоимост|цен|смет|бюджет|посчита|расчет|расчёт|ориентир|экспертиз|м2|м²|кв\.?\s*м|квадрат)/u', mb_strtolower($calcContext, 'UTF-8'));
+$parsed = chat_parse_calc_params($calcContext);
+if ($parsed['area'] > 0 && ($isCalcIntent || $parsed['type'] !== '')) {
+  if ($parsed['type'] === '') { $parsed['type'] = 'warehouse'; $parsed['typeLabel'] = 'Коммерческий объект (базовая ставка)'; }
+  $est = chat_calc_price($parsed);
+  if ($est !== null) {
+    $lines = array();
+    $lines[] = "Предварительный расчёт (" . $parsed['typeLabel'] . ", " . number_format($parsed['area'], 0, ',', ' ') . " м², " . $parsed['floors'] . " эт., " . $parsed['regionLabel'] . ($parsed['reconstruction'] ? ', реконструкция' : '') . "):";
+    $lines[] = "";
+    $lines[] = "• Проект и сопровождение РНС: " . chat_rub($est['project']);
+    $lines[] = "• Инженерные изыскания: " . chat_rub($est['surveys']);
+    if ($est['expertise'] > 0) $lines[] = "• Негосударственная экспертиза: " . chat_rub($est['expertise']);
+    if ($est['inspection'] > 0) $lines[] = "• Обследование и обмеры: " . chat_rub($est['inspection']);
+    if ($est['sanitary'] > 0) $lines[] = "• Проект СЗЗ: " . chat_rub($est['sanitary']);
+    if ($est['security'] > 0) $lines[] = "• Согласование ФСО: " . chat_rub($est['security']);
+    $lines[] = "Итого до получения РНС: " . chat_rub($est['permit']) . " (без НДС)";
+    $lines[] = "Отдельно ввод в эксплуатацию после стройки: " . chat_rub($est['commissioning']);
+    $lines[] = "Ориентир срока до подачи/получения РНС: ~" . $est['months'] . " мес.";
+    if ($est['expert']) {
+      $lines[] = "По параметрам потребуется экспертиза ПД (" . implode(', ', $est['reasons']) . ").";
+    } else {
+      $lines[] = "По базовым параметрам экспертиза ПД не требуется (уточняется по ГПЗУ).";
+    }
+    $lines[] = "";
+    $lines[] = "Оставьте телефон или кадастровый номер — инженер проверит ограничения участка и подготовит точную смету по этапам.";
+    $ans = implode("\n", $lines);
+    $calcUrl = '/kalkulyator-proektirovaniya/?area=' . (int)$parsed['area'] . '&floors=' . (int)$parsed['floors'] . '&type=' . urlencode($parsed['type']) . '&region=' . urlencode($parsed['region']);
+    if (chat_sid_ok($sid)) chat_add($sid, 'bot', $ans, $data);
+    echo json_encode(array(
+      'ok'=>true,'mode'=>'calc','text'=>$ans,'ask_contact'=>true,
+      'links'=>array(
+        array('url'=>$calcUrl,'title'=>'Открыть этот расчёт в калькуляторе'),
+        array('url'=>'/kalkulyator-byudzheta/','title'=>'Прикинуть бюджет строительства')
+      )
+    ), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+}
+
+// 3) Если клиент нажал «Рассчитать стоимость проекта» или спросил цену без указания площади
+if (preg_match('/^(рассчитать стоимость проекта|сколько стоит проект\??|какая цена|сколько стоит рнс\??)$/ui', trim($question))) {
+  $ans = "Посчитаю ориентир стоимости проекта, изысканий и РНС прямо здесь за 10 секунд.\n\n"
+       . "Напишите 3 параметра: тип объекта (склад, магазин, производство, автосервис, офис, гостиница), примерную площадь в м² и регион (Москва, МО или другой).\n\n"
+       . "Например: «склад 1200 м², 1 этаж, МО» — или сразу скиньте кадастровый номер участка.";
+  if (chat_sid_ok($sid)) chat_add($sid, 'bot', $ans, $data);
+  echo json_encode(array(
+    'ok'=>true,'mode'=>'calc_prompt','text'=>$ans,'ask_contact'=>false,
+    'links'=>array(array('url'=>'/kalkulyator-proektirovaniya/','title'=>'Калькулятор проектирования и РНС'))
+  ), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+
 $found = chat_search($kb, $searchQ, 5);
 $links = array();
 foreach ($found as $f) {
@@ -622,7 +793,7 @@ if (!empty($cfg['yagpt_key']) && !empty($cfg['yagpt_folder']) && $found) {
     "3. Не давай юридических гарантий и не обещай результат согласования.\n" .
     "4. Пиши по-русски, на «вы», 2–4 коротких предложения, без списков, без markdown и без эмодзи.\n" .
     "5. Ссылки в тексте не вставляй — их подставит сайт сам.\n" .
-    "6. Если человек спрашивает про цену или сроки своего объекта — объясни, от чего это зависит, и предложи бесплатный расчёт по телефону.\n" .
+    "6. Если человек спрашивает про цену или сроки без указания площади — попроси написать тип объекта, площадь в м² и регион, чтобы посчитать ориентир прямо в чате, или предложи бесплатную проверку по кадастровому номеру.\n" .
     "СПРАВКА:" . $ref;
 
   $api = array();

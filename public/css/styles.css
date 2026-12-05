@@ -3230,3 +3230,6 @@ html.is-cpc #dzen {
 .svc-price-card .types__form {
   margin-top: 0;
 }
+
+/* ===== CHAT ESTIMATE FORMATTING ===== */
+.chat__bubble { white-space: pre-line; }
