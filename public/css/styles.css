@@ -3597,3 +3597,11 @@ html.is-cpc #dzen {
 @media (prefers-reduced-motion: reduce) {
   .hero-bg__glow { animation: none !important; }
 }
+
+.hero-cinema__cards--3 {
+  max-width: 980px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 768px) {
+  .hero-cinema__cards--3 { grid-template-columns: 1fr; }
+}
