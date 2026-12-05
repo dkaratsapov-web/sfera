@@ -3746,3 +3746,18 @@ html.is-cpc #dzen {
     max-width: 420px;
   }
 }
+
+/* ===== FIX TOP WHITE STRIPE UNDER HEADER ===== */
+.header {
+  background: transparent !important;
+}
+.hero--cinema {
+  margin-top: -96px !important;
+  padding-top: clamp(156px, 13vw, 186px) !important;
+}
+@media (max-width: 768px) {
+  .hero--cinema {
+    margin-top: -80px !important;
+    padding-top: 136px !important;
+  }
+}
