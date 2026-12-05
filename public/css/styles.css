@@ -3572,3 +3572,28 @@ html.is-cpc #dzen {
 @media (prefers-reduced-motion: reduce) {
   .hero-bg__scan, .hfx-ring--1, .hfx-ring--2, .hfx-trace, .hfx-node { animation: none !important; }
 }
+
+/* Pure architectural blueprint background glows (no photo slider) */
+.hero--cinema {
+  background: radial-gradient(ellipse 90% 70% at 50% 30%, #192256 0%, #0f1433 60%, #0a0e24 100%);
+}
+.hero-bg__glow {
+  position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none; z-index: 0;
+}
+.hero-bg__glow--1 {
+  width: 520px; height: 520px; left: -120px; top: -80px;
+  background: rgba(43, 54, 255, .28);
+  animation: heroGlowFloat 14s ease-in-out infinite alternate;
+}
+.hero-bg__glow--2 {
+  width: 560px; height: 560px; right: -140px; bottom: -140px;
+  background: rgba(255, 90, 31, .20);
+  animation: heroGlowFloat 18s ease-in-out infinite alternate-reverse;
+}
+@keyframes heroGlowFloat {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(40px, 28px) scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg__glow { animation: none !important; }
+}
