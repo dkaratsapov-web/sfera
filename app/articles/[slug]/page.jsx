@@ -79,7 +79,38 @@ const ARTICLE_TO_SERVICE = {
   'ekologicheskie-razdely-proekta': { href: '/uslugi/izyskaniya-ekologiya/', title: 'Экологические изыскания и разделы ООС', desc: 'Выполним инженерно-экологические изыскания и разделы проекта под требования экспертизы.' },
   'blagoustroystvo-i-parkovka': { href: '/proektirovanie/magazina/', title: 'Генплан, парковки и посадка объекта', desc: 'Рассчитаем машиноместа, разгрузку фур и схему движения по нормативам.' },
   'betonnyy-pol-sklada': { href: '/proektirovanie/sklada/', title: 'Проектирование складов и нагрузок', desc: 'Рассчитаем полы под стеллажи, шаг колонн, доки и инженерные системы склада.' },
-  'doki-sklada': { href: '/proektirovanie/sklada/', title: 'Проектирование складов и доков', desc: 'Спроектируем рампы, ворота и разворотные площадки под ваш грузопоток.' }
+  'doki-sklada': { href: '/proektirovanie/sklada/', title: 'Проектирование складов и доков', desc: 'Спроектируем рампы, ворота и разворотные площадки под ваш грузопоток.' },
+  'antiterroristicheskaya-zashchishchennost': { href: '/uslugi/proekt-stadiya-p/', title: 'Проектирование с учётом требований АТЗ', desc: 'Заложим охрану, трассы видеонаблюдения и зонирование ещё на стадии П.' },
+  'avtonomnye-inzhenernye-sistemy': { href: '/uslugi/proekt-stadiya-p/', title: 'Проектирование автономных сетей', desc: 'Спроектируем скважину, ЛОС и автономную котельную, если рядом нет центральных сетей.' },
+  'dostupnost-dlya-mgn': { href: '/uslugi/proekt-stadiya-p/', title: 'Раздел ОДИ (доступность для МГН)', desc: 'Заложим пандусы, лифты и пути эвакуации по нормам без замечаний экспертизы.' },
+  'energoeffektivnost-i-teplotehnika': { href: '/uslugi/proekt-stadiya-p/', title: 'Теплотехника и энергоэффективность', desc: 'Подберём ограждающие конструкции и мощности так, чтобы не переплачивать за сети и отопление.' },
+  'etapy-stroitelstva-i-vvod-ocheredyami': { href: '/uslugi/proekt-stadiya-p/', title: 'Поэтапное проектирование и ввод очередями', desc: 'Разделим объект на очереди строительства, чтобы запустить первую часть раньше.' },
+  'kategoriya-zemel-i-perevod': { href: '/uslugi/izmenenie-vri/', title: 'Аудит категории земель и смена ВРИ', desc: 'Проверим ограничения участка и подскажем законный путь под коммерческую застройку.' },
+  'konservaciya-obekta-stroitelstva': { href: '/uslugi/prodlenie-rns/', title: 'Продление РНС и работа с паузой в стройке', desc: 'Проверим сроки разрешения и ТУ, поможем продлить РНС и обследовать конструкции.' },
+  'krasnye-linii-i-zastroyka': { href: '/uslugi/gpzu/', title: 'Проверка красных линий и ГПЗУ', desc: 'Посадим здание в допустимое пятно застройки с учётом красных линий и отступов.' },
+  'lifty-i-podemnoe-oborudovanie': { href: '/uslugi/proekt-stadiya-p/', title: 'Проектирование шахт и подъёмников', desc: 'Заложим габариты шахт, нагрузки и электромощность под лифты ещё до экспертизы.' },
+  'livnevaya-kanalizaciya-uchastka': { href: '/uslugi/tehnicheskie-usloviya/', title: 'Проектирование ливнёвки и ЛОС', desc: 'Рассчитаем отвод дождевых стоков, очистные и получим согласования без задержек.' },
+  'molniezashchita-i-zazemlenie': { href: '/uslugi/rabochaya-dokumentaciya/', title: 'Электроснабжение, молниезащита и заземление', desc: 'Разработаем рабочие чертежи ЭОМ и молниезащиты для беспроблемной приёмки.' },
+  'naruzhnoe-protivopozharnoe-vodosnabzhenie': { href: '/uslugi/proekt-stadiya-p/', title: 'Противопожарное водоснабжение в проекте', desc: 'Спроектируем пожарные резервуары, насосную и гидранты по нормам ПБ.' },
+  'otklonenie-ot-predelnyh-parametrov': { href: '/uslugi/gpzu/', title: 'Отклонение от предельных параметров и ГПЗУ', desc: 'Оценим шансы согласования отклонений или пересоберём посадку здания в нормах.' },
+  'otstupy-ot-granic-uchastka': { href: '/uslugi/gpzu/', title: 'Проверка отступов и пятна застройки', desc: 'Проверим минимальные отступы по ГПЗУ и пожарным нормам до старта проектирования.' },
+  'posle-polucheniya-rns': { href: '/uslugi/tehnicheskiy-zakazchik/', title: 'Сопровождение после получения РНС', desc: 'Поможем с извещением в ГСН, авторским надзором, исполнительной документацией и вводом.' },
+  'prisvoenie-adresa-obektu': { href: '/uslugi/vvod-v-ekspluataciyu/', title: 'Ввод в эксплуатацию и присвоение адреса', desc: 'Доведём объект от итоговой проверки надзора до адреса в ФИАС и регистрации права.' },
+  'proekt-organizacii-stroitelstva': { href: '/uslugi/proekt-stadiya-p/', title: 'Разработка раздела ПОС в стадии П', desc: 'Заложим реалистичные сроки стройки в ПОС — именно от него зависит срок действия РНС.' },
+  'proemy-v-krovle-sklada': { href: '/proektirovanie/sklada/', title: 'Проектирование складов и конструктива кровли', desc: 'Увяжем дымоудаление, зенитные фонари и нагрузки на фермы до заказа металла.' },
+  'protivopozharnye-rasstoyaniya': { href: '/uslugi/stu/', title: 'Пожарные разрывы и разработка СТУ', desc: 'Посадим корпуса по пожарным нормам или компенсируем дефицит расстояния через СТУ.' },
+  'razdel-i-obedinenie-uchastkov': { href: '/uslugi/gpzu/', title: 'Подготовка участка и получение ГПЗУ', desc: 'Проверим, как раздел или объединение участков повлияет на пятно застройки и РНС.' },
+  'razdel-zdaniya-na-pomeshcheniya': { href: '/uslugi/rekonstrukciya/', title: 'Раздел здания и перепланировка под аренду', desc: 'Оценим требования к эвакуации, сетям и кадастру, чтобы законно сдавать объект по частям.' },
+  'servitut-i-dostup-k-uchastku': { href: '/uslugi/tu-na-primykanie/', title: 'Доступ к участку, съезд и трассы сетей', desc: 'Поможем с примыканием к дороге и прокладкой наружных коммуникаций до старта проекта.' },
+  'stroitelstvo-na-arendovannom-uchastke': { href: '/razreshenie-na-stroitelstvo/', title: 'Получение РНС на арендованной земле', desc: 'Проверим договор аренды, ВРИ и сроки до старта проекта, чтобы не получить отказ в РНС.' },
+  'tehplan-i-kadastrovyy-uchet': { href: '/uslugi/vvod-v-ekspluataciyu/', title: 'Техплан, ввод в эксплуатацию и кадастр', desc: 'Подготовим технический план, получим РнВ и поставим здание на кадастровый учёт.' },
+  'temperaturnye-zony-sklada': { href: '/proektirovanie/sklada/', title: 'Проектирование складов с температурными зонами', desc: 'Разделим тёплое, холодное и морозильное хранение с оптимальной инженерией.' },
+  'tipovoy-ili-individualnyy-proekt': { href: '/proektirovanie/', title: 'Индивидуальное проектирование под ваш участок', desc: 'Адаптируем решения под геологию, ГПЗУ и вашу технологию без переплат на стройке.' },
+  'tipy-kommercheskih-obektov': { href: '/proektirovanie/', title: 'Проектирование коммерческих зданий', desc: 'Склады, магазины, производства, автосервисы, офисы и медцентры — расчёт стоимости онлайн.' },
+  'uchastok-v-dvuh-zonah': { href: '/uslugi/gpzu/', title: 'Аудит участка в двух территориальных зонах', desc: 'Проверим ПЗЗ и ГПЗУ, чтобы понять, что законно можно построить на спорном участке.' },
+  'uvedomlenie-o-snose': { href: '/uslugi/obsledovanie-zdaniy/', title: 'Подготовка площадки, обследование и снос', desc: 'Поможем оформить уведомление о сносе старых построек и подготовить участок под новое РНС.' },
+  'uvelichenie-moshchnosti-elektrosnabzheniya': { href: '/uslugi/tehnicheskie-usloviya/', title: 'Получение ТУ и увеличение мощности сетей', desc: 'Рассчитаем нагрузки и получим техусловия на электроснабжение и инженерные сети.' },
+  'vybor-tipa-fundamenta': { href: '/uslugi/izyskaniya-geologiya/', title: 'Геология участка и расчёт фундамента', desc: 'Выполним бурение и лабораторные испытания грунтов (СРО), чтобы не переплатить за фундамент.' }
 };
 
 
@@ -129,10 +160,22 @@ function articleCtaPreset(slug) {
 export default function ArticlePage({ params }) {
   const a = getArticle(params.slug);
   const cov = articleCover(a);
-  const bodyHtml = marked.parse(a.body || '');
+  const rawBodyHtml = marked.parse(a.body || '');
+  const tocItems = [];
+  let secIdx = 0;
+  const bodyHtml = rawBodyHtml.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/gi, (_, attrs, inner) => {
+    secIdx += 1;
+    const id = 'sec-' + secIdx;
+    const label = inner.replace(/<[^>]+>/g, '').trim();
+    if (label) tocItems.push({ id, label });
+    return '<h2' + attrs + ' id="' + id + '">' + inner + '</h2>';
+  });
+  const wordCount = (a.body || '').replace(/[#*_`\[\]()]/g, ' ').split(/\s+/).filter(Boolean).length;
+  const readMin = Math.max(3, Math.round(wordCount / 180));
+  const pubDate = (a.date || '2026-04-01').split('-').reverse().join('.');
   const faq = Array.isArray(a.faq) ? a.faq : [];
   const faqHtml = faq.length
-    ? '<h2>Часто задаваемые вопросы</h2><div class="faq">' +
+    ? '<h2 id="faq">Часто задаваемые вопросы</h2><div class="faq">' +
       faq.map((q) => '<details class="faq__item"><summary>' + esc(q.question) + '<i></i></summary><div class="faq__a">' + esc(q.answer) + '</div></details>').join('') +
       '</div>'
     : '';
@@ -163,7 +206,19 @@ export default function ArticlePage({ params }) {
       const bridgeHtml = svc
         ? '<aside class="article-service-bridge"><div><span class="article-service-bridge__tag">Услуга «Сферы»</span><b>' + esc(svc.title) + '</b><p>' + esc(svc.desc) + '</p></div><div class="article-service-bridge__actions"><a class="btn btn--orange" href="' + svc.href + '">Перейти к услуге →</a><a class="btn btn--ghost" href="/kalkulyator-proektirovaniya/">Рассчитать стоимость</a></div></aside>'
         : '';
-      return '<article class="article article--single">' + bridgeHtml + bodyHtml + faqHtml;
+      const metaBar = '<div class="article-meta">' +
+        '<span><b>Автор:</b> Проектное бюро «СФЕРА» (СРО-И-036-18122012)</span>' +
+        '<span><b>Проверено:</b> ГИП, опыт 10+ лет</span>' +
+        '<span><b>Актуализировано:</b> ' + esc(pubDate) + '</span>' +
+        '<span><b>Время чтения:</b> ~' + readMin + ' мин</span>' +
+      '</div>';
+      const tocList = tocItems.concat(faq.length ? [{ id: 'faq', label: 'Часто задаваемые вопросы' }] : []);
+      const tocHtml = tocList.length >= 3
+        ? '<nav class="article-toc" aria-label="Содержание статьи"><b>Содержание статьи</b><ol>' +
+          tocList.map((t) => '<li><a href="#' + t.id + '">' + esc(t.label) + '</a></li>').join('') +
+          '</ol></nav>'
+        : '';
+      return '<article class="article article--single">' + metaBar + tocHtml + bridgeHtml + bodyHtml + faqHtml;
     })() +
     (() => {
       const p = articleCtaPreset(a.slug);

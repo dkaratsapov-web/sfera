@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/livnevaya-kanalizaciya-uchastka.webp
 title: 'Ливневая канализация: куда девать дождевую воду с участка'
-metaTitle: 'Ливневая канализация участка'
+metaTitle: 'Ливневая канализация участка: расчёт и отвод стоков'
 category: Проектирование
 order: 56
 date: '2026-10-26'

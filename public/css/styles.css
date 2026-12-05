@@ -3815,3 +3815,36 @@ html.is-cpc #dzen {
   font-size: 13px;
   color: rgba(255, 255, 255, .68);
 }
+
+/* ===== ARTICLE E-E-A-T META BAR & TOC ===== */
+.article-meta {
+  display: flex; flex-wrap: wrap; gap: 8px 20px;
+  padding: 12px 18px; margin: 0 0 22px;
+  background: #f5f7fc; border: 1px solid var(--line); border-radius: 12px;
+  font-size: 13px; color: var(--muted); line-height: 1.4;
+}
+.article-meta b { color: var(--ink); font-weight: 700; }
+
+.article-toc {
+  margin: 0 0 24px; padding: 18px 22px;
+  background: #fff; border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.article-toc b {
+  display: block; font-family: var(--display); font-size: 15.5px; font-weight: 800;
+  color: var(--ink); margin-bottom: 10px;
+}
+.article-toc ol {
+  margin: 0; padding-left: 20px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px;
+}
+.article-toc li { font-size: 14px; line-height: 1.45; color: var(--muted); }
+.article-toc a {
+  color: var(--ink); text-decoration: none;
+  border-bottom: 1px solid transparent; transition: color .2s, border-color .2s;
+}
+.article-toc a:hover { color: var(--orange); border-bottom-color: var(--orange); }
+.article--single h2[id] { scroll-margin-top: 96px; }
+@media (max-width: 768px) {
+  .article-toc ol { grid-template-columns: 1fr; }
+}

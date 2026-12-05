@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/ekologicheskie-razdely-proekta.webp
 title: 'Экология в проекте: раздел ООС, ОВОС и экологическая экспертиза'
-metaTitle: 'Экологические разделы проекта'
+metaTitle: 'Экологические разделы проекта (ООС, ОВОС): что нужно'
 category: Проектирование
 order: 46
 date: '2026-10-13'

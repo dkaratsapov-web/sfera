@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/vynos-setey-iz-pyatna-zastroyki.webp
 title: 'Чужие сети на участке: вынос из пятна застройки'
-metaTitle: 'Вынос сетей из пятна застройки'
+metaTitle: 'Вынос чужих сетей из пятна застройки: порядок и сроки'
 category: Анализ участка
 order: 51
 date: '2026-10-18'

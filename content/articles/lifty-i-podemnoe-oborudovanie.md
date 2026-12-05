@@ -1,7 +1,7 @@
 ---
 cover: /assets/articles/lifty-i-podemnoe-oborudovanie.webp
 title: 'Лифты и подъёмное оборудование в коммерческом здании'
-metaTitle: 'Лифты и подъёмники в проекте'
+metaTitle: 'Лифты и подъёмники в коммерческом здании: нормы'
 category: Проектирование
 order: 44
 date: '2026-10-13'
