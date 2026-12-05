@@ -3701,3 +3701,48 @@ html.is-cpc #dzen {
     background: #fff !important;
   }
 }
+
+/* ===== HERO 4 POLISH FIXES ===== */
+.hero--cinema {
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 70%, #f7f9ff 100%) !important;
+  min-height: auto;
+  padding: clamp(92px, 8vw, 118px) 0 clamp(44px, 5vw, 64px) !important;
+}
+.hero--cinema .hero-bg__cad {
+  mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 85%, transparent 100%) !important;
+}
+.hero-cinema__eyebrow {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  backdrop-filter: none !important;
+  margin-bottom: 14px !important;
+}
+.hero-cinema__utp {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 26px;
+  margin: 0 auto 22px !important;
+  max-width: 960px;
+}
+.hero-cinema__utp li {
+  margin: 0 !important;
+  font-size: 15.5px;
+  color: var(--ink);
+}
+.hero-cinema__calcs {
+  margin-bottom: 26px !important;
+}
+.hero--cinema .hero__cta-form {
+  margin-top: 6px !important;
+}
+@media (max-width: 768px) {
+  .hero-cinema__utp {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 8px;
+    max-width: 420px;
+  }
+}
