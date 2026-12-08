@@ -59,7 +59,7 @@ if (fs.existsSync(robots)) {
   if (!r.includes('Clean-param:')) {
     const params = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
                     'yclid', 'ysclid', 'gclid', 'fbclid', '_openstat', 'from', 'etext',
-                    'erid', 'roistat'].join('&');
+                    'erid', 'roistat', 'ybaip', 'ctime', 'yprqee', 'back'].join('&');
     const line = 'Clean-param: ' + params + '\n';
     r = r.includes('Host:') ? r.replace('Host:', line + '\nHost:') : r + '\n' + line;
     fs.writeFileSync(robots, r);

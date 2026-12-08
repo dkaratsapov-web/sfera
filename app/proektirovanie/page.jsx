@@ -31,7 +31,7 @@ export const metadata = {
   title: clampTitle('Проектирование коммерческих объектов под ключ — Сфера'),
   description: clampDesc('Проектирование коммерческой недвижимости под ключ по направлениям: магазины, склады, производственные здания, автосервисы, административные центры и отели. Полный цикл — от анализа участка до получения разрешения на строительство. Срок — от 15 дней.'),
   alternates: { canonical: '/proektirovanie/' },
-  robots: { index: false, follow: true },
+  robots: { index: true, follow: true },
   openGraph: {
     type: 'website', locale: 'ru_RU', url: '/proektirovanie/', siteName: 'СФЕРА',
     title: 'Проектирование коммерческих объектов под ключ — Сфера',

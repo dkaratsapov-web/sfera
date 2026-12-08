@@ -34,8 +34,18 @@
       "quiz": false
     },
     {
+      "label": "Проектирование",
+      "href": "/proektirovanie/",
+      "quiz": false
+    },
+    {
       "label": "Вопросы",
       "href": "/voprosy/",
+      "quiz": false
+    },
+    {
+      "label": "Карта сайта",
+      "href": "/karta-sayta/",
       "quiz": false
     }
   ],
