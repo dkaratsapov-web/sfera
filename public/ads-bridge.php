@@ -113,7 +113,7 @@ if ($action === 'direct') {
     'ads'         => array('get', 'add', 'update', 'suspend'),
     'sitelinks'    => array('get', 'add'),
     'bids'         => array('get'),
-    'keywordbids'  => array('get'),
+    'keywordbids'  => array('get', 'set'),
     'bidmodifiers' => array('get', 'add', 'set'),
   );
   if (!isset($allowed[$service]) || !in_array($method, $allowed[$service], true)) {
@@ -122,7 +122,8 @@ if ($action === 'direct') {
     exit;
   }
 
-  $base = $sandbox ? 'https://api-sandbox.direct.yandex.com/json/v5/' : 'https://api.direct.yandex.com/json/v5/';
+  $ver  = !empty($req['v501']) ? 'v501' : 'v5';
+  $base = ($sandbox ? 'https://api-sandbox.direct.yandex.com/json/' : 'https://api.direct.yandex.com/json/') . $ver . '/';
   $headers = array(
     'Authorization: Bearer ' . $tok,
     'Accept-Language: ru',
