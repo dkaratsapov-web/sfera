@@ -111,9 +111,10 @@ if ($action === 'direct') {
     'adgroups'    => array('get', 'add', 'update'),
     'keywords'    => array('get', 'add', 'update', 'suspend'),
     'ads'         => array('get', 'add', 'update', 'suspend'),
-    'sitelinks'   => array('get', 'add'),
-    'bids'        => array('get'),
-    'keywordbids' => array('get'),
+    'sitelinks'    => array('get', 'add'),
+    'bids'         => array('get'),
+    'keywordbids'  => array('get'),
+    'bidmodifiers' => array('get', 'add', 'set'),
   );
   if (!isset($allowed[$service]) || !in_array($method, $allowed[$service], true)) {
     http_response_code(403);
