@@ -363,5 +363,38 @@ if ($action === 'wordstat') {
   exit;
 }
 
+// ── 8. Проксирование в Яндекс.Директ API v4 Live Wordstat (CreateNewWordstatReport)
+if ($action === 'wordstat_v4') {
+  $tok = isset($cfg['direct_token']) ? (string)$cfg['direct_token'] : '';
+  if ($tok === '') {
+    echo json_encode(array('ok' => false, 'error' => 'direct_token не задан в /admin/klyuchi/'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $method = isset($req['method']) ? (string)$req['method'] : '';
+  $allowedV4 = array('CreateNewWordstatReport', 'GetWordstatReportList', 'GetWordstatReport', 'DeleteWordstatReport', 'GetRegions');
+  if (!in_array($method, $allowedV4, true)) {
+    http_response_code(403);
+    echo json_encode(array('ok' => false, 'error' => 'метод v4 запрещён: ' . $method), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $bodyArr = array(
+    'method' => $method,
+    'token'  => $tok,
+    'locale' => 'ru',
+  );
+  if (array_key_exists('param', $req) && $req['param'] !== null) {
+    $bodyArr['param'] = $req['param'];
+  }
+  $r = b_http('https://api.direct.yandex.ru/live/v4/json/', 'POST', array('Content-Type: application/json; charset=utf-8'), json_encode($bodyArr, JSON_UNESCAPED_UNICODE), 60);
+  $decoded = json_decode($r['body'], true);
+  echo json_encode(array(
+    'ok'    => $r['code'] === 200 && is_array($decoded) && !isset($decoded['error_code']),
+    'http'  => $r['code'],
+    'data'  => is_array($decoded) ? $decoded : array('raw' => substr($r['body'], 0, 500)),
+    'error' => $r['error'] !== '' ? $r['error'] : null,
+  ), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
 http_response_code(400);
 echo json_encode(array('ok' => false, 'error' => 'unknown action'), JSON_UNESCAPED_UNICODE);
