@@ -110,12 +110,17 @@ const ARTICLE_TO_SERVICE = {
   'uchastok-v-dvuh-zonah': { href: '/uslugi/gpzu/', title: 'Аудит участка в двух территориальных зонах', desc: 'Проверим ПЗЗ и ГПЗУ, чтобы понять, что законно можно построить на спорном участке.' },
   'uvedomlenie-o-snose': { href: '/uslugi/obsledovanie-zdaniy/', title: 'Подготовка площадки, обследование и снос', desc: 'Поможем оформить уведомление о сносе старых построек и подготовить участок под новое РНС.' },
   'uvelichenie-moshchnosti-elektrosnabzheniya': { href: '/uslugi/tehnicheskie-usloviya/', title: 'Получение ТУ и увеличение мощности сетей', desc: 'Рассчитаем нагрузки и получим техусловия на электроснабжение и инженерные сети.' },
-  'vybor-tipa-fundamenta': { href: '/uslugi/izyskaniya-geologiya/', title: 'Геология участка и расчёт фундамента', desc: 'Выполним бурение и лабораторные испытания грунтов (СРО), чтобы не переплатить за фундамент.' }
+  'vybor-tipa-fundamenta': { href: '/uslugi/izyskaniya-geologiya/', title: 'Геология участка и расчёт фундамента', desc: 'Выполним бурение и лабораторные испытания грунтов (СРО), чтобы не переплатить за фундамент.' },
+  'soglasovanie-s-fso-pri-stroitelstve': { href: '/uslugi/soglasovanie-fso/', title: 'Согласование строительства с ФСО', desc: 'Подготовим графические материалы, СПОЗУ и сопроводим согласование у спецтрасс без возвратов.' },
+  'soglasovanie-s-rosrybolovstvom': { href: '/uslugi/soglasovanie-rybolovstvo/', title: 'Согласование с Росрыболовством', desc: 'Разработаем решения по ЛОС, разделу ООС и получим заключение для строительства в водоохранной зоне.' },
+  'istoriko-kulturnaya-ekspertiza-i-arheologiya': { href: '/uslugi/soglasovanie-kulturnoe-nasledie/', title: 'Согласование ОКН и сопровождение ГИКЭ', desc: 'Направим запрос в ГУКН/Мосгорнаследие, организуем археологию и подготовим раздел сохранности ОКН.' },
+  'arhitekturnaya-koncepciya-i-posadka-obekta': { href: '/uslugi/arhitekturnaya-koncepciya/', title: 'Архитектурная концепция и посадка объекта', desc: 'Сделаем посадку здания по нормам ГПЗУ, ТЭП, планировки и 3D-визуализацию для АГО и инвесторов.' },
+  'kran-balka-i-mostovoy-kran-v-proekte': { href: '/proektirovanie/ceha/', title: 'Проектирование цехов и складов с кран-балкой', desc: 'Рассчитаем каркас, подкрановые пути, высоту и фундаменты под подвесной или опорный кран без переплат.' }
 };
 
 
 function articleCtaPreset(slug) {
-  if (/betonnyy-pol|doki-sklada|proemy-v-krovle|temperaturnye-zony/.test(slug)) {
+  if (/betonnyy-pol|doki-sklada|proemy-v-krovle|temperaturnye-zony|kran-balka/.test(slug)) {
     return {
       title: 'Проверим планировку и нагрузки склада до заказа конструкций',
       desc: 'Сверим схему стеллажей, число доков и конструктив, чтобы избежать переделок на площадке.',
