@@ -86,6 +86,7 @@ if ($action === 'check') {
       'metrika_token'   => !empty($cfg['metrika_token']) || !empty($cfg['direct_token']),
       'metrika_counter' => isset($cfg['metrika_counter']) ? (string)$cfg['metrika_counter'] : '',
       'webmaster_token' => !empty($cfg['webmaster_token']),
+      'wordstat_token'  => !empty($cfg['wordstat_token']),
       'analytics_key'   => !empty($cfg['analytics_key']),
     ),
   ), JSON_UNESCAPED_UNICODE);
@@ -128,6 +129,9 @@ if ($action === 'direct') {
   );
   if (!empty($cfg['direct_login'])) {
     $headers[] = 'Client-Login: ' . $cfg['direct_login'];
+  }
+  if (isset($params['SelectionCriteria']) && is_array($params['SelectionCriteria']) && count($params['SelectionCriteria']) === 0) {
+    $params['SelectionCriteria'] = (object)array();
   }
   $payload = json_encode(array('method' => $method, 'params' => $params), JSON_UNESCAPED_UNICODE);
   $r = b_http($base . $service, 'POST', $headers, $payload, 90);
@@ -242,6 +246,116 @@ if ($action === 'analytics') {
   $decoded = json_decode($r['body'], true);
   echo json_encode(array(
     'ok'    => $r['code'] === 200 && is_array($decoded),
+    'http'  => $r['code'],
+    'data'  => is_array($decoded) ? $decoded : array('raw' => substr($r['body'], 0, 500)),
+    'error' => $r['error'] !== '' ? $r['error'] : null,
+  ), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+// ── 6. Проксирование в Яндекс.Вебмастер API v4 (строго read-only GET) ───────
+if ($action === 'webmaster') {
+  $tok = isset($cfg['webmaster_token']) ? (string)$cfg['webmaster_token'] : '';
+  if ($tok === '') {
+    echo json_encode(array('ok' => false, 'error' => 'webmaster_token не задан в /admin/klyuchi/'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $base = !empty($cfg['webmaster_api']) ? rtrim((string)$cfg['webmaster_api'], '/') : 'https://api.webmaster.yandex.net/v4';
+  $headers = array(
+    'Authorization: OAuth ' . $tok,
+    'Accept: application/json',
+  );
+  $u = b_http($base . '/user/', 'GET', $headers, null, 30);
+  $uj = json_decode($u['body'], true);
+  if ($u['code'] !== 200 || empty($uj['user_id'])) {
+    echo json_encode(array('ok' => false, 'http' => $u['code'], 'error' => 'не удалось получить user_id Вебмастера', 'raw' => substr($u['body'], 0, 300)), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $uid = (string)$uj['user_id'];
+  $h = b_http($base . '/user/' . rawurlencode($uid) . '/hosts/', 'GET', $headers, null, 30);
+  $hj = json_decode($h['body'], true);
+  $hostId = '';
+  $want = !empty($cfg['webmaster_host']) ? (string)$cfg['webmaster_host'] : 'проектирование-под-ключ.рф';
+  if (isset($hj['hosts']) && is_array($hj['hosts'])) {
+    foreach ($hj['hosts'] as $item) {
+      $uni = isset($item['unicode_host_url']) ? (string)$item['unicode_host_url'] : '';
+      $asc = isset($item['ascii_host_url']) ? (string)$item['ascii_host_url'] : '';
+      if (!empty($item['verified']) && (strpos($uni, $want) !== false || strpos($asc, 'xn-----6kchmccvcqimtidgflhe4b3i2g') !== false)) {
+        $hostId = (string)$item['host_id'];
+        break;
+      }
+    }
+    if ($hostId === '') {
+      foreach ($hj['hosts'] as $item) {
+        if (!empty($item['verified']) && !empty($item['host_id'])) {
+          $hostId = (string)$item['host_id'];
+          break;
+        }
+      }
+    }
+  }
+  if ($hostId === '') {
+    echo json_encode(array('ok' => false, 'error' => 'подтверждённый хост в Вебмастере не найден'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $ep = isset($req['endpoint']) ? (string)$req['endpoint'] : 'summary/';
+  $allowedEp = array(
+    'summary/',
+    'sqi-history/',
+    'indexing/history/',
+    'indexing/insearch/history/',
+    'search-queries/popular/',
+    'search-queries/all/history/',
+    'diagnostics/',
+    'sitemaps/',
+    'links/external/samples/',
+    'search-url-events/samples/',
+  );
+  if (!in_array($ep, $allowedEp, true)) {
+    http_response_code(403);
+    echo json_encode(array('ok' => false, 'error' => 'эндпоинт Вебмастера запрещён: ' . $ep), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $qs = isset($req['query_string']) ? ltrim((string)$req['query_string'], '?') : '';
+  $url = $base . '/user/' . rawurlencode($uid) . '/hosts/' . rawurlencode($hostId) . '/' . $ep;
+  if ($qs !== '') $url .= '?' . $qs;
+  $r = b_http($url, 'GET', $headers, null, 60);
+  $decoded = json_decode($r['body'], true);
+  echo json_encode(array(
+    'ok'      => $r['code'] >= 200 && $r['code'] < 300,
+    'http'    => $r['code'],
+    'host_id' => $hostId,
+    'data'    => is_array($decoded) ? $decoded : array('raw' => substr($r['body'], 0, 500)),
+    'error'   => $r['error'] !== '' ? $r['error'] : null,
+  ), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+// ── 7. Проксирование в Яндекс.Вордстат API v1 (строго read-only) ────────────
+if ($action === 'wordstat') {
+  $tok = isset($cfg['wordstat_token']) ? (string)$cfg['wordstat_token'] : '';
+  if ($tok === '') {
+    echo json_encode(array('ok' => false, 'error' => 'wordstat_token не задан в /admin/klyuchi/'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $base = !empty($cfg['wordstat_api']) ? rtrim((string)$cfg['wordstat_api'], '/') : 'https://api.wordstat.yandex.net';
+  $op = isset($req['op']) ? (string)$req['op'] : 'topRequests';
+  $allowedWs = array('topRequests', 'dynamics', 'regions', 'userInfo', 'getRegionsTree');
+  if (!in_array($op, $allowedWs, true)) {
+    http_response_code(403);
+    echo json_encode(array('ok' => false, 'error' => 'операция Вордстата запрещена: ' . $op), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $payload = isset($req['payload']) && is_array($req['payload']) ? $req['payload'] : array();
+  $body = count($payload) ? json_encode($payload, JSON_UNESCAPED_UNICODE) : '{}';
+  $headers = array(
+    'Authorization: Bearer ' . $tok,
+    'Content-Type: application/json; charset=utf-8',
+  );
+  $r = b_http($base . '/v1/' . $op, 'POST', $headers, $body, 45);
+  $decoded = json_decode($r['body'], true);
+  echo json_encode(array(
+    'ok'    => $r['code'] >= 200 && $r['code'] < 300,
     'http'  => $r['code'],
     'data'  => is_array($decoded) ? $decoded : array('raw' => substr($r['body'], 0, 500)),
     'error' => $r['error'] !== '' ? $r['error'] : null,
