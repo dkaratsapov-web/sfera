@@ -333,28 +333,38 @@ if ($action === 'webmaster') {
   exit;
 }
 
-// ── 7. Проксирование в Яндекс.Вордстат API v1 (строго read-only) ────────────
+// ── 7. Проксирование в Яндекс.Вордстат (Yandex Cloud Search API v2) ─────────
 if ($action === 'wordstat') {
-  $tok = isset($cfg['wordstat_token']) ? (string)$cfg['wordstat_token'] : '';
+  $tok = isset($cfg['wordstat_token']) ? trim((string)$cfg['wordstat_token']) : '';
   if ($tok === '') {
     echo json_encode(array('ok' => false, 'error' => 'wordstat_token не задан в /admin/klyuchi/'), JSON_UNESCAPED_UNICODE);
     exit;
   }
-  $base = !empty($cfg['wordstat_api']) ? rtrim((string)$cfg['wordstat_api'], '/') : 'https://api.wordstat.yandex.net';
+  $folderId = '';
+  if (!empty($cfg['wordstat_folder'])) {
+    $folderId = trim((string)$cfg['wordstat_folder']);
+  } elseif (!empty($cfg['yagpt_folder'])) {
+    $folderId = trim((string)$cfg['yagpt_folder']);
+  }
+  $base = !empty($cfg['wordstat_api']) ? rtrim((string)$cfg['wordstat_api'], '/') : 'https://searchapi.api.cloud.yandex.net/v2/wordstat';
   $op = isset($req['op']) ? (string)$req['op'] : 'topRequests';
-  $allowedWs = array('topRequests', 'dynamics', 'regions', 'userInfo', 'getRegionsTree');
+  $allowedWs = array('topRequests', 'getDynamics', 'getRegions', 'getRegionsTree');
   if (!in_array($op, $allowedWs, true)) {
     http_response_code(403);
     echo json_encode(array('ok' => false, 'error' => 'операция Вордстата запрещена: ' . $op), JSON_UNESCAPED_UNICODE);
     exit;
   }
   $payload = isset($req['payload']) && is_array($req['payload']) ? $req['payload'] : array();
+  if (empty($payload['folderId']) && $folderId !== '') {
+    $payload['folderId'] = $folderId;
+  }
   $body = count($payload) ? json_encode($payload, JSON_UNESCAPED_UNICODE) : '{}';
+  $authPrefix = (strpos($tok, 'AQVN') === 0) ? 'Api-Key ' : 'Bearer ';
   $headers = array(
-    'Authorization: Bearer ' . $tok,
+    'Authorization: ' . $authPrefix . $tok,
     'Content-Type: application/json; charset=utf-8',
   );
-  $r = b_http($base . '/v1/' . $op, 'POST', $headers, $body, 45);
+  $r = b_http($base . '/' . $op, 'POST', $headers, $body, 45);
   $decoded = json_decode($r['body'], true);
   echo json_encode(array(
     'ok'    => $r['code'] >= 200 && $r['code'] < 300,
