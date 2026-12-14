@@ -335,14 +335,136 @@ var points = [
   // чтобы правило ввода телефона на сайте было одно на всех.
   window.sferaMaskPhone = maskPhone;
 
-  /* ---------- Отправка заявок ---------- */
-  // ВСТАВЬТЕ сюда URL функции приёма заявок после её деплоя (Yandex Cloud Function).
-  // Пока пусто — формы работают в демо-режиме (показывают «отправлено» без реальной отправки).
+  /* ---------- Отправка заявок и антиспам-сигналы ---------- */
   var LEAD_ENDPOINT = '/lead.php';
 
   // Номер счётчика нужен и здесь, и ниже в целях по переходам.
   var YM_COUNTER = 110089691;
   var cachedYmClientId = '';
+
+  // Пассивный сбор поведенческих сигналов (без записи вводимого текста).
+  var _sig = {
+    firstFieldTs: 0,
+    keys: 0,
+    pastes: 0,
+    inputs: 0,
+    pointer: false,
+    trustedScroll: false,
+    maxScrollY: 0,
+    lastClickTs: 0,
+    webdriver: false
+  };
+  try { _sig.webdriver = Boolean(navigator.webdriver); } catch (e) {}
+  try {
+    if (!sessionStorage.getItem('lead_entry_page')) {
+      sessionStorage.setItem('lead_entry_page', location.pathname + location.search);
+    }
+  } catch (e) {}
+
+  (function initBehaviorSignals() {
+    var opts = { passive: true, capture: true };
+    var navKeys = { PageDown: 1, PageUp: 1, ArrowDown: 1, ArrowUp: 1, ' ': 1, Spacebar: 1, End: 1, Home: 1 };
+    function isField(el) {
+      if (!el || !el.tagName) return false;
+      var t = el.tagName.toUpperCase();
+      return t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT';
+    }
+    function markFieldStart() {
+      if (!_sig.firstFieldTs && window.performance && performance.now) {
+        _sig.firstFieldTs = performance.now();
+      }
+    }
+    document.addEventListener('focusin', function (e) {
+      if (isField(e.target)) markFieldStart();
+    }, opts);
+    document.addEventListener('input', function (e) {
+      if (isField(e.target)) { markFieldStart(); _sig.inputs++; }
+    }, opts);
+    document.addEventListener('change', function (e) {
+      if (isField(e.target)) { markFieldStart(); _sig.inputs++; }
+    }, opts);
+    document.addEventListener('keydown', function (e) {
+      if (!e.isTrusted) return;
+      if (isField(e.target)) _sig.keys++;
+      else if (navKeys[e.key]) _sig.trustedScroll = true;
+    }, opts);
+    document.addEventListener('paste', function (e) {
+      if (e.isTrusted && isField(e.target)) _sig.pastes++;
+    }, opts);
+    document.addEventListener('pointermove', function (e) {
+      if (e.isTrusted) _sig.pointer = true;
+    }, opts);
+    document.addEventListener('pointerdown', function (e) {
+      if (e.isTrusted) {
+        _sig.pointer = true;
+        _sig.lastClickTs = performance.now ? performance.now() : Date.now();
+      }
+    }, opts);
+    document.addEventListener('touchstart', function (e) {
+      if (e.isTrusted) {
+        _sig.pointer = true;
+        _sig.lastClickTs = performance.now ? performance.now() : Date.now();
+      }
+    }, opts);
+    document.addEventListener('wheel', function (e) {
+      if (e.isTrusted) _sig.trustedScroll = true;
+    }, opts);
+    document.addEventListener('touchmove', function (e) {
+      if (e.isTrusted) _sig.trustedScroll = true;
+    }, opts);
+    window.addEventListener('scroll', function () {
+      var y = window.scrollY || document.documentElement.scrollTop || 0;
+      if (y > _sig.maxScrollY) _sig.maxScrollY = Math.round(y);
+      var now = performance.now ? performance.now() : Date.now();
+      if (_sig.lastClickTs && (now - _sig.lastClickTs) <= 1200) {
+        _sig.trustedScroll = true;
+      }
+    }, opts);
+  })();
+
+  function getBehaviorSignals(form) {
+    var now = (window.performance && performance.now) ? performance.now() : 0;
+    var dwellMs = Math.round(now);
+    var fillMs = _sig.firstFieldTs ? Math.max(0, Math.round(now - _sig.firstFieldTs)) : 0;
+    var belowFold = false;
+    if (form && form.getBoundingClientRect) {
+      var rect = form.getBoundingClientRect();
+      var absTop = rect.top + (window.scrollY || document.documentElement.scrollTop || 0);
+      var vh = Math.max(window.innerHeight || 760, 650);
+      var inModal = !!(form.closest && form.closest('.modal, .popup, .chat'));
+      belowFold = !inModal && absTop > vh;
+    }
+    var entryPage = '';
+    try { entryPage = sessionStorage.getItem('lead_entry_page') || ''; } catch (e) {}
+    return {
+      dwellMs: dwellMs,
+      fillMs: fillMs,
+      keys: _sig.keys,
+      pastes: _sig.pastes,
+      inputs: _sig.inputs,
+      pointer: _sig.pointer,
+      trustedScroll: _sig.trustedScroll,
+      maxScrollY: _sig.maxScrollY,
+      webdriver: _sig.webdriver,
+      belowFold: belowFold,
+      hasHash: Boolean(location.hash && location.hash.length > 1),
+      screen: (window.screen ? (screen.width + 'x' + screen.height) : ''),
+      entryPage: entryPage
+    };
+  }
+  window.sferaGetSignals = getBehaviorSignals;
+
+  /** Проверка российского номера: 10 цифр после +7, код [3,4,6,7,8,9], без 7+ одинаковых цифр подряд. */
+  function validateRuPhone(raw) {
+    var d = String(raw || '').replace(/\D/g, '');
+    if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1);
+    if (d.length !== 11 || d[0] !== '7') return false;
+    var sub = d.slice(1);
+    if (!/^[346789]\d{9}$/.test(sub)) return false;
+    if (/(\d)\1{6,}/.test(sub)) return false;
+    return true;
+  }
+  window.sferaValidateRuPhone = validateRuPhone;
 
   function readYmCookie() {
     try {
@@ -420,6 +542,10 @@ var points = [
     var d = { form: form.getAttribute('data-form'), page: location.pathname };
     var attr = getAttribution();
     for (var ak in attr) d[ak] = attr[ak];
+    var sig = getBehaviorSignals(form);
+    d.signals = sig;
+    if (sig.screen) d.screen = sig.screen;
+    if (sig.entryPage) d.entry_page = sig.entryPage;
     form.querySelectorAll('input, select, textarea').forEach(function (el) {
       if (!el.name) return;
       if (el.type === 'checkbox') { d[el.name] = el.checked ? 'да' : 'нет'; return; }
@@ -429,12 +555,30 @@ var points = [
     return d;
   }
 
+  function showInlineSent(form) {
+    if (!form) return;
+    var box = form.querySelector('.form-inline-ok');
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'form-inline-ok';
+      box.setAttribute('role', 'status');
+      box.style.cssText = 'margin-top:12px;padding:12px 14px;border-radius:10px;background:#eef8f0;color:#14532d;font-size:14px;font-weight:600;line-height:1.4';
+      form.appendChild(box);
+    }
+    box.textContent = 'Заявка отправлена. Мы свяжемся с вами в ближайшее время.';
+  }
+
   function sendLead(data, onOk, onErr) {
-    if (!LEAD_ENDPOINT) { onOk && onOk(); return; } // демо-режим
+    if (!LEAD_ENDPOINT) { onOk && onOk({ ok: true, tracked: true }); return; } // демо-режим
     fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
-      .then(function (r) { return r.ok ? r : Promise.reject(); })
-      .then(function () { onOk && onOk(); })
-      .catch(function () { onErr && onErr(); });
+      .then(function (r) {
+        return r.json().catch(function () { return { ok: r.ok }; }).then(function (body) {
+          if (!r.ok || !body || body.ok === false) return Promise.reject(body || {});
+          return body;
+        });
+      })
+      .then(function (body) { onOk && onOk(body); })
+      .catch(function (err) { onErr && onErr(err); });
   }
 
   // Переход на страницу «спасибо» (для цели в Метрике), back — вернуться откуда пришли
@@ -471,17 +615,16 @@ var points = [
     }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      // Проверка телефона: отправляем только при полном номере (11 цифр).
+      // Проверка российского телефона: 10 цифр после +7, код [3,4,6,7,8,9], без 7+ одинаковых цифр подряд.
       var phone = form.querySelector('input[name="phone"]');
       if (phone) {
-        var digits = phone.value.replace(/\D/g, '');
-        if (digits.length < 11) {
+        if (!validateRuPhone(phone.value)) {
           phone.focus();
           if (phone.setCustomValidity && phone.reportValidity) {
-            phone.setCustomValidity('Введите номер телефона полностью');
+            phone.setCustomValidity('Введите корректный российский номер телефона');
             phone.reportValidity();
           } else {
-            toast('Введите корректный номер телефона');
+            toast('Введите корректный российский номер телефона');
           }
           return;
         }
@@ -489,9 +632,27 @@ var points = [
       }
       var btn = form.querySelector('button[type="submit"]');
       if (btn) btn.disabled = true;
-      sendLead(collectForm(form),
-        function () { reachLead(form); form.reset(); goThankYou(); },
-        function () { toast('Не удалось отправить. Позвоните нам: +7 (910) 531-95-08'); if (btn) btn.disabled = false; }
+      var payload = collectForm(form);
+      var hpInput = form.querySelector('input[name="website"]');
+      var hpTriggered = Boolean(hpInput && hpInput.value && hpInput.value.trim() !== '');
+      sendLead(payload,
+        function (res) {
+          form.reset();
+          if (hpTriggered || (res && res.tracked === false)) {
+            showInlineSent(form);
+            if (btn) btn.disabled = false;
+            return;
+          }
+          reachLead(form);
+          goThankYou();
+        },
+        function (err) {
+          var msg = (err && err.error === 'invalid_phone')
+            ? 'Введите корректный российский номер телефона'
+            : 'Не удалось отправить. Позвоните нам: +7 (910) 531-95-08';
+          toast(msg);
+          if (btn) btn.disabled = false;
+        }
       );
     });
   });
@@ -779,24 +940,40 @@ var points = [
       } else {
         // finish
         var contacts = realSteps[current];
+        var qPhoneEl = contacts.querySelector('input[name="phone"]');
         answers.name = (contacts.querySelector('input[name="name"]') || {}).value || '';
-        answers.phone = (contacts.querySelector('input[name="phone"]') || {}).value || '';
+        answers.phone = (qPhoneEl || {}).value || '';
         answers.time = (contacts.querySelector('select[name="time"]') || {}).value || '';
+        if (qPhoneEl && !validateRuPhone(answers.phone)) {
+          qPhoneEl.focus();
+          if (qPhoneEl.setCustomValidity && qPhoneEl.reportValidity) {
+            qPhoneEl.setCustomValidity('Введите корректный российский номер телефона');
+            qPhoneEl.reportValidity();
+          } else {
+            toast('Введите корректный российский номер телефона');
+          }
+          return;
+        }
         realSteps.forEach(function (s) { s.classList.remove('is-active'); });
         bar.style.width = '100%';
         stepLabel.textContent = 'Готово';
         doneStep.classList.add('is-active');
         navEl.style.display = 'none';
         var quizPayload = getAttribution();
+        var qSig = getBehaviorSignals(quizEl);
         quizPayload.form = 'quiz';
         quizPayload.page = location.pathname;
         quizPayload.name = answers.name;
         quizPayload.phone = answers.phone;
         quizPayload.time = answers.time;
         quizPayload.answers = answers;
+        quizPayload.signals = qSig;
+        if (qSig.screen) quizPayload.screen = qSig.screen;
+        if (qSig.entryPage) quizPayload.entry_page = qSig.entryPage;
         sendLead(
           quizPayload,
-          function () {
+          function (res) {
+            if (res && res.tracked === false) return;
             reachLead(null);
             try { if (window.ym) ym(YM_COUNTER, 'reachGoal', 'lead_quiz'); } catch (e) {}
             goThankYou();

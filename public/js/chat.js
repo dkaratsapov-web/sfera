@@ -260,7 +260,7 @@
     tel.maxLength = 18;
     maskTel(tel);
     var cad = make('input', 'chat__inp'); cad.type = 'text'; cad.name = 'cadastral'; cad.placeholder = 'Кадастровый № или объект (если есть)';
-    var hp = make('input'); hp.type = 'text'; hp.name = 'website'; hp.tabIndex = -1; hp.autocomplete = 'off'; hp.className = 'chat__hp';
+    var hp = make('input'); hp.type = 'text'; hp.name = 'website'; hp.tabIndex = -1; hp.autocomplete = 'off'; hp.setAttribute('aria-hidden', 'true'); hp.className = 'chat__hp';
     var btn = make('button', 'btn btn--primary chat__send-lead', 'Получить расчёт и разбор'); btn.type = 'submit';
     var ok = make('label', 'chat__consent');
     var box = make('input'); box.type = 'checkbox'; box.required = true; box.checked = false;
@@ -270,18 +270,30 @@
     f.appendChild(name); f.appendChild(tel); f.appendChild(cad); f.appendChild(hp); f.appendChild(btn); f.appendChild(ok);
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (tel.value.replace(/\D/g, '').length < 11) {
+      var validPhone = window.sferaValidateRuPhone
+        ? window.sferaValidateRuPhone(tel.value)
+        : (tel.value.replace(/\D/g, '').length >= 11);
+      if (!validPhone) {
         tel.focus();
-        if (tel.setCustomValidity) { tel.setCustomValidity('Введите номер полностью'); tel.reportValidity(); }
+        if (tel.setCustomValidity) { tel.setCustomValidity('Введите корректный российский номер телефона'); tel.reportValidity(); }
         return;
       }
+      if (tel.setCustomValidity) tel.setCustomValidity('');
       btn.disabled = true; btn.textContent = 'Отправляем…';
       var b = ctx();
+      var sig = window.sferaGetSignals ? window.sferaGetSignals(f) : null;
+      if (sig) {
+        b.signals = sig;
+        if (sig.screen) b.screen = sig.screen;
+        if (sig.entryPage) b.entry_page = sig.entryPage;
+      }
+      var hpTriggered = Boolean(hp.value && hp.value.trim() !== '');
       b.action = 'lead'; b.name = name.value; b.phone = tel.value; if (cad.value) b.cadastral = cad.value; b.website = hp.value;
       post(b, function (d) {
         leadSent = true; wantContact = false;
         msgs.push({ role: 'bot', text: d.text || 'Заявка принята, спасибо.' });
-        goal('chat_lead'); save(); render();
+        if (!hpTriggered && d.tracked !== false) goal('chat_lead');
+        save(); render();
       }, function () {
         btn.disabled = false; btn.textContent = 'Получить расчёт и разбор';
         f.appendChild(make('div', 'chat__err', 'Не отправилось. Позвоните или напишите в мессенджер — кнопки справа.'));

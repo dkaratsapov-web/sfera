@@ -72,7 +72,7 @@ export default function RootLayout({ children }) {
             <svg className="mfab__i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
           </button>
         </div>
-        <script src="/js/main.js?v=45" defer></script>
+        <script src="/js/main.js?v=46" defer></script>
         <script dangerouslySetInnerHTML={{ __html: `
           (function(m,e,t,r,i,k,a){
             m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
@@ -98,7 +98,7 @@ export default function RootLayout({ children }) {
             задержкой, чтобы не мешать первому экрану. Подробности —
             docs/ai-assistant.md. */}
         <script dangerouslySetInnerHTML={{ __html: `
-          addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='/js/chat.js?v=8';s.defer=true;document.body.appendChild(s);},900);});
+          addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='/js/chat.js?v=9';s.defer=true;document.body.appendChild(s);},900);});
         ` }} />
       </body>
     </html>

@@ -19,6 +19,9 @@ function sfera_admin_nav() {
   return array(
     array('key' => 'svodka',    'href' => '/admin/svodka/',    'title' => 'Главное',
           'icon' => 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10'),
+    array('key' => 'zayavki',   'href' => '/admin/zayavki/',   'title' => 'Заявки',
+          'note' => 'рабочие и спам-карантин',
+          'icon' => 'M4 6h16v12H4zM4 8l8 5 8-5'),
     array('key' => 'content',   'href' => '/admin/',           'title' => 'Контент',
           'note' => 'страницы сайта',
           'icon' => 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5'),

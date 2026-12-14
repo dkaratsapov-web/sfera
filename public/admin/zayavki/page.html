@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Заявки и спам-карантин — Кабинет Сферы</title>
+  <style>
+    :root { --bg:#f6f7f9; --card:#fff; --ink:#151822; --muted:#646e82; --line:#e4e7ee; --accent:#ff5a1f; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+    .wrap { max-width:1240px; margin:0 auto; padding:24px 24px 60px; }
+    h1 { margin:0 0 6px; font-size:24px; }
+    .sub { color:var(--muted); font-size:14px; margin:0 0 18px; }
+    .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+    .tab { border:1px solid var(--line); background:#fff; color:var(--ink); padding:8px 14px; border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; }
+    .tab.is-on { background:var(--ink); color:#fff; border-color:var(--ink); }
+    .tab .cnt { opacity:.75; margin-left:6px; font-weight:500; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; margin-bottom:20px; }
+    .list { display:flex; flex-direction:column; }
+    .row { padding:16px 18px; border-bottom:1px solid var(--line); display:grid; grid-template-columns:1.2fr 1.1fr 1.1fr auto; gap:14px; align-items:start; }
+    .row:last-child { border-bottom:0; }
+    .row.is-spam { background:#fff8f6; }
+    .phone { font-size:16px; font-weight:700; }
+    .meta { font-size:12.5px; color:var(--muted); margin-top:4px; line-height:1.45; word-break:break-word; }
+    .badge { display:inline-block; padding:3px 8px; border-radius:999px; font-size:11.5px; font-weight:700; margin-right:6px; }
+    .badge--ok { background:#dcfce7; color:var(--ok); }
+    .badge--spam { background:#fee2e2; color:var(--bad); }
+    .badge--score { background:#eef1f6; color:var(--ink); }
+    .reasons { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+    .rtag { font-size:11px; padding:2px 6px; border-radius:6px; background:#f1f4f9; color:#334155; }
+    .acts { display:flex; flex-direction:column; gap:6px; min-width:170px; }
+    .btn { border:1px solid var(--line); background:#fff; color:var(--ink); padding:7px 10px; border-radius:8px; font-size:12.5px; font-weight:600; cursor:pointer; text-align:center; }
+    .btn:hover { background:#f3f4f6; }
+    .btn--tg { background:var(--ok); color:#fff; border-color:var(--ok); }
+    .btn--tg:hover { opacity:.92; background:var(--ok); }
+    .btn--danger { color:var(--bad); border-color:#fecaca; }
+    .btn--danger:hover { background:#fef2f2; }
+    .blk { padding:16px 18px; }
+    .blk h2 { margin:0 0 10px; font-size:16px; }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; }
+    .chip { display:inline-flex; align-items:center; gap:8px; padding:5px 10px; border-radius:8px; background:#f3f4f6; font-size:13px; font-family:monospace; }
+    .chip button { border:0; background:none; color:var(--bad); font-weight:700; cursor:pointer; padding:0 2px; }
+    .empty { padding:34px; text-align:center; color:var(--muted); font-size:14px; }
+    .toast { position:fixed; right:20px; bottom:20px; background:var(--ink); color:#fff; padding:10px 16px; border-radius:10px; font-size:13.5px; display:none; z-index:99; }
+    @media (max-width:960px) { .row { grid-template-columns:1fr; } .acts { flex-direction:row; flex-wrap:wrap; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Заявки и спам-карантин</h1>
+    <p class="sub">Антиспам-скоринг без капчи: при score ≥ 70 заявка уходит в карантин (без Telegram и без цели Метрики).</p>
+
+    <div class="tabs" id="tabs">
+      <button class="tab is-on" data-filter="ok">Рабочие <span class="cnt" id="c-ok">0</span></button>
+      <button class="tab" data-filter="spam">Спам-карантин <span class="cnt" id="c-spam">0</span></button>
+      <button class="tab" data-filter="all">Все <span class="cnt" id="c-all">0</span></button>
+    </div>
+
+    <div class="card">
+      <div class="list" id="list"><div class="empty">Загрузка…</div></div>
+    </div>
+
+    <div class="card blk">
+      <h2>Чёрный список IP и подсетей /24</h2>
+      <div class="chips" id="blockedList"><span class="meta">Список пуст</span></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      var curFilter = 'ok';
+      var listEl = document.getElementById('list');
+      var blkEl = document.getElementById('blockedList');
+      var toastEl = document.getElementById('toast');
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.style.display = 'block';
+        setTimeout(function () { toastEl.style.display = 'none'; }, 2800);
+      }
+      function esc(s) {
+        return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      }
+      function api(body) {
+        return fetch('/admin/zayavki-api.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        }).then(function (r) { return r.json(); });
+      }
+
+      function renderBlocked(b) {
+        var ips = (b && b.ips) || [];
+        var subs = (b && b.subnets) || [];
+        if (!ips.length && !subs.length) {
+          blkEl.innerHTML = '<span class="meta">Чёрный список пуст</span>';
+          return;
+        }
+        var html = '';
+        ips.forEach(function (ip) {
+          html += '<span class="chip">IP: ' + esc(ip) + ' <button data-unblock="ip" data-val="' + esc(ip) + '" title="Разблокировать">×</button></span>';
+        });
+        subs.forEach(function (sub) {
+          html += '<span class="chip">/24: ' + esc(sub) + ' <button data-unblock="subnet24" data-val="' + esc(sub) + '" title="Разблокировать">×</button></span>';
+        });
+        blkEl.innerHTML = html;
+      }
+
+      function renderRows(items) {
+        if (!items || !items.length) {
+          listEl.innerHTML = '<div class="empty">Заявок в этой вкладке пока нет.</div>';
+          return;
+        }
+        listEl.innerHTML = items.map(function (r) {
+          var isSpam = r.status === 'spam';
+          var sig = r.signals || {};
+          var sigInfo = 'dwell: ' + (sig.dwellMs || 0) + ' мс · scroll: ' + (sig.maxScrollY || 0) + 'px'
+            + (sig.trustedScroll ? ' (trusted)' : '') + ' · keys: ' + (sig.keys || 0)
+            + (sig.webdriver ? ' · WEBDRIVER' : '');
+          var reasons = (r.reasons || []).map(function (x) { return '<span class="rtag">' + esc(x) + '</span>'; }).join('');
+          var acts = '';
+          if (isSpam) {
+            acts += '<button class="btn btn--tg" data-act="not_spam" data-id="' + esc(r.id) + '">Не спам → в Telegram</button>';
+          } else {
+            acts += '<button class="btn" data-act="to_spam" data-id="' + esc(r.id) + '">В спам-карантин</button>';
+          }
+          if (r.ip) {
+            acts += '<button class="btn btn--danger" data-act="block_ip" data-ip="' + esc(r.ip) + '">Заблокировать IP</button>';
+          }
+          if (r.subnet24) {
+            acts += '<button class="btn btn--danger" data-act="block_sub" data-ip="' + esc(r.ip) + '">Заблокировать ' + esc(r.subnet24) + '</button>';
+          }
+          return '<div class="row' + (isSpam ? ' is-spam' : '') + '">'
+            + '<div>'
+              + '<span class="badge ' + (isSpam ? 'badge--spam' : 'badge--ok') + '">' + (isSpam ? 'СПАМ' : 'РАБОЧАЯ') + '</span>'
+              + '<span class="badge badge--score">score: ' + esc(r.score) + '</span>'
+              + '<div class="phone" style="margin-top:6px">' + esc(r.phone || '—') + (r.name ? ' · ' + esc(r.name) : '') + '</div>'
+              + '<div class="meta">' + esc(r.at) + ' · форма: <b>' + esc(r.form || '—') + '</b> · ' + esc(r.page) + '</div>'
+            + '</div>'
+            + '<div>'
+              + '<div class="meta"><b>IP:</b> ' + esc(r.ip || '—') + (r.screen ? ' · <b>Экран:</b> ' + esc(r.screen) : '') + '</div>'
+              + '<div class="meta"><b>ym_uid:</b> ' + esc(r.ym_client_id || '—') + '</div>'
+              + '<div class="meta"><b>Метки:</b> ' + esc([r.utm_source, r.yclid ? 'yclid' : '', r.referrer].filter(Boolean).join(' · ') || 'прямой заход') + '</div>'
+            + '</div>'
+            + '<div>'
+              + '<div class="meta">' + esc(sigInfo) + '</div>'
+              + (reasons ? '<div class="reasons">' + reasons + '</div>' : '<div class="meta">Сигналы в норме</div>')
+            + '</div>'
+            + '<div class="acts">' + acts + '</div>'
+          + '</div>';
+        }).join('');
+      }
+
+      function load() {
+        api({ action: 'list', filter: curFilter }).then(function (d) {
+          if (!d || !d.ok) { listEl.innerHTML = '<div class="empty">Ошибка загрузки</div>'; return; }
+          document.getElementById('c-ok').textContent = d.counts.ok;
+          document.getElementById('c-spam').textContent = d.counts.spam;
+          document.getElementById('c-all').textContent = d.counts.all;
+          renderRows(d.items);
+          renderBlocked(d.blocked);
+        });
+      }
+
+      document.getElementById('tabs').addEventListener('click', function (e) {
+        var b = e.target.closest('.tab');
+        if (!b) return;
+        curFilter = b.getAttribute('data-filter');
+        document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('is-on', x === b); });
+        load();
+      });
+
+      listEl.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-act]');
+        if (!b) return;
+        var act = b.getAttribute('data-act');
+        if (act === 'not_spam') {
+          api({ action: 'mark_not_spam', id: b.getAttribute('data-id') }).then(function (d) {
+            showToast(d.sent ? 'Переведено в рабочие и отправлено в Telegram' : 'Переведено в рабочие');
+            load();
+          });
+        } else if (act === 'to_spam') {
+          api({ action: 'mark_spam', id: b.getAttribute('data-id') }).then(function () {
+            showToast('Перемещено в спам-карантин');
+            load();
+          });
+        } else if (act === 'block_ip') {
+          api({ action: 'block_ip', ip: b.getAttribute('data-ip'), mode: 'ip' }).then(function () {
+            showToast('IP заблокирован');
+            load();
+          });
+        } else if (act === 'block_sub') {
+          api({ action: 'block_ip', ip: b.getAttribute('data-ip'), mode: 'subnet24' }).then(function () {
+            showToast('Подсеть /24 заблокирована');
+            load();
+          });
+        }
+      });
+
+      blkEl.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-unblock]');
+        if (!b) return;
+        api({ action: 'unblock_ip', mode: b.getAttribute('data-unblock'), value: b.getAttribute('data-val') }).then(function () {
+          showToast('Разблокировано');
+          load();
+        });
+      });
+
+      load();
+    })();
+  </script>
+</body>
+</html>

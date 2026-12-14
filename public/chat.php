@@ -307,12 +307,23 @@ if ($action === 'close') {
 
 /* ── Приём контакта ──────────────────────────────────────────────────────── */
 if ($action === 'lead') {
-  if (!empty($data['website'])) { echo json_encode(array('ok'=>true)); exit; }   // honeypot
-  if (empty($data['phone']) && empty($data['name'])) { http_response_code(400); echo json_encode(array('ok'=>false,'error'=>'empty')); exit; }
+  require_once __DIR__ . '/lead-guard.php';
+  if (empty($data['phone']) && empty($data['name']) && empty($data['website'])) {
+    http_response_code(400); echo json_encode(array('ok'=>false,'error'=>'empty')); exit;
+  }
+  if (empty($data['website']) && !empty($data['phone']) && !sfera_validate_ru_phone($data['phone'])) {
+    http_response_code(400); echo json_encode(array('ok'=>false,'error'=>'invalid_phone')); exit;
+  }
+  $data['form'] = 'chat';
+  $eval = sfera_score_lead($data, array('ip' => $ip));
+  if ($eval['is_spam']) {
+    sfera_record_lead($data, $eval, array('ip' => $ip));
+    echo json_encode(array('ok'=>true, 'tracked'=>false, 'text'=>$kb['leadDone']));
+    exit;
+  }
   $flag = sys_get_temp_dir() . '/lead_' . md5($ip);
   if (file_exists($flag) && (time() - filemtime($flag)) < 15) { http_response_code(429); echo json_encode(array('ok'=>false,'error'=>'too_many')); exit; }
   @touch($flag);
-  $data['form'] = 'chat';
   $sid = isset($data['sid']) ? (string)$data['sid'] : '';
   if (chat_sid_ok($sid)) {
     $d = chat_load($sid);
@@ -322,8 +333,9 @@ if ($action === 'lead') {
     $d['last'] = time();
     chat_save($d);
   }
+  sfera_record_lead($data, $eval, array('ip' => $ip));
   sfera_lead_send($cfg, $data);
-  echo json_encode(array('ok'=>true, 'text'=>$kb['leadDone']));
+  echo json_encode(array('ok'=>true, 'tracked'=>true, 'text'=>$kb['leadDone']));
   exit;
 }
 
