@@ -29,7 +29,77 @@ $cfg = sfera_lead_config();
 $raw  = file_get_contents('php://input', false, null, 0, 524288);
 $req  = json_decode($raw, true);
 if (!is_array($req)) {
-  http_response_code(400);
+  // ── 9. Read-only диагностика доставки заявок (без утечки токенов и ПДн) ──────
+if ($action === 'lead_diag') {
+  $home = dirname($_SERVER['DOCUMENT_ROOT']);
+  $qdir = $home . '/lead-queue';
+  $qfiles = array();
+  if (is_dir($qdir)) {
+    $list = @scandir($qdir);
+    if (is_array($list)) {
+      foreach ($list as $fn) {
+        if (substr($fn, -5) === '.json') {
+          $qfiles[] = array('file' => $fn, 'mtime' => @date('c', @filemtime($qdir . '/' . $fn)));
+        }
+      }
+    }
+  }
+  $tgApi = !empty($cfg['tg_api']) ? rtrim((string)$cfg['tg_api'], '/') : '';
+  $tgHost = $tgApi !== '' ? (string)parse_url($tgApi, PHP_URL_HOST) : '';
+  $probes = array();
+  $probeTargets = array(
+    'configured_tg_api' => ($tgApi !== '' && !empty($cfg['tg_token'])) ? ($tgApi . '/bot' . $cfg['tg_token'] . '/getMe') : '',
+    'direct_telegram'   => 'https://api.telegram.org/',
+    'workers_dev'       => 'https://workers.dev/',
+    'deno_dev'          => 'https://deno.dev/',
+    'vercel_app'        => 'https://vercel.app/',
+    'max_api'           => 'https://botapi.max.ru/',
+  );
+  foreach ($probeTargets as $name => $u) {
+    if ($u === '') { $probes[$name] = array('skipped' => true); continue; }
+    $t0 = microtime(true);
+    $r = b_http($u, 'GET', array(), null, 8);
+    $probes[$name] = array(
+      'http'  => $r['code'],
+      'ms'    => (int)round((microtime(true) - $t0) * 1000),
+      'error' => $r['error'] !== '' ? $r['error'] : null,
+      'ok_tg' => ($name === 'configured_tg_api') ? (strpos($r['body'], '"ok":true') !== false) : null,
+    );
+  }
+  // Last 12 lead timestamps & forms only (no phone/name/PII)
+  $logTail = array();
+  $logPath = $home . '/leads.log';
+  if (is_file($logPath)) {
+    $lines = @file($logPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    if (is_array($lines)) {
+      foreach (array_slice($lines, -12) as $ln) {
+        $ts = preg_match('/^\[([^\]]+)\]/', $ln, $m) ? $m[1] : '';
+        $fm = preg_match('/Форма:\s*([^|]+)/u', $ln, $m2) ? trim($m2[1]) : '';
+        $logTail[] = array('at' => $ts, 'form' => $fm);
+      }
+    }
+  }
+  echo json_encode(array(
+    'ok' => true,
+    'server_time' => date('c'),
+    'config_flags' => array(
+      'tg_token'    => !empty($cfg['tg_token']),
+      'tg_chat_id'  => !empty($cfg['tg_chat_id']),
+      'tg_api_set'  => $tgApi !== '',
+      'tg_api_host' => $tgHost,
+      'max_token'   => !empty($cfg['max_token']),
+      'max_chat_id' => !empty($cfg['max_chat_id']),
+      'mail_to'     => !empty($cfg['mail_to']),
+    ),
+    'queue_count' => count($qfiles),
+    'queue_files' => $qfiles,
+    'probes'      => $probes,
+    'recent_leads' => $logTail,
+  ), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+http_response_code(400);
   echo json_encode(array('ok' => false, 'error' => 'invalid json'), JSON_UNESCAPED_UNICODE);
   exit;
 }
@@ -212,7 +282,77 @@ if ($action === 'metrika') {
     $url = 'https://api-metrika.yandex.net/management/v1/counter/' . rawurlencode($cid) . '/goals';
     $r = b_http($url, 'POST', $headers, json_encode($goal, JSON_UNESCAPED_UNICODE), 60);
   } else {
-    http_response_code(400);
+    // ── 9. Read-only диагностика доставки заявок (без утечки токенов и ПДн) ──────
+if ($action === 'lead_diag') {
+  $home = dirname($_SERVER['DOCUMENT_ROOT']);
+  $qdir = $home . '/lead-queue';
+  $qfiles = array();
+  if (is_dir($qdir)) {
+    $list = @scandir($qdir);
+    if (is_array($list)) {
+      foreach ($list as $fn) {
+        if (substr($fn, -5) === '.json') {
+          $qfiles[] = array('file' => $fn, 'mtime' => @date('c', @filemtime($qdir . '/' . $fn)));
+        }
+      }
+    }
+  }
+  $tgApi = !empty($cfg['tg_api']) ? rtrim((string)$cfg['tg_api'], '/') : '';
+  $tgHost = $tgApi !== '' ? (string)parse_url($tgApi, PHP_URL_HOST) : '';
+  $probes = array();
+  $probeTargets = array(
+    'configured_tg_api' => ($tgApi !== '' && !empty($cfg['tg_token'])) ? ($tgApi . '/bot' . $cfg['tg_token'] . '/getMe') : '',
+    'direct_telegram'   => 'https://api.telegram.org/',
+    'workers_dev'       => 'https://workers.dev/',
+    'deno_dev'          => 'https://deno.dev/',
+    'vercel_app'        => 'https://vercel.app/',
+    'max_api'           => 'https://botapi.max.ru/',
+  );
+  foreach ($probeTargets as $name => $u) {
+    if ($u === '') { $probes[$name] = array('skipped' => true); continue; }
+    $t0 = microtime(true);
+    $r = b_http($u, 'GET', array(), null, 8);
+    $probes[$name] = array(
+      'http'  => $r['code'],
+      'ms'    => (int)round((microtime(true) - $t0) * 1000),
+      'error' => $r['error'] !== '' ? $r['error'] : null,
+      'ok_tg' => ($name === 'configured_tg_api') ? (strpos($r['body'], '"ok":true') !== false) : null,
+    );
+  }
+  // Last 12 lead timestamps & forms only (no phone/name/PII)
+  $logTail = array();
+  $logPath = $home . '/leads.log';
+  if (is_file($logPath)) {
+    $lines = @file($logPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    if (is_array($lines)) {
+      foreach (array_slice($lines, -12) as $ln) {
+        $ts = preg_match('/^\[([^\]]+)\]/', $ln, $m) ? $m[1] : '';
+        $fm = preg_match('/Форма:\s*([^|]+)/u', $ln, $m2) ? trim($m2[1]) : '';
+        $logTail[] = array('at' => $ts, 'form' => $fm);
+      }
+    }
+  }
+  echo json_encode(array(
+    'ok' => true,
+    'server_time' => date('c'),
+    'config_flags' => array(
+      'tg_token'    => !empty($cfg['tg_token']),
+      'tg_chat_id'  => !empty($cfg['tg_chat_id']),
+      'tg_api_set'  => $tgApi !== '',
+      'tg_api_host' => $tgHost,
+      'max_token'   => !empty($cfg['max_token']),
+      'max_chat_id' => !empty($cfg['max_chat_id']),
+      'mail_to'     => !empty($cfg['mail_to']),
+    ),
+    'queue_count' => count($qfiles),
+    'queue_files' => $qfiles,
+    'probes'      => $probes,
+    'recent_leads' => $logTail,
+  ), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+http_response_code(400);
     echo json_encode(array('ok' => false, 'error' => 'неизвестная операция Метрики'), JSON_UNESCAPED_UNICODE);
     exit;
   }
@@ -394,6 +534,76 @@ if ($action === 'wordstat_v4') {
     'http'  => $r['code'],
     'data'  => is_array($decoded) ? $decoded : array('raw' => substr($r['body'], 0, 500)),
     'error' => $r['error'] !== '' ? $r['error'] : null,
+  ), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+// ── 9. Read-only диагностика доставки заявок (без утечки токенов и ПДн) ──────
+if ($action === 'lead_diag') {
+  $home = dirname($_SERVER['DOCUMENT_ROOT']);
+  $qdir = $home . '/lead-queue';
+  $qfiles = array();
+  if (is_dir($qdir)) {
+    $list = @scandir($qdir);
+    if (is_array($list)) {
+      foreach ($list as $fn) {
+        if (substr($fn, -5) === '.json') {
+          $qfiles[] = array('file' => $fn, 'mtime' => @date('c', @filemtime($qdir . '/' . $fn)));
+        }
+      }
+    }
+  }
+  $tgApi = !empty($cfg['tg_api']) ? rtrim((string)$cfg['tg_api'], '/') : '';
+  $tgHost = $tgApi !== '' ? (string)parse_url($tgApi, PHP_URL_HOST) : '';
+  $probes = array();
+  $probeTargets = array(
+    'configured_tg_api' => ($tgApi !== '' && !empty($cfg['tg_token'])) ? ($tgApi . '/bot' . $cfg['tg_token'] . '/getMe') : '',
+    'direct_telegram'   => 'https://api.telegram.org/',
+    'workers_dev'       => 'https://workers.dev/',
+    'deno_dev'          => 'https://deno.dev/',
+    'vercel_app'        => 'https://vercel.app/',
+    'max_api'           => 'https://botapi.max.ru/',
+  );
+  foreach ($probeTargets as $name => $u) {
+    if ($u === '') { $probes[$name] = array('skipped' => true); continue; }
+    $t0 = microtime(true);
+    $r = b_http($u, 'GET', array(), null, 8);
+    $probes[$name] = array(
+      'http'  => $r['code'],
+      'ms'    => (int)round((microtime(true) - $t0) * 1000),
+      'error' => $r['error'] !== '' ? $r['error'] : null,
+      'ok_tg' => ($name === 'configured_tg_api') ? (strpos($r['body'], '"ok":true') !== false) : null,
+    );
+  }
+  // Last 12 lead timestamps & forms only (no phone/name/PII)
+  $logTail = array();
+  $logPath = $home . '/leads.log';
+  if (is_file($logPath)) {
+    $lines = @file($logPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    if (is_array($lines)) {
+      foreach (array_slice($lines, -12) as $ln) {
+        $ts = preg_match('/^\[([^\]]+)\]/', $ln, $m) ? $m[1] : '';
+        $fm = preg_match('/Форма:\s*([^|]+)/u', $ln, $m2) ? trim($m2[1]) : '';
+        $logTail[] = array('at' => $ts, 'form' => $fm);
+      }
+    }
+  }
+  echo json_encode(array(
+    'ok' => true,
+    'server_time' => date('c'),
+    'config_flags' => array(
+      'tg_token'    => !empty($cfg['tg_token']),
+      'tg_chat_id'  => !empty($cfg['tg_chat_id']),
+      'tg_api_set'  => $tgApi !== '',
+      'tg_api_host' => $tgHost,
+      'max_token'   => !empty($cfg['max_token']),
+      'max_chat_id' => !empty($cfg['max_chat_id']),
+      'mail_to'     => !empty($cfg['mail_to']),
+    ),
+    'queue_count' => count($qfiles),
+    'queue_files' => $qfiles,
+    'probes'      => $probes,
+    'recent_leads' => $logTail,
   ), JSON_UNESCAPED_UNICODE);
   exit;
 }
