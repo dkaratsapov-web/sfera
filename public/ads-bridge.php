@@ -468,5 +468,57 @@ if ($action === 'lead_diag') {
   exit;
 }
 
+// ── 10. Релей очереди заявок (lead_queue_pull / lead_queue_ack) ──────────────
+if ($action === 'lead_queue_pull') {
+  $qdir = dirname($_SERVER['DOCUMENT_ROOT']) . '/lead-queue';
+  $items = array();
+  if (is_dir($qdir)) {
+    $list = @scandir($qdir);
+    if (is_array($list)) {
+      sort($list);
+      foreach ($list as $fn) {
+        if (!preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{6}_[a-f0-9]{6}\.json$/', $fn)) continue;
+        $raw = @file_get_contents($qdir . '/' . $fn);
+        $j = is_string($raw) ? json_decode($raw, true) : null;
+        if (!is_array($j) || empty($j['chat_id']) || empty($j['text'])) continue;
+        $items[] = array(
+          'file'    => $fn,
+          'at'      => isset($j['at']) ? (string)$j['at'] : '',
+          'chat_id' => (string)$j['chat_id'],
+          'text'    => (string)$j['text'],
+        );
+        if (count($items) >= 20) break;
+      }
+    }
+  }
+  echo json_encode(array(
+    'ok'       => true,
+    'count'    => count($items),
+    'tg_token' => (count($items) > 0 && !empty($cfg['tg_token'])) ? (string)$cfg['tg_token'] : '',
+    'items'    => $items,
+  ), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+if ($action === 'lead_queue_ack') {
+  $qdir = dirname($_SERVER['DOCUMENT_ROOT']) . '/lead-queue';
+  $files = isset($req['files']) && is_array($req['files']) ? $req['files'] : array();
+  $deleted = array();
+  foreach ($files as $fn) {
+    $fn = (string)$fn;
+    if (basename($fn) !== $fn) continue;
+    if (!preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{6}_[a-f0-9]{6}\.json$/', $fn)) continue;
+    $path = $qdir . '/' . $fn;
+    if (is_file($path) && @unlink($path)) {
+      $deleted[] = $fn;
+    }
+  }
+  echo json_encode(array(
+    'ok'      => true,
+    'deleted' => $deleted,
+  ), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
 http_response_code(400);
 echo json_encode(array('ok' => false, 'error' => 'unknown action'), JSON_UNESCAPED_UNICODE);

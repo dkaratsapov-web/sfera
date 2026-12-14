@@ -99,17 +99,19 @@ function sfera_tg_document($cfg, $caption, $filename, $content) {
     curl_setopt_array($ch, array(
       CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body,
       CURLOPT_HTTPHEADER => array('Content-Type: ' . $type),
-      CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20,
+      CURLOPT_RETURNTRANSFER => true,
+      CURLOPT_CONNECTTIMEOUT => 3,
+      CURLOPT_TIMEOUT => 5,
     ));
     $res = curl_exec($ch);
-    $ok = ($res !== false && curl_getinfo($ch, CURLINFO_HTTP_CODE) == 200);
+    $ok = ($res !== false && curl_getinfo($ch, CURLINFO_HTTP_CODE) == 200 && strpos((string)$res, '"ok":true') !== false);
     curl_close($ch);
-    if ($ok) return true;
+    return $ok;
   }
   if (ini_get('allow_url_fopen')) {
     $res = @file_get_contents($url, false, stream_context_create(array('http' => array(
       'method' => 'POST', 'header' => 'Content-Type: ' . $type . "\r\n",
-      'content' => $body, 'timeout' => 20, 'ignore_errors' => true))));
+      'content' => $body, 'timeout' => 5, 'ignore_errors' => true))));
     $j = json_decode((string)$res, true);
     if (isset($j['ok']) && $j['ok']) return true;
   }
@@ -294,18 +296,18 @@ function sfera_lead_send($cfg, $data) {
         CURLOPT_POST => true,
         CURLOPT_POSTFIELDS => $post,
         CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 12,
+        CURLOPT_CONNECTTIMEOUT => 3,
+        CURLOPT_TIMEOUT => 4,
       ));
       $res = curl_exec($ch);
-      $done = ($res !== false && curl_getinfo($ch, CURLINFO_HTTP_CODE) == 200);
+      $done = ($res !== false && curl_getinfo($ch, CURLINFO_HTTP_CODE) == 200 && strpos((string)$res, '"ok":true') !== false);
       curl_close($ch);
-    }
-    if (!$done && ini_get('allow_url_fopen')) {
+    } elseif (ini_get('allow_url_fopen')) {
       $r = @file_get_contents($url, false, stream_context_create(array('http' => array(
         'method' => 'POST',
         'header' => "Content-Type: application/x-www-form-urlencoded\r\n",
         'content' => $post,
-        'timeout' => 12,
+        'timeout' => 4,
       ))));
       $done = ($r !== false && strpos((string)$r, '"ok":true') !== false);
     }
