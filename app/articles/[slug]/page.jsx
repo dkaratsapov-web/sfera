@@ -115,7 +115,13 @@ const ARTICLE_TO_SERVICE = {
   'soglasovanie-s-rosrybolovstvom': { href: '/uslugi/soglasovanie-rybolovstvo/', title: 'Согласование с Росрыболовством', desc: 'Разработаем решения по ЛОС, разделу ООС и получим заключение для строительства в водоохранной зоне.' },
   'istoriko-kulturnaya-ekspertiza-i-arheologiya': { href: '/uslugi/soglasovanie-kulturnoe-nasledie/', title: 'Согласование ОКН и сопровождение ГИКЭ', desc: 'Направим запрос в ГУКН/Мосгорнаследие, организуем археологию и подготовим раздел сохранности ОКН.' },
   'arhitekturnaya-koncepciya-i-posadka-obekta': { href: '/uslugi/arhitekturnaya-koncepciya/', title: 'Архитектурная концепция и посадка объекта', desc: 'Сделаем посадку здания по нормам ГПЗУ, ТЭП, планировки и 3D-визуализацию для АГО и инвесторов.' },
-  'kran-balka-i-mostovoy-kran-v-proekte': { href: '/proektirovanie/ceha/', title: 'Проектирование цехов и складов с кран-балкой', desc: 'Рассчитаем каркас, подкрановые пути, высоту и фундаменты под подвесной или опорный кран без переплат.' }
+  'kran-balka-i-mostovoy-kran-v-proekte': { href: '/proektirovanie/ceha/', title: 'Проектирование цехов и складов с кран-балкой', desc: 'Рассчитаем каркас, подкрановые пути, высоту и фундаменты под подвесной или опорный кран без переплат.' },
+  'poluchenie-zos-v-glavgosstroynadzore': { href: '/uslugi/poluchenie-zos/', title: 'Получение ЗОС в Москве и МО', desc: 'Проведём аудит исполнительной документации, сопроводим итоговую проверку ГСН и получим ЗОС.' },
+  'raschet-platy-za-izmenenie-vri-mo': { href: '/uslugi/izmenenie-vri/', title: 'Изменение ВРИ и расчёт платы в МО', desc: 'Проверим ПЗЗ по кадастру, заранее рассчитаем плату за смену ВРИ и проведём процедуру под ключ.' },
+  'gosudarstvennaya-i-negosudarstvennaya-ekspertiza': { href: '/uslugi/ekspertiza/', title: 'Проведение экспертизы ПСД', desc: 'Проверим обязательность, проведём аудит комплекта и доведём проект до положительного заключения ЕГРЗ.' },
+  'proektirovanie-pishchevogo-proizvodstva': { href: '/proektirovanie/proizvodstva/', title: 'Промышленное проектирование предприятий', desc: 'Спроектируем пищевое или промышленное производство с учётом СанПиН, ХАССП, СЗЗ и РНС.' },
+  'sklady-kategorii-a-i-b-opasnye-veshchestva': { href: '/proektirovanie/sklada/', title: 'Проектирование складов под ключ', desc: 'Рассчитаем категории А/Б, ЛСК, пожарные отсеки, взрывозащиту и при необходимости согласуем СТУ.' },
+  'otkaz-v-razreshenii-na-stroitelstvo-prichiny': { href: '/uslugi/otkaz-v-razreshenii/', title: 'Работа с отказами в РНС и РнВ', desc: 'Разберём текст отказа по пунктам ст. 51 ГрК РФ, исправим замечания и доведём повторную подачу до РНС.' }
 };
 
 

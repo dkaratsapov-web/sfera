@@ -79,6 +79,7 @@ const cfg = {
     { href: '/uslugi/izyskaniya-geologiya/', t: 'Инженерно-геологические изыскания', d: 'отчёты входят в комплект на экспертизу.' },
     { href: '/uslugi/stu/', t: 'Разработка СТУ', d: 'если решения не укладываются в типовые нормы.' },
     { href: '/razreshenie-na-stroitelstvo/', t: 'Разрешение на строительство', d: 'куда идёт полученное заключение.' },
+    { href: '/articles/gosudarstvennaya-i-negosudarstvennaya-ekspertiza/', t: 'Статья: гос. и негосударственная экспертиза ПСД', d: 'сравнение сроков, цены и требований ЕГРЗ.' },
     { href: '/articles/ekspertiza-proektnoy-dokumentacii/', t: 'Статья: экспертиза проектной документации', d: 'как устроена процедура и что проверяет эксперт.' },
     { href: '/articles/proektnaya-i-rabochaya-dokumentaciya/', t: 'Статья: проектная и рабочая документация', d: 'какая именно стадия проходит экспертизу.' }
   ],

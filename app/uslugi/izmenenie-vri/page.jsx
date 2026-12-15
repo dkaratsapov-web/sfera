@@ -74,6 +74,7 @@ const cfg = {
     { href: '/uslugi/gpzu/', t: 'Получение ГПЗУ', d: 'документ, где видны зона и регламент.' },
     { href: '/uslugi/legalizaciya-samostroya/', t: 'Легализация самостроя', d: 'если строить уже начали.' },
     { href: '/uslugi/otkaz-v-razreshenii/', t: 'Работа с отказами', d: 'если отказ уже получен.' },
+    { href: '/articles/raschet-platy-za-izmenenie-vri-mo/', t: 'Статья: расчёт платы за изменение ВРИ в МО', d: 'формула от кадастровой стоимости и проверка до покупки земли.' },
     { href: '/articles/kak-izmenit-vri-uchastka/', t: 'Статья: как изменить ВРИ', d: 'четыре пути и что выбрать.' },
     { href: '/articles/kategoriya-zemel-i-perevod/', t: 'Статья: категория земель', d: 'когда сменой вида задача не решается.' },
     { href: '/articles/analiz-zemelnogo-uchastka/', t: 'Статья: анализ земельного участка', d: 'что проверяют до покупки земли.' }
