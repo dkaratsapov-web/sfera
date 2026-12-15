@@ -4,8 +4,8 @@ import { renderHeader, renderFooter, breadcrumbJsonLd, orgJsonLd } from '../../l
 import { renderProjectCalculator } from '../../lib/projectCalculator';
 
 const slug = '/kalkulyator-proektirovaniya/';
-const title = 'Калькулятор стоимости проектирования и РНС';
-const description = 'Рассчитайте бюджет проектирования коммерческого объекта, инженерных изысканий и получения разрешения на строительство. Ввод в эксплуатацию показан отдельно.';
+const title = 'Калькулятор стоимости проектирования зданий — цена проектной документации (ПСД) и РНС';
+const description = 'Онлайн-калькулятор проектирования: узнайте цену проектной документации (стадия П и Р), стоимость ПСД, изысканий, экспертизы и получения РНС в Москве и МО за 1 минуту.';
 const read = (name) => fs.readFileSync(path.join(process.cwd(), 'content', name), 'utf8');
 
 export const metadata = {
