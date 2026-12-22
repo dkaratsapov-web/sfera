@@ -1646,6 +1646,7 @@ function a_range($daily, $from, $to) {
     'campaign_ids' => array(),
   );
   $bsum = 0; $bn = 0; $psum = 0; $pn = 0;
+  $periodLeads = array();
   $roll = function (&$dst, $src) {
     foreach ($src as $k => $n) {
       if (!isset($dst[$k])) $dst[$k] = array('impressions' => 0, 'clicks' => 0, 'cost' => 0.0, 'conversions' => 0, 'leads' => 0);
@@ -1690,8 +1691,19 @@ function a_range($daily, $from, $to) {
     }
     foreach ($ll as $l) {
       $src = isset($l['utm_source']) ? trim((string)$l['utm_source']) : '';
-      if ($src === '') continue;
-      $k = a_platform_key($src);
+      $k = '';
+      if ($src !== '') {
+        $k = a_platform_key($src);
+      } else {
+        $ref = isset($l['referrer']) ? mb_strtolower(trim((string)$l['referrer'])) : '';
+        if ($ref !== '') {
+          if (mb_strpos($ref, 'vc.ru') !== false) $k = 'vc';
+          elseif (mb_strpos($ref, 'dzen.ru') !== false) $k = 'dzen';
+          elseif (mb_strpos($ref, 'max.ru') !== false) $k = 'max';
+          elseif (mb_strpos($ref, 't.me') !== false || mb_strpos($ref, 'telegram') !== false) $k = 'tg';
+        }
+      }
+      if ($k === '') continue;
       if (!isset($out['external'][$k])) {
         $out['external'][$k] = array('key' => $k, 'title' => a_platform_title($k),
                                       'visits' => 0, 'leads' => 0);
@@ -1766,17 +1778,23 @@ function a_range($daily, $from, $to) {
       $pg = $l['page'] !== '' ? $l['page'] : 'не указана';
       $out['lead_pages'][$pg] = (isset($out['lead_pages'][$pg]) ? $out['lead_pages'][$pg] : 0) + 1;
       if (isset($out['pages'][$pg])) $out['pages'][$pg]['leads']++;
-      // Метка может нести и название кампании, и её номер — проверяем оба
-      if ($l['utm_campaign'] !== '') {
-        $mark = trim($l['utm_campaign']);
-        foreach ($out['campaigns'] as $cname => &$cv) {
-          $byName = ($cname === $mark || mb_stripos($cname, $mark) !== false);
-          $byId = isset($out['campaign_ids'][$cname]) && (string)$out['campaign_ids'][$cname] === $mark;
-          if ($byName || $byId) $cv['leads']++;
-        }
-        unset($cv);
-      }
+      $periodLeads[] = $l;
     }
+  }
+
+  // Сопоставляем заявки с кампаниями ПОСЛЕ сборки всех дней периода,
+  // чтобы campaign_ids были заполнены полностью (и числовые ID, и названия).
+  foreach ($periodLeads as $l) {
+    $mark = isset($l['utm_campaign']) ? trim((string)$l['utm_campaign']) : '';
+    if ($mark === '') continue;
+    $markDigits = preg_replace('/\D+/', '', $mark);
+    foreach ($out['campaigns'] as $cname => &$cv) {
+      $byName = ($cname === $mark || mb_stripos($cname, $mark) !== false);
+      $cidStr = isset($out['campaign_ids'][$cname]) ? (string)$out['campaign_ids'][$cname] : '';
+      $byId = ($cidStr !== '' && ($cidStr === $mark || ($markDigits !== '' && $cidStr === $markDigits)));
+      if ($byName || $byId) $cv['leads']++;
+    }
+    unset($cv);
   }
 
   $out['total']['cost'] = round($out['total']['cost']);
