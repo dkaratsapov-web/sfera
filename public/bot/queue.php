@@ -2627,5 +2627,447 @@ if ($action === 'vc_publish') {
   exit;
 }
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   РАЗДЕЛ 4: ЗАМЕНА НЕПОДХОДЯЩЕГО ПОСТА / СТАТЬИ («🔄 Заменить» — резерв + ИИ)
+   ═══════════════════════════════════════════════════════════════════════════ */
+define('SFERA_RESERVE_VER', 1);
+
+function sfera_res_file($plat) {
+  $p = in_array($plat, array('mt', 'dzen', 'vc'), true) ? $plat : 'mt';
+  return sfera_q_dir() . '/reserve-' . $p . '.json';
+}
+
+function sfera_res_save($plat, $items) {
+  $f = sfera_res_file($plat);
+  return @file_put_contents($f, json_encode(array(
+    'seed_version' => SFERA_RESERVE_VER,
+    'saved' => date('c'),
+    'items' => array_values($items),
+  ), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX) !== false;
+}
+
+function sfera_res_seed($plat, $force = false) {
+  $p = in_array($plat, array('mt', 'dzen', 'vc'), true) ? $plat : 'mt';
+  $f = sfera_res_file($p);
+  if (!$force && is_readable($f)) {
+    $j = json_decode((string)file_get_contents($f), true);
+    $ver = isset($j['seed_version']) ? (int)$j['seed_version'] : 0;
+    if ($ver >= SFERA_RESERVE_VER && isset($j['items']) && is_array($j['items'])) {
+      return $j['items'];
+    }
+  }
+  $root = isset($_SERVER['DOCUMENT_ROOT']) ? $_SERVER['DOCUMENT_ROOT'] : dirname(dirname(__DIR__));
+  if ($p === 'mt') {
+    $srcDir = $root . '/bot/import/proposals';
+    $srcJson = $srcDir . '/reserve-proposals.json';
+  } elseif ($p === 'dzen') {
+    $srcDir = $root . '/bot/import/dzen-proposals';
+    $srcJson = $srcDir . '/reserve-dzen.json';
+  } else {
+    $srcDir = $root . '/bot/import/vc-proposals';
+    $srcJson = $srcDir . '/reserve-vc.json';
+  }
+  if (!is_readable($srcJson)) return array();
+  $j = json_decode((string)file_get_contents($srcJson), true);
+  $rawItems = isset($j['items']) && is_array($j['items']) ? $j['items'] : array();
+  $out = array();
+  foreach ($rawItems as $idx => $it) {
+    if (!is_array($it)) continue;
+    if ($p === 'mt') {
+      $img = isset($it['image']) ? basename((string)$it['image']) : '';
+      $mediaName = '';
+      if ($img !== '' && is_readable($srcDir . '/' . $img)) {
+        $dst = 'res-mt-v' . SFERA_RESERVE_VER . '-' . $img;
+        if ($force || !is_readable(sfera_q_dir() . '/media/' . $dst)) {
+          @copy($srcDir . '/' . $img, sfera_q_dir() . '/media/' . $dst);
+        }
+        if (is_readable(sfera_q_dir() . '/media/' . $dst)) $mediaName = $dst;
+      }
+      $out[] = array(
+        'id' => isset($it['id']) ? (string)$it['id'] : ('prop-r' . ($idx + 1)),
+        'slotLabel' => isset($it['slotLabel']) ? (string)$it['slotLabel'] : ('Резервный пост № ' . ($idx + 1)),
+        'diorama' => isset($it['diorama']) ? (string)$it['diorama'] : 'crane',
+        'text' => isset($it['text']) ? (string)$it['text'] : '',
+        'media' => $mediaName,
+        'nosign' => !empty($it['nosign']),
+        'card' => isset($it['card']) && is_array($it['card']) ? $it['card'] : array(),
+        'approval_sent_at' => '',
+        'live_sent_at' => '',
+      );
+    } else {
+      $covName = '';
+      $covSrc = isset($it['coverImage']) ? basename((string)$it['coverImage']) : '';
+      if ($covSrc !== '' && is_readable($srcDir . '/' . $covSrc)) {
+        $dst = 'res-' . $p . '-v' . SFERA_RESERVE_VER . '-' . $covSrc;
+        if ($force || !is_readable(sfera_q_dir() . '/media/' . $dst)) {
+          @copy($srcDir . '/' . $covSrc, sfera_q_dir() . '/media/' . $dst);
+        }
+        if (is_readable(sfera_q_dir() . '/media/' . $dst)) $covName = $dst;
+      }
+      $chName = '';
+      $chSrc = isset($it['chartImage']) ? basename((string)$it['chartImage']) : '';
+      if ($chSrc !== '' && is_readable($srcDir . '/' . $chSrc)) {
+        $dst2 = 'res-' . $p . '-v' . SFERA_RESERVE_VER . '-' . $chSrc;
+        if ($force || !is_readable(sfera_q_dir() . '/media/' . $dst2)) {
+          @copy($srcDir . '/' . $chSrc, sfera_q_dir() . '/media/' . $dst2);
+        }
+        if (is_readable(sfera_q_dir() . '/media/' . $dst2)) $chName = $dst2;
+      }
+      if ($p === 'dzen') {
+        $out[] = array(
+          'id' => isset($it['id']) ? (string)$it['id'] : ('dzen-r' . ($idx + 1)),
+          'slug' => isset($it['slug']) ? (string)$it['slug'] : ('dzen-r' . ($idx + 1)),
+          'slotLabel' => isset($it['slotLabel']) ? (string)$it['slotLabel'] : '',
+          'rubric' => isset($it['rubric']) ? (string)$it['rubric'] : 'РАЗБОР ИНЖЕНЕРА',
+          'diorama' => isset($it['diorama']) ? (string)$it['diorama'] : 'fire',
+          'title' => isset($it['title']) ? (string)$it['title'] : '',
+          'lead' => isset($it['lead']) ? (string)$it['lead'] : '',
+          'body' => isset($it['body']) ? (string)$it['body'] : '',
+          'tags' => isset($it['tags']) ? (string)$it['tags'] : '',
+          'utmUrl' => isset($it['utmUrl']) ? (string)$it['utmUrl'] : '',
+          'coverMedia' => $covName,
+          'chartMedia' => $chName,
+          'cover' => isset($it['cover']) && is_array($it['cover']) ? $it['cover'] : array(),
+          'approval_sent_at' => '',
+          'dzen_status' => 'draft',
+          'dzen_updated_at' => '',
+          'dzen_url' => '',
+        );
+      } else {
+        $out[] = array(
+          'id' => isset($it['id']) ? (string)$it['id'] : ('vc-r' . ($idx + 1)),
+          'slug' => isset($it['slug']) ? (string)$it['slug'] : ('vc-r' . ($idx + 1)),
+          'slotLabel' => isset($it['slotLabel']) ? (string)$it['slotLabel'] : '',
+          'subsiteId' => isset($it['subsiteId']) ? (int)$it['subsiteId'] : 0,
+          'subsiteLabel' => isset($it['subsiteLabel']) ? (string)$it['subsiteLabel'] : 'Личный блог',
+          'diorama' => isset($it['diorama']) ? (string)$it['diorama'] : 'crane',
+          'title' => isset($it['title']) ? (string)$it['title'] : '',
+          'lead' => isset($it['lead']) ? (string)$it['lead'] : '',
+          'body' => isset($it['body']) ? (string)$it['body'] : '',
+          'refUrl' => isset($it['refUrl']) ? (string)$it['refUrl'] : '',
+          'coverMedia' => $covName,
+          'chartMedia' => $chName,
+          'cover' => isset($it['cover']) && is_array($it['cover']) ? $it['cover'] : array(),
+          'approval_sent_at' => '',
+          'vc_status' => 'draft',
+          'vc_updated_at' => '',
+          'vc_url' => '',
+          'vc_entry_id' => 0,
+        );
+      }
+    }
+  }
+  sfera_res_save($p, $out);
+  return $out;
+}
+
+if ($action === 'content_reserve_list') {
+  $plat = isset($in['plat']) ? (string)$in['plat'] : 'mt';
+  $res = sfera_res_seed($plat, false);
+  $brief = array();
+  foreach ($res as $it) {
+    $title = isset($it['title']) && $it['title'] !== ''
+      ? $it['title']
+      : preg_replace('/^[#*>\s\p{So}]+/u', '', strtok((string)(isset($it['text']) ? $it['text'] : ''), "\n"));
+    $chars = isset($it['text'])
+      ? mb_strlen((string)$it['text'])
+      : (mb_strlen((string)(isset($it['title']) ? $it['title'] : '')) + mb_strlen((string)(isset($it['lead']) ? $it['lead'] : '')) + mb_strlen((string)(isset($it['body']) ? $it['body'] : '')));
+    $brief[] = array(
+      'id' => $it['id'],
+      'slotLabel' => isset($it['slotLabel']) ? $it['slotLabel'] : $title,
+      'title' => mb_substr(str_replace('**', '', $title), 0, 140),
+      'chars' => $chars,
+    );
+  }
+  echo json_encode(array('ok' => true, 'plat' => $plat, 'reserve' => $brief), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+if ($action === 'content_replace_reserve') {
+  $plat = isset($in['plat']) && in_array($in['plat'], array('mt', 'dzen', 'vc'), true) ? (string)$in['plat'] : 'mt';
+  $targetId = isset($in['id']) ? preg_replace('/[^a-z0-9\-]/i', '', (string)$in['id']) : '';
+  $resId = isset($in['reserve_id']) ? preg_replace('/[^a-z0-9\-]/i', '', (string)$in['reserve_id']) : '';
+
+  $active = ($plat === 'mt') ? sfera_prop_seed(false) : (($plat === 'dzen') ? sfera_dzp_seed(false) : sfera_vcp_seed(false));
+  $reserve = sfera_res_seed($plat, false);
+  if (empty($reserve)) {
+    $reserve = sfera_res_seed($plat, true);
+  }
+  if (empty($reserve)) {
+    echo json_encode(array('ok' => false, 'error' => 'Резервный банк пуст.'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
+  $aIdx = -1;
+  foreach ($active as $i => $it) { if ($it['id'] === $targetId) { $aIdx = $i; break; } }
+  if ($aIdx < 0) {
+    echo json_encode(array('ok' => false, 'error' => 'Карточка для замены не найдена.'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
+  $rIdx = 0;
+  if ($resId !== '') {
+    foreach ($reserve as $ri => $rit) { if ($rit['id'] === $resId) { $rIdx = $ri; break; } }
+  }
+
+  $oldItem = $active[$aIdx];
+  $newItem = $reserve[$rIdx];
+  array_splice($reserve, $rIdx, 1);
+  // Возвращаем заменённый материал в конец резерва — ничего не теряется!
+  $reserve[] = $oldItem;
+  $active[$aIdx] = $newItem;
+
+  if ($plat === 'mt') sfera_prop_save($active);
+  elseif ($plat === 'dzen') sfera_dzp_save($active);
+  else sfera_vcp_save($active);
+  sfera_res_save($plat, $reserve);
+
+  echo json_encode(array(
+    'ok' => true,
+    'plat' => $plat,
+    'new_id' => $newItem['id'],
+    'items' => $active,
+  ), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+if ($action === 'content_replace_ai') {
+  $plat = isset($in['plat']) && in_array($in['plat'], array('mt', 'dzen', 'vc'), true) ? (string)$in['plat'] : 'mt';
+  $targetId = isset($in['id']) ? preg_replace('/[^a-z0-9\-]/i', '', (string)$in['id']) : '';
+  $topic = isset($in['topic']) ? mb_substr(trim((string)$in['topic']), 0, 350) : '';
+  if ($topic === '') {
+    echo json_encode(array('ok' => false, 'error' => 'Укажите тему или выберите готовую статью из резерва выше.'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
+  $leadLib = dirname(__DIR__) . '/lead-send.php';
+  $aiLib = __DIR__ . '/ai.php';
+  if (!is_readable($leadLib) || !is_readable($aiLib)) {
+    echo json_encode(array('ok' => false, 'error' => 'Модуль ИИ не найден на сервере.'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  require_once $leadLib;
+  require_once $aiLib;
+  $lcfg = sfera_lead_config();
+  if (empty($lcfg['yagpt_key']) || empty($lcfg['yagpt_folder'])) {
+    echo json_encode(array('ok' => false, 'error' => 'Ключ YandexGPT не задан в lead.config.php — используйте мгновенную замену из готового резерва выше.'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
+  $active = ($plat === 'mt') ? sfera_prop_seed(false) : (($plat === 'dzen') ? sfera_dzp_seed(false) : sfera_vcp_seed(false));
+  $aIdx = -1;
+  foreach ($active as $i => $it) { if ($it['id'] === $targetId) { $aIdx = $i; break; } }
+  if ($aIdx < 0) {
+    echo json_encode(array('ok' => false, 'error' => 'Карточка не найдена.'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
+  // Подтягиваем проверенные факты из базы знаний сайта chat-kb.json
+  $kbHits = bot_kb_find($topic, 4);
+  $kbRef = '';
+  foreach ($kbHits as $i => $fh) {
+    $kbRef .= "\n[" . ($i + 1) . "] " . $fh['it']['q'] . "\n" . mb_substr($fh['it']['a'], 0, 750) . "\n";
+  }
+
+  $url = !empty($lcfg['yagpt_url']) ? $lcfg['yagpt_url'] : 'https://llm.api.cloud.yandex.net/foundationModels/v1/completion';
+  // Для больших статей берём полную модель yandexgpt
+  $model = ($plat === 'mt' && !empty($lcfg['yagpt_model'])) ? $lcfg['yagpt_model'] : 'yandexgpt';
+
+  if ($plat === 'mt') {
+    $sys = "Ты главный инженер и редактор канала проектной компании «Сфера» (проектирование складов, магазинов, цехов, СТО и получение РнС в Москве, МО и Твери). "
+         . "Напиши новый экспертный пост в канал MAX/Telegram по заданной теме строго от 680 до 860 знаков: конкретная боль застройщика, норма закона (ГрК РФ / ПП РФ / СП), последствия ошибки, шпаргалка из 2 пунктов через «> • » и в конце ссылка вида [Текст](https://проектирование-под-ключ.рф/kalkulyator-proektirovaniya/?{utm}). Не выдумывай номера чужих разрешений.\n"
+         . "Верни СТРОГО валидный JSON без обёрток markdown:\n"
+         . "{\"slotLabel\":\"краткое название темы\",\"diorama\":\"crane|bti|szz|fire|stages\",\"text\":\"текст поста\",\"badge\":\"РУБРИКА ДО 34 ЗН\",\"h1\":\"СТРОКА 1 ЗАГОЛОВКА ДО 22 ЗН\",\"h2\":\"СТРОКА 2 ОРАНЖЕВАЯ ДО 24 ЗН\",\"sub\":\"подзаголовок до 62 зн\",\"pill\":\"ТЕКСТ ПИЛЮЛИ ДО 44 ЗН\",\"c1t\":\"Узел 1 (до 22 зн)\",\"c1s\":\"подпись 1 (до 30 зн)\",\"c2t\":\"Узел 2\",\"c2s\":\"подпись 2\",\"c3t\":\"Узел 3\",\"c3s\":\"подпись 3\",\"c4t\":\"Узел 4\",\"c4s\":\"подпись 4\"}"
+         . ($kbRef !== '' ? "\n\nСПРАВКА БАЗЫ ЗНАНИЙ СФЕРЫ:" . $kbRef : '');
+  } elseif ($plat === 'dzen') {
+    $sys = "Ты инженер-практик блога проектной компании «Сфера» в Яндекс Дзене (проектирование коммерческих зданий и РнС в Москве и МО). "
+         . "Напиши 100% уникальную развёрнутую статью (3200–4200 знаков) по теме пользователя без воды и штампов. "
+         . "Структура body: 2 вступительных абзаца, строка [СХЕМА], затем 3 раздела с подзаголовками «## 1. ...», практическая памятка через «> • ...», 1 нативная ссылка [анкор](https://проектирование-под-ключ.рф/kalkulyator-proektirovaniya/?utm_source=dzen&utm_medium=article&utm_campaign=custom) и вовлекающий вопрос к читателям в конце.\n"
+         . "Верни СТРОГО валидный JSON без markdown-блоков:\n"
+         . "{\"title\":\"Заголовок с болью и цифрой 60-95 зн\",\"lead\":\"Лид 220-340 зн\",\"body\":\"полный текст со строкой [СХЕМА]\",\"tags\":\"5 тегов через запятую\",\"diorama\":\"crane|bti|szz|fire|stages\",\"badge\":\"РУБРИКА ДО 32 ЗН\",\"h1\":\"СТРОКА 1 ДО 19 ЗН\",\"h2\":\"СТРОКА 2 ДО 19 ЗН\",\"h3\":\"СТРОКА 3 АКЦЕНТ ДО 22 ЗН\",\"sub\":\"подзаголовок обложки до 58 зн\",\"chip1t\":\"Тезис 1 до 38 зн\",\"chip1s\":\"пояснение 1 до 52 зн\",\"chip2t\":\"Тезис 2 до 38 зн\",\"chip2s\":\"пояснение 2 до 52 зн\",\"chartTitle\":\"Заголовок схемы до 56 зн\",\"leftHead\":\"Сценарий ошибки до 34 зн\",\"rightHead\":\"Грамотный расчёт в ПД до 34 зн\",\"r1l\":\"Параметр 1\",\"r1bad\":\"ошибка 1 до 38 зн\",\"r1ok\":\"решение 1 до 38 зн\",\"r2l\":\"Параметр 2\",\"r2bad\":\"ошибка 2\",\"r2ok\":\"решение 2\",\"r3l\":\"Параметр 3\",\"r3bad\":\"ошибка 3\",\"r3ok\":\"решение 3\",\"badRes\":\"Итог ошибки до 38 зн\",\"okRes\":\"Итог по проекту до 38 зн\"}"
+         . ($kbRef !== '' ? "\n\nСПРАВКА БАЗЫ ЗНАНИЙ:" . $kbRef : '');
+  } else {
+    $sys = "Ты практикующий главный инженер проекта (ГИП), ведущий личную колонку на VC.ru про экономику и градостроительные риски коммерческой стройки (склады, магазины, цеха, земля в Москве и МО). "
+         . "ЖЁСТКИЕ ПРАВИЛА VC.RU: пиши СТРОГО от первого лица («я», «в моей практике»), НОЛЬ упоминаний компании «Сфера», НОЛЬ UTM-меток, НОЛЬ продаж («обращайтесь», телефонов), ровно 1 справочная ссылка вида [справочном разборе](https://проектирование-под-ключ.рф/articles/analiz-zemelnogo-uchastka/) внутри текста и дискуссионный вопрос предпринимателям в конце. Объём body: 3500–4500 знаков, обязательно вставь строку [СХЕМА], подзаголовки «## 1. ...» и выводы через «> • ».\n"
+         . "Верни СТРОГО валидный JSON без markdown-блоков:\n"
+         . "{\"title\":\"Заголовок VC с экономикой/вилкой 65-100 зн\",\"lead\":\"Лид от 1-го лица ГИПа 220-350 зн\",\"body\":\"полный текст со строкой [СХЕМА] без слова Сфера и без utm\",\"diorama\":\"crane|bti|szz|fire|stages\",\"badge\":\"ИНЖЕНЕРНЫЙ РАЗБОР · МО\",\"h1\":\"СТРОКА 1 ДО 19 ЗН\",\"h2\":\"СТРОКА 2 ДО 19 ЗН\",\"h3\":\"СТРОКА 3 АКЦЕНТ ДО 22 ЗН\",\"sub\":\"подзаголовок до 58 зн\",\"chip1t\":\"Цифра 1 до 38 зн\",\"chip1s\":\"пояснение 1 до 52 зн\",\"chip2t\":\"Цифра 2 до 38 зн\",\"chip2s\":\"пояснение 2 до 52 зн\",\"chartTitle\":\"Заголовок схемы до 56 зн\",\"leftHead\":\"Типовая ошибка до 34 зн\",\"rightHead\":\"Инженерный расчёт до 34 зн\",\"r1l\":\"Узел 1\",\"r1bad\":\"риск 1 до 38 зн\",\"r1ok\":\"решение 1 до 38 зн\",\"r2l\":\"Узел 2\",\"r2bad\":\"риск 2\",\"r2ok\":\"решение 2\",\"r3l\":\"Узел 3\",\"r3bad\":\"риск 3\",\"r3ok\":\"решение 3\",\"badRes\":\"Потеря бюджета/срока до 38 зн\",\"okRes\":\"Экономический итог до 38 зн\"}"
+         . ($kbRef !== '' ? "\n\nСПРАВКА ФАКТОВ:" . $kbRef : '');
+  }
+
+  $reqBody = array(
+    'modelUri' => 'gpt://' . $lcfg['yagpt_folder'] . '/' . $model . '/latest',
+    'completionOptions' => array('stream' => false, 'temperature' => 0.35, 'maxTokens' => '3500'),
+    'messages' => array(
+      array('role' => 'system', 'text' => $sys),
+      array('role' => 'user', 'text' => 'Тема нового материала: ' . $topic),
+    ),
+  );
+  $ch = curl_init($url);
+  curl_setopt_array($ch, array(
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_TIMEOUT => 45,
+    CURLOPT_POST => true,
+    CURLOPT_HTTPHEADER => array(
+      'Content-Type: application/json',
+      'Authorization: Api-Key ' . $lcfg['yagpt_key'],
+      'x-folder-id: ' . $lcfg['yagpt_folder'],
+    ),
+    CURLOPT_POSTFIELDS => json_encode($reqBody, JSON_UNESCAPED_UNICODE),
+  ));
+  $rawRes = (string)curl_exec($ch);
+  $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+  curl_close($ch);
+
+  if ($httpCode >= 400 || $rawRes === '') {
+    echo json_encode(array('ok' => false, 'error' => 'ИИ не ответил (HTTP ' . $httpCode . '). Выберите готовую тему из резерва выше.'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $respJ = json_decode($rawRes, true);
+  $aiTxt = isset($respJ['result']['alternatives'][0]['message']['text']) ? trim((string)$respJ['result']['alternatives'][0]['message']['text']) : '';
+  $gen = null;
+  if (preg_match('/\{.*\}/su', $aiTxt, $jm)) {
+    $gen = json_decode($jm[0], true);
+  }
+  if (!is_array($gen)) {
+    echo json_encode(array('ok' => false, 'error' => 'Не удалось разобрать ответ ИИ — попробуйте уточнить тему или выберите готовый материал из резерва.'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
+  $dio = (isset($gen['diorama']) && in_array($gen['diorama'], array('crane', 'bti', 'szz', 'fire', 'stages'), true)) ? $gen['diorama'] : 'crane';
+  $newId = $plat . '-ai-' . substr(md5(uniqid('', true)), 0, 6);
+
+  // Сохраняем старую карточку в резерв перед заменой
+  $reserve = sfera_res_seed($plat, false);
+  $reserve[] = $active[$aIdx];
+  sfera_res_save($plat, $reserve);
+
+  $chartSpec = null;
+  if ($plat === 'mt') {
+    $newItem = array(
+      'id' => $newId,
+      'slotLabel' => isset($gen['slotLabel']) ? (string)$gen['slotLabel'] : ('ИИ-пост · ' . $topic),
+      'diorama' => $dio,
+      'text' => isset($gen['text']) ? (string)$gen['text'] : '',
+      'media' => '',
+      'nosign' => false,
+      'card' => array(
+        'theme' => 'graphite',
+        'accent' => '#FF5A1F',
+        'diorama' => $dio,
+        'badge' => isset($gen['badge']) ? (string)$gen['badge'] : 'ПРАКТИКА РНС / ПОДМОСКОВЬЕ',
+        'h1Accent' => isset($gen['h1']) ? (string)$gen['h1'] : 'РАЗБОР РИСКА:',
+        'h1Rest' => '',
+        'h2' => isset($gen['h2']) ? (string)$gen['h2'] : 'В МОСКОВСКОЙ ОБЛАСТИ',
+        'sub' => isset($gen['sub']) ? (string)$gen['sub'] : $topic,
+        'pill' => isset($gen['pill']) ? (string)$gen['pill'] : 'КАК ЗАКРЫТЬ РИСКИ ДО СТАРТА — В ПОСТЕ',
+        'footerLeft' => 'ООО «СФЕРА» — проектирование и разрешение на строительство',
+        'callouts' => array(
+          array('title' => isset($gen['c1t']) ? (string)$gen['c1t'] : 'Узел проверки № 1', 'sub' => isset($gen['c1s']) ? (string)$gen['c1s'] : 'требование ГрК РФ', 'pinX' => 480, 'pinY' => 540),
+          array('title' => isset($gen['c2t']) ? (string)$gen['c2t'] : 'Узел проверки № 2', 'sub' => isset($gen['c2s']) ? (string)$gen['c2s'] : 'регламент МО', 'pinX' => 590, 'pinY' => 610),
+          array('title' => isset($gen['c3t']) ? (string)$gen['c3t'] : 'Узел проверки № 3', 'sub' => isset($gen['c3s']) ? (string)$gen['c3s'] : 'сети и ГПЗУ', 'pinX' => 450, 'pinY' => 800),
+          array('title' => isset($gen['c4t']) ? (string)$gen['c4t'] : 'Итог по срокам', 'sub' => isset($gen['c4s']) ? (string)$gen['c4s'] : 'проверка до ПД', 'pinX' => 830, 'pinY' => 975),
+        ),
+      ),
+      'approval_sent_at' => '',
+      'live_sent_at' => '',
+    );
+    $active[$aIdx] = $newItem;
+    sfera_prop_save($active);
+  } else {
+    $bodyTxt = isset($gen['body']) ? (string)$gen['body'] : '';
+    if (strpos($bodyTxt, '[СХЕМА]') === false) {
+      $bodyTxt = "[СХЕМА]\n\n" . $bodyTxt;
+    }
+    if ($plat === 'vc') {
+      // Гарантированная зачистка под антибан VC.ru
+      $bodyTxt = preg_replace('/\?utm_[^\s\)]+/iu', '', $bodyTxt);
+      $bodyTxt = preg_replace('/ооо\s*[«"]?сфера[»"]?|\bсфера\b/iu', 'моя практика', $bodyTxt);
+    }
+    $covObj = array(
+      'accent' => $plat === 'vc' ? '#E14B1A' : '#FF5A1F',
+      'diorama' => $dio,
+      'badge' => isset($gen['badge']) ? (string)$gen['badge'] : 'ИНЖЕНЕРНЫЙ РАЗБОР · МО',
+      'h1' => isset($gen['h1']) ? (string)$gen['h1'] : 'РАЗБОР ОБЪЕКТА',
+      'h2' => isset($gen['h2']) ? (string)$gen['h2'] : 'В ПОДМОСКОВЬЕ:',
+      'h3' => isset($gen['h3']) ? (string)$gen['h3'] : 'КЛЮЧЕВЫЕ РИСКИ И ЦИФРЫ',
+      'sub' => isset($gen['sub']) ? (string)$gen['sub'] : $topic,
+      'chips' => array(
+        array('title' => isset($gen['chip1t']) ? (string)$gen['chip1t'] : 'Ключевой фактор № 1', 'sub' => isset($gen['chip1s']) ? (string)$gen['chip1s'] : 'проверка по ГПЗУ и ГрК РФ'),
+        array('title' => isset($gen['chip2t']) ? (string)$gen['chip2t'] : 'Ключевой фактор № 2', 'sub' => isset($gen['chip2s']) ? (string)$gen['chip2s'] : 'защита бюджета и графика до старта СМР'),
+      ),
+    );
+    $chartSpec = array(
+      'title' => isset($gen['chartTitle']) ? (string)$gen['chartTitle'] : ('Сравнение подходов: ' . mb_substr($topic, 0, 42)),
+      'subtitle' => 'Практика коммерческих объектов в Москве и Московской области',
+      'leftHead' => isset($gen['leftHead']) ? (string)$gen['leftHead'] : 'Без предпроектной сверки',
+      'rightHead' => isset($gen['rightHead']) ? (string)$gen['rightHead'] : 'Инженерный расчёт до старта',
+      'rows' => array(
+        array('label' => isset($gen['r1l']) ? (string)$gen['r1l'] : 'Узел проверки 1', 'left' => isset($gen['r1bad']) ? (string)$gen['r1bad'] : 'Риск отказа на РПГУ', 'right' => isset($gen['r1ok']) ? (string)$gen['r1ok'] : 'Закрыто на этапе ТЗ и ГПЗУ'),
+        array('label' => isset($gen['r2l']) ? (string)$gen['r2l'] : 'Узел проверки 2', 'left' => isset($gen['r2bad']) ? (string)$gen['r2bad'] : 'Потеря времени на переделку', 'right' => isset($gen['r2ok']) ? (string)$gen['r2ok'] : 'Сквозная увязка разделов ПД'),
+        array('label' => isset($gen['r3l']) ? (string)$gen['r3l'] : 'Узел проверки 3', 'left' => isset($gen['r3bad']) ? (string)$gen['r3bad'] : 'Непредвиденные расходы на СМР', 'right' => isset($gen['r3ok']) ? (string)$gen['r3ok'] : 'Прозрачная смета и ввод'),
+      ),
+      'leftResult' => isset($gen['badRes']) ? (string)$gen['badRes'] : 'Срыв сроков и переплата на стройке',
+      'rightResult' => isset($gen['okRes']) ? (string)$gen['okRes'] : 'Предсказуемое получение РнС и ввод',
+    );
+
+    if ($plat === 'dzen') {
+      $newItem = array(
+        'id' => $newId,
+        'slug' => $newId,
+        'slotLabel' => 'Статья Дзена (ИИ) · ' . mb_substr($topic, 0, 70),
+        'rubric' => 'РАЗБОР ИНЖЕНЕРА',
+        'diorama' => $dio,
+        'title' => isset($gen['title']) ? (string)$gen['title'] : $topic,
+        'lead' => isset($gen['lead']) ? (string)$gen['lead'] : '',
+        'body' => $bodyTxt,
+        'tags' => isset($gen['tags']) ? (string)$gen['tags'] : 'проектирование, разрешение на строительство, склад, ГПЗУ, Подмосковье',
+        'utmUrl' => 'https://проектирование-под-ключ.рф/kalkulyator-proektirovaniya/?utm_source=dzen&utm_medium=article&utm_campaign=' . $newId,
+        'coverMedia' => '',
+        'chartMedia' => '',
+        'cover' => $covObj,
+        'approval_sent_at' => '',
+        'dzen_status' => 'draft',
+        'dzen_updated_at' => '',
+        'dzen_url' => '',
+      );
+      $active[$aIdx] = $newItem;
+      sfera_dzp_save($active);
+    } else {
+      $newItem = array(
+        'id' => $newId,
+        'slug' => $newId,
+        'slotLabel' => 'Черновик VC (ИИ) · ' . mb_substr($topic, 0, 70),
+        'subsiteId' => 0,
+        'subsiteLabel' => 'Личный блог специалиста',
+        'diorama' => $dio,
+        'title' => isset($gen['title']) ? (string)$gen['title'] : $topic,
+        'lead' => isset($gen['lead']) ? (string)$gen['lead'] : '',
+        'body' => $bodyTxt,
+        'refUrl' => 'https://проектирование-под-ключ.рф/articles/analiz-zemelnogo-uchastka/',
+        'coverMedia' => '',
+        'chartMedia' => '',
+        'cover' => $covObj,
+        'approval_sent_at' => '',
+        'vc_status' => 'draft',
+        'vc_updated_at' => '',
+        'vc_url' => '',
+        'vc_entry_id' => 0,
+      );
+      $active[$aIdx] = $newItem;
+      sfera_vcp_save($active);
+    }
+  }
+
+  echo json_encode(array(
+    'ok' => true,
+    'plat' => $plat,
+    'new_id' => $newId,
+    'render_canvas' => true,
+    'chart_spec' => $chartSpec,
+    'items' => $active,
+  ), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
 http_response_code(400);
 echo json_encode(array('ok' => false, 'error' => 'неизвестное действие'), JSON_UNESCAPED_UNICODE);

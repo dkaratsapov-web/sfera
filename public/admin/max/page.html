@@ -214,6 +214,15 @@
     .modal__box h3{font-size:16px;margin-bottom:8px}
     .modal__box p{font-size:13.5px;color:var(--muted);white-space:pre-wrap;margin-bottom:16px}
     .modal__acts{display:flex;gap:8px;justify-content:flex-end}
+    .btn--replace{color:#1e3a8a;border-color:#bfdbfe;background:#eff6ff;font-weight:800}
+    .btn--replace:hover{border-color:#2563eb;background:#dbeafe}
+    .rep-box{max-width:640px;width:100%}
+    .rep-list{display:grid;gap:7px;max-height:250px;overflow:auto;margin:10px 0 14px}
+    .rep-row{display:flex;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:#fafbfe}
+    .rep-row:hover{border-color:var(--ink);background:#fff}
+    .rep-row__t{min-width:0;flex:1}
+    .rep-row__t b{display:block;font-size:13px;line-height:1.35;color:var(--ink)}
+    .rep-row__t span{font-size:11.5px;color:var(--muted)}
   </style>
 </head>
 <body>
@@ -505,6 +514,28 @@
     <div class="modal__acts">
       <button type="button" class="btn" id="cmNo">Отмена</button>
       <button type="button" class="btn btn--live" id="cmYes">Отправить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="replaceModal" hidden>
+  <div class="modal__box rep-box">
+    <h3 id="rmTitle">🔄 Заменить материал на другой</h3>
+    <p id="rmSub" style="margin-bottom:10px">Выберите готовую проверенную тему с креативом в 1 клик (текущий материал вернётся в резерв и не потеряется) или задайте свою тему для генерации через ИИ.</p>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+      <button type="button" class="btn btn--live btn--sm" id="rmQuickNext">🎲 Сразу подставить следующую готовую тему</button>
+      <span class="note" id="rmPoolCount"></span>
+    </div>
+    <div class="rep-list" id="rmReserveList"><div class="note">Загружаю резервный банк…</div></div>
+    <div style="border-top:1px solid var(--line);padding-top:12px;margin-top:4px">
+      <label style="display:block;font-size:12px;font-weight:800;margin-bottom:6px;color:var(--ink)">✨ Или сгенерировать новый материал и креатив по своей теме (YandexGPT + база «Сферы»):</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input type="text" id="rmCustomTopic" placeholder="Например: склад в охранной зоне ЛЭП 110 кВ, отказ по парковкам магазина…" style="flex:1 1 260px" />
+        <button type="button" class="btn btn--primary btn--sm" id="rmRunAi">✨ Сгенерировать</button>
+      </div>
+    </div>
+    <div class="modal__acts" style="margin-top:14px">
+      <button type="button" class="btn" id="rmClose">Закрыть</button>
     </div>
   </div>
 </div>
@@ -957,6 +988,7 @@
         +         '🚀 Отправить в боевой канал'
         +       '</button>'
         +       '<span class="grow"></span>'
+        +       '<button type="button" class="btn btn--sm btn--replace" data-act="replace-post" title="Заменить пост и креатив на другую тему">🔄 Заменить</button>'
         +       (proposals.length > 1 ? '<button type="button" class="btn btn--sm btn--danger" data-act="del-post" title="Удалить карточку">Удалить</button>' : '')
         +     '</div>'
         +   '</div>'
@@ -1200,6 +1232,8 @@
       sendProposal(prop, 'approval', actBtn);
     } else if (act === 'send-live') {
       sendProposal(prop, 'live', actBtn);
+    } else if (act === 'replace-post') {
+      openReplaceModal('mt', pid, prop.slotLabel || pid);
     } else if (act === 'del-post') {
       askConfirm('Удалить карточку поста?', 'Пост «' + (prop.slotLabel || pid) + '» будет убран из списка.', 'Удалить', function () {
         proposals = proposals.filter(function (x) { return x.id !== pid; });
@@ -1741,6 +1775,7 @@
         +       '<button type="button" class="btn btn--live" data-dzact="queue-dzen">🚀 Отправить в Дзен-студию (черновик)</button>'
         +       '<button type="button" class="btn" data-dzact="copy-article">📋 Скопировать текст</button>'
         +       '<span class="grow"></span>'
+        +       '<button type="button" class="btn btn--sm btn--replace" data-dzact="replace-art" title="Заменить статью и схемы на другую тему">🔄 Заменить</button>'
         +       (dzProposals.length > 1 ? '<button type="button" class="btn btn--sm btn--danger" data-dzact="del-art">Удалить</button>' : '')
         +     '</div>'
         +   '</div>'
@@ -2011,6 +2046,8 @@
           }
         });
       });
+    } else if (act === 'replace-art') {
+      openReplaceModal('dzen', id, art.title || id);
     } else if (act === 'del-art') {
       askConfirm('Удалить статью из списка?', 'Статья «' + (art.title || id) + '» будет удалена из предложенных.', 'Удалить', function () {
         dzProposals = dzProposals.filter(function (x) { return x.id !== id; });
@@ -2471,6 +2508,7 @@
         +       '<button type="button" class="btn btn--live" data-vcact="vc-live">🚀 Опубликовать на VC.ru</button>'
         +       '<button type="button" class="btn" data-vcact="copy-article">📋 Копировать</button>'
         +       '<span class="grow"></span>'
+        +       '<button type="button" class="btn btn--sm btn--replace" data-vcact="replace-art" title="Заменить черновик VC и схемы на другую тему">🔄 Заменить</button>'
         +       (vcProposals.length > 1 ? '<button type="button" class="btn btn--sm btn--danger" data-vcact="del-art">Удалить</button>' : '')
         +     '</div>'
         +   '</div>'
@@ -2718,6 +2756,8 @@
       navigator.clipboard.writeText(fullCopy).then(function () {
         toast('Текст статьи VC.ru скопирован в буфер (' + fullCopy.length + ' зн.)', 'ok');
       });
+    } else if (act === 'replace-art') {
+      openReplaceModal('vc', id, art.title || id);
     } else if (act === 'del-art') {
       askConfirm('Удалить черновик VC?', 'Карточка будет удалена из списка.', 'Удалить', function () {
         vcProposals = vcProposals.filter(function (x) { return x.id !== id; });
@@ -2816,6 +2856,175 @@
         });
       })
       .catch(function () { toast('Ошибка сети при загрузке файла', 'bad'); });
+  });
+
+  /* ═══════════════════════════════════════════════════════════════════
+     МОДАЛЬНОЕ ОКНО «🔄 Заменить» (Резервный банк в 1 клик + ИИ YandexGPT)
+     ═══════════════════════════════════════════════════════════════════ */
+  var repCtx = { plat: 'mt', id: '' };
+
+  function bakeChartSpecToServer(chartSpec, prefixId, cb) {
+    if (!chartSpec) { cb(''); return; }
+    var cv = document.createElement('canvas');
+    cv.width = 1200; cv.height = 640;
+    var ctx = cv.getContext('2d');
+    var F = "'ManropeCard','Manrope',sans-serif";
+    ctx.fillStyle = '#F8FAFC';
+    ctx.fillRect(0, 0, 1200, 640);
+    ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 2;
+    roundRect(ctx, 1, 1, 1198, 638, 22); ctx.stroke();
+
+    ctx.fillStyle = '#0F172A'; ctx.font = '800 26px ' + F;
+    ctx.fillText(String(chartSpec.title || ''), 48, 56);
+    ctx.fillStyle = '#64748B'; ctx.font = '600 15.5px ' + F;
+    ctx.fillText(String(chartSpec.subtitle || ''), 48, 86);
+
+    roundRect(ctx, 48, 116, 536, 486, 18);
+    ctx.fillStyle = '#FFFFFF'; ctx.fill();
+    ctx.strokeStyle = '#FECACA'; ctx.lineWidth = 2; ctx.stroke();
+    roundRect(ctx, 48, 116, 536, 60, 18);
+    ctx.fillStyle = '#1E293B'; ctx.fill();
+    ctx.fillRect(48, 156, 536, 20);
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '800 18.5px ' + F;
+    ctx.fillText(String(chartSpec.leftHead || 'Сценарий ошибки'), 74, 154);
+
+    roundRect(ctx, 616, 116, 536, 486, 18);
+    ctx.fillStyle = '#FFFFFF'; ctx.fill();
+    ctx.strokeStyle = '#86EFAC'; ctx.lineWidth = 2; ctx.stroke();
+    roundRect(ctx, 616, 116, 536, 60, 18);
+    ctx.fillStyle = '#15803D'; ctx.fill();
+    ctx.fillRect(616, 156, 536, 20);
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '800 18.5px ' + F;
+    ctx.fillText(String(chartSpec.rightHead || 'Решение в проекте'), 642, 154);
+
+    (chartSpec.rows || []).slice(0, 3).forEach(function (r, idx) {
+      var y = 218 + idx * 94;
+      ctx.fillStyle = '#64748B'; ctx.font = '800 12.5px ' + F;
+      ctx.fillText(String(r.label || '').toUpperCase(), 74, y);
+      ctx.fillText(String(r.label || '').toUpperCase(), 642, y);
+      ctx.fillStyle = '#B91C1C'; ctx.font = '800 17px ' + F;
+      ctx.fillText(String(r.left || '').slice(0, 44), 74, y + 28);
+      ctx.fillStyle = '#15803D'; ctx.font = '800 17px ' + F;
+      ctx.fillText(String(r.right || '').slice(0, 44), 642, y + 28);
+    });
+
+    roundRect(ctx, 74, 502, 484, 76, 14); ctx.fillStyle = '#FEF2F2'; ctx.fill();
+    ctx.fillStyle = '#991B1B'; ctx.font = '800 12.5px ' + F; ctx.fillText('ИТОГ ОШИБКИ', 94, 528);
+    ctx.fillStyle = '#B91C1C'; ctx.font = '800 17px ' + F; ctx.fillText(String(chartSpec.leftResult || '').slice(0, 42), 94, 556);
+
+    roundRect(ctx, 642, 502, 484, 76, 14); ctx.fillStyle = '#F0FDF4'; ctx.fill();
+    ctx.fillStyle = '#166534'; ctx.font = '800 12.5px ' + F; ctx.fillText('РЕЗУЛЬТАТ ПО ПРОЕКТУ', 662, 528);
+    ctx.fillStyle = '#15803D'; ctx.font = '800 17px ' + F; ctx.fillText(String(chartSpec.rightResult || '').slice(0, 42), 662, 556);
+
+    cv.toBlob(function (blob) {
+      if (!blob) { cb(''); return; }
+      var fd = new FormData();
+      fd.append('file', blob, prefixId + '-chart.jpg');
+      fetch(API + '?action=upload', { method: 'POST', body: fd })
+        .then(function (r) { return r.json(); })
+        .then(function (r) { cb(r && r.ok ? r.name : ''); })
+        .catch(function () { cb(''); });
+    }, 'image/jpeg', 0.93);
+  }
+
+  function openReplaceModal(plat, id, currentTitle) {
+    repCtx = { plat: plat, id: id };
+    var pNames = { mt: 'пост MAX / Telegram', dzen: 'статью Яндекс Дзена', vc: 'черновик VC.ru' };
+    $('rmTitle').textContent = '🔄 Заменить ' + (pNames[plat] || 'материал');
+    $('rmSub').textContent = 'Сейчас в карточке: «' + String(currentTitle || '').slice(0, 95) + '». Выберите готовую тему из резерва (с готовыми иллюстрациями) или задайте свою тему для генерации через ИИ.';
+    $('rmCustomTopic').value = '';
+    $('rmReserveList').innerHTML = '<div class="note">Загружаю готовые темы из резерва…</div>';
+    $('replaceModal').hidden = false;
+
+    apiPost('content_reserve_list', { plat: plat }).then(function (r) {
+      if (!r.ok || !r.reserve || !r.reserve.length) {
+        $('rmPoolCount').textContent = '';
+        $('rmReserveList').innerHTML = '<div class="note">Резервный список пуст — используйте генерацию по своей теме ниже.</div>';
+        return;
+      }
+      $('rmPoolCount').textContent = 'В резерве готовых тем: ' + r.reserve.length + ' шт.';
+      $('rmReserveList').innerHTML = r.reserve.map(function (it) {
+        return '<div class="rep-row">'
+          + '<div class="rep-row__t"><b>' + esc(it.title || it.slotLabel) + '</b>'
+          + '<span>' + esc(it.slotLabel || '') + ' · ' + (it.chars || 0) + ' зн. · готовые креативы</span></div>'
+          + '<button type="button" class="btn btn--sm btn--accent" data-pick-res="' + esc(it.id) + '">Выбрать</button>'
+          + '</div>';
+      }).join('');
+    });
+  }
+
+  function applyReplacedList(plat, items) {
+    if (plat === 'mt') { proposals = items; renderProposals(); }
+    else if (plat === 'dzen') { dzProposals = items; renderDzenProposals(); }
+    else { vcProposals = items; renderVcProposals(); }
+  }
+
+  function doReplaceFromReserve(reserveId) {
+    var b = $('rmQuickNext');
+    b.disabled = true;
+    apiPost('content_replace_reserve', {
+      plat: repCtx.plat,
+      id: repCtx.id,
+      reserve_id: reserveId || ''
+    }).then(function (r) {
+      b.disabled = false;
+      if (!r.ok) { toast(r.error || 'Не удалось заменить материал', 'bad'); return; }
+      $('replaceModal').hidden = true;
+      applyReplacedList(repCtx.plat, r.items || []);
+      toast('🔄 Материал и креативы заменены! Предыдущий вариант сохранён в резерве.', 'ok');
+    });
+  }
+
+  $('rmClose').addEventListener('click', function () { $('replaceModal').hidden = true; });
+  $('rmQuickNext').addEventListener('click', function () { doReplaceFromReserve(''); });
+  $('rmReserveList').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-pick-res]');
+    if (btn) doReplaceFromReserve(btn.getAttribute('data-pick-res'));
+  });
+
+  $('rmRunAi').addEventListener('click', function () {
+    var topic = ($('rmCustomTopic').value || '').trim();
+    if (!topic) { toast('Напишите тему для нового материала или нажмите «Выбрать» в списке готовых тем выше', 'bad'); return; }
+    var b = this;
+    b.disabled = true;
+    var orig = b.textContent;
+    b.textContent = 'Генерирую (~8–15 сек)…';
+    apiPost('content_replace_ai', {
+      plat: repCtx.plat,
+      id: repCtx.id,
+      topic: topic
+    }).then(function (r) {
+      b.disabled = false;
+      b.textContent = orig;
+      if (!r.ok) { toast(r.error || 'Ошибка генерации', 'bad'); return; }
+      $('replaceModal').hidden = true;
+      var plat = repCtx.plat;
+      applyReplacedList(plat, r.items || []);
+      toast('✨ Новый материал сгенерирован! Запекаю иллюстрации…', 'ok');
+
+      setTimeout(function () {
+        if (plat === 'mt') {
+          var p = findProp(r.new_id);
+          if (p) commitCanvasToServer(p, function () { renderProposals(); });
+        } else if (plat === 'dzen') {
+          var da = findDzArt(r.new_id);
+          if (da) {
+            bakeChartSpecToServer(r.chart_spec, da.id, function (chName) {
+              if (chName) da.chartMedia = chName;
+              commitDzenCoverToServer(da, function () { renderDzenProposals(); });
+            });
+          }
+        } else if (plat === 'vc') {
+          var va = findVcArt(r.new_id);
+          if (va) {
+            bakeChartSpecToServer(r.chart_spec, va.id, function (chName) {
+              if (chName) va.chartMedia = chName;
+              commitVcCoverToServer(va, function () { renderVcProposals(); });
+            });
+          }
+        }
+      }, 250);
+    });
   });
 
   /* ═══════════════════════════════════════════════════════════════════
