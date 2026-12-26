@@ -1,0 +1,297 @@
+{
+  "slug": "01-5-prichin-otkaza-rns-mo",
+  "title": "5 самых частых причин отказа в РнС в Московской области — и что мы с этим делаем",
+  "voicePath": "build/reels/01-5-prichin-otkaza-rns-mo/voice-master.wav",
+  "musicPath": "build/reels/_assets/sfx/sfera-pulse-bed.wav",
+  "musicVolume": 0.22,
+  "assPath": "build/reels/01-5-prichin-otkaza-rns-mo/captions.ass",
+  "sfxEvents": [
+    {
+      "time": 0.0,
+      "file": "impact.wav",
+      "gain": 0.58
+    },
+    {
+      "time": 0.45,
+      "file": "stamp.wav",
+      "gain": 0.44
+    },
+    {
+      "time": 5.651,
+      "file": "whoosh.wav",
+      "gain": 0.4
+    },
+    {
+      "time": 5.901,
+      "file": "stamp.wav",
+      "gain": 0.42
+    },
+    {
+      "time": 8.707,
+      "file": "whoosh.wav",
+      "gain": 0.36
+    },
+    {
+      "time": 15.108,
+      "file": "stamp.wav",
+      "gain": 0.34
+    },
+    {
+      "time": 19.369,
+      "file": "whoosh.wav",
+      "gain": 0.36
+    },
+    {
+      "time": 26.006,
+      "file": "stamp.wav",
+      "gain": 0.34
+    },
+    {
+      "time": 30.621,
+      "file": "whoosh.wav",
+      "gain": 0.36
+    },
+    {
+      "time": 35.984,
+      "file": "stamp.wav",
+      "gain": 0.34
+    },
+    {
+      "time": 41.073,
+      "file": "whoosh.wav",
+      "gain": 0.36
+    },
+    {
+      "time": 48.019,
+      "file": "stamp.wav",
+      "gain": 0.34
+    },
+    {
+      "time": 52.358,
+      "file": "whoosh.wav",
+      "gain": 0.36
+    },
+    {
+      "time": 57.695,
+      "file": "stamp.wav",
+      "gain": 0.34
+    },
+    {
+      "time": 61.67,
+      "file": "impact.wav",
+      "gain": 0.5
+    }
+  ],
+  "cover": {
+    "background": "public/admin/max/dioramas/dio-szz.jpg",
+    "badge": "ГЛАВГОССТРОЙНАДЗОР МО · ДО 1 500 М²",
+    "titleLines": [
+      "5 ПРИЧИН ОТКАЗА",
+      "В РНС В ПОДМОСКОВЬЕ"
+    ],
+    "accentLine": "И как мы закрываем их до подачи на РПГУ",
+    "pills": [
+      "01 ВРИ и ТЭП",
+      "02 ТУ и сети",
+      "03 Пояса ЗСО",
+      "04 СЗЗ и МСП",
+      "05 Съезд и СЭЗ"
+    ]
+  },
+  "scenes": [
+    {
+      "code": "00a",
+      "source": "build/reels/01-5-prichin-otkaza-rns-mo/plates/00a-hook.jpg",
+      "duration": 5.651,
+      "motion": "in",
+      "hud": {
+        "kind": "hook",
+        "badge": "ГЛАВГОССТРОЙНАДЗОР МО · ДО 1 500 М²",
+        "line1": "5 ЧАСТЫХ ОТКАЗОВ",
+        "line2": "В РНС В ПОДМОСКОВЬЕ",
+        "subtitle": "Объекты до 1 500 м²: на чём срезаются заявки на РПГУ",
+        "stamp": "ПРАКТИКА ПРОЕКТНОЙ КОМПАНИИ «СФЕРА»",
+        "stageCalloutSvg": "<g transform=\"translate(84, 1185) rotate(-4)\">\n              <rect x=\"0\" y=\"0\" width=\"460\" height=\"94\" rx=\"18\" fill=\"#2A0F15\" fill-opacity=\"0.94\" stroke=\"#EF4444\" stroke-width=\"4\"/>\n              <text x=\"230\" y=\"39\" text-anchor=\"middle\" font-family=\"Manrope\" font-size=\"19\" font-weight=\"800\" fill=\"#FCA5A5\">ПОРТАЛ РПГУ · МОСКОВСКАЯ ОБЛ.</text>\n              <text x=\"230\" y=\"75\" text-anchor=\"middle\" font-family=\"Manrope\" font-size=\"31\" font-weight=\"800\" fill=\"#EF4444\">ОТКАЗ В ВЫДАЧЕ РНС</text>\n            </g>"
+      }
+    },
+    {
+      "code": "00b",
+      "source": "build/reels/01-5-prichin-otkaza-rns-mo/plates/00b-hook-fix.jpg",
+      "duration": 3.056,
+      "motion": "out",
+      "hud": {
+        "kind": "hook",
+        "badge": "ГЛАВГОССТРОЙНАДЗОР МО · ДО 1 500 М²",
+        "line1": "5 ЧАСТЫХ ОТКАЗОВ",
+        "line2": "В РНС В ПОДМОСКОВЬЕ",
+        "subtitle": "И что мы делаем с каждым пунктом ещё до подачи",
+        "stamp": "СКВОЗНОЙ КОНТРОЛЬ ДО ЗАГРУЗКИ НА РПГУ",
+        "stageCalloutSvg": "<g transform=\"translate(336, 1185) rotate(-2)\">\n              <rect x=\"0\" y=\"0\" width=\"576\" height=\"96\" rx=\"18\" fill=\"#09291E\" fill-opacity=\"0.95\" stroke=\"#10B981\" stroke-width=\"4\"/>\n              <text x=\"288\" y=\"39\" text-anchor=\"middle\" font-family=\"Manrope\" font-size=\"19\" font-weight=\"800\" fill=\"#6EE7B7\">ПРЕДПРОВЕРКА «СФЕРЫ» ДО ПОДАЧИ</text>\n              <text x=\"288\" y=\"75\" text-anchor=\"middle\" font-family=\"Manrope\" font-size=\"30\" font-weight=\"800\" fill=\"#34D399\">ВСЕ 5 РИСКОВ ЗАКРЫТЫ</text>\n            </g>"
+      }
+    },
+    {
+      "code": "01a",
+      "source": "build/reels/01-5-prichin-otkaza-rns-mo/plates/01a-raznochteniya.jpg",
+      "duration": 6.4,
+      "motion": "in",
+      "hud": {
+        "kind": "point",
+        "step": 1,
+        "phase": "problem",
+        "title": "Разночтения разделов и ВРИ",
+        "problem": "Разная площадь в ПЗ, ПЗУ и ПОС, старый № ГПЗУ или расхождение с ВРИ ЕГРН",
+        "solution": "Единый паспорт ТЭП + приведение названия к ВРИ и классификатору Минстроя",
+        "stageCalloutSvg": "<g transform=\"translate(68, 1190)\">\n              <rect x=\"0\" y=\"0\" width=\"876\" height=\"104\" rx=\"20\" fill=\"#2A1016\" fill-opacity=\"0.94\" stroke=\"#EF4444\" stroke-width=\"3\"/>\n              <text x=\"30\" y=\"42\" font-family=\"Manrope\" font-size=\"20\" font-weight=\"800\" fill=\"#FCA5A5\">ТИПОВОЙ СРЕЗ НА РПГУ:</text>\n              <text x=\"30\" y=\"80\" font-family=\"Manrope\" font-size=\"29\" font-weight=\"800\" fill=\"#FFFFFF\">ПЗ: 1 420 м²  ≠  ПЗУ: 1 485 м²  ·  старый ГПЗУ</text>\n            </g>"
+      }
+    },
+    {
+      "code": "01b",
+      "source": "build/reels/01-5-prichin-otkaza-rns-mo/plates/01b-tep-sync.jpg",
+      "duration": 4.261,
+      "motion": "out",
+      "hud": {
+        "kind": "point",
+        "step": 1,
+        "phase": "solution",
+        "title": "Разночтения разделов и ВРИ",
+        "problem": "Разная площадь в ПЗ, ПЗУ и ПОС, старый № ГПЗУ или расхождение с ВРИ ЕГРН",
+        "solution": "Единый паспорт ТЭП + приведение названия к ВРИ и классификатору Минстроя",
+        "stageCalloutSvg": "<g transform=\"translate(68, 1190)\">\n              <rect x=\"0\" y=\"0\" width=\"876\" height=\"104\" rx=\"20\" fill=\"#0A291F\" fill-opacity=\"0.95\" stroke=\"#10B981\" stroke-width=\"3\"/>\n              <text x=\"30\" y=\"42\" font-family=\"Manrope\" font-size=\"20\" font-weight=\"800\" fill=\"#6EE7B7\">СКВОЗНАЯ СВЕРКА «СФЕРЫ»:</text>\n              <text x=\"30\" y=\"80\" font-family=\"Manrope\" font-size=\"29\" font-weight=\"800\" fill=\"#FFFFFF\">ПЗ = ПЗУ = ПОС = ВРИ ЕГРН (0 расхождений)</text>\n            </g>"
+      }
+    },
+    {
+      "code": "02a",
+      "source": "build/reels/01-5-prichin-otkaza-rns-mo/plates/02a-pipes-conflict.jpg",
+      "duration": 6.637,
+      "motion": "in",
+      "hud": {
+        "kind": "point",
+        "step": 2,
+        "phase": "problem",
+        "title": "ТУ и сети под пятном застройки",
+        "problem": "Просрочены ТУ Россетей, нет адреса в договоре, труба или кабель под зданием",
+        "solution": "Посадка на живую топосъёмку + контроль сроков ТУ и вынос сетей заранее",
+        "stageCalloutSvg": "<g transform=\"translate(68, 1190)\">\n              <rect x=\"0\" y=\"0\" width=\"876\" height=\"104\" rx=\"20\" fill=\"#2A1016\" fill-opacity=\"0.94\" stroke=\"#EF4444\" stroke-width=\"3\"/>\n              <text x=\"30\" y=\"42\" font-family=\"Manrope\" font-size=\"20\" font-weight=\"800\" fill=\"#FCA5A5\">КОНФЛИКТ НА ТОПОСЪЁМКЕ:</text>\n              <text x=\"30\" y=\"80\" font-family=\"Manrope\" font-size=\"28\" font-weight=\"800\" fill=\"#FFFFFF\">Труба / кабель в пятне застройки · ТУ истекли</text>\n            </g>"
+      }
+    },
+    {
+      "code": "02b",
+      "source": "build/reels/01-5-prichin-otkaza-rns-mo/plates/02b-topo-clean.jpg",
+      "duration": 4.616,
+      "motion": "out",
+      "hud": {
+        "kind": "point",
+        "step": 2,
+        "phase": "solution",
+        "title": "ТУ и сети под пятном застройки",
+        "problem": "Просрочены ТУ Россетей, нет адреса в договоре, труба или кабель под зданием",
+        "solution": "Посадка на живую топосъёмку + контроль сроков ТУ и вынос сетей заранее",
+        "stageCalloutSvg": "<g transform=\"translate(68, 1190)\">\n              <rect x=\"0\" y=\"0\" width=\"876\" height=\"104\" rx=\"20\" fill=\"#0A291F\" fill-opacity=\"0.95\" stroke=\"#10B981\" stroke-width=\"3\"/>\n              <text x=\"30\" y=\"42\" font-family=\"Manrope\" font-size=\"20\" font-weight=\"800\" fill=\"#6EE7B7\">НА ЭТАПЕ ПОСАДКИ ЗДАНИЯ:</text>\n              <text x=\"30\" y=\"80\" font-family=\"Manrope\" font-size=\"28\" font-weight=\"800\" fill=\"#FFFFFF\">Наложение на топосъёмку 1:500 + живые ТУ</text>\n            </g>"
+      }
+    },
+    {
+      "code": "03a",
+      "source": "build/reels/01-5-prichin-otkaza-rns-mo/plates/03a-zso-risk.jpg",
+      "duration": 5.362,
+      "motion": "in",
+      "hud": {
+        "kind": "point",
+        "step": 3,
+        "phase": "problem",
+        "title": "Пояса ЗСО и водоохранные зоны",
+        "problem": "В ГПЗУ стоит пометка о поясах ЗСО Москвы, а справок Минэкологии и защиты нет",
+        "solution": "Справки Минэкологии МО + герметичные ёмкости с вывозом + ООС и МОКТУ у воды",
+        "stageCalloutSvg": "<g transform=\"translate(68, 1190)\">\n              <rect x=\"0\" y=\"0\" width=\"876\" height=\"104\" rx=\"20\" fill=\"#2A1016\" fill-opacity=\"0.94\" stroke=\"#EF4444\" stroke-width=\"3\"/>\n              <text x=\"30\" y=\"42\" font-family=\"Manrope\" font-size=\"20\" font-weight=\"800\" fill=\"#FCA5A5\">ОСОБЫЕ УСЛОВИЯ В ГПЗУ МО:</text>\n              <text x=\"30\" y=\"80\" font-family=\"Manrope\" font-size=\"28\" font-weight=\"800\" fill=\"#FFFFFF\">Пояс ЗСО / водоохранка без справок и защиты</text>\n            </g>"
+      }
+    },
+    {
+      "code": "03b",
+      "source": "build/reels/01-5-prichin-otkaza-rns-mo/plates/03b-zso-tanks.jpg",
+      "duration": 5.09,
+      "motion": "out",
+      "hud": {
+        "kind": "point",
+        "step": 3,
+        "phase": "solution",
+        "title": "Пояса ЗСО и водоохранные зоны",
+        "problem": "В ГПЗУ стоит пометка о поясах ЗСО Москвы, а справок Минэкологии и защиты нет",
+        "solution": "Справки Минэкологии МО + герметичные ёмкости с вывозом + ООС и МОКТУ у воды",
+        "stageCalloutSvg": "<g transform=\"translate(68, 1190)\">\n              <rect x=\"0\" y=\"0\" width=\"876\" height=\"104\" rx=\"20\" fill=\"#0A291F\" fill-opacity=\"0.95\" stroke=\"#10B981\" stroke-width=\"3\"/>\n              <text x=\"30\" y=\"42\" font-family=\"Manrope\" font-size=\"20\" font-weight=\"800\" fill=\"#6EE7B7\">ИНЖЕНЕРНАЯ ЗАЩИТА В ПРОЕКТЕ:</text>\n              <text x=\"30\" y=\"80\" font-family=\"Manrope\" font-size=\"28\" font-weight=\"800\" fill=\"#FFFFFF\">Минэкологии МО + герметичные ёмкости + МОКТУ</text>\n            </g>"
+      }
+    },
+    {
+      "code": "04a",
+      "source": "build/reels/01-5-prichin-otkaza-rns-mo/plates/04a-szz-out.jpg",
+      "duration": 6.945,
+      "motion": "in",
+      "hud": {
+        "kind": "point",
+        "step": 4,
+        "phase": "problem",
+        "title": "СЗЗ и статус МСП (ПП РФ № 222)",
+        "problem": "Забыли обосновать СЗЗ и вложить свежую выписку МСП → объект гонят на экспертизу",
+        "solution": "Проверка в реестре МСП + укладка СЗЗ в границы участка → РнС без экспертизы",
+        "stageCalloutSvg": "<g transform=\"translate(68, 1190)\">\n              <rect x=\"0\" y=\"0\" width=\"876\" height=\"104\" rx=\"20\" fill=\"#2A1016\" fill-opacity=\"0.94\" stroke=\"#EF4444\" stroke-width=\"3\"/>\n              <text x=\"30\" y=\"42\" font-family=\"Manrope\" font-size=\"20\" font-weight=\"800\" fill=\"#FCA5A5\">ПОТЕРЯ ЛЬГОТЫ ДО 1 500 М²:</text>\n              <text x=\"30\" y=\"80\" font-family=\"Manrope\" font-size=\"28\" font-weight=\"800\" fill=\"#FFFFFF\">Нет расчёта СЗЗ и выписки МСП → ЭКСПЕРТИЗА</text>\n            </g>"
+      }
+    },
+    {
+      "code": "04b",
+      "source": "build/reels/01-5-prichin-otkaza-rns-mo/plates/04b-szz-msp-ok.jpg",
+      "duration": 4.34,
+      "motion": "out",
+      "hud": {
+        "kind": "point",
+        "step": 4,
+        "phase": "solution",
+        "title": "СЗЗ и статус МСП (ПП РФ № 222)",
+        "problem": "Забыли обосновать СЗЗ и вложить свежую выписку МСП → объект гонят на экспертизу",
+        "solution": "Проверка в реестре МСП + укладка СЗЗ в границы участка → РнС без экспертизы",
+        "stageCalloutSvg": "<g transform=\"translate(68, 1190)\">\n              <rect x=\"0\" y=\"0\" width=\"876\" height=\"104\" rx=\"20\" fill=\"#0A291F\" fill-opacity=\"0.95\" stroke=\"#10B981\" stroke-width=\"3\"/>\n              <text x=\"30\" y=\"42\" font-family=\"Manrope\" font-size=\"20\" font-weight=\"800\" fill=\"#6EE7B7\">СТ. 49 ГРК РФ + ПП РФ № 222:</text>\n              <text x=\"30\" y=\"80\" font-family=\"Manrope\" font-size=\"28\" font-weight=\"800\" fill=\"#FFFFFF\">СЗЗ в границах участка + МСП → БЕЗ ЭКСПЕРТИЗЫ</text>\n            </g>"
+      }
+    },
+    {
+      "code": "05a",
+      "source": "build/reels/01-5-prichin-otkaza-rns-mo/plates/05a-road-airport.jpg",
+      "duration": 5.336,
+      "motion": "in",
+      "hud": {
+        "kind": "point",
+        "step": 5,
+        "phase": "problem",
+        "title": "Съезд 257-ФЗ, ГУКН и аэродромы",
+        "problem": "Подача без согласия владельца дороги (257-ФЗ), ГУКН или СЭЗ по авиашуму (3–5 мес.)",
+        "solution": "Запускаем замеры шума, СЭЗ, дорогу и ГУКН сразу по ГПЗУ параллельно с изысканиями",
+        "stageCalloutSvg": "<g transform=\"translate(68, 1190)\">\n              <rect x=\"0\" y=\"0\" width=\"876\" height=\"104\" rx=\"20\" fill=\"#2A1016\" fill-opacity=\"0.94\" stroke=\"#EF4444\" stroke-width=\"3\"/>\n              <text x=\"30\" y=\"42\" font-family=\"Manrope\" font-size=\"20\" font-weight=\"800\" fill=\"#FCA5A5\">ДОЛГИЕ ВНЕШНИЕ СОГЛАСОВАНИЯ:</text>\n              <text x=\"30\" y=\"80\" font-family=\"Manrope\" font-size=\"28\" font-weight=\"800\" fill=\"#FFFFFF\">Примыкание 257-ФЗ · ГУКН · СЭЗ шум (3–5 мес.)</text>\n            </g>"
+      }
+    },
+    {
+      "code": "05b",
+      "source": "build/reels/01-5-prichin-otkaza-rns-mo/plates/05b-parallel-gantt.jpg",
+      "duration": 3.975,
+      "motion": "out",
+      "hud": {
+        "kind": "point",
+        "step": 5,
+        "phase": "solution",
+        "title": "Съезд 257-ФЗ, ГУКН и аэродромы",
+        "problem": "Подача без согласия владельца дороги (257-ФЗ), ГУКН или СЭЗ по авиашуму (3–5 мес.)",
+        "solution": "Запускаем замеры шума, СЭЗ, дорогу и ГУКН сразу по ГПЗУ параллельно с изысканиями",
+        "stageCalloutSvg": "<g transform=\"translate(68, 1135)\">\n              <rect x=\"0\" y=\"0\" width=\"876\" height=\"170\" rx=\"22\" fill=\"#0D1422\" fill-opacity=\"0.95\" stroke=\"#10B981\" stroke-width=\"3\"/>\n              <rect x=\"24\" y=\"22\" width=\"760\" height=\"54\" rx=\"12\" fill=\"#FF5A1F\"/>\n              <text x=\"44\" y=\"57\" font-family=\"Manrope\" font-size=\"22\" font-weight=\"800\" fill=\"#FFFFFF\">ПОТОК 1: Изыскания + Архитектура + Разделы ПД</text>\n              <rect x=\"24\" y=\"92\" width=\"828\" height=\"54\" rx=\"12\" fill=\"#10B981\"/>\n              <text x=\"44\" y=\"127\" font-family=\"Manrope\" font-size=\"22\" font-weight=\"800\" fill=\"#052319\">ПОТОК 2 (ПАРАЛЛЕЛЬНО): Замеры шума + СЭЗ + 257-ФЗ</text>\n            </g>"
+      }
+    },
+    {
+      "code": "06",
+      "source": "build/reels/01-5-prichin-otkaza-rns-mo/plates/06-cta-loop.jpg",
+      "duration": 6.257,
+      "motion": "in",
+      "hud": {
+        "kind": "cta",
+        "badge": "БЕСПЛАТНЫЙ АНАЛИЗ УЧАСТКА ДО СТАРТА",
+        "keyword": "НАПИШИТЕ «РНС» В ДИРЕКТ",
+        "sub1": "Бесплатно проверим ваш ГПЗУ на все 5 рисков",
+        "sub2": "+ пришлём чек-лист предпроверки ПД перед подачей на РПГУ",
+        "stageCalloutSvg": "<g transform=\"translate(68, 1195)\">\n              <rect x=\"0\" y=\"0\" width=\"876\" height=\"96\" rx=\"20\" fill=\"#0A291F\" fill-opacity=\"0.95\" stroke=\"#10B981\" stroke-width=\"3\"/>\n              <text x=\"438\" y=\"60\" text-anchor=\"middle\" font-family=\"Manrope\" font-size=\"27\" font-weight=\"800\" fill=\"#FFFFFF\">01 ВРИ  ·  02 Сети  ·  03 ЗСО  ·  04 СЗЗ/МСП  ·  05 СЭЗ</text>\n            </g>"
+      }
+    }
+  ]
+}

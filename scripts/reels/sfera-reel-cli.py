@@ -78,10 +78,12 @@ async def run_tts(text: str, out_audio: Path, out_words: Path, voice: str, rate:
 
 
 def run_transcribe(audio_path: Path, out_words: Path, model_size: str):
+    import librosa
     from faster_whisper import WhisperModel
 
+    y16, _ = librosa.load(str(audio_path), sr=16000, mono=True)
     model = WhisperModel(model_size, device="cpu", compute_type="int8")
-    segments, _ = model.transcribe(str(audio_path), language="ru", word_timestamps=True, vad_filter=True)
+    segments, _ = model.transcribe(y16, language="ru", word_timestamps=True, vad_filter=False)
     words = []
     pauses = []
     prev_end = 0.0
@@ -124,7 +126,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: SferaSub,Manrope,56,&H00FFFFFF,&H001F5AFF,&H00141824,&H80141824,-1,0,0,0,100,100,0,0,1,5,2,2,90,120,420,1
+Style: SferaSub,Manrope,52,&H00FFFFFF,&H001F5AFF,&H000E131F,&H960E131F,-1,0,0,0,100,100,0,0,1,5,2,2,72,132,425,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text

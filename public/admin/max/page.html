@@ -546,11 +546,20 @@
 
   /* ── Рендер премиальной 3D-диорамной карточки 1080x1350 на HTML5 Canvas ── */
   var BOX_SLOTS = [
-    { x: 42,  y: 254, w: 410, h: 88, anchorY: 'bottom' },
-    { x: 628, y: 254, w: 410, h: 88, anchorY: 'bottom' },
-    { x: 42,  y: 1044, w: 410, h: 88, anchorY: 'top' },
-    { x: 628, y: 1044, w: 410, h: 88, anchorY: 'top' }
+    { x: 42,  y: 274, w: 410, h: 88, anchorY: 'bottom' },
+    { x: 628, y: 274, w: 410, h: 88, anchorY: 'bottom' },
+    { x: 42,  y: 1046, w: 410, h: 88, anchorY: 'top' },
+    { x: 628, y: 1046, w: 410, h: 88, anchorY: 'top' }
   ];
+
+  var logoImg = null;
+  function loadLogoImage(cb) {
+    if (logoImg && logoImg.complete) { cb(logoImg); return; }
+    var im = new Image();
+    im.onload = function () { logoImg = im; cb(im); };
+    im.onerror = function () { cb(null); };
+    im.src = '/assets/logo-mark.png';
+  }
 
   function loadDioImage(kind, cb) {
     var k = kind || 'crane';
@@ -576,78 +585,96 @@
     var c = Object.assign(defaultCard(), card || {});
     if (!c.callouts || !c.callouts.length) c.callouts = defaultCard().callouts;
     var ctx = canvas.getContext('2d');
-    var accent = c.accent || '#EC621F';
-    var hdrBg = c.theme === 'navy' ? '#171C28' : '#292C33';
+    var accent = c.accent || '#FF5A1F';
+    var hdrBg = '#222631';
     var F = "'ManropeCard','Manrope',sans-serif";
 
-    loadDioImage(c.diorama || 'crane', function (dioImg) {
-      ctx.clearRect(0, 0, 1080, 1350);
-      ctx.fillStyle = '#ECEEF2';
-      ctx.fillRect(0, 0, 1080, 1350);
-      if (dioImg) ctx.drawImage(dioImg, 0, 0, 1080, 1350);
+    loadLogoImage(function (lImg) {
+      loadDioImage(c.diorama || 'crane', function (dioImg) {
+        ctx.clearRect(0, 0, 1080, 1350);
+        ctx.fillStyle = '#ECEEF2';
+        ctx.fillRect(0, 0, 1080, 1350);
+        if (dioImg) ctx.drawImage(dioImg, 0, 18, 1080, 1350);
 
-      // 1. Тёмно-графитовая шапка
-      ctx.fillStyle = hdrBg;
-      ctx.fillRect(0, 0, 1080, 224);
+        // 1. Фирменная светлая шапка «Сферы» с плавным переходом в 3D-макет
+        var hg = ctx.createLinearGradient(0, 0, 0, 266);
+        hg.addColorStop(0, 'rgba(255,255,255,1)');
+        hg.addColorStop(0.86, 'rgba(255,255,255,0.98)');
+        hg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = hg;
+        ctx.fillRect(0, 0, 1080, 266);
 
-      // Логотип Сфера (белый)
-      ctx.save();
-      ctx.translate(44, 26);
-      ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3.2;
-      ctx.beginPath(); ctx.arc(20, 20, 17.5, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = accent; ctx.lineWidth = 2.8;
-      ctx.beginPath(); ctx.arc(20, 20, 11, -0.7, 0.9); ctx.stroke();
-      ctx.fillStyle = '#FFFFFF'; ctx.font = '600 33px ' + F;
-      ctx.fillText('сфера', 48, 29);
-      ctx.restore();
-
-      // Контурный бейдж справа сверху
-      roundRect(ctx, 656, 26, 380, 40, 10);
-      ctx.strokeStyle = accent; ctx.lineWidth = 1.8; ctx.stroke();
-      ctx.fillStyle = accent; ctx.font = '800 16px ' + F; ctx.textAlign = 'center';
-      ctx.fillText(String(c.badge || ''), 846, 52); ctx.textAlign = 'left';
-
-      // Двухстрочный заголовок (оранжевый + белый)
-      ctx.font = '800 47px ' + F;
-      var h1a = String(c.h1Accent || '');
-      ctx.fillStyle = accent;
-      ctx.fillText(h1a, 44, 118);
-      if (c.h1Rest) {
-        var wa = ctx.measureText(h1a + ' ').width;
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillText(String(c.h1Rest), 44 + wa, 118);
-      }
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(String(c.h2 || ''), 44, 170);
-
-      // Подзаголовок
-      ctx.fillStyle = '#D3D8E2'; ctx.font = '500 18.5px ' + F;
-      ctx.fillText(String(c.sub || ''), 44, 204);
-
-      // 2. Пунктирные линии-выноски и точки-пины на 3D-макете
-      var cos = (c.callouts || []).slice(0, 4);
-      cos.forEach(function (co, idx) {
-        var slot = BOX_SLOTS[idx];
-        var sx = slot.x + Math.round(slot.w * (idx % 2 === 0 ? 0.56 : 0.44));
-        var sy = slot.anchorY === 'bottom' ? (slot.y + slot.h - 2) : (slot.y + 2);
-        var px = Number(co.pinX || 540), py = Number(co.pinY || 680);
-
+        // Двойная оранжевая дуга в правом верхнем углу
         ctx.save();
-        ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(px, py); ctx.stroke();
-
-        ctx.strokeStyle = accent; ctx.lineWidth = 3.2; ctx.setLineDash([9, 6]);
-        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(px, py); ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.fillStyle = 'rgba(16,20,30,0.22)';
-        ctx.beginPath(); ctx.arc(px, py + 3, 12, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath(); ctx.arc(px, py, 11.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = accent;
-        ctx.beginPath(); ctx.arc(px, py, 6.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.rect(0, 0, 1080, 256); ctx.clip();
+        ctx.strokeStyle = accent; ctx.lineWidth = 12;
+        ctx.beginPath(); ctx.arc(1056, 14, 178, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.arc(1056, 14, 151, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
-      });
+
+        // Официальный логотип Сфера + разделитель + ПРОЕКТИРОВАНИЕ И РНС ПОД КЛЮЧ
+        if (lImg) {
+          ctx.drawImage(lImg, 44, 26, 48, 48);
+        } else {
+          ctx.strokeStyle = accent; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.arc(68, 50, 20, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.fillStyle = '#151822'; ctx.font = '800 38px ' + F;
+        ctx.fillText('сфера', 104, 62);
+        ctx.strokeStyle = '#D5DCE6'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(238, 30); ctx.lineTo(238, 72); ctx.stroke();
+        ctx.fillStyle = '#4A5365'; ctx.font = '700 14px ' + F;
+        ctx.fillText('ПРОЕКТИРОВАНИЕ', 256, 48);
+        ctx.fillText('И РНС ПОД КЛЮЧ', 256, 68);
+
+        // Персиковая плашка-бейдж с точкой
+        var bTxt = String(c.badge || '').toUpperCase();
+        ctx.font = '800 14.5px ' + F;
+        var bW = Math.min(720, Math.max(280, Math.round(ctx.measureText(bTxt).width + 62)));
+        roundRect(ctx, 44, 88, bW, 36, 18);
+        ctx.fillStyle = '#FFF1EB'; ctx.fill();
+        ctx.strokeStyle = '#FFD6C4'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = accent;
+        ctx.beginPath(); ctx.arc(65, 106, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#D8430E';
+        ctx.fillText(bTxt, 82, 111.5);
+
+        // Двухстрочный заголовок: тёмная 1-я строка + оранжевая 2-я строка
+        var hLine1 = [c.h1Accent, c.h1Rest].filter(Boolean).join(' ').trim();
+        ctx.fillStyle = '#151822'; ctx.font = '800 44px ' + F;
+        ctx.fillText(hLine1, 44, 168);
+        ctx.fillStyle = accent; ctx.font = '800 43px ' + F;
+        ctx.fillText(String(c.h2 || ''), 44, 216);
+
+        // Подзаголовок
+        ctx.fillStyle = '#555E70'; ctx.font = '600 17.5px ' + F;
+        ctx.fillText(String(c.sub || ''), 44, 245);
+
+        // 2. Пунктирные линии-выноски и точки-пины на 3D-макете
+        var cos = (c.callouts || []).slice(0, 4);
+        cos.forEach(function (co, idx) {
+          var slot = BOX_SLOTS[idx];
+          var sx = slot.x + Math.round(slot.w * (idx % 2 === 0 ? 0.56 : 0.44));
+          var sy = slot.anchorY === 'bottom' ? (slot.y + slot.h - 2) : (slot.y + 2);
+          var px = Number(co.pinX || 540), py = Number(co.pinY || 680);
+
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(px, py); ctx.stroke();
+
+          ctx.strokeStyle = accent; ctx.lineWidth = 3.2; ctx.setLineDash([9, 6]);
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(px, py); ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = 'rgba(16,20,30,0.22)';
+          ctx.beginPath(); ctx.arc(px, py + 3, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath(); ctx.arc(px, py, 11.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = accent;
+          ctx.beginPath(); ctx.arc(px, py, 6.8, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
 
       // 3. 4 парящие белые карточки 01..04 с тенями и объёмным бейджем
       cos.forEach(function (co, idx) {
@@ -692,6 +719,7 @@
       ctx.fillText(String(c.footerLeft || 'ООО «СФЕРА» — проектирование и разрешение на строительство'), 44, 1319);
       ctx.fillStyle = accent; ctx.font = '800 19.5px ' + F; ctx.textAlign = 'right';
       ctx.fillText('проектирование-под-ключ.рф', 1036, 1319); ctx.textAlign = 'left';
+      });
     });
   }
 
@@ -830,20 +858,16 @@
                         return '<option value="' + pair[0] + '"' + (c.diorama === pair[0] ? ' selected' : '') + '>' + esc(pair[1]) + '</option>';
                       }).join('')
               +     '</select></div>'
-              +     '<div><label>Шапка и акцентный цвет</label><div style="display:flex;gap:8px;align-items:center">'
-              +       '<select data-cfield="theme" style="flex:1">'
-              +         '<option value="graphite"' + (c.theme !== 'navy' ? ' selected' : '') + '>Тёмный графит</option>'
-              +         '<option value="navy"' + (c.theme === 'navy' ? ' selected' : '') + '>Глубокий индиго</option>'
-              +       '</select>'
+              +     '<div><label>Акцентный цвет бренда</label><div style="display:flex;gap:8px;align-items:center">'
               +       '<div class="swatches">'
               +         SWATCHES.map(function (col) {
                           return '<button type="button" class="sw' + (c.accent === col ? ' is-on' : '') + '" data-color="' + col + '" style="background:' + col + '"></button>';
                         }).join('')
               +       '</div></div></div>'
-              +     '<div><label>Заголовок 1 — цветной акцент</label><input type="text" data-cfield="h1Accent" value="' + esc(c.h1Accent) + '" /></div>'
-              +     '<div><label>Заголовок 1 — белое продолжение</label><input type="text" data-cfield="h1Rest" value="' + esc(c.h1Rest) + '" /></div>'
-              +     '<div><label>Заголовок — строка 2 (белая)</label><input type="text" data-cfield="h2" value="' + esc(c.h2) + '" /></div>'
-              +     '<div><label>Бейдж в правом верхнем углу</label><input type="text" data-cfield="badge" value="' + esc(c.badge) + '" /></div>'
+              +     '<div><label>Заголовок — строка 1 (начало)</label><input type="text" data-cfield="h1Accent" value="' + esc(c.h1Accent) + '" /></div>'
+              +     '<div><label>Заголовок — строка 1 (продолжение)</label><input type="text" data-cfield="h1Rest" value="' + esc(c.h1Rest) + '" /></div>'
+              +     '<div><label>Заголовок — строка 2 (оранжевый акцент)</label><input type="text" data-cfield="h2" value="' + esc(c.h2) + '" /></div>'
+              +     '<div><label>Персиковая плашка-бейдж под логотипом</label><input type="text" data-cfield="badge" value="' + esc(c.badge) + '" /></div>'
               +     '<div class="full"><label>Подзаголовок в шапке</label><input type="text" data-cfield="sub" value="' + esc(c.sub) + '" /></div>'
               +     c.callouts.slice(0, 4).map(function (co, ci) {
                       var isPin = (pinSel === ci);

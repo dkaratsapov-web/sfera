@@ -1289,7 +1289,7 @@ if ($action === 'media') {
 function sfera_prop_file() { return sfera_q_dir() . '/proposals.json'; }
 function sfera_prop_targets_file() { return sfera_q_dir() . '/proposal-targets.json'; }
 
-define('SFERA_PROP_SEED_VER', 2);
+define('SFERA_PROP_SEED_VER', 3);
 
 function sfera_prop_seed($force = false) {
   $f = sfera_prop_file();

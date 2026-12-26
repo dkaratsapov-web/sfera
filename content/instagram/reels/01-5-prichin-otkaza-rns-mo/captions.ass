@@ -1,0 +1,212 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: SferaSub,Manrope,52,&H00FFFFFF,&H001F5AFF,&H000E131F,&H960E131F,-1,0,0,0,100,100,0,0,1,5,2,2,72,132,425,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.03,0:00:00.20,SferaSub,,0,0,0,,{\c&H000AD6FF&\fscx106\fscy106}5{\c&H00FFFFFF&\fscx100\fscy100} самых частых отказов
+Dialogue: 0,0:00:00.20,0:00:00.44,SferaSub,,0,0,0,,5 {\c&H001F5AFF&\fscx106\fscy106}самых{\c&H00FFFFFF&\fscx100\fscy100} частых отказов
+Dialogue: 0,0:00:00.44,0:00:00.88,SferaSub,,0,0,0,,5 самых {\c&H001F5AFF&\fscx106\fscy106}частых{\c&H00FFFFFF&\fscx100\fscy100} отказов
+Dialogue: 0,0:00:00.88,0:00:01.32,SferaSub,,0,0,0,,5 самых частых {\c&H001F5AFF&\fscx106\fscy106}отказов{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:01.32,0:00:01.82,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}в{\c&H00FFFFFF&\fscx100\fscy100} РнС в Подмосковье
+Dialogue: 0,0:00:01.82,0:00:02.58,SferaSub,,0,0,0,,в {\c&H000AD6FF&\fscx106\fscy106}РнС{\c&H00FFFFFF&\fscx100\fscy100} в Подмосковье
+Dialogue: 0,0:00:02.58,0:00:02.66,SferaSub,,0,0,0,,в РнС {\c&H001F5AFF&\fscx106\fscy106}в{\c&H00FFFFFF&\fscx100\fscy100} Подмосковье
+Dialogue: 0,0:00:02.66,0:00:03.40,SferaSub,,0,0,0,,в РнС в {\c&H001F5AFF&\fscx106\fscy106}Подмосковье{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:03.40,0:00:03.60,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}на{\c&H00FFFFFF&\fscx100\fscy100} здания до 1
+Dialogue: 0,0:00:03.60,0:00:03.92,SferaSub,,0,0,0,,на {\c&H001F5AFF&\fscx106\fscy106}здания{\c&H00FFFFFF&\fscx100\fscy100} до 1
+Dialogue: 0,0:00:03.92,0:00:04.06,SferaSub,,0,0,0,,на здания {\c&H001F5AFF&\fscx106\fscy106}до{\c&H00FFFFFF&\fscx100\fscy100} 1
+Dialogue: 0,0:00:04.06,0:00:04.39,SferaSub,,0,0,0,,на здания до {\c&H000AD6FF&\fscx106\fscy106}1{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:04.39,0:00:04.89,SferaSub,,0,0,0,,{\c&H000AD6FF&\fscx106\fscy106}500{\c&H00FFFFFF&\fscx100\fscy100} м² — и
+Dialogue: 0,0:00:04.89,0:00:05.22,SferaSub,,0,0,0,,500 {\c&H000AD6FF&\fscx106\fscy106}м²{\c&H00FFFFFF&\fscx100\fscy100} — и
+Dialogue: 0,0:00:05.22,0:00:05.65,SferaSub,,0,0,0,,500 м² {\c&H001F5AFF&\fscx106\fscy106}—{\c&H00FFFFFF&\fscx100\fscy100} и
+Dialogue: 0,0:00:05.65,0:00:05.89,SferaSub,,0,0,0,,500 м² — {\c&H001F5AFF&\fscx106\fscy106}и{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:05.79,0:00:05.89,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}как{\c&H00FFFFFF&\fscx100\fscy100} мы закрываем каждый
+Dialogue: 0,0:00:05.89,0:00:06.03,SferaSub,,0,0,0,,как {\c&H001F5AFF&\fscx106\fscy106}мы{\c&H00FFFFFF&\fscx100\fscy100} закрываем каждый
+Dialogue: 0,0:00:06.03,0:00:06.45,SferaSub,,0,0,0,,как мы {\c&H001F5AFF&\fscx106\fscy106}закрываем{\c&H00FFFFFF&\fscx100\fscy100} каждый
+Dialogue: 0,0:00:06.45,0:00:06.69,SferaSub,,0,0,0,,как мы закрываем {\c&H001F5AFF&\fscx106\fscy106}каждый{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:06.63,0:00:07.09,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}риск{\c&H00FFFFFF&\fscx100\fscy100} ещё до подачи
+Dialogue: 0,0:00:07.09,0:00:07.25,SferaSub,,0,0,0,,риск {\c&H001F5AFF&\fscx106\fscy106}ещё{\c&H00FFFFFF&\fscx100\fscy100} до подачи
+Dialogue: 0,0:00:07.25,0:00:07.39,SferaSub,,0,0,0,,риск ещё {\c&H001F5AFF&\fscx106\fscy106}до{\c&H00FFFFFF&\fscx100\fscy100} подачи
+Dialogue: 0,0:00:07.39,0:00:07.85,SferaSub,,0,0,0,,риск ещё до {\c&H001F5AFF&\fscx106\fscy106}подачи{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:07.85,0:00:07.93,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}на{\c&H00FFFFFF&\fscx100\fscy100} РПГУ.
+Dialogue: 0,0:00:07.93,0:00:08.51,SferaSub,,0,0,0,,на {\c&H001F5AFF&\fscx106\fscy106}РПГУ.{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:08.71,0:00:09.17,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}Первое{\c&H00FFFFFF&\fscx100\fscy100} — разночтения.
+Dialogue: 0,0:00:09.17,0:00:09.35,SferaSub,,0,0,0,,Первое {\c&H001F5AFF&\fscx106\fscy106}—{\c&H00FFFFFF&\fscx100\fscy100} разночтения.
+Dialogue: 0,0:00:09.35,0:00:10.46,SferaSub,,0,0,0,,Первое — {\c&H001F5AFF&\fscx106\fscy106}разночтения.{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:10.46,0:00:10.64,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}В{\c&H00FFFFFF&\fscx100\fscy100} ПЗ одна площадь,
+Dialogue: 0,0:00:10.64,0:00:10.83,SferaSub,,0,0,0,,В {\c&H001F5AFF&\fscx106\fscy106}ПЗ{\c&H00FFFFFF&\fscx100\fscy100} одна площадь,
+Dialogue: 0,0:00:10.83,0:00:10.99,SferaSub,,0,0,0,,В ПЗ {\c&H001F5AFF&\fscx106\fscy106}одна{\c&H00FFFFFF&\fscx100\fscy100} площадь,
+Dialogue: 0,0:00:10.99,0:00:11.63,SferaSub,,0,0,0,,В ПЗ одна {\c&H001F5AFF&\fscx106\fscy106}площадь,{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:11.63,0:00:11.65,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}в{\c&H00FFFFFF&\fscx100\fscy100} ПЗУ другая, старый
+Dialogue: 0,0:00:11.65,0:00:11.93,SferaSub,,0,0,0,,в {\c&H001F5AFF&\fscx106\fscy106}ПЗУ{\c&H00FFFFFF&\fscx100\fscy100} другая, старый
+Dialogue: 0,0:00:11.93,0:00:12.45,SferaSub,,0,0,0,,в ПЗУ {\c&H001F5AFF&\fscx106\fscy106}другая,{\c&H00FFFFFF&\fscx100\fscy100} старый
+Dialogue: 0,0:00:12.45,0:00:12.71,SferaSub,,0,0,0,,в ПЗУ другая, {\c&H001F5AFF&\fscx106\fscy106}старый{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:12.95,0:00:13.43,SferaSub,,0,0,0,,{\c&H000AD6FF&\fscx106\fscy106}ГПЗУ{\c&H00FFFFFF&\fscx100\fscy100} или название не
+Dialogue: 0,0:00:13.43,0:00:13.59,SferaSub,,0,0,0,,ГПЗУ {\c&H001F5AFF&\fscx106\fscy106}или{\c&H00FFFFFF&\fscx100\fscy100} название не
+Dialogue: 0,0:00:13.59,0:00:14.03,SferaSub,,0,0,0,,ГПЗУ или {\c&H001F5AFF&\fscx106\fscy106}название{\c&H00FFFFFF&\fscx100\fscy100} не
+Dialogue: 0,0:00:14.03,0:00:14.27,SferaSub,,0,0,0,,ГПЗУ или название {\c&H001F5AFF&\fscx106\fscy106}не{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:14.15,0:00:14.58,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}бьётся{\c&H00FFFFFF&\fscx100\fscy100} с ВРИ.
+Dialogue: 0,0:00:14.58,0:00:14.72,SferaSub,,0,0,0,,бьётся {\c&H001F5AFF&\fscx106\fscy106}с{\c&H00FFFFFF&\fscx100\fscy100} ВРИ.
+Dialogue: 0,0:00:14.72,0:00:15.01,SferaSub,,0,0,0,,бьётся с {\c&H001F5AFF&\fscx106\fscy106}ВРИ.{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:15.11,0:00:15.29,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}Мы{\c&H00FFFFFF&\fscx100\fscy100} ведём все тома
+Dialogue: 0,0:00:15.29,0:00:15.50,SferaSub,,0,0,0,,Мы {\c&H001F5AFF&\fscx106\fscy106}ведём{\c&H00FFFFFF&\fscx100\fscy100} все тома
+Dialogue: 0,0:00:15.50,0:00:15.62,SferaSub,,0,0,0,,Мы ведём {\c&H001F5AFF&\fscx106\fscy106}все{\c&H00FFFFFF&\fscx100\fscy100} тома
+Dialogue: 0,0:00:15.62,0:00:15.86,SferaSub,,0,0,0,,Мы ведём все {\c&H001F5AFF&\fscx106\fscy106}тома{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:15.79,0:00:16.01,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}из{\c&H00FFFFFF&\fscx100\fscy100} единого паспорта ТЭП
+Dialogue: 0,0:00:16.01,0:00:16.41,SferaSub,,0,0,0,,из {\c&H001F5AFF&\fscx106\fscy106}единого{\c&H00FFFFFF&\fscx100\fscy100} паспорта ТЭП
+Dialogue: 0,0:00:16.41,0:00:17.03,SferaSub,,0,0,0,,из единого {\c&H001F5AFF&\fscx106\fscy106}паспорта{\c&H00FFFFFF&\fscx100\fscy100} ТЭП
+Dialogue: 0,0:00:17.03,0:00:17.27,SferaSub,,0,0,0,,из единого паспорта {\c&H001F5AFF&\fscx106\fscy106}ТЭП{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:17.19,0:00:17.30,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}и{\c&H00FFFFFF&\fscx100\fscy100} сверяем с классификатором
+Dialogue: 0,0:00:17.30,0:00:17.67,SferaSub,,0,0,0,,и {\c&H001F5AFF&\fscx106\fscy106}сверяем{\c&H00FFFFFF&\fscx100\fscy100} с классификатором
+Dialogue: 0,0:00:17.67,0:00:17.78,SferaSub,,0,0,0,,и сверяем {\c&H001F5AFF&\fscx106\fscy106}с{\c&H00FFFFFF&\fscx100\fscy100} классификатором
+Dialogue: 0,0:00:17.78,0:00:18.59,SferaSub,,0,0,0,,и сверяем с {\c&H001F5AFF&\fscx106\fscy106}классификатором{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:18.59,0:00:18.69,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}до{\c&H00FFFFFF&\fscx100\fscy100} подачи.
+Dialogue: 0,0:00:18.69,0:00:19.19,SferaSub,,0,0,0,,до {\c&H001F5AFF&\fscx106\fscy106}подачи.{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:19.37,0:00:19.71,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}Второе{\c&H00FFFFFF&\fscx100\fscy100} — сети под
+Dialogue: 0,0:00:19.71,0:00:19.83,SferaSub,,0,0,0,,Второе {\c&H001F5AFF&\fscx106\fscy106}—{\c&H00FFFFFF&\fscx100\fscy100} сети под
+Dialogue: 0,0:00:19.83,0:00:19.99,SferaSub,,0,0,0,,Второе — {\c&H001F5AFF&\fscx106\fscy106}сети{\c&H00FFFFFF&\fscx100\fscy100} под
+Dialogue: 0,0:00:19.99,0:00:20.23,SferaSub,,0,0,0,,Второе — сети {\c&H001F5AFF&\fscx106\fscy106}под{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:20.21,0:00:20.57,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}пятном{\c&H00FFFFFF&\fscx100\fscy100} здания.
+Dialogue: 0,0:00:20.57,0:00:21.08,SferaSub,,0,0,0,,пятном {\c&H001F5AFF&\fscx106\fscy106}здания.{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:21.08,0:00:21.45,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}Истёк{\c&H00FFFFFF&\fscx100\fscy100} срок ТУ Россетей,
+Dialogue: 0,0:00:21.45,0:00:21.65,SferaSub,,0,0,0,,Истёк {\c&H001F5AFF&\fscx106\fscy106}срок{\c&H00FFFFFF&\fscx100\fscy100} ТУ Россетей,
+Dialogue: 0,0:00:21.65,0:00:21.87,SferaSub,,0,0,0,,Истёк срок {\c&H001F5AFF&\fscx106\fscy106}ТУ{\c&H00FFFFFF&\fscx100\fscy100} Россетей,
+Dialogue: 0,0:00:21.87,0:00:22.87,SferaSub,,0,0,0,,Истёк срок ТУ {\c&H001F5AFF&\fscx106\fscy106}Россетей,{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:22.87,0:00:23.19,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}трасса{\c&H00FFFFFF&\fscx100\fscy100} не доведена до
+Dialogue: 0,0:00:23.19,0:00:23.25,SferaSub,,0,0,0,,трасса {\c&H001F5AFF&\fscx106\fscy106}не{\c&H00FFFFFF&\fscx100\fscy100} доведена до
+Dialogue: 0,0:00:23.25,0:00:23.63,SferaSub,,0,0,0,,трасса не {\c&H001F5AFF&\fscx106\fscy106}доведена{\c&H00FFFFFF&\fscx100\fscy100} до
+Dialogue: 0,0:00:23.63,0:00:23.87,SferaSub,,0,0,0,,трасса не доведена {\c&H001F5AFF&\fscx106\fscy106}до{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:23.75,0:00:24.19,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}врезки{\c&H00FFFFFF&\fscx100\fscy100} или внизу кабель.
+Dialogue: 0,0:00:24.19,0:00:24.47,SferaSub,,0,0,0,,врезки {\c&H001F5AFF&\fscx106\fscy106}или{\c&H00FFFFFF&\fscx100\fscy100} внизу кабель.
+Dialogue: 0,0:00:24.47,0:00:25.45,SferaSub,,0,0,0,,врезки или {\c&H001F5AFF&\fscx106\fscy106}внизу{\c&H00FFFFFF&\fscx100\fscy100} кабель.
+Dialogue: 0,0:00:25.45,0:00:25.83,SferaSub,,0,0,0,,врезки или внизу {\c&H001F5AFF&\fscx106\fscy106}кабель.{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:26.01,0:00:26.17,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}Мы{\c&H00FFFFFF&\fscx100\fscy100} сразу сажаем объект
+Dialogue: 0,0:00:26.17,0:00:26.41,SferaSub,,0,0,0,,Мы {\c&H001F5AFF&\fscx106\fscy106}сразу{\c&H00FFFFFF&\fscx100\fscy100} сажаем объект
+Dialogue: 0,0:00:26.41,0:00:26.85,SferaSub,,0,0,0,,Мы сразу {\c&H001F5AFF&\fscx106\fscy106}сажаем{\c&H00FFFFFF&\fscx100\fscy100} объект
+Dialogue: 0,0:00:26.85,0:00:27.21,SferaSub,,0,0,0,,Мы сразу сажаем {\c&H001F5AFF&\fscx106\fscy106}объект{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:27.21,0:00:27.39,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}на{\c&H00FFFFFF&\fscx100\fscy100} топосъёмку и заранее
+Dialogue: 0,0:00:27.39,0:00:27.97,SferaSub,,0,0,0,,на {\c&H001F5AFF&\fscx106\fscy106}топосъёмку{\c&H00FFFFFF&\fscx100\fscy100} и заранее
+Dialogue: 0,0:00:27.97,0:00:28.05,SferaSub,,0,0,0,,на топосъёмку {\c&H001F5AFF&\fscx106\fscy106}и{\c&H00FFFFFF&\fscx100\fscy100} заранее
+Dialogue: 0,0:00:28.05,0:00:28.37,SferaSub,,0,0,0,,на топосъёмку и {\c&H001F5AFF&\fscx106\fscy106}заранее{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:28.37,0:00:28.87,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}согласуем{\c&H00FFFFFF&\fscx100\fscy100} вынос сетей или
+Dialogue: 0,0:00:28.87,0:00:29.18,SferaSub,,0,0,0,,согласуем {\c&H001F5AFF&\fscx106\fscy106}вынос{\c&H00FFFFFF&\fscx100\fscy100} сетей или
+Dialogue: 0,0:00:29.18,0:00:29.49,SferaSub,,0,0,0,,согласуем вынос {\c&H001F5AFF&\fscx106\fscy106}сетей{\c&H00FFFFFF&\fscx100\fscy100} или
+Dialogue: 0,0:00:29.49,0:00:29.73,SferaSub,,0,0,0,,согласуем вынос сетей {\c&H001F5AFF&\fscx106\fscy106}или{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:29.65,0:00:30.07,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}охранные{\c&H00FFFFFF&\fscx100\fscy100} зоны.
+Dialogue: 0,0:00:30.07,0:00:30.37,SferaSub,,0,0,0,,охранные {\c&H001F5AFF&\fscx106\fscy106}зоны.{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:30.64,0:00:31.00,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}Третье{\c&H00FFFFFF&\fscx100\fscy100} — пояса питьевых
+Dialogue: 0,0:00:31.00,0:00:31.12,SferaSub,,0,0,0,,Третье {\c&H001F5AFF&\fscx106\fscy106}—{\c&H00FFFFFF&\fscx100\fscy100} пояса питьевых
+Dialogue: 0,0:00:31.12,0:00:31.46,SferaSub,,0,0,0,,Третье — {\c&H001F5AFF&\fscx106\fscy106}пояса{\c&H00FFFFFF&\fscx100\fscy100} питьевых
+Dialogue: 0,0:00:31.46,0:00:31.84,SferaSub,,0,0,0,,Третье — пояса {\c&H001F5AFF&\fscx106\fscy106}питьевых{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:31.84,0:00:32.44,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}источников{\c&H00FFFFFF&\fscx100\fscy100} и вода, когда
+Dialogue: 0,0:00:32.44,0:00:32.64,SferaSub,,0,0,0,,источников {\c&H001F5AFF&\fscx106\fscy106}и{\c&H00FFFFFF&\fscx100\fscy100} вода, когда
+Dialogue: 0,0:00:32.64,0:00:33.12,SferaSub,,0,0,0,,источников и {\c&H001F5AFF&\fscx106\fscy106}вода,{\c&H00FFFFFF&\fscx100\fscy100} когда
+Dialogue: 0,0:00:33.12,0:00:33.36,SferaSub,,0,0,0,,источников и вода, {\c&H001F5AFF&\fscx106\fscy106}когда{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:33.30,0:00:33.30,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}в{\c&H00FFFFFF&\fscx100\fscy100} ГПЗУ стоит пометка
+Dialogue: 0,0:00:33.30,0:00:33.82,SferaSub,,0,0,0,,в {\c&H000AD6FF&\fscx106\fscy106}ГПЗУ{\c&H00FFFFFF&\fscx100\fscy100} стоит пометка
+Dialogue: 0,0:00:33.82,0:00:34.04,SferaSub,,0,0,0,,в ГПЗУ {\c&H001F5AFF&\fscx106\fscy106}стоит{\c&H00FFFFFF&\fscx100\fscy100} пометка
+Dialogue: 0,0:00:34.04,0:00:34.60,SferaSub,,0,0,0,,в ГПЗУ стоит {\c&H001F5AFF&\fscx106\fscy106}пометка{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:34.60,0:00:34.84,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}ЗСО{\c&H00FFFFFF&\fscx100\fscy100} без защиты грунта.
+Dialogue: 0,0:00:34.84,0:00:35.08,SferaSub,,0,0,0,,ЗСО {\c&H001F5AFF&\fscx106\fscy106}без{\c&H00FFFFFF&\fscx100\fscy100} защиты грунта.
+Dialogue: 0,0:00:35.08,0:00:35.42,SferaSub,,0,0,0,,ЗСО без {\c&H001F5AFF&\fscx106\fscy106}защиты{\c&H00FFFFFF&\fscx100\fscy100} грунта.
+Dialogue: 0,0:00:35.42,0:00:35.78,SferaSub,,0,0,0,,ЗСО без защиты {\c&H001F5AFF&\fscx106\fscy106}грунта.{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:35.98,0:00:36.14,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}Мы{\c&H00FFFFFF&\fscx100\fscy100} берём справки Минэкологии,
+Dialogue: 0,0:00:36.14,0:00:36.38,SferaSub,,0,0,0,,Мы {\c&H001F5AFF&\fscx106\fscy106}берём{\c&H00FFFFFF&\fscx100\fscy100} справки Минэкологии,
+Dialogue: 0,0:00:36.38,0:00:36.86,SferaSub,,0,0,0,,Мы берём {\c&H001F5AFF&\fscx106\fscy106}справки{\c&H00FFFFFF&\fscx100\fscy100} Минэкологии,
+Dialogue: 0,0:00:36.86,0:00:37.78,SferaSub,,0,0,0,,Мы берём справки {\c&H001F5AFF&\fscx106\fscy106}Минэкологии,{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:37.78,0:00:38.34,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}закладываем{\c&H00FFFFFF&\fscx100\fscy100} герметичные ёмкости, а
+Dialogue: 0,0:00:38.34,0:00:38.96,SferaSub,,0,0,0,,закладываем {\c&H001F5AFF&\fscx106\fscy106}герметичные{\c&H00FFFFFF&\fscx100\fscy100} ёмкости, а
+Dialogue: 0,0:00:38.96,0:00:39.72,SferaSub,,0,0,0,,закладываем герметичные {\c&H001F5AFF&\fscx106\fscy106}ёмкости,{\c&H00FFFFFF&\fscx100\fscy100} а
+Dialogue: 0,0:00:39.72,0:00:39.96,SferaSub,,0,0,0,,закладываем герметичные ёмкости, {\c&H001F5AFF&\fscx106\fscy106}а{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:39.72,0:00:39.78,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}у{\c&H00FFFFFF&\fscx100\fscy100} воды проходим МОКТУ.
+Dialogue: 0,0:00:39.78,0:00:39.94,SferaSub,,0,0,0,,у {\c&H001F5AFF&\fscx106\fscy106}воды{\c&H00FFFFFF&\fscx100\fscy100} проходим МОКТУ.
+Dialogue: 0,0:00:39.94,0:00:40.50,SferaSub,,0,0,0,,у воды {\c&H001F5AFF&\fscx106\fscy106}проходим{\c&H00FFFFFF&\fscx100\fscy100} МОКТУ.
+Dialogue: 0,0:00:40.50,0:00:40.93,SferaSub,,0,0,0,,у воды проходим {\c&H001F5AFF&\fscx106\fscy106}МОКТУ.{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:41.09,0:00:42.12,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}Четвёртое{\c&H00FFFFFF&\fscx100\fscy100} — СЗЗ и
+Dialogue: 0,0:00:42.12,0:00:42.35,SferaSub,,0,0,0,,Четвёртое {\c&H001F5AFF&\fscx106\fscy106}—{\c&H00FFFFFF&\fscx100\fscy100} СЗЗ и
+Dialogue: 0,0:00:42.35,0:00:42.69,SferaSub,,0,0,0,,Четвёртое — {\c&H001F5AFF&\fscx106\fscy106}СЗЗ{\c&H00FFFFFF&\fscx100\fscy100} и
+Dialogue: 0,0:00:42.69,0:00:42.93,SferaSub,,0,0,0,,Четвёртое — СЗЗ {\c&H001F5AFF&\fscx106\fscy106}и{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:42.77,0:00:43.17,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}статус{\c&H00FFFFFF&\fscx100\fscy100} МСП.
+Dialogue: 0,0:00:43.17,0:00:43.65,SferaSub,,0,0,0,,статус {\c&H001F5AFF&\fscx106\fscy106}МСП.{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:44.05,0:00:44.27,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}Без{\c&H00FFFFFF&\fscx100\fscy100} обоснования СЗЗ и
+Dialogue: 0,0:00:44.27,0:00:44.81,SferaSub,,0,0,0,,Без {\c&H001F5AFF&\fscx106\fscy106}обоснования{\c&H00FFFFFF&\fscx100\fscy100} СЗЗ и
+Dialogue: 0,0:00:44.81,0:00:45.17,SferaSub,,0,0,0,,Без обоснования {\c&H001F5AFF&\fscx106\fscy106}СЗЗ{\c&H00FFFFFF&\fscx100\fscy100} и
+Dialogue: 0,0:00:45.17,0:00:45.41,SferaSub,,0,0,0,,Без обоснования СЗЗ {\c&H001F5AFF&\fscx106\fscy106}и{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:45.29,0:00:45.69,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}выписки{\c&H00FFFFFF&\fscx100\fscy100} МСП склад до
+Dialogue: 0,0:00:45.69,0:00:46.15,SferaSub,,0,0,0,,выписки {\c&H001F5AFF&\fscx106\fscy106}МСП{\c&H00FFFFFF&\fscx100\fscy100} склад до
+Dialogue: 0,0:00:46.15,0:00:46.39,SferaSub,,0,0,0,,выписки МСП {\c&H001F5AFF&\fscx106\fscy106}склад{\c&H00FFFFFF&\fscx100\fscy100} до
+Dialogue: 0,0:00:46.39,0:00:46.63,SferaSub,,0,0,0,,выписки МСП склад {\c&H001F5AFF&\fscx106\fscy106}до{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:46.50,0:00:46.61,SferaSub,,0,0,0,,{\c&H000AD6FF&\fscx106\fscy106}1{\c&H00FFFFFF&\fscx100\fscy100} 500 м² отправляют
+Dialogue: 0,0:00:46.61,0:00:46.77,SferaSub,,0,0,0,,1 {\c&H000AD6FF&\fscx106\fscy106}500{\c&H00FFFFFF&\fscx100\fscy100} м² отправляют
+Dialogue: 0,0:00:46.77,0:00:46.39,SferaSub,,0,0,0,,1 500 {\c&H000AD6FF&\fscx106\fscy106}м²{\c&H00FFFFFF&\fscx100\fscy100} отправляют
+Dialogue: 0,0:00:46.39,0:00:47.07,SferaSub,,0,0,0,,1 500 м² {\c&H001F5AFF&\fscx106\fscy106}отправляют{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:47.07,0:00:47.17,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}на{\c&H00FFFFFF&\fscx100\fscy100} экспертизу.
+Dialogue: 0,0:00:47.17,0:00:47.89,SferaSub,,0,0,0,,на {\c&H001F5AFF&\fscx106\fscy106}экспертизу.{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:48.02,0:00:48.20,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}Мы{\c&H00FFFFFF&\fscx100\fscy100} укладываем СЗЗ в
+Dialogue: 0,0:00:48.20,0:00:48.66,SferaSub,,0,0,0,,Мы {\c&H001F5AFF&\fscx106\fscy106}укладываем{\c&H00FFFFFF&\fscx100\fscy100} СЗЗ в
+Dialogue: 0,0:00:48.66,0:00:48.81,SferaSub,,0,0,0,,Мы укладываем {\c&H001F5AFF&\fscx106\fscy106}СЗЗ{\c&H00FFFFFF&\fscx100\fscy100} в
+Dialogue: 0,0:00:48.81,0:00:49.05,SferaSub,,0,0,0,,Мы укладываем СЗЗ {\c&H001F5AFF&\fscx106\fscy106}в{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:48.92,0:00:49.34,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}границы{\c&H00FFFFFF&\fscx100\fscy100} участка и законно
+Dialogue: 0,0:00:49.34,0:00:49.82,SferaSub,,0,0,0,,границы {\c&H001F5AFF&\fscx106\fscy106}участка{\c&H00FFFFFF&\fscx100\fscy100} и законно
+Dialogue: 0,0:00:49.82,0:00:49.92,SferaSub,,0,0,0,,границы участка {\c&H001F5AFF&\fscx106\fscy106}и{\c&H00FFFFFF&\fscx100\fscy100} законно
+Dialogue: 0,0:00:49.92,0:00:50.43,SferaSub,,0,0,0,,границы участка и {\c&H001F5AFF&\fscx106\fscy106}законно{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:50.43,0:00:51.02,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}получаем{\c&H00FFFFFF&\fscx100\fscy100} РнС без экспертизы.
+Dialogue: 0,0:00:51.02,0:00:51.24,SferaSub,,0,0,0,,получаем {\c&H000AD6FF&\fscx106\fscy106}РнС{\c&H00FFFFFF&\fscx100\fscy100} без экспертизы.
+Dialogue: 0,0:00:51.24,0:00:51.42,SferaSub,,0,0,0,,получаем РнС {\c&H001F5AFF&\fscx106\fscy106}без{\c&H00FFFFFF&\fscx100\fscy100} экспертизы.
+Dialogue: 0,0:00:51.42,0:00:52.10,SferaSub,,0,0,0,,получаем РнС без {\c&H001F5AFF&\fscx106\fscy106}экспертизы.{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:52.36,0:00:52.52,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}И{\c&H00FFFFFF&\fscx100\fscy100} пятое — съезд
+Dialogue: 0,0:00:52.52,0:00:52.92,SferaSub,,0,0,0,,И {\c&H001F5AFF&\fscx106\fscy106}пятое{\c&H00FFFFFF&\fscx100\fscy100} — съезд
+Dialogue: 0,0:00:52.92,0:00:53.04,SferaSub,,0,0,0,,И пятое {\c&H001F5AFF&\fscx106\fscy106}—{\c&H00FFFFFF&\fscx100\fscy100} съезд
+Dialogue: 0,0:00:53.04,0:00:53.28,SferaSub,,0,0,0,,И пятое — {\c&H001F5AFF&\fscx106\fscy106}съезд{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:53.28,0:00:53.28,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}с{\c&H00FFFFFF&\fscx100\fscy100} дороги, ГУКН и
+Dialogue: 0,0:00:53.28,0:00:53.70,SferaSub,,0,0,0,,с {\c&H001F5AFF&\fscx106\fscy106}дороги,{\c&H00FFFFFF&\fscx100\fscy100} ГУКН и
+Dialogue: 0,0:00:53.70,0:00:53.97,SferaSub,,0,0,0,,с дороги, {\c&H001F5AFF&\fscx106\fscy106}ГУКН{\c&H00FFFFFF&\fscx100\fscy100} и
+Dialogue: 0,0:00:53.97,0:00:54.21,SferaSub,,0,0,0,,с дороги, ГУКН {\c&H001F5AFF&\fscx106\fscy106}и{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:54.11,0:00:54.80,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}аэродромы,{\c&H00FFFFFF&\fscx100\fscy100} где замеры авиашума
+Dialogue: 0,0:00:54.80,0:00:54.86,SferaSub,,0,0,0,,аэродромы, {\c&H001F5AFF&\fscx106\fscy106}где{\c&H00FFFFFF&\fscx100\fscy100} замеры авиашума
+Dialogue: 0,0:00:54.86,0:00:55.24,SferaSub,,0,0,0,,аэродромы, где {\c&H001F5AFF&\fscx106\fscy106}замеры{\c&H00FFFFFF&\fscx100\fscy100} авиашума
+Dialogue: 0,0:00:55.24,0:00:55.78,SferaSub,,0,0,0,,аэродромы, где замеры {\c&H001F5AFF&\fscx106\fscy106}авиашума{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:55.78,0:00:55.88,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}и{\c&H00FFFFFF&\fscx100\fscy100} СЭЗ идут 3–5
+Dialogue: 0,0:00:55.88,0:00:56.16,SferaSub,,0,0,0,,и {\c&H000AD6FF&\fscx106\fscy106}СЭЗ{\c&H00FFFFFF&\fscx100\fscy100} идут 3–5
+Dialogue: 0,0:00:56.16,0:00:56.30,SferaSub,,0,0,0,,и СЭЗ {\c&H001F5AFF&\fscx106\fscy106}идут{\c&H00FFFFFF&\fscx100\fscy100} 3–5
+Dialogue: 0,0:00:56.30,0:00:57.02,SferaSub,,0,0,0,,и СЭЗ идут {\c&H000AD6FF&\fscx106\fscy106}3–5{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:57.02,0:00:57.50,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}месяцев.{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:57.70,0:00:57.88,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}Мы{\c&H00FFFFFF&\fscx100\fscy100} запускаем их сразу
+Dialogue: 0,0:00:57.88,0:00:58.44,SferaSub,,0,0,0,,Мы {\c&H001F5AFF&\fscx106\fscy106}запускаем{\c&H00FFFFFF&\fscx100\fscy100} их сразу
+Dialogue: 0,0:00:58.44,0:00:58.53,SferaSub,,0,0,0,,Мы запускаем {\c&H001F5AFF&\fscx106\fscy106}их{\c&H00FFFFFF&\fscx100\fscy100} сразу
+Dialogue: 0,0:00:58.53,0:00:58.77,SferaSub,,0,0,0,,Мы запускаем их {\c&H001F5AFF&\fscx106\fscy106}сразу{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:58.76,0:00:58.98,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}по{\c&H00FFFFFF&\fscx100\fscy100} ГПЗУ — параллельно
+Dialogue: 0,0:00:58.98,0:00:59.38,SferaSub,,0,0,0,,по {\c&H000AD6FF&\fscx106\fscy106}ГПЗУ{\c&H00FFFFFF&\fscx100\fscy100} — параллельно
+Dialogue: 0,0:00:59.38,0:00:59.58,SferaSub,,0,0,0,,по ГПЗУ {\c&H001F5AFF&\fscx106\fscy106}—{\c&H00FFFFFF&\fscx100\fscy100} параллельно
+Dialogue: 0,0:00:59.58,0:01:00.08,SferaSub,,0,0,0,,по ГПЗУ — {\c&H001F5AFF&\fscx106\fscy106}параллельно{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:01:00.08,0:01:00.16,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}с{\c&H00FFFFFF&\fscx100\fscy100} изысканиями, не теряя
+Dialogue: 0,0:01:00.16,0:01:00.74,SferaSub,,0,0,0,,с {\c&H001F5AFF&\fscx106\fscy106}изысканиями,{\c&H00FFFFFF&\fscx100\fscy100} не теряя
+Dialogue: 0,0:01:00.74,0:01:00.83,SferaSub,,0,0,0,,с изысканиями, {\c&H001F5AFF&\fscx106\fscy106}не{\c&H00FFFFFF&\fscx100\fscy100} теряя
+Dialogue: 0,0:01:00.83,0:01:01.08,SferaSub,,0,0,0,,с изысканиями, не {\c&H001F5AFF&\fscx106\fscy106}теряя{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:01:01.08,0:01:01.45,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}сезон.{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:01:01.67,0:01:02.15,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}Напишите{\c&H00FFFFFF&\fscx100\fscy100} слово «РНС» в
+Dialogue: 0,0:01:02.15,0:01:02.39,SferaSub,,0,0,0,,Напишите {\c&H001F5AFF&\fscx106\fscy106}слово{\c&H00FFFFFF&\fscx100\fscy100} «РНС» в
+Dialogue: 0,0:01:02.39,0:01:02.75,SferaSub,,0,0,0,,Напишите слово {\c&H000AD6FF&\fscx106\fscy106}«РНС»{\c&H00FFFFFF&\fscx100\fscy100} в
+Dialogue: 0,0:01:02.75,0:01:02.99,SferaSub,,0,0,0,,Напишите слово «РНС» {\c&H001F5AFF&\fscx106\fscy106}в{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:01:02.89,0:01:03.33,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}Директ{\c&H00FFFFFF&\fscx100\fscy100} — бесплатно разберём
+Dialogue: 0,0:01:03.33,0:01:03.47,SferaSub,,0,0,0,,Директ {\c&H001F5AFF&\fscx106\fscy106}—{\c&H00FFFFFF&\fscx100\fscy100} бесплатно разберём
+Dialogue: 0,0:01:03.47,0:01:04.05,SferaSub,,0,0,0,,Директ — {\c&H001F5AFF&\fscx106\fscy106}бесплатно{\c&H00FFFFFF&\fscx100\fscy100} разберём
+Dialogue: 0,0:01:04.05,0:01:04.43,SferaSub,,0,0,0,,Директ — бесплатно {\c&H001F5AFF&\fscx106\fscy106}разберём{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:01:04.43,0:01:04.55,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}ваш{\c&H00FFFFFF&\fscx100\fscy100} ГПЗУ до старта,
+Dialogue: 0,0:01:04.55,0:01:05.03,SferaSub,,0,0,0,,ваш {\c&H000AD6FF&\fscx106\fscy106}ГПЗУ{\c&H00FFFFFF&\fscx100\fscy100} до старта,
+Dialogue: 0,0:01:05.03,0:01:05.09,SferaSub,,0,0,0,,ваш ГПЗУ {\c&H001F5AFF&\fscx106\fscy106}до{\c&H00FFFFFF&\fscx100\fscy100} старта,
+Dialogue: 0,0:01:05.09,0:01:05.65,SferaSub,,0,0,0,,ваш ГПЗУ до {\c&H001F5AFF&\fscx106\fscy106}старта,{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:01:05.79,0:01:06.07,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}потому{\c&H00FFFFFF&\fscx100\fscy100} что без этой
+Dialogue: 0,0:01:06.07,0:01:06.29,SferaSub,,0,0,0,,потому {\c&H001F5AFF&\fscx106\fscy106}что{\c&H00FFFFFF&\fscx100\fscy100} без этой
+Dialogue: 0,0:01:06.29,0:01:06.49,SferaSub,,0,0,0,,потому что {\c&H001F5AFF&\fscx106\fscy106}без{\c&H00FFFFFF&\fscx100\fscy100} этой
+Dialogue: 0,0:01:06.49,0:01:06.73,SferaSub,,0,0,0,,потому что без {\c&H001F5AFF&\fscx106\fscy106}этой{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:01:06.65,0:01:07.07,SferaSub,,0,0,0,,{\c&H001F5AFF&\fscx106\fscy106}сверки{\c&H00FFFFFF&\fscx100\fscy100} и прилетают…
+Dialogue: 0,0:01:07.07,0:01:07.19,SferaSub,,0,0,0,,сверки {\c&H001F5AFF&\fscx106\fscy106}и{\c&H00FFFFFF&\fscx100\fscy100} прилетают…
+Dialogue: 0,0:01:07.19,0:01:07.88,SferaSub,,0,0,0,,сверки и {\c&H001F5AFF&\fscx106\fscy106}прилетают…{\c&H00FFFFFF&\fscx100\fscy100}
