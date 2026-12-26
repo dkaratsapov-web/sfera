@@ -115,12 +115,14 @@
     .p-card__body{display:grid;grid-template-columns:390px minmax(0,1fr);gap:20px;padding:18px;align-items:start}
     @media (max-width:960px){.p-card__body{grid-template-columns:1fr}}
 
-    /* Левая колонка: креатив 1:1 */
+    /* Левая колонка: премиальный креатив 4:5 (1080x1350) */
     .p-vis{display:flex;flex-direction:column;gap:10px}
-    .p-frame{position:relative;width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden;
-      border:1px solid var(--line);background:#f3f5f9}
+    .p-frame{position:relative;width:100%;aspect-ratio:4/5;border-radius:14px;overflow:hidden;
+      border:1px solid var(--line);background:#eceff3}
     .p-frame img,.p-frame canvas{width:100%;height:100%;object-fit:cover;display:block}
+    .p-frame canvas{cursor:crosshair}
     .p-vis-tools{display:flex;gap:6px;flex-wrap:wrap}
+    .pin-hint{font-size:11.5px;color:#b83709;background:#fff1ea;border:1px solid #ffd4c2;border-radius:8px;padding:6px 9px;font-weight:700}
 
     /* Правая колонка: редактор текста + конструктор оформления + 2 кнопки */
     .p-main{display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -453,9 +455,10 @@
   var designOpen = {};     // id -> bool (открыт ли визуальный конструктор карточки)
   var designDirty = {};    // id -> bool (менялись ли поля конструктора без рендера на сервер)
   var previewOpen = {};    // id -> bool (режим читательского превью текста)
+  var activePinIdx = {};   // id -> 0..3 (какую точку-выноску двигаем кликом по 3D-макету)
   var uploadTargetId = ''; // id поста для загрузки своего фото
   var saveTimer = null;
-  var isoCache = {};       // kind -> HTMLImageElement
+  var dioCache = {};       // kind -> HTMLImageElement
 
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) {
@@ -493,15 +496,19 @@
 
   function defaultCard() {
     return {
-      theme: 'light', accent: '#FF5A1F', iso: 'crane',
-      h1: 'ЗАГОЛОВОК СТРОКА 1', h2: 'АКЦЕНТНАЯ СТРОКА 2',
-      law: 'СТ. 49 И СТ. 51 ГРК РФ',
-      b1Title: 'Безопасный сценарий', b1Badge: 'Без переплат',
-      b1Items: ['Пункт проверки 1', 'Пункт проверки 2', 'Пункт проверки 3'],
-      b2Title: 'Рискованный сценарий', b2Badge: 'Риск отказа',
-      b2Items: ['Ключевой риск — описание', 'Второй фактор — последствия', 'Третий фактор — сроки'],
-      priceTop: 'ЦЕНА ОШИБКИ В БЮДЖЕТЕ', priceSub: 'и сдвиг сроков запуска', priceValue: '+1,5 млн ₽',
-      legend: 'Зона особого контроля', footerLeft: 'Разбор объекта до начала работ'
+      theme: 'graphite', accent: '#EC621F', diorama: 'crane',
+      badge: 'ПРАКТИКА РНС / ПОДМОСКОВЬЕ',
+      h1Accent: 'КЛЮЧЕВОЙ РИСК:', h1Rest: 'РАЗБОР',
+      h2: 'В МОСКОВСКОЙ ОБЛАСТИ',
+      sub: 'На чём срезаются заявки и как закрыть риски ещё до подачи документов',
+      callouts: [
+        { title: 'Узел проверки № 1', sub: 'ограничение по ГрК РФ', pinX: 495, pinY: 505 },
+        { title: 'Узел проверки № 2', sub: 'требование регламента МО', pinX: 520, pinY: 610 },
+        { title: 'Узел проверки № 3', sub: 'инженерные сети и ГПЗУ', pinX: 470, pinY: 790 },
+        { title: 'Итог по бюджету и срокам', sub: 'проверка до старта ПД', pinX: 835, pinY: 985 }
+      ],
+      pill: 'КАК ЗАКРЫТЬ ВСЕ РИСКИ ДО СТАРТА — РАЗБОР В ПОСТЕ',
+      footerLeft: 'ООО «СФЕРА» — проектирование и разрешение на строительство'
     };
   }
 
@@ -537,14 +544,21 @@
     $('cfgSignText').value = sign || '';
   }
 
-  /* ── Рендер фирменной карточки 1080x1080 на HTML5 Canvas ──────────── */
-  function loadIsoImage(kind, cb) {
+  /* ── Рендер премиальной 3D-диорамной карточки 1080x1350 на HTML5 Canvas ── */
+  var BOX_SLOTS = [
+    { x: 42,  y: 254, w: 410, h: 88, anchorY: 'bottom' },
+    { x: 628, y: 254, w: 410, h: 88, anchorY: 'bottom' },
+    { x: 42,  y: 1044, w: 410, h: 88, anchorY: 'top' },
+    { x: 628, y: 1044, w: 410, h: 88, anchorY: 'top' }
+  ];
+
+  function loadDioImage(kind, cb) {
     var k = kind || 'crane';
-    if (isoCache[k] && isoCache[k].complete) { cb(isoCache[k]); return; }
+    if (dioCache[k] && dioCache[k].complete) { cb(dioCache[k]); return; }
     var img = new Image();
-    img.onload = function () { isoCache[k] = img; cb(img); };
+    img.onload = function () { dioCache[k] = img; cb(img); };
     img.onerror = function () { cb(null); };
-    img.src = '/admin/max/iso/iso-' + encodeURIComponent(k) + '.png';
+    img.src = '/admin/max/dioramas/dio-' + encodeURIComponent(k) + '.jpg';
   }
 
   function roundRect(ctx, x, y, w, h, r) {
@@ -560,140 +574,124 @@
   function drawCardOnCanvas(canvas, card) {
     if (!canvas) return;
     var c = Object.assign(defaultCard(), card || {});
+    if (!c.callouts || !c.callouts.length) c.callouts = defaultCard().callouts;
     var ctx = canvas.getContext('2d');
-    var dark = c.theme === 'dark';
-    var accent = c.accent || '#FF5A1F';
-    var bgFill = dark ? '#10131C' : '#FAFAFC';
-    var gridStroke = dark ? '#1D2232' : '#ECEFF4';
-    var ink = dark ? '#F8FAFC' : '#151822';
-    var muted = dark ? '#94A3B8' : '#7A8396';
-    var panelBg = dark ? '#181D2B' : '#FFFFFF';
-    var panelBorder = dark ? '#2A3145' : '#E6EAF2';
+    var accent = c.accent || '#EC621F';
+    var hdrBg = c.theme === 'navy' ? '#171C28' : '#292C33';
     var F = "'ManropeCard','Manrope',sans-serif";
 
-    ctx.clearRect(0, 0, 1080, 1080);
-    ctx.fillStyle = bgFill;
-    ctx.fillRect(0, 0, 1080, 1080);
+    loadDioImage(c.diorama || 'crane', function (dioImg) {
+      ctx.clearRect(0, 0, 1080, 1350);
+      ctx.fillStyle = '#ECEEF2';
+      ctx.fillRect(0, 0, 1080, 1350);
+      if (dioImg) ctx.drawImage(dioImg, 0, 0, 1080, 1350);
 
-    // Инженерная сетка
-    ctx.strokeStyle = gridStroke;
-    ctx.lineWidth = 1;
-    for (var gx = 54; gx < 1080; gx += 54) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, 1080); ctx.stroke(); }
-    for (var gy = 54; gy < 1080; gy += 54) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(1080, gy); ctx.stroke(); }
+      // 1. Тёмно-графитовая шапка
+      ctx.fillStyle = hdrBg;
+      ctx.fillRect(0, 0, 1080, 224);
 
-    // Двойное кольцо справа сверху
-    ctx.strokeStyle = accent;
-    ctx.lineWidth = 11;
-    ctx.beginPath(); ctx.arc(1015, 65, 165, 0, Math.PI * 2); ctx.stroke();
-    ctx.lineWidth = 3.5;
-    ctx.beginPath(); ctx.arc(1015, 65, 185, 0, Math.PI * 2); ctx.stroke();
+      // Логотип Сфера (белый)
+      ctx.save();
+      ctx.translate(44, 26);
+      ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.arc(20, 20, 17.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = accent; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.arc(20, 20, 11, -0.7, 0.9); ctx.stroke();
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '600 33px ' + F;
+      ctx.fillText('сфера', 48, 29);
+      ctx.restore();
 
-    // Логотип Сфера
-    ctx.save();
-    ctx.translate(56, 54);
-    ctx.strokeStyle = ink; ctx.lineWidth = 3.6;
-    ctx.beginPath(); ctx.arc(22, 22, 19, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = accent; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(22, 22, 12, -0.7, 0.9); ctx.stroke();
-    ctx.fillStyle = ink; ctx.font = '800 36px ' + F;
-    ctx.fillText('сфера', 54, 32);
-    ctx.strokeStyle = dark ? '#334155' : '#CBD5E1'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(196, 4); ctx.lineTo(196, 40); ctx.stroke();
-    ctx.fillStyle = muted; ctx.font = '700 14px ' + F;
-    ctx.fillText('ПРОЕКТИРОВАНИЕ', 214, 18);
-    ctx.fillText('И РНС ПОД КЛЮЧ', 214, 37);
-    ctx.restore();
+      // Контурный бейдж справа сверху
+      roundRect(ctx, 656, 26, 380, 40, 10);
+      ctx.strokeStyle = accent; ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.fillStyle = accent; ctx.font = '800 16px ' + F; ctx.textAlign = 'center';
+      ctx.fillText(String(c.badge || ''), 846, 52); ctx.textAlign = 'left';
 
-    // Двухстрочный заголовок
-    ctx.fillStyle = ink; ctx.font = '800 54px ' + F;
-    ctx.fillText(String(c.h1 || ''), 56, 176);
-    ctx.fillStyle = accent; ctx.font = '800 54px ' + F;
-    ctx.fillText(String(c.h2 || ''), 56, 242);
-
-    // Левая карточка
-    roundRect(ctx, 56, 358, 494, 534, 26);
-    ctx.fillStyle = panelBg; ctx.fill();
-    ctx.strokeStyle = panelBorder; ctx.lineWidth = 2; ctx.stroke();
-
-    ctx.fillStyle = muted; ctx.font = '800 13.5px ' + F;
-    ctx.fillText(String(c.law || ''), 84, 402);
-
-    // Блок 1
-    ctx.fillStyle = ink; ctx.font = '800 22px ' + F;
-    ctx.fillText(String(c.b1Title || ''), 84, 445);
-    roundRect(ctx, 358, 421, 164, 32, 16);
-    ctx.fillStyle = dark ? '#252C3F' : '#EEF2F8'; ctx.fill();
-    ctx.fillStyle = ink; ctx.font = '800 13px ' + F; ctx.textAlign = 'center';
-    ctx.fillText(String(c.b1Badge || ''), 440, 442); ctx.textAlign = 'left';
-
-    roundRect(ctx, 84, 464, 438, 7, 3.5); ctx.fillStyle = dark ? '#252C3F' : '#EEF2F7'; ctx.fill();
-    roundRect(ctx, 84, 464, 155, 7, 3.5); ctx.fillStyle = ink; ctx.fill();
-
-    (c.b1Items || []).slice(0, 3).forEach(function (line, idx) {
-      var by = 502 + idx * 34;
-      ctx.fillStyle = '#8A94A6';
-      ctx.beginPath(); ctx.arc(90, by - 6, 4.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = dark ? '#CBD5E1' : '#334155'; ctx.font = '500 18px ' + F;
-      ctx.fillText(String(line), 106, by);
-    });
-
-    ctx.strokeStyle = panelBorder; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(84, 590); ctx.lineTo(522, 590); ctx.stroke();
-
-    // Блок 2
-    ctx.fillStyle = ink; ctx.font = '800 22px ' + F;
-    ctx.fillText(String(c.b2Title || ''), 84, 631);
-    roundRect(ctx, 348, 607, 174, 32, 16);
-    ctx.save(); ctx.globalAlpha = 0.15; ctx.fillStyle = accent; ctx.fill(); ctx.restore();
-    ctx.fillStyle = accent; ctx.font = '800 13px ' + F; ctx.textAlign = 'center';
-    ctx.fillText(String(c.b2Badge || ''), 435, 628); ctx.textAlign = 'left';
-
-    roundRect(ctx, 84, 650, 438, 7, 3.5); ctx.fillStyle = dark ? '#252C3F' : '#EEF2F7'; ctx.fill();
-    roundRect(ctx, 84, 650, 356, 7, 3.5); ctx.fillStyle = accent; ctx.fill();
-
-    (c.b2Items || []).slice(0, 3).forEach(function (line, idx) {
-      var by = 688 + idx * 34;
+      // Двухстрочный заголовок (оранжевый + белый)
+      ctx.font = '800 47px ' + F;
+      var h1a = String(c.h1Accent || '');
       ctx.fillStyle = accent;
-      ctx.beginPath(); ctx.arc(90, by - 6, 4.5, 0, Math.PI * 2); ctx.fill();
-      var parts = String(line).split(/\s+[—–]\s+/);
-      if (parts.length > 1) {
-        ctx.fillStyle = ink; ctx.font = '800 18px ' + F;
-        ctx.fillText(parts[0], 106, by);
-        var w0 = ctx.measureText(parts[0]).width;
-        ctx.fillStyle = dark ? '#CBD5E1' : '#334155'; ctx.font = '500 18px ' + F;
-        ctx.fillText(' — ' + parts.slice(1).join(' — '), 106 + w0, by);
-      } else {
-        ctx.fillStyle = dark ? '#CBD5E1' : '#334155'; ctx.font = '600 18px ' + F;
-        ctx.fillText(String(line), 106, by);
+      ctx.fillText(h1a, 44, 118);
+      if (c.h1Rest) {
+        var wa = ctx.measureText(h1a + ' ').width;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText(String(c.h1Rest), 44 + wa, 118);
       }
-    });
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(String(c.h2 || ''), 44, 170);
 
-    // Тёмная плашка цены ошибки
-    roundRect(ctx, 84, 784, 438, 82, 18);
-    ctx.fillStyle = '#151822'; ctx.fill();
-    ctx.fillStyle = '#94A3B8'; ctx.font = '800 12px ' + F;
-    ctx.fillText(String(c.priceTop || ''), 104, 818);
-    ctx.fillStyle = accent; ctx.font = '800 14.5px ' + F;
-    ctx.fillText(String(c.priceSub || ''), 104, 844);
-    ctx.fillStyle = '#FFFFFF'; ctx.font = '800 30px ' + F; ctx.textAlign = 'right';
-    ctx.fillText(String(c.priceValue || ''), 502, 836); ctx.textAlign = 'left';
+      // Подзаголовок
+      ctx.fillStyle = '#D3D8E2'; ctx.font = '500 18.5px ' + F;
+      ctx.fillText(String(c.sub || ''), 44, 204);
 
-    // Подвал
-    ctx.fillStyle = muted; ctx.font = '500 20px ' + F;
-    ctx.fillText(String(c.footerLeft || 'Разбор объекта до начала работ'), 56, 1032);
-    ctx.fillStyle = ink; ctx.font = '800 21px ' + F; ctx.textAlign = 'right';
-    ctx.fillText('проектирование-под-ключ.рф', 1024, 1032); ctx.textAlign = 'left';
+      // 2. Пунктирные линии-выноски и точки-пины на 3D-макете
+      var cos = (c.callouts || []).slice(0, 4);
+      cos.forEach(function (co, idx) {
+        var slot = BOX_SLOTS[idx];
+        var sx = slot.x + Math.round(slot.w * (idx % 2 === 0 ? 0.56 : 0.44));
+        var sy = slot.anchorY === 'bottom' ? (slot.y + slot.h - 2) : (slot.y + 2);
+        var px = Number(co.pinX || 540), py = Number(co.pinY || 680);
 
-    // Правая 3D-изометрия + легенда
-    loadIsoImage(c.iso || 'crane', function (img) {
-      if (img) ctx.drawImage(img, 556, 370, 500, 442);
-      roundRect(ctx, 756, 846, 268, 42, 21);
-      ctx.fillStyle = panelBg; ctx.fill();
-      ctx.strokeStyle = panelBorder; ctx.lineWidth = 1.8; ctx.stroke();
-      ctx.fillStyle = accent;
-      ctx.beginPath(); ctx.arc(780, 867, 7, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = ink; ctx.font = '700 15.5px ' + F;
-      ctx.fillText(String(c.legend || ''), 798, 873);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(px, py); ctx.stroke();
+
+        ctx.strokeStyle = accent; ctx.lineWidth = 3.2; ctx.setLineDash([9, 6]);
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(px, py); ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = 'rgba(16,20,30,0.22)';
+        ctx.beginPath(); ctx.arc(px, py + 3, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(px, py, 11.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = accent;
+        ctx.beginPath(); ctx.arc(px, py, 6.8, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+
+      // 3. 4 парящие белые карточки 01..04 с тенями и объёмным бейджем
+      cos.forEach(function (co, idx) {
+        var slot = BOX_SLOTS[idx];
+        var num = idx < 9 ? ('0' + (idx + 1)) : String(idx + 1);
+        ctx.save();
+        ctx.shadowColor = 'rgba(20, 24, 36, 0.14)';
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetY = 8;
+        roundRect(ctx, slot.x, slot.y, slot.w, slot.h, 18);
+        ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        ctx.restore();
+
+        // Оранжевая ступенька + графитовый квадрат номера
+        roundRect(ctx, slot.x + 16, slot.y + 23, 52, 47, 12);
+        ctx.fillStyle = accent; ctx.fill();
+        roundRect(ctx, slot.x + 16, slot.y + 18, 52, 47, 12);
+        ctx.fillStyle = hdrBg; ctx.fill();
+        ctx.fillStyle = '#FFFFFF'; ctx.font = '800 22px ' + F; ctx.textAlign = 'center';
+        ctx.fillText(num, slot.x + 42, slot.y + 49); ctx.textAlign = 'left';
+
+        ctx.fillStyle = '#181B22'; ctx.font = '800 20.5px ' + F;
+        ctx.fillText(String(co.title || ''), slot.x + 82, slot.y + 41);
+        ctx.fillStyle = '#5D6474'; ctx.font = '600 15px ' + F;
+        ctx.fillText(String(co.sub || ''), slot.x + 82, slot.y + 66);
+      });
+
+      // 4. Оранжевая объёмная кнопка-пилюля внизу
+      ctx.save();
+      ctx.shadowColor = 'rgba(20, 24, 36, 0.18)';
+      ctx.shadowBlur = 18; ctx.shadowOffsetY = 7;
+      roundRect(ctx, 154, 1175, 772, 60, 30);
+      ctx.fillStyle = accent; ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '800 20.5px ' + F; ctx.textAlign = 'center';
+      ctx.fillText(String(c.pill || ''), 540, 1213); ctx.textAlign = 'left';
+
+      // 5. Тёмно-графитовый подвал
+      ctx.fillStyle = hdrBg;
+      ctx.fillRect(0, 1274, 1080, 76);
+      ctx.fillStyle = '#D5DAE4'; ctx.font = '500 18.5px ' + F;
+      ctx.fillText(String(c.footerLeft || 'ООО «СФЕРА» — проектирование и разрешение на строительство'), 44, 1319);
+      ctx.fillStyle = accent; ctx.font = '800 19.5px ' + F; ctx.textAlign = 'right';
+      ctx.fillText('проектирование-под-ключ.рф', 1036, 1319); ctx.textAlign = 'left';
     });
   }
 
@@ -747,20 +745,22 @@
       return;
     }
 
-    var SWATCHES = ['#FF5A1F', '#0F9D58', '#2B36FF', '#D93025'];
-    var ISOS = [
-      ['crane', 'Цех с кран-балкой (>10 т)'],
-      ['szz', 'Радиус СЗЗ 50–100 м'],
-      ['fire', 'Пожарные резервуары на участке'],
-      ['bti', 'Обмеры здания перед РнВ (>5 %)'],
-      ['stages', 'Стройка в 2 очереди (2 корпуса)']
+    var SWATCHES = ['#EC621F', '#0F9D58', '#2B36FF', '#D93025'];
+    var DIOS = [
+      ['crane', '3D-диорама: Цех с мостовой кран-балкой'],
+      ['szz', '3D-диорама: СТО и светящийся радиус СЗЗ'],
+      ['fire', '3D-диорама: Склад и подземные резервуары'],
+      ['bti', '3D-диорама: Магазин, пристройка и тахеометр'],
+      ['stages', '3D-диорама: Стройка базы в 2 очереди']
     ];
 
     box.innerHTML = proposals.map(function (p, idx) {
       var c = Object.assign(defaultCard(), p.card || {});
+      if (!c.callouts || c.callouts.length < 4) c.callouts = defaultCard().callouts;
       p.card = c;
       var isDes = !!designOpen[p.id];
       var isPrev = !!previewOpen[p.id];
+      var pinSel = activePinIdx[p.id] || 0;
       var signLen = (!p.nosign && sign) ? (sign.length + 2) : 0;
       var totalLen = String(p.text || '').length + signLen;
       var imgUrl = p.media ? (API + '?action=media&name=' + encodeURIComponent(p.media)) : '';
@@ -773,15 +773,16 @@
         +   (p.live_sent_at ? '<span class="p-badge p-badge--live">🚀 В боевом канале · ' + esc(p.live_sent_at) + '</span>' : '')
         + '</div>'
         + '<div class="p-card__body">'
-        // ЛЕВАЯ КОЛОНКА: КРЕАТИВ
+        // ЛЕВАЯ КОЛОНКА: ПРЕМИАЛЬНЫЙ 3D-КРЕАТИВ 4:5 (1080x1350)
         +   '<div class="p-vis">'
         +     '<div class="p-frame">'
         +       (isDes
-                  ? '<canvas id="cv-' + esc(p.id) + '" width="1080" height="1080"></canvas>'
+                  ? '<canvas id="cv-' + esc(p.id) + '" width="1080" height="1350" data-act="canvas-pin"></canvas>'
                   : (imgUrl
                       ? '<img src="' + esc(imgUrl) + '" alt="Креатив поста" />'
-                      : '<canvas id="cv-' + esc(p.id) + '" width="1080" height="1080"></canvas>'))
+                      : '<canvas id="cv-' + esc(p.id) + '" width="1080" height="1350"></canvas>'))
         +     '</div>'
+        +     (isDes ? '<div class="pin-hint">🎯 Нажмите на любую точку 3D-макета выше, чтобы переставить указатель выноски <b>0' + (pinSel + 1) + '</b></div>' : '')
         +     '<div class="p-vis-tools">'
         +       '<button type="button" class="btn btn--sm' + (isDes ? ' btn--accent' : '') + '" data-act="toggle-design">'
         +         (isDes ? '✕ Закрыть конструктор' : '🎨 Оформление креатива') + '</button>'
@@ -815,42 +816,47 @@
         +       '<span class="p-saved" id="sv-' + esc(p.id) + '">Сохранено ✓</span>'
         +     '</div>'
 
-        // КОНСТРУКТОР ОФОРМЛЕНИЯ КАРТОЧКИ 1080x1080
+        // КОНСТРУКТОР ОФОРМЛЕНИЯ ПРЕМИАЛЬНОЙ 3D-ДИОРАМЫ 1080x1350
         +     (isDes ? (
                 '<div class="d-box">'
               +   '<div class="d-box__hd">'
-              +     '<b>🎨 Конструктор карточки 1080×1080 (меняется вживую слева)</b>'
+              +     '<b>🎨 Конструктор 3D-креатива 1080×1350 (меняется вживую слева)</b>'
               +     '<span class="grow"></span>'
               +     '<button type="button" class="btn btn--sm btn--accent" data-act="apply-design">💾 Применить оформление к посту</button>'
               +   '</div>'
               +   '<div class="d-grid">'
-              +     '<div><label>Тема фона</label><select data-cfield="theme">'
-              +       '<option value="light"' + (c.theme !== 'dark' ? ' selected' : '') + '>Светлая чертёжная (#FAFAFC)</option>'
-              +       '<option value="dark"' + (c.theme === 'dark' ? ' selected' : '') + '>Тёмный графит (#10131C)</option>'
-              +     '</select></div>'
-              +     '<div><label>Акцентный цвет</label><div class="swatches">'
-              +       SWATCHES.map(function (col) {
-                        return '<button type="button" class="sw' + (c.accent === col ? ' is-on' : '') + '" data-color="' + col + '" style="background:' + col + '"></button>';
-                      }).join('')
-              +     '</div></div>'
-              +     '<div><label>Заголовок — строка 1</label><input type="text" data-cfield="h1" value="' + esc(c.h1) + '" /></div>'
-              +     '<div><label>Заголовок — строка 2 (акцент)</label><input type="text" data-cfield="h2" value="' + esc(c.h2) + '" /></div>'
-              +     '<div><label>Норма закона над блоками</label><input type="text" data-cfield="law" value="' + esc(c.law) + '" /></div>'
-              +     '<div><label>3D-иллюстрация справа</label><select data-cfield="iso">'
-              +       ISOS.map(function (pair) {
-                        return '<option value="' + pair[0] + '"' + (c.iso === pair[0] ? ' selected' : '') + '>' + esc(pair[1]) + '</option>';
+              +     '<div><label>3D-диорама участка</label><select data-cfield="diorama">'
+              +       DIOS.map(function (pair) {
+                        return '<option value="' + pair[0] + '"' + (c.diorama === pair[0] ? ' selected' : '') + '>' + esc(pair[1]) + '</option>';
                       }).join('')
               +     '</select></div>'
-              +     '<div><label>Блок 1 — заголовок</label><input type="text" data-cfield="b1Title" value="' + esc(c.b1Title) + '" /></div>'
-              +     '<div><label>Блок 1 — бейдж справа</label><input type="text" data-cfield="b1Badge" value="' + esc(c.b1Badge) + '" /></div>'
-              +     '<div class="full"><label>Блок 1 — 3 пункта (каждый с новой строки)</label><textarea data-cfield="b1Items">' + esc((c.b1Items || []).join('\n')) + '</textarea></div>'
-              +     '<div><label>Блок 2 — заголовок</label><input type="text" data-cfield="b2Title" value="' + esc(c.b2Title) + '" /></div>'
-              +     '<div><label>Блок 2 — бейдж справа</label><input type="text" data-cfield="b2Badge" value="' + esc(c.b2Badge) + '" /></div>'
-              +     '<div class="full"><label>Блок 2 — 3 пункта (часть до « — » выделяется жирным)</label><textarea data-cfield="b2Items">' + esc((c.b2Items || []).join('\n')) + '</textarea></div>'
-              +     '<div><label>Тёмная плашка — верхняя подпись</label><input type="text" data-cfield="priceTop" value="' + esc(c.priceTop) + '" /></div>'
-              +     '<div><label>Тёмная плашка — крупная цифра справа</label><input type="text" data-cfield="priceValue" value="' + esc(c.priceValue) + '" /></div>'
-              +     '<div><label>Тёмная плашка — нижняя строка</label><input type="text" data-cfield="priceSub" value="' + esc(c.priceSub) + '" /></div>'
-              +     '<div><label>Подпись под 3D-схемой</label><input type="text" data-cfield="legend" value="' + esc(c.legend) + '" /></div>'
+              +     '<div><label>Шапка и акцентный цвет</label><div style="display:flex;gap:8px;align-items:center">'
+              +       '<select data-cfield="theme" style="flex:1">'
+              +         '<option value="graphite"' + (c.theme !== 'navy' ? ' selected' : '') + '>Тёмный графит</option>'
+              +         '<option value="navy"' + (c.theme === 'navy' ? ' selected' : '') + '>Глубокий индиго</option>'
+              +       '</select>'
+              +       '<div class="swatches">'
+              +         SWATCHES.map(function (col) {
+                          return '<button type="button" class="sw' + (c.accent === col ? ' is-on' : '') + '" data-color="' + col + '" style="background:' + col + '"></button>';
+                        }).join('')
+              +       '</div></div></div>'
+              +     '<div><label>Заголовок 1 — цветной акцент</label><input type="text" data-cfield="h1Accent" value="' + esc(c.h1Accent) + '" /></div>'
+              +     '<div><label>Заголовок 1 — белое продолжение</label><input type="text" data-cfield="h1Rest" value="' + esc(c.h1Rest) + '" /></div>'
+              +     '<div><label>Заголовок — строка 2 (белая)</label><input type="text" data-cfield="h2" value="' + esc(c.h2) + '" /></div>'
+              +     '<div><label>Бейдж в правом верхнем углу</label><input type="text" data-cfield="badge" value="' + esc(c.badge) + '" /></div>'
+              +     '<div class="full"><label>Подзаголовок в шапке</label><input type="text" data-cfield="sub" value="' + esc(c.sub) + '" /></div>'
+              +     c.callouts.slice(0, 4).map(function (co, ci) {
+                      var isPin = (pinSel === ci);
+                      return '<div style="border:1px solid ' + (isPin ? '#ff5a1f' : 'var(--line)') + ';background:#fff;border-radius:10px;padding:8px">'
+                        + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">'
+                        +   '<label style="margin:0;color:' + (isPin ? '#d8430e' : 'var(--muted)') + '">Выноска 0' + (ci + 1) + '</label>'
+                        +   '<button type="button" class="btn btn--sm' + (isPin ? ' btn--accent' : '') + '" style="padding:2px 7px;font-size:11px" data-pick-pin="' + ci + '">🎯 Указать точку</button>'
+                        + '</div>'
+                        + '<input type="text" data-co-idx="' + ci + '" data-co-key="title" value="' + esc(co.title) + '" placeholder="Заголовок плашки" style="margin-bottom:5px" />'
+                        + '<input type="text" data-co-idx="' + ci + '" data-co-key="sub" value="' + esc(co.sub) + '" placeholder="Подстрока" />'
+                        + '</div>';
+                    }).join('')
+              +     '<div class="full"><label>Текст нижней кнопки-пилюли</label><input type="text" data-cfield="pill" value="' + esc(c.pill) + '" /></div>'
               +   '</div>'
               + '</div>'
               ) : '')
@@ -1002,14 +1008,22 @@
       return;
     }
 
+    var coIdx = e.target.getAttribute('data-co-idx');
+    if (coIdx !== null) {
+      prop.card = prop.card || defaultCard();
+      var ci = +coIdx, ck = e.target.getAttribute('data-co-key');
+      if (prop.card.callouts && prop.card.callouts[ci]) {
+        prop.card.callouts[ci][ck] = e.target.value;
+        designDirty[pid] = true;
+        drawCardOnCanvas(document.getElementById('cv-' + pid), prop.card);
+      }
+      return;
+    }
+
     var cf = e.target.getAttribute('data-cfield');
     if (cf) {
       prop.card = prop.card || defaultCard();
-      if (cf === 'b1Items' || cf === 'b2Items') {
-        prop.card[cf] = e.target.value.split('\n').filter(function (x) { return x.trim() !== ''; }).slice(0, 3);
-      } else {
-        prop.card[cf] = e.target.value;
-      }
+      prop.card[cf] = e.target.value;
       designDirty[pid] = true;
       drawCardOnCanvas(document.getElementById('cv-' + pid), prop.card);
     }
@@ -1040,6 +1054,28 @@
     var pid = cardEl.getAttribute('data-pid');
     var prop = findProp(pid);
     if (!prop) return;
+
+    var pp = e.target.closest('[data-pick-pin]');
+    if (pp) {
+      activePinIdx[pid] = +pp.getAttribute('data-pick-pin');
+      renderProposals();
+      return;
+    }
+
+    if (e.target.getAttribute('data-act') === 'canvas-pin') {
+      var cv = e.target;
+      var rect = cv.getBoundingClientRect();
+      var px = Math.round(((e.clientX - rect.left) / rect.width) * 1080);
+      var py = Math.round(((e.clientY - rect.top) / rect.height) * 1350);
+      var idxPin = activePinIdx[pid] || 0;
+      if (prop.card && prop.card.callouts && prop.card.callouts[idxPin]) {
+        prop.card.callouts[idxPin].pinX = px;
+        prop.card.callouts[idxPin].pinY = py;
+        designDirty[pid] = true;
+        drawCardOnCanvas(cv, prop.card);
+      }
+      return;
+    }
 
     var sw = e.target.closest('[data-color]');
     if (sw) {

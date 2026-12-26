@@ -1289,11 +1289,16 @@ if ($action === 'media') {
 function sfera_prop_file() { return sfera_q_dir() . '/proposals.json'; }
 function sfera_prop_targets_file() { return sfera_q_dir() . '/proposal-targets.json'; }
 
+define('SFERA_PROP_SEED_VER', 2);
+
 function sfera_prop_seed($force = false) {
   $f = sfera_prop_file();
   if (!$force && is_readable($f)) {
     $j = json_decode((string)file_get_contents($f), true);
-    if (isset($j['items']) && is_array($j['items']) && count($j['items']) > 0) return $j['items'];
+    $ver = isset($j['seed_version']) ? (int)$j['seed_version'] : 1;
+    if ($ver >= SFERA_PROP_SEED_VER && isset($j['items']) && is_array($j['items']) && count($j['items']) > 0) {
+      return $j['items'];
+    }
   }
   $root = isset($_SERVER['DOCUMENT_ROOT']) ? $_SERVER['DOCUMENT_ROOT'] : dirname(dirname(__DIR__));
   $srcDir = $root . '/bot/import/proposals';
@@ -1307,7 +1312,7 @@ function sfera_prop_seed($force = false) {
     $img = isset($it['image']) ? basename((string)$it['image']) : '';
     $mediaName = '';
     if ($img !== '' && is_readable($srcDir . '/' . $img)) {
-      $dest = 'prop-seed-' . $img;
+      $dest = 'prop-v' . SFERA_PROP_SEED_VER . '-' . $img;
       if ($force || !is_readable(sfera_q_dir() . '/media/' . $dest)) {
         @copy($srcDir . '/' . $img, sfera_q_dir() . '/media/' . $dest);
       }
@@ -1316,7 +1321,7 @@ function sfera_prop_seed($force = false) {
     $out[] = array(
       'id' => isset($it['id']) ? (string)$it['id'] : ('prop-' . ($idx + 1)),
       'slotLabel' => isset($it['slotLabel']) ? (string)$it['slotLabel'] : ('Предложенный пост № ' . ($idx + 1)),
-      'isoKind' => isset($it['isoKind']) ? (string)$it['isoKind'] : 'crane',
+      'diorama' => isset($it['diorama']) ? (string)$it['diorama'] : 'crane',
       'text' => isset($it['text']) ? (string)$it['text'] : '',
       'media' => $mediaName,
       'nosign' => !empty($it['nosign']),
@@ -1332,7 +1337,7 @@ function sfera_prop_seed($force = false) {
 function sfera_prop_save($items) {
   $f = sfera_prop_file();
   $tmp = $f . '.' . getmypid() . '.tmp';
-  $data = json_encode(array('items' => array_values($items), 'saved' => date('c')),
+  $data = json_encode(array('seed_version' => SFERA_PROP_SEED_VER, 'items' => array_values($items), 'saved' => date('c')),
                       JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
   if (@file_put_contents($tmp, $data) === false) return false;
   return @rename($tmp, $f);
