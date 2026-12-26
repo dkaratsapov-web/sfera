@@ -1737,5 +1737,324 @@ if ($action === 'proposals_send') {
   exit;
 }
 
+/* ─────────────────────────────────────────────────────────────────────────
+   Витрина 5 предложенных статей для Яндекс Дзена + очередь браузерного агента
+   и нативных комментариев (хранение вне корня сайта в max-queue/):
+   - dzen-proposals.json : 5 полноценных статей с обложкой 16:9 и схемой 16:9
+   - dzen-comments.json  : очередь нативных экспертных комментариев (без рекламы)
+   - dzen-session.json   : storageState сессии браузера dzen.ru (права 0600, вне корня)
+   ───────────────────────────────────────────────────────────────────────── */
+
+define('SFERA_DZEN_SEED_VER', 2);
+
+function sfera_dzp_file() { return sfera_q_dir() . '/dzen-proposals.json'; }
+function sfera_dzc_file() { return sfera_q_dir() . '/dzen-comments.json'; }
+function sfera_dzs_file() { return sfera_q_dir() . '/dzen-session.json'; }
+
+function sfera_dzp_save($items) {
+  $f = sfera_dzp_file();
+  $tmp = $f . '.' . getmypid() . '.tmp';
+  $data = json_encode(array(
+    'seed_version' => SFERA_DZEN_SEED_VER,
+    'items' => array_values($items),
+    'saved' => date('c'),
+  ), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+  if (@file_put_contents($tmp, $data) === false) return false;
+  return @rename($tmp, $f);
+}
+
+function sfera_dzp_seed($force = false) {
+  $f = sfera_dzp_file();
+  if (!$force && is_readable($f)) {
+    $j = json_decode((string)file_get_contents($f), true);
+    $ver = isset($j['seed_version']) ? (int)$j['seed_version'] : 0;
+    if ($ver >= SFERA_DZEN_SEED_VER && !empty($j['items']) && is_array($j['items'])) {
+      return $j['items'];
+    }
+  }
+  $root = isset($_SERVER['DOCUMENT_ROOT']) ? $_SERVER['DOCUMENT_ROOT'] : dirname(dirname(__DIR__));
+  $srcDir = $root . '/bot/import/dzen-proposals';
+  $srcJson = $srcDir . '/dzen-proposals.json';
+  if (!is_readable($srcJson)) return array();
+  $j = json_decode((string)file_get_contents($srcJson), true);
+  $items = isset($j['items']) && is_array($j['items']) ? $j['items'] : array();
+  $out = array();
+  foreach ($items as $idx => $it) {
+    if (!is_array($it)) continue;
+    $covName = '';
+    $covSrc = isset($it['coverImage']) ? basename((string)$it['coverImage']) : '';
+    if ($covSrc !== '' && is_readable($srcDir . '/' . $covSrc)) {
+      $dst = 'dz-v' . SFERA_DZEN_SEED_VER . '-' . $covSrc;
+      if ($force || !is_readable(sfera_q_dir() . '/media/' . $dst)) {
+        @copy($srcDir . '/' . $covSrc, sfera_q_dir() . '/media/' . $dst);
+      }
+      if (is_readable(sfera_q_dir() . '/media/' . $dst)) $covName = $dst;
+    }
+    $chName = '';
+    $chSrc = isset($it['chartImage']) ? basename((string)$it['chartImage']) : '';
+    if ($chSrc !== '' && is_readable($srcDir . '/' . $chSrc)) {
+      $dst2 = 'dz-v' . SFERA_DZEN_SEED_VER . '-' . $chSrc;
+      if ($force || !is_readable(sfera_q_dir() . '/media/' . $dst2)) {
+        @copy($srcDir . '/' . $chSrc, sfera_q_dir() . '/media/' . $dst2);
+      }
+      if (is_readable(sfera_q_dir() . '/media/' . $dst2)) $chName = $dst2;
+    }
+    $out[] = array(
+      'id' => isset($it['id']) ? (string)$it['id'] : ('dzen-' . ($idx + 1)),
+      'slug' => isset($it['slug']) ? (string)$it['slug'] : ('dzen-' . ($idx + 1)),
+      'slotLabel' => isset($it['slotLabel']) ? (string)$it['slotLabel'] : ('Статья Дзена № ' . ($idx + 1)),
+      'rubric' => isset($it['rubric']) ? (string)$it['rubric'] : 'РАЗБОР ИНЖЕНЕРА',
+      'diorama' => isset($it['diorama']) ? (string)$it['diorama'] : 'fire',
+      'title' => isset($it['title']) ? (string)$it['title'] : '',
+      'lead' => isset($it['lead']) ? (string)$it['lead'] : '',
+      'body' => isset($it['body']) ? (string)$it['body'] : '',
+      'tags' => isset($it['tags']) ? (string)$it['tags'] : '',
+      'utmUrl' => isset($it['utmUrl']) ? (string)$it['utmUrl'] : '',
+      'coverMedia' => $covName,
+      'chartMedia' => $chName,
+      'cover' => isset($it['cover']) && is_array($it['cover']) ? $it['cover'] : array(),
+      'approval_sent_at' => '',
+      'dzen_status' => 'draft', // draft | queued_draft | queued_publish | in_studio | published
+      'dzen_updated_at' => '',
+      'dzen_url' => '',
+    );
+  }
+  sfera_dzp_save($out);
+
+  // Инициализируем стартовый список нативных комментариев, если ещё не создан
+  if ($force || !is_readable(sfera_dzc_file())) {
+    $ncs = isset($j['native_comments']) && is_array($j['native_comments']) ? $j['native_comments'] : array();
+    @file_put_contents(sfera_dzc_file(), json_encode(array(
+      'daily_limit' => 6,
+      'mode' => 'review', // review (после одобрения) | auto (по белому списку)
+      'items' => $ncs,
+      'saved' => date('c'),
+    ), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
+  }
+  return $out;
+}
+
+function sfera_dzc_load() {
+  sfera_dzp_seed(false);
+  $f = sfera_dzc_file();
+  if (!is_readable($f)) return array('daily_limit' => 6, 'mode' => 'review', 'items' => array());
+  $j = json_decode((string)file_get_contents($f), true);
+  return is_array($j) ? $j : array('daily_limit' => 6, 'mode' => 'review', 'items' => array());
+}
+
+function sfera_dzs_info() {
+  $f = sfera_dzs_file();
+  if (!is_readable($f)) return array('connected' => false, 'cookies_count' => 0, 'updated_at' => '');
+  $j = json_decode((string)file_get_contents($f), true);
+  $cnt = (is_array($j) && isset($j['cookies']) && is_array($j['cookies'])) ? count($j['cookies']) : 0;
+  return array(
+    'connected' => $cnt > 0,
+    'cookies_count' => $cnt,
+    'updated_at' => sfera_q_fmt((int)@filemtime($f)),
+  );
+}
+
+if ($action === 'dzen_proposals_load') {
+  echo json_encode(array(
+    'ok' => true,
+    'items' => sfera_dzp_seed(false),
+    'comments' => sfera_dzc_load(),
+    'session' => sfera_dzs_info(),
+  ), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+if ($action === 'dzen_proposals_reset') {
+  $items = sfera_dzp_seed(true);
+  echo json_encode(array(
+    'ok' => true,
+    'items' => $items,
+    'comments' => sfera_dzc_load(),
+    'session' => sfera_dzs_info(),
+  ), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+if ($action === 'dzen_proposals_save') {
+  $cur = sfera_dzp_seed(false);
+  $byId = array();
+  foreach ($cur as $c) $byId[$c['id']] = $c;
+  $incoming = isset($in['items']) && is_array($in['items']) ? $in['items'] : array();
+  $clean = array();
+  foreach ($incoming as $idx => $it) {
+    if (!is_array($it)) continue;
+    $id = isset($it['id']) && $it['id'] !== '' ? preg_replace('/[^a-z0-9\-]/i', '', (string)$it['id']) : ('dzen-' . ($idx + 1));
+    $prev = isset($byId[$id]) ? $byId[$id] : array();
+    $clean[] = array(
+      'id' => $id,
+      'slug' => isset($it['slug']) ? preg_replace('/[^a-z0-9\-]/i', '', (string)$it['slug']) : (isset($prev['slug']) ? $prev['slug'] : $id),
+      'slotLabel' => isset($it['slotLabel']) ? mb_substr(trim((string)$it['slotLabel']), 0, 140) : ('Статья Дзена № ' . ($idx + 1)),
+      'rubric' => isset($it['rubric']) ? mb_substr(trim((string)$it['rubric']), 0, 80) : 'РАЗБОР ИНЖЕНЕРА',
+      'diorama' => isset($it['diorama']) ? preg_replace('/[^a-z0-9\-]/i', '', (string)$it['diorama']) : 'fire',
+      'title' => isset($it['title']) ? mb_substr(trim((string)$it['title']), 0, 260) : '',
+      'lead' => isset($it['lead']) ? mb_substr(trim((string)$it['lead']), 0, 1500) : '',
+      'body' => isset($it['body']) ? mb_substr(trim((string)$it['body']), 0, 35000) : '',
+      'tags' => isset($it['tags']) ? mb_substr(trim((string)$it['tags']), 0, 400) : '',
+      'utmUrl' => isset($it['utmUrl']) ? mb_substr(trim((string)$it['utmUrl']), 0, 500) : '',
+      'coverMedia' => isset($it['coverMedia']) ? basename((string)$it['coverMedia']) : (isset($prev['coverMedia']) ? $prev['coverMedia'] : ''),
+      'chartMedia' => isset($it['chartMedia']) ? basename((string)$it['chartMedia']) : (isset($prev['chartMedia']) ? $prev['chartMedia'] : ''),
+      'cover' => isset($it['cover']) && is_array($it['cover']) ? $it['cover'] : (isset($prev['cover']) ? $prev['cover'] : array()),
+      'approval_sent_at' => isset($prev['approval_sent_at']) ? $prev['approval_sent_at'] : '',
+      'dzen_status' => isset($it['dzen_status']) ? (string)$it['dzen_status'] : (isset($prev['dzen_status']) ? $prev['dzen_status'] : 'draft'),
+      'dzen_updated_at' => isset($prev['dzen_updated_at']) ? $prev['dzen_updated_at'] : '',
+      'dzen_url' => isset($it['dzen_url']) ? mb_substr(trim((string)$it['dzen_url']), 0, 400) : (isset($prev['dzen_url']) ? $prev['dzen_url'] : ''),
+    );
+  }
+  $ok = sfera_dzp_save($clean);
+  echo json_encode(array('ok' => $ok, 'items' => $clean), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+if ($action === 'dzen_send_approval') {
+  require_once __DIR__ . '/post.php';
+  $cfg = sfera_post_cfg();
+  $id = isset($in['id']) ? preg_replace('/[^a-z0-9\-]/i', '', (string)$in['id']) : '';
+  $items = sfera_dzp_seed(false);
+  $idx = -1;
+  foreach ($items as $i => $it) { if ($it['id'] === $id) { $idx = $i; break; } }
+  if ($idx < 0) {
+    echo json_encode(array('ok' => false, 'error' => 'Статья не найдена'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $art = $items[$idx];
+  $targets = sfera_prop_targets(false);
+  if ($targets['approval_chat_id'] === '') {
+    $targets = sfera_prop_targets(true);
+    if ($targets['approval_chat_id'] !== '') {
+      $sd = $targets; unset($sd['detected']);
+      @file_put_contents(sfera_prop_targets_file(), json_encode($sd, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
+    }
+  }
+  if ($targets['approval_chat_id'] === '') {
+    echo json_encode(array(
+      'ok' => false,
+      'need_target' => 'approval',
+      'error' => 'Чат «Сфера - Согласование контента» не привязан. Нажмите ⚙️ на вкладке MAX и привяжите чат согласования.',
+    ), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $files = array();
+  foreach (array('coverMedia', 'chartMedia') as $mk) {
+    if (!empty($art[$mk])) {
+      $fp = sfera_q_dir() . '/media/' . basename($art[$mk]);
+      if (is_readable($fp)) $files[] = $fp;
+    }
+  }
+  $cleanBody = str_replace('[СХЕМА]', '📊 [Здесь вставляется сравнительная схема № 2]', $art['body']);
+  $msg = "📰 **Статья для Яндекс Дзена — на согласование**\n\n"
+       . "**" . $art['title'] . "**\n\n"
+       . "_" . $art['lead'] . "_\n\n"
+       . mb_substr($cleanBody, 0, 2900)
+       . (mb_strlen($cleanBody) > 2900 ? "\n\n… *(полный текст " . mb_strlen($cleanBody) . " зн. в админке /admin/max/ → вкладка Дзен)*" : "")
+       . ($art['tags'] !== '' ? "\n\nТеги: " . $art['tags'] : '');
+
+  $r = ($targets['approval_platform'] === 'tg')
+    ? sfera_post_tg($cfg, $msg, $files, $targets['approval_chat_id'])
+    : sfera_prop_send_max_smart($cfg, $msg, $files, $targets['approval_chat_id']);
+  if (empty($r['ok'])) {
+    echo json_encode(array('ok' => false, 'error' => isset($r['error']) ? $r['error'] : 'Ошибка отправки'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $stamp = sfera_q_fmt(time());
+  $items[$idx]['approval_sent_at'] = $stamp;
+  sfera_dzp_save($items);
+  echo json_encode(array('ok' => true, 'where' => $targets['approval_title'], 'sent_at' => $stamp, 'items' => $items), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+if ($action === 'dzen_queue_publish') {
+  $id = isset($in['id']) ? preg_replace('/[^a-z0-9\-]/i', '', (string)$in['id']) : '';
+  $mode = (isset($in['mode']) && $in['mode'] === 'publish') ? 'queued_publish' : 'queued_draft';
+  $items = sfera_dzp_seed(false);
+  $hit = false;
+  foreach ($items as $i => $it) {
+    if ($it['id'] === $id) {
+      $items[$i]['dzen_status'] = $mode;
+      $items[$i]['dzen_updated_at'] = sfera_q_fmt(time());
+      $hit = true;
+    }
+  }
+  if ($hit) sfera_dzp_save($items);
+  echo json_encode(array('ok' => $hit, 'items' => $items, 'session' => sfera_dzs_info()), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+if ($action === 'dzen_session_save') {
+  $raw = isset($in['json']) ? trim((string)$in['json']) : '';
+  if ($raw === '') {
+    @unlink(sfera_dzs_file());
+    echo json_encode(array('ok' => true, 'session' => sfera_dzs_info()), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $parsed = json_decode($raw, true);
+  if (!is_array($parsed)) {
+    echo json_encode(array('ok' => false, 'error' => 'Некорректный JSON. Вставьте экспорт Cookie-Editor (массив cookies) или Playwright storageState.'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  // Поддерживаем и чистый массив cookies из расширения Cookie-Editor, и полный storageState {cookies:[...], origins:[...]}
+  if (isset($parsed[0]) && is_array($parsed[0]) && isset($parsed[0]['name'])) {
+    $normCookies = array();
+    foreach ($parsed as $ck) {
+      if (empty($ck['name']) || !isset($ck['value'])) continue;
+      $sameSite = 'None';
+      if (!empty($ck['sameSite'])) {
+        $ss = strtolower((string)$ck['sameSite']);
+        if ($ss === 'lax') $sameSite = 'Lax';
+        elseif ($ss === 'strict') $sameSite = 'Strict';
+      }
+      $normCookies[] = array(
+        'name' => (string)$ck['name'],
+        'value' => (string)$ck['value'],
+        'domain' => isset($ck['domain']) ? (string)$ck['domain'] : '.dzen.ru',
+        'path' => isset($ck['path']) ? (string)$ck['path'] : '/',
+        'expires' => isset($ck['expirationDate']) ? (float)$ck['expirationDate'] : -1,
+        'httpOnly' => !empty($ck['httpOnly']),
+        'secure' => !isset($ck['secure']) || !empty($ck['secure']),
+        'sameSite' => $sameSite,
+      );
+    }
+    $parsed = array('cookies' => $normCookies, 'origins' => array());
+  }
+  if (empty($parsed['cookies']) || !is_array($parsed['cookies'])) {
+    echo json_encode(array('ok' => false, 'error' => 'В JSON не найден список cookies Дзена.'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $f = sfera_dzs_file();
+  $ok = @file_put_contents($f, json_encode($parsed, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX) !== false;
+  @chmod($f, 0600);
+  echo json_encode(array('ok' => $ok, 'session' => sfera_dzs_info()), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+if ($action === 'dzen_comments_save') {
+  $cur = sfera_dzc_load();
+  $daily = isset($in['daily_limit']) ? max(1, min(12, (int)$in['daily_limit'])) : (int)$cur['daily_limit'];
+  $mode = (isset($in['mode']) && $in['mode'] === 'auto') ? 'auto' : 'review';
+  $items = isset($in['items']) && is_array($in['items']) ? $in['items'] : $cur['items'];
+  $clean = array();
+  foreach ($items as $idx => $c) {
+    if (!is_array($c)) continue;
+    $clean[] = array(
+      'id' => isset($c['id']) ? preg_replace('/[^a-z0-9\-]/i', '', (string)$c['id']) : ('nc-' . ($idx + 1)),
+      'niche' => isset($c['niche']) ? mb_substr(trim((string)$c['niche']), 0, 120) : '',
+      'searchQuery' => isset($c['searchQuery']) ? mb_substr(trim((string)$c['searchQuery']), 0, 160) : '',
+      'targetUrl' => isset($c['targetUrl']) ? mb_substr(trim((string)$c['targetUrl']), 0, 400) : '',
+      'targetHint' => isset($c['targetHint']) ? mb_substr(trim((string)$c['targetHint']), 0, 200) : '',
+      'status' => isset($c['status']) ? preg_replace('/[^a-z_]/i', '', (string)$c['status']) : 'ready',
+      'comment' => isset($c['comment']) ? mb_substr(trim((string)$c['comment']), 0, 1500) : '',
+      'posted_at' => isset($c['posted_at']) ? (string)$c['posted_at'] : '',
+    );
+  }
+  $payload = array('daily_limit' => $daily, 'mode' => $mode, 'items' => $clean, 'saved' => date('c'));
+  $ok = @file_put_contents(sfera_dzc_file(), json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX) !== false;
+  echo json_encode(array('ok' => $ok, 'comments' => $payload), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
 http_response_code(400);
 echo json_encode(array('ok' => false, 'error' => 'неизвестное действие'), JSON_UNESCAPED_UNICODE);

@@ -153,7 +153,15 @@
     .sw{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}
     .sw.is-on{box-shadow:0 0 0 2.5px var(--ink)}
 
-    /* Главные 2 кнопки под каждым постом */
+    .p-frame--16x9{aspect-ratio:16/9}
+    .dz-art-card__body{display:grid;grid-template-columns:430px minmax(0,1fr);gap:20px;padding:18px;align-items:start}
+    @media (max-width:1020px){.dz-art-card__body{grid-template-columns:1fr}}
+    .dz-reader{padding:18px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:14.5px;line-height:1.65;max-height:620px;overflow:auto}
+    .dz-reader h2{font-size:19px;font-weight:800;margin:18px 0 8px;color:var(--ink)}
+    .dz-reader p{margin:0 0 12px}
+    .dz-reader blockquote{margin:12px 0;padding:10px 14px;border-left:4px solid var(--orange);background:#fff7f3;border-radius:0 10px 10px 0;font-weight:600}
+    .dz-reader img{width:100%;border-radius:12px;border:1px solid var(--line);margin:12px 0}
+    .nc-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;display:grid;gap:8px}
     .p-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding-top:12px;border-top:1px solid var(--line)}
 
     /* Стили вкладок Дзен / VC / Инстаграм (сохранены) */
@@ -231,7 +239,7 @@
         <path d="M12 2.4c.3 4.1 1 6.6 2.7 8.3 1.7 1.7 4.2 2.4 8.3 2.7-4.1.3-6.6 1-8.3 2.7-1.7 1.7-2.4 4.2-2.7 8.3-.3-4.1-1-6.6-2.7-8.3C7.6 14.4 5.1 13.7 1 13.4c4.1-.3 6.6-1 8.3-2.7C11 9 11.7 6.5 12 2.4z"/>
       </svg></i></span>
       <span class="plat__t"><b>Дзен</b>
-        <i>Статьи. Готовятся здесь, переносятся руками.</i></span>
+        <i>5 предложенных статей с креативами · публикация и нативные комменты</i></span>
     </button>
     <button data-plat="vc">
       <span class="plat__ico"><i class="pico pico--vc" title="VC">
@@ -344,42 +352,85 @@
   </div>
 
   <!-- ═══════════════════════════════════════════════════════════════════
-       РАЗДЕЛ 2: Дзен (сохранён)
+       РАЗДЕЛ 2: Дзен — 5 предложенных уникальных статей с креативами + мост браузера и нативные комментарии
        ═══════════════════════════════════════════════════════════════════ -->
   <div id="plat-dzen" hidden>
-    <div class="panel">
-      <div class="panel__hd"><b>Статьи для Дзена</b><span class="grow"></span>
-        <span class="note" id="dzSum"></span></div>
+    <div class="mt-bar">
+      <span class="mt-bar__title">Предложенные статьи для Дзена (100 % уникальные)</span>
+      <span class="chip" id="chipDzenBrowser"><i></i><span>Браузер Дзена: проверка…</span></span>
+      <span class="grow"></span>
+      <button type="button" class="btn btn--sm" id="btnAddDzenArt">+ Добавить статью</button>
+      <button type="button" class="btn btn--sm" id="btnToggleDzenComments">💬 Нативные комментарии (без рекламы)</button>
+      <button type="button" class="btn btn--sm" id="btnToggleDzenBrowser">⚙️ Подключение браузера к Дзену</button>
+    </div>
+
+    <!-- Сворачиваемая панель подключения браузера к dzen.ru/sfera_eng -->
+    <div class="panel cfg-box" id="dzBrowserBox" hidden>
+      <div class="panel__hd">
+        <b>🌐 Подключение браузерного агента к каналу dzen.ru/sfera_eng</b>
+        <span class="grow"></span>
+        <a class="btn btn--sm" href="https://dzen.ru/profile/editor/sfera_eng" target="_blank" rel="noopener">Открыть Дзен-студию ↗</a>
+      </div>
       <div class="panel__bd">
-        <div class="vtabs" style="margin-bottom:14px">
-          <button type="button" data-dzv="plan" class="is-on">План по дням</button>
-          <button type="button" data-dzv="arch">Все статьи</button>
-        </div>
-        <div id="dzv-plan">
-          <p class="note" style="margin-bottom:14px">
-            План на месяц: по одной статье на день выхода. Обложку рисуем после согласования темы.
-          </p>
-          <div class="dzp__mon">
-            <button type="button" class="btn btn--sm" id="dzPrev">←</button>
-            <b id="dzMon"></b>
-            <button type="button" class="btn btn--sm" id="dzNext">→</button>
-            <span class="grow"></span>
-            <span class="note" id="dzPlanSum"></span>
+        <div class="cfg-grid">
+          <div class="cfg-card">
+            <h3>1. Как привязать ваш аккаунт Дзена за 1 минуту (без передачи пароля)</h3>
+            <p class="note">У Дзена нет публичного API, а логин по паролю вызывает SmartCaptcha. Поэтому агент подключается по <b>готовой сессии вашего браузера</b> двумя способами:</p>
+            <div class="note" style="margin-top:8px;display:grid;gap:5px">
+              <div><b>Способ А (через расширение Cookie-Editor):</b> откройте <code>dzen.ru/profile/editor/sfera_eng</code> в своём Chrome → нажмите в расширении <b>Cookie-Editor → Export (JSON)</b> → вставьте JSON в поле справа и нажмите «Сохранить сессию».</div>
+              <div><b>Способ Б (прямой QR-вход в чате с ИИ):</b> напишите в чате «Открой браузер для входа в Дзен» — откроется окно Chrome, где вы один раз отсканируете QR-код Яндекс ID с телефона.</div>
+            </div>
           </div>
-          <div class="dzp" id="dzPlan"></div>
-        </div>
-        <div id="dzv-arch" hidden>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-            <input type="text" id="dzFind" placeholder="Поиск по заголовку" style="flex:1 1 220px" />
-            <select id="dzFilter" style="flex:0 0 190px">
-              <option value="">все статьи</option>
-              <option value="ok">опубликованные</option>
-              <option value="draft">черновики</option>
-            </select>
+          <div class="cfg-card">
+            <h3>2. Сессия браузера Дзена (хранится вне корня сайта, права 0600)</h3>
+            <p class="note" id="dzSessNote">Статус: сессия ещё не загружена.</p>
+            <textarea id="dzSessionInput" style="min-height:92px;margin-top:8px;font-size:12px;font-family:monospace" placeholder='[{"domain":".dzen.ru","name":"Session_id","value":"..."}] или {"cookies":[...]}'></textarea>
+            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+              <button type="button" class="btn btn--sm btn--accent" id="btnSaveDzenSession">💾 Сохранить сессию Дзена</button>
+              <button type="button" class="btn btn--sm btn--danger" id="btnResetDzenArts">Сбросить 5 статей к эталонным</button>
+            </div>
           </div>
-          <div class="dz" id="dzList"></div>
         </div>
       </div>
+    </div>
+
+    <!-- Сворачиваемая панель нативного комментирования смежных каналов Дзена (БЕЗ рекламы!) -->
+    <div class="panel cfg-box" id="dzCommentsBox" hidden>
+      <div class="panel__hd">
+        <b>💬 Нативные экспертные комментарии с аккаунта dzen.ru/sfera_eng (0 % рекламы и ссылок)</b>
+        <span class="grow"></span>
+        <button type="button" class="btn btn--sm" id="btnAddNativeComment">+ Добавить комментарий</button>
+        <button type="button" class="btn btn--sm btn--accent" id="btnSaveNativeComments">💾 Сохранить очередь комментариев</button>
+      </div>
+      <div class="panel__bd">
+        <div style="padding:11px 14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;margin-bottom:14px;font-size:12.5px;color:#14532d">
+          <b>Правила защиты канала от теневого бана Дзена (вшиты в <code>scripts/platforms/dzen-agent.mjs</code>):</b>
+          строго <b>0 ссылок, 0 телефонов и 0 фраз «обращайтесь к нам»</b> (заказчик видит название «Сфера · Проектирование и РНС» прямо в шапке вашего комментария и сам переходит в профиль). Перед отправкой агент 50–70 секунд плавно читает статью до конца, соблюдает лимит <b>до 6–8 комментов в сутки</b> и мгновенно останавливается при любой капче.
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+          <div style="width:190px">
+            <label>Лимит в сутки</label>
+            <select id="ncDailyLimit">
+              <option value="4">4 комментария / день</option>
+              <option value="6" selected>6 комментариев / день (оптимум)</option>
+              <option value="8">8 комментариев / день</option>
+            </select>
+          </div>
+          <div style="width:290px">
+            <label>Режим работы</label>
+            <select id="ncMode">
+              <option value="review">Полуавтомат: отправка после вашего одобрения</option>
+              <option value="auto">Автопилот по проверенным нишам</option>
+            </select>
+          </div>
+        </div>
+        <div id="ncList" style="display:grid;gap:10px"></div>
+      </div>
+    </div>
+
+    <!-- Список 5 полноценных статей Дзена с обложкой, схемой и редактором -->
+    <div class="p-list" id="dzPropList">
+      <div class="panel"><div class="panel__bd"><span class="note">Загружаю 5 предложенных статей для Дзена…</span></div></div>
     </div>
   </div>
 
@@ -434,6 +485,7 @@
 </div>
 
 <input type="file" id="photoInput" accept="image/*" hidden />
+<input type="file" id="dzFileInput" accept="image/*" hidden />
 
 <div class="modal" id="confirmModal" hidden>
   <div class="modal__box">
@@ -1301,14 +1353,754 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════════
+     РАЗДЕЛ 2 (JS): 5 предложенных статей для Дзена + живой Canvas 1280x720 + мост браузера + нативные комменты
+     ═══════════════════════════════════════════════════════════════════ */
+  var dzProposals = [];
+  var dzComments = { daily_limit: 6, mode: 'review', items: [] };
+  var dzSession = { connected: false, cookies_count: 0, updated_at: '' };
+  var dzLoaded = false;
+  var dzDesignOpen = {};
+  var dzDesignDirty = {};
+  var dzPreviewOpen = {};
+  var dzSaveTimer = null;
+  var dzUploadTarget = null; // { id, slot: 'coverMedia' | 'chartMedia' }
+
+  function findDzArt(id) {
+    for (var i = 0; i < dzProposals.length; i++) if (dzProposals[i].id === id) return dzProposals[i];
+    return null;
+  }
+
+  function defaultDzCover() {
+    return {
+      accent: '#FF5A1F',
+      diorama: 'fire',
+      badge: 'ПРАКТИКА ПРОЕКТИРОВАНИЯ · МО',
+      h1: 'РАЗБОР УЧАСТКА',
+      h2: 'И ПРОЕКТА В МО:',
+      h3: 'ГДЕ ТЕРЯЮТ МИЛЛИОНЫ',
+      sub: 'Инженерный разбор норм ГрК РФ и практики согласований до старта стройки',
+      chips: [
+        { title: 'Проверка ГПЗУ и сетей до сделки', sub: 'снимает главные риски отказа на РПГУ' },
+        { title: 'Расчёт бюджета и сроков заранее', sub: 'без переделок готовых конструкций' }
+      ]
+    };
+  }
+
+  function renderDzenSessionChip() {
+    var ch = $('chipDzenBrowser');
+    var note = $('dzSessNote');
+    if (dzSession && dzSession.connected) {
+      ch.className = 'chip chip--ok';
+      ch.innerHTML = '<i></i><span>Браузер Дзена: <b>сессия активна (' + dzSession.cookies_count + ' cookies)</b></span>';
+      if (note) note.innerHTML = '✅ Сессия сохранена на сервере (' + dzSession.cookies_count + ' cookies · ' + esc(dzSession.updated_at || '') + '). Для очистки сохраните пустое поле.';
+    } else {
+      ch.className = 'chip chip--warn';
+      ch.innerHTML = '<i></i><span>Браузер Дзена: не привязан — нажмите ⚙️</span>';
+      if (note) note.textContent = 'Статус: сессия ещё не загружена. Вставьте экспорт Cookie-Editor или попросите ИИ открыть окно QR-входа.';
+    }
+  }
+
+  function drawDzenCoverOnCanvas(canvas, coverObj) {
+    if (!canvas) return;
+    var c = Object.assign(defaultDzCover(), coverObj || {});
+    if (!c.chips || c.chips.length < 2) c.chips = defaultDzCover().chips;
+    var ctx = canvas.getContext('2d');
+    var accent = c.accent || '#FF5A1F';
+    var F = "'ManropeCard','Manrope',sans-serif";
+
+    loadLogoImage(function (lImg) {
+      loadDioImage(c.diorama || 'fire', function (dioImg) {
+        ctx.clearRect(0, 0, 1280, 720);
+        ctx.fillStyle = '#ECEEF2';
+        ctx.fillRect(0, 0, 1280, 720);
+
+        if (dioImg) {
+          // Вписываем диораму в правую часть 660x720 по cover
+          var sw = dioImg.naturalWidth || 1080, sh = dioImg.naturalHeight || 1350;
+          var scale = Math.max(660 / sw, 720 / sh);
+          var dw = sw * scale, dh = sh * scale;
+          ctx.drawImage(dioImg, 620 + (660 - dw) / 2, (720 - dh) / 2, dw, dh);
+        }
+
+        // Светлая подложка слева с мягким переходом
+        var lg = ctx.createLinearGradient(0, 0, 1060, 0);
+        lg.addColorStop(0, 'rgba(255,255,255,1)');
+        lg.addColorStop(0.53, 'rgba(255,255,255,0.99)');
+        lg.addColorStop(0.68, 'rgba(255,255,255,0.76)');
+        lg.addColorStop(0.84, 'rgba(255,255,255,0)');
+        ctx.fillStyle = lg;
+        ctx.fillRect(0, 0, 1060, 720);
+
+        // Двойные оранжевые дуги в правом верхнем углу
+        ctx.strokeStyle = accent; ctx.lineWidth = 11;
+        ctx.beginPath(); ctx.arc(1256, 16, 152, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(1256, 16, 128, 0, Math.PI * 2); ctx.stroke();
+
+        // Официальный логотип Сфера | ПРОЕКТИРОВАНИЕ И РНС ПОД КЛЮЧ
+        if (lImg) ctx.drawImage(lImg, 48, 34, 46, 46);
+        ctx.fillStyle = '#151822'; ctx.font = '800 36px ' + F;
+        ctx.fillText('сфера', 106, 69);
+        ctx.strokeStyle = '#D5DCE6'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(236, 38); ctx.lineTo(236, 78); ctx.stroke();
+        ctx.fillStyle = '#4A5365'; ctx.font = '700 13.5px ' + F;
+        ctx.fillText('ПРОЕКТИРОВАНИЕ', 254, 55);
+        ctx.fillText('И РНС ПОД КЛЮЧ', 254, 74);
+
+        // Персиковый бейдж
+        var bTxt = String(c.badge || '').toUpperCase();
+        ctx.font = '800 14px ' + F;
+        var bW = Math.min(640, Math.max(250, Math.round(ctx.measureText(bTxt).width + 58)));
+        roundRect(ctx, 48, 116, bW, 38, 19);
+        ctx.fillStyle = '#FFF1EB'; ctx.fill();
+        ctx.strokeStyle = '#FFD6C4'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = accent;
+        ctx.beginPath(); ctx.arc(70, 135, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#D8430E';
+        ctx.fillText(bTxt, 88, 140.5);
+
+        // 3 строки заголовка
+        ctx.fillStyle = '#151822'; ctx.font = '800 48px ' + F;
+        ctx.fillText(String(c.h1 || ''), 48, 226);
+        ctx.fillText(String(c.h2 || ''), 48, 286);
+        ctx.fillStyle = accent; ctx.font = '800 46px ' + F;
+        ctx.fillText(String(c.h3 || ''), 48, 346);
+
+        // Подзаголовок
+        ctx.fillStyle = '#4B5568'; ctx.font = '600 20px ' + F;
+        ctx.fillText(String(c.sub || ''), 48, 402);
+
+        // 2 карточки-тезиса
+        c.chips.slice(0, 2).forEach(function (ch, idx) {
+          var y = 452 + idx * 88;
+          roundRect(ctx, 48, y, 640, 72, 16);
+          ctx.fillStyle = '#FFFFFF'; ctx.fill();
+          ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 1.5; ctx.stroke();
+          roundRect(ctx, 64, y + 16, 44, 40, 10);
+          ctx.fillStyle = idx === 0 ? '#151822' : accent; ctx.fill();
+          ctx.fillStyle = '#FFFFFF'; ctx.font = '800 18px ' + F; ctx.textAlign = 'center';
+          ctx.fillText('0' + (idx + 1), 86, y + 43); ctx.textAlign = 'left';
+          ctx.fillStyle = '#151822'; ctx.font = '800 19px ' + F;
+          ctx.fillText(String(ch.title || ''), 124, y + 34);
+          ctx.fillStyle = '#64748B'; ctx.font = '600 15px ' + F;
+          ctx.fillText(String(ch.sub || ''), 124, y + 57);
+        });
+
+        ctx.fillStyle = '#64748B'; ctx.font = '700 16px ' + F;
+        ctx.fillText('Блог инженеров ООО «СФЕРА» · dzen.ru/sfera_eng', 48, 684);
+      });
+    });
+  }
+
+  function commitDzenCoverToServer(art, cb) {
+    var cv = document.getElementById('dzcv-' + art.id);
+    if (!cv) { cb(true); return; }
+    drawDzenCoverOnCanvas(cv, art.cover);
+    setTimeout(function () {
+      cv.toBlob(function (blob) {
+        if (!blob) { cb(false); return; }
+        var fd = new FormData();
+        fd.append('file', blob, art.id + '-cover.jpg');
+        fetch(API + '?action=upload', { method: 'POST', body: fd })
+          .then(function (r) { return r.json(); })
+          .then(function (r) {
+            if (!r.ok) { toast('Ошибка сохранения обложки: ' + (r.error || ''), 'bad'); cb(false); return; }
+            art.coverMedia = r.name;
+            dzDesignDirty[art.id] = false;
+            saveDzenQuiet(function () { cb(true); });
+          })
+          .catch(function () { toast('Ошибка загрузки обложки', 'bad'); cb(false); });
+      }, 'image/jpeg', 0.94);
+    }, 80);
+  }
+
+  function formatDzenReaderHtml(art) {
+    var covUrl = art.coverMedia ? (API + '?action=media&name=' + encodeURIComponent(art.coverMedia)) : '';
+    var chUrl = art.chartMedia ? (API + '?action=media&name=' + encodeURIComponent(art.chartMedia)) : '';
+    var html = '';
+    if (covUrl) html += '<img src="' + esc(covUrl) + '" alt="Обложка статьи" />';
+    html += '<h1 style="font-size:23px;line-height:1.28;margin:6px 0 10px">' + esc(art.title || '') + '</h1>';
+    if (art.lead) html += '<p style="font-weight:700;color:#334155;font-size:15px">' + esc(art.lead) + '</p>';
+
+    var blocks = String(art.body || '').split(/\n{2,}/);
+    blocks.forEach(function (blk) {
+      var t = blk.trim();
+      if (!t) return;
+      if (t === '[СХЕМА]') {
+        if (chUrl) html += '<img src="' + esc(chUrl) + '" alt="Сравнительная схема" />';
+        else html += '<div class="note" style="padding:10px;border:1px dashed var(--line);border-radius:10px">[Здесь вставляется сравнительная схема 16:9]</div>';
+        return;
+      }
+      var hm = t.match(/^#{2,3}\s+(.*)$/);
+      if (hm) { html += '<h2>' + esc(hm[1]) + '</h2>'; return; }
+      if (/^>\s*/.test(t)) {
+        var qlines = t.split('\n').map(function (l) { return esc(l.replace(/^>\s*/, '')); }).join('<br/>');
+        html += '<blockquote>' + qlines + '</blockquote>';
+        return;
+      }
+      var pHtml = esc(t)
+        .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+        .replace(/\[(.+?)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener" style="color:#d8430e;font-weight:700">$1</a>')
+        .replace(/\n/g, '<br/>');
+      html += '<p>' + pHtml + '</p>';
+    });
+    if (art.tags) html += '<div class="note" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><b>Теги Дзена:</b> ' + esc(art.tags) + '</div>';
+    return html;
+  }
+
+  function renderNativeComments() {
+    var box = $('ncList');
+    if (!box) return;
+    $('ncDailyLimit').value = String(dzComments.daily_limit || 6);
+    $('ncMode').value = dzComments.mode || 'review';
+    var list = dzComments.items || [];
+    if (!list.length) {
+      box.innerHTML = '<div class="note">Очередь нативных комментариев пуста. Нажмите «+ Добавить комментарий».</div>';
+      return;
+    }
+    box.innerHTML = list.map(function (nc, idx) {
+      var st = nc.status || 'ready';
+      var hasAdRisk = /https?:\/\/|\.ru\b|\.рф\b|обращайтесь|звоните/i.test(nc.comment || '');
+      return '<div class="nc-card" data-ncid="' + esc(nc.id) + '">'
+        + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
+        +   '<span class="p-num">Коммент № ' + (idx + 1) + '</span>'
+        +   '<input type="text" data-ncfield="niche" value="' + esc(nc.niche || '') + '" placeholder="Смежная ниша" style="flex:1 1 200px;padding:5px 9px;font-size:13px;font-weight:700" />'
+        +   '<input type="text" data-ncfield="searchQuery" value="' + esc(nc.searchQuery || '') + '" placeholder="Поисковый запрос в Дзене" style="flex:1 1 240px;padding:5px 9px;font-size:13px" />'
+        +   '<span class="p-badge ' + (st === 'approved' ? 'p-badge--live' : 'p-badge--app') + '">'
+        +     (st === 'approved' ? '✅ Одобрен в очередь агента' : (st === 'posted' ? '🚀 Отправлен' : '⏳ Черновик на проверку'))
+        +   '</span>'
+        + '</div>'
+        + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
+        +   '<input type="text" data-ncfield="targetUrl" value="' + esc(nc.targetUrl || '') + '" placeholder="Необязательно: прямая ссылка на конкретную статью Дзена (если пусто — агент найдёт свежую статью по запросу выше)" style="flex:1;padding:6px 9px;font-size:12.5px" />'
+        + '</div>'
+        + '<textarea data-ncfield="comment" style="min-height:86px;font-size:13.5px">' + esc(nc.comment || '') + '</textarea>'
+        + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
+        +   '<span class="note">' + String(nc.comment || '').length + ' зн. · '
+        +     (hasAdRisk ? '<b style="color:var(--red)">⚠️ Уберите ссылку/рекламу!</b>' : '<b style="color:var(--green)">✓ 0 ссылок и 0 рекламы (безопасно для Дзена)</b>')
+        +   '</span>'
+        +   '<span class="grow"></span>'
+        +   '<button type="button" class="btn btn--sm' + (st === 'approved' ? '' : ' btn--accent') + '" data-ncact="toggle-approve">'
+        +     (st === 'approved' ? 'Снять одобрение' : '✅ Одобрить к отправке')
+        +   '</button>'
+        +   '<button type="button" class="btn btn--sm" data-ncact="copy-nc">📋 Копировать</button>'
+        +   '<button type="button" class="btn btn--sm btn--danger" data-ncact="del-nc">Удалить</button>'
+        + '</div>'
+        + '</div>';
+    }).join('');
+  }
+
+  function renderDzenProposals() {
+    var box = $('dzPropList');
+    if (!box) return;
+    if (!dzProposals.length) {
+      box.innerHTML = '<div class="panel"><div class="panel__bd"><span class="note">Список статей пуст. Нажмите «+ Добавить статью» или сбросьте к эталонным в настройках ⚙️.</span></div></div>';
+      return;
+    }
+    var DIOS = [
+      ['fire', '3D-сцена: Склад и инженерные ёмкости'],
+      ['bti', '3D-сцена: Магазин, фасад и геодезия'],
+      ['szz', '3D-сцена: Участок, дорога, сети и самолёт'],
+      ['crane', '3D-сцена: Промышленный цех с краном'],
+      ['stages', '3D-сцена: Стройка комплекса и металлокаркас']
+    ];
+    var SWATCHES = ['#FF5A1F', '#0F9D58', '#2B36FF', '#D93025'];
+
+    box.innerHTML = dzProposals.map(function (a, idx) {
+      var cov = Object.assign(defaultDzCover(), a.cover || {});
+      if (!cov.chips || cov.chips.length < 2) cov.chips = defaultDzCover().chips;
+      a.cover = cov;
+      var isDes = !!dzDesignOpen[a.id];
+      var isPrev = !!dzPreviewOpen[a.id];
+      var covUrl = a.coverMedia ? (API + '?action=media&name=' + encodeURIComponent(a.coverMedia)) : '';
+      var chUrl = a.chartMedia ? (API + '?action=media&name=' + encodeURIComponent(a.chartMedia)) : '';
+      var fullChars = String(a.title || '').length + String(a.lead || '').length + String(a.body || '').length;
+      var readMin = Math.max(2, Math.round(fullChars / 1150));
+
+      var stBadge = '';
+      if (a.dzen_status === 'queued_draft') stBadge = '<span class="p-badge p-badge--live">🌐 В очереди агента (черновик Студии) · ' + esc(a.dzen_updated_at || '') + '</span>';
+      else if (a.dzen_status === 'queued_publish') stBadge = '<span class="p-badge p-badge--live">🚀 В очереди на публикацию · ' + esc(a.dzen_updated_at || '') + '</span>';
+      else if (a.dzen_status === 'published') stBadge = '<span class="p-badge p-badge--live">✅ Опубликовано в Дзене</span>';
+
+      return '<article class="p-card" data-dzid="' + esc(a.id) + '">'
+        + '<div class="p-card__hd">'
+        +   '<span class="p-num">Статья № ' + (idx + 1) + '</span>'
+        +   '<input type="text" class="p-slot-in" data-dzfield="slotLabel" value="' + esc(a.slotLabel || ('Статья Дзена № ' + (idx + 1))) + '" />'
+        +   (a.approval_sent_at ? '<span class="p-badge p-badge--app">💬 В согласовании · ' + esc(a.approval_sent_at) + '</span>' : '')
+        +   stBadge
+        + '</div>'
+        + '<div class="dz-art-card__body">'
+        // ЛЕВАЯ КОЛОНКА: 1) ОБЛОЖКА 16:9 (1280x720) + 2) ВНУТРИТЕКСТОВАЯ СХЕМА 16:9 (1200x640)
+        +   '<div class="p-vis">'
+        +     '<label style="margin:0">1. Обложка статьи в ленте Дзена (1280×720)</label>'
+        +     '<div class="p-frame p-frame--16x9">'
+        +       (isDes
+                  ? '<canvas id="dzcv-' + esc(a.id) + '" width="1280" height="720"></canvas>'
+                  : (covUrl
+                      ? '<img src="' + esc(covUrl) + '" alt="Обложка Дзена" />'
+                      : '<canvas id="dzcv-' + esc(a.id) + '" width="1280" height="720"></canvas>'))
+        +     '</div>'
+        +     '<div class="p-vis-tools">'
+        +       '<button type="button" class="btn btn--sm' + (isDes ? ' btn--accent' : '') + '" data-dzact="toggle-design">'
+        +         (isDes ? '✕ Закрыть конструктор' : '🎨 Оформление обложки') + '</button>'
+        +       '<button type="button" class="btn btn--sm" data-dzact="upload-cover">📷 Своя обложка</button>'
+        +       (covUrl ? '<a class="btn btn--sm" href="' + esc(covUrl) + '" download="' + esc(a.slug || a.id) + '-cover.jpg">⬇️ JPG</a>' : '')
+        +     '</div>'
+
+        +     '<label style="margin:8px 0 0">2. Внутритекстовая схема-сравнение (вставляется на месте [СХЕМА])</label>'
+        +     '<div class="p-frame p-frame--16x9" style="background:#f8fafc">'
+        +       (chUrl ? '<img src="' + esc(chUrl) + '" alt="Инфографика внутри статьи" style="object-fit:contain" />' : '<div class="note" style="padding:18px">Схема не прикреплена — загрузите JPG/PNG</div>')
+        +     '</div>'
+        +     '<div class="p-vis-tools">'
+        +       '<button type="button" class="btn btn--sm" data-dzact="upload-chart">📷 Заменить схему</button>'
+        +       (chUrl ? '<a class="btn btn--sm" href="' + esc(chUrl) + '" download="' + esc(a.slug || a.id) + '-chart.jpg">⬇️ Скачать схему</a>' : '')
+        +     '</div>'
+        +   '</div>'
+
+        // ПРАВАЯ КОЛОНКА: ЗАГОЛОВОК + ЛИД + ТЕКСТ СТАТЬИ + КОНСТРУКТОР ОБЛОЖКИ + КНОПКИ
+        +   '<div class="p-main">'
+        +     '<div><label>Заголовок статьи для ленты Дзена (с ситуацией и цифрой, 55–95 зн.)</label>'
+        +       '<input type="text" data-dzfield="title" value="' + esc(a.title || '') + '" style="font-weight:800;font-size:15.5px" /></div>'
+        +     '<div><label>Лид-абзац (первые 3–4 строки захода — удерживает открытие)</label>'
+        +       '<textarea data-dzfield="lead" style="min-height:84px;font-size:13.5px">' + esc(a.lead || '') + '</textarea></div>'
+
+        +     '<div class="fmt-bar">'
+        +       '<button type="button" class="fmt-btn" data-dzfmt="h2" title="Подзаголовок раздела"><b>H2 Раздел</b></button>'
+        +       '<button type="button" class="fmt-btn" data-dzfmt="bold" title="Жирный акцент"><b>B</b></button>'
+        +       '<button type="button" class="fmt-btn" data-dzfmt="quote" title="Памятка-шпаргалка для сохранений">❝ Памятка</button>'
+        +       '<button type="button" class="fmt-btn" data-dzfmt="chart" title="Вставить маркер второй картинки">[СХЕМА]</button>'
+        +       '<button type="button" class="fmt-btn" data-dzfmt="link" title="Нативная ссылка с utm_source=dzen">🔗 Ссылка UTM</button>'
+        +       '<button type="button" class="fmt-btn' + (isPrev ? ' btn--accent' : '') + '" data-dzact="toggle-preview">'
+        +         (isPrev ? '✏️ Редактировать текст' : '👁 Как выглядит в Дзене') + '</button>'
+        +     '</div>'
+
+        +     (isPrev
+                ? '<div class="dz-reader">' + formatDzenReaderHtml(a) + '</div>'
+                : '<textarea data-dzfield="body" id="dzta-' + esc(a.id) + '" style="min-height:330px;font-size:13.8px" placeholder="Полный текст статьи…">' + esc(a.body || '') + '</textarea>')
+
+        +     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
+        +       '<div><label>5 целевых тегов Дзена (через запятую)</label><input type="text" data-dzfield="tags" value="' + esc(a.tags || '') + '" style="font-size:12.5px" /></div>'
+        +       '<div><label>Целевая ссылка статьи (utm_source=dzen)</label><input type="text" data-dzfield="utmUrl" value="' + esc(a.utmUrl || '') + '" style="font-size:12.5px" /></div>'
+        +     '</div>'
+
+        +     '<div class="p-meta">'
+        +       '<span id="dzcnt-' + esc(a.id) + '" class="' + ((fullChars < 2800 || fullChars > 6500) ? 'over' : '') + '">'
+        +         'Объём статьи: <b>' + fullChars + ' зн.</b> (оптимум Дзена: 3 500 – 5 500 зн.) · ~' + readMin + ' мин чтения · уникальность &gt; 99 %'
+        +       '</span>'
+        +       '<span class="grow"></span>'
+        +       '<span class="p-saved" id="dzsv-' + esc(a.id) + '">Сохранено ✓</span>'
+        +     '</div>'
+
+        +     (isDes ? (
+                '<div class="d-box">'
+              +   '<div class="d-box__hd">'
+              +     '<b>🎨 Конструктор обложки Дзена 1280×720 (меняется вживую слева)</b>'
+              +     '<span class="grow"></span>'
+              +     '<button type="button" class="btn btn--sm btn--accent" data-dzact="apply-design">💾 Применить обложку к статье</button>'
+              +   '</div>'
+              +   '<div class="d-grid">'
+              +     '<div><label>3D-сцена справа</label><select data-dzc="diorama">'
+              +       DIOS.map(function (pair) {
+                        return '<option value="' + pair[0] + '"' + (cov.diorama === pair[0] ? ' selected' : '') + '>' + esc(pair[1]) + '</option>';
+                      }).join('')
+              +     '</select></div>'
+              +     '<div><label>Акцентный цвет и рубрика</label><div style="display:flex;gap:8px;align-items:center">'
+              +       '<input type="text" data-dzc="badge" value="' + esc(cov.badge) + '" style="flex:1" />'
+              +       '<div class="swatches">'
+              +         SWATCHES.map(function (col) {
+                          return '<button type="button" class="sw' + (cov.accent === col ? ' is-on' : '') + '" data-dzcolor="' + col + '" style="background:' + col + '"></button>';
+                        }).join('')
+              +       '</div></div></div>'
+              +     '<div><label>Заголовок обложки — строка 1</label><input type="text" data-dzc="h1" value="' + esc(cov.h1) + '" /></div>'
+              +     '<div><label>Заголовок обложки — строка 2</label><input type="text" data-dzc="h2" value="' + esc(cov.h2) + '" /></div>'
+              +     '<div><label>Заголовок обложки — строка 3 (оранжевая)</label><input type="text" data-dzc="h3" value="' + esc(cov.h3) + '" /></div>'
+              +     '<div><label>Подзаголовок обложки</label><input type="text" data-dzc="sub" value="' + esc(cov.sub) + '" /></div>'
+              +     cov.chips.slice(0, 2).map(function (ch, ci) {
+                      return '<div style="border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px">'
+                        + '<label>Тезис 0' + (ci + 1) + ' на обложке</label>'
+                        + '<input type="text" data-dzchip="' + ci + '" data-dzckey="title" value="' + esc(ch.title) + '" style="margin-bottom:5px" />'
+                        + '<input type="text" data-dzchip="' + ci + '" data-dzckey="sub" value="' + esc(ch.sub) + '" />'
+                        + '</div>';
+                    }).join('')
+              +   '</div>'
+              + '</div>'
+              ) : '')
+
+        +     '<div class="p-actions">'
+        +       '<button type="button" class="btn btn--approve" data-dzact="send-approval">💬 Отправить в чат согласования</button>'
+        +       '<button type="button" class="btn btn--live" data-dzact="queue-dzen">🚀 Отправить в Дзен-студию (черновик)</button>'
+        +       '<button type="button" class="btn" data-dzact="copy-article">📋 Скопировать текст</button>'
+        +       '<span class="grow"></span>'
+        +       (dzProposals.length > 1 ? '<button type="button" class="btn btn--sm btn--danger" data-dzact="del-art">Удалить</button>' : '')
+        +     '</div>'
+        +   '</div>'
+        + '</div>'
+        + '</article>';
+    }).join('');
+
+    dzProposals.forEach(function (a) {
+      var cv = document.getElementById('dzcv-' + a.id);
+      if (cv) drawDzenCoverOnCanvas(cv, a.cover);
+    });
+  }
+
+  function saveDzenQuiet(cb) {
+    apiPost('dzen_proposals_save', { items: dzProposals }).then(function (r) {
+      if (cb) cb(!!r.ok);
+    });
+  }
+
+  function scheduleDzenSave(id) {
+    var sv = document.getElementById('dzsv-' + id);
+    if (sv) { sv.textContent = 'Сохраняю…'; sv.style.color = '#5c6374'; }
+    clearTimeout(dzSaveTimer);
+    dzSaveTimer = setTimeout(function () {
+      saveDzenQuiet(function (ok) {
+        var el = document.getElementById('dzsv-' + id);
+        if (el) {
+          el.textContent = ok ? 'Сохранено ✓' : 'Ошибка сохранения';
+          el.style.color = ok ? 'var(--green)' : 'var(--red)';
+        }
+      });
+    }, 650);
+  }
+
+  function loadDzenProposals() {
+    if (dzLoaded) { renderDzenSessionChip(); renderDzenProposals(); renderNativeComments(); return; }
+    apiPost('dzen_proposals_load', {}).then(function (r) {
+      if (!r.ok) {
+        $('dzPropList').innerHTML = '<div class="panel"><div class="panel__bd"><span class="note">Ошибка загрузки Дзена: ' + esc(r.error || '') + '</span></div></div>';
+        return;
+      }
+      dzLoaded = true;
+      dzProposals = r.items || [];
+      dzComments = r.comments || dzComments;
+      dzSession = r.session || dzSession;
+      renderDzenSessionChip();
+      renderDzenProposals();
+      renderNativeComments();
+    });
+  }
+
+  function applyDzenFormat(art, kind) {
+    var ta = document.getElementById('dzta-' + art.id);
+    if (!ta) { dzPreviewOpen[art.id] = false; renderDzenProposals(); ta = document.getElementById('dzta-' + art.id); }
+    if (!ta) return;
+    var s = ta.selectionStart || 0, e = ta.selectionEnd || 0;
+    var val = ta.value, sel = val.slice(s, e), rep = '';
+    if (kind === 'h2') rep = '\n\n## ' + (sel || 'Подзаголовок раздела') + '\n\n';
+    else if (kind === 'bold') rep = '**' + (sel || 'ключевая цифра') + '**';
+    else if (kind === 'quote') rep = '\n\n> • ' + (sel || 'Первый пункт памятки инженера\n> • Второй пункт памятки') + '\n\n';
+    else if (kind === 'chart') rep = '\n\n[СХЕМА]\n\n';
+    else if (kind === 'link') rep = '[' + (sel || 'Подробный разбор и расчёт на сайте') + '](' + (art.utmUrl || 'https://проектирование-под-ключ.рф/?utm_source=dzen&utm_medium=article') + ')';
+    ta.value = val.slice(0, s) + rep + val.slice(e);
+    art.body = ta.value;
+    ta.focus();
+    ta.setSelectionRange(s, s + rep.length);
+    scheduleDzenSave(art.id);
+  }
+
+  $('btnToggleDzenBrowser').addEventListener('click', function () {
+    $('dzBrowserBox').hidden = !$('dzBrowserBox').hidden;
+  });
+  $('btnToggleDzenComments').addEventListener('click', function () {
+    $('dzCommentsBox').hidden = !$('dzCommentsBox').hidden;
+  });
+
+  $('btnSaveDzenSession').addEventListener('click', function () {
+    var b = this;
+    b.disabled = true;
+    apiPost('dzen_session_save', { json: $('dzSessionInput').value }).then(function (r) {
+      b.disabled = false;
+      if (!r.ok) { toast(r.error || 'Ошибка сохранения сессии', 'bad'); return; }
+      dzSession = r.session || { connected: false, cookies_count: 0 };
+      $('dzSessionInput').value = '';
+      renderDzenSessionChip();
+      toast(dzSession.connected ? 'Сессия браузера Дзена привязана (' + dzSession.cookies_count + ' cookies)' : 'Сессия Дзена очищена', 'ok');
+    });
+  });
+
+  $('btnResetDzenArts').addEventListener('click', function () {
+    askConfirm('Сбросить 5 статей Дзена к эталонным?', 'Все 5 статей, их обложки 16:9 и сравнительные схемы обновятся к свежему набору.', 'Сбросить', function () {
+      apiPost('dzen_proposals_reset', {}).then(function (r) {
+        if (!r.ok) { toast('Ошибка сброса', 'bad'); return; }
+        dzProposals = r.items || [];
+        dzComments = r.comments || dzComments;
+        dzDesignOpen = {}; dzDesignDirty = {};
+        renderDzenProposals();
+        renderNativeComments();
+        toast('5 эталонных статей Дзена восстановлены', 'ok');
+      });
+    });
+  });
+
+  $('btnAddDzenArt').addEventListener('click', function () {
+    var n = dzProposals.length + 1;
+    var id = 'dzen-' + Date.now().toString(36);
+    dzProposals.unshift({
+      id: id,
+      slug: id,
+      slotLabel: 'Статья Дзена № ' + n + ' · Новая тема',
+      rubric: 'ПРАКТИКА ПРОЕКТИРОВАНИЯ',
+      diorama: 'fire',
+      title: 'Новый заголовок статьи с конкретной ситуацией и цифрой в Подмосковье',
+      lead: 'Короткая живая ситуация собственника участка или здания на 3–4 строки, которая сразу цепляет внимание в ленте Дзена.',
+      body: '[СХЕМА]\n\n## 1. В чём инженерная суть проблемы\n\nРазбор нормы ГрК РФ / СП и цены ошибки в цифрах.\n\n## 2. Как закрыть риск до старта работ\n\nПрактический порядок действий.\n\n> • Пункт памятки 1 для сохранения в закладки\n> • Пункт памятки 2\n\nВовлекающий вопрос к читателям в конце статьи для комментариев?',
+      tags: 'строительство склада, проектирование зданий, разрешение на строительство, ГПЗУ, коммерческая недвижимость',
+      utmUrl: 'https://проектирование-под-ключ.рф/kalkulyator-proektirovaniya/?utm_source=dzen&utm_medium=article&utm_campaign=' + id,
+      coverMedia: '',
+      chartMedia: '',
+      cover: defaultDzCover(),
+      approval_sent_at: '',
+      dzen_status: 'draft'
+    });
+    dzDesignOpen[id] = true;
+    dzDesignDirty[id] = true;
+    renderDzenProposals();
+    scheduleDzenSave(id);
+  });
+
+  $('dzPropList').addEventListener('input', function (e) {
+    var cardEl = e.target.closest('[data-dzid]');
+    if (!cardEl) return;
+    var id = cardEl.getAttribute('data-dzid');
+    var art = findDzArt(id);
+    if (!art) return;
+
+    var f = e.target.getAttribute('data-dzfield');
+    if (f) {
+      art[f] = e.target.value;
+      var fullChars = String(art.title || '').length + String(art.lead || '').length + String(art.body || '').length;
+      var readMin = Math.max(2, Math.round(fullChars / 1150));
+      var cnt = document.getElementById('dzcnt-' + id);
+      if (cnt) {
+        cnt.className = (fullChars < 2800 || fullChars > 6500) ? 'over' : '';
+        cnt.innerHTML = 'Объём статьи: <b>' + fullChars + ' зн.</b> (оптимум Дзена: 3 500 – 5 500 зн.) · ~' + readMin + ' мин чтения · уникальность &gt; 99 %';
+      }
+      scheduleDzenSave(id);
+      return;
+    }
+
+    var chipIdx = e.target.getAttribute('data-dzchip');
+    if (chipIdx !== null) {
+      art.cover = art.cover || defaultDzCover();
+      var ci = +chipIdx, ck = e.target.getAttribute('data-dzckey');
+      if (art.cover.chips && art.cover.chips[ci]) {
+        art.cover.chips[ci][ck] = e.target.value;
+        dzDesignDirty[id] = true;
+        drawDzenCoverOnCanvas(document.getElementById('dzcv-' + id), art.cover);
+      }
+      return;
+    }
+
+    var cf = e.target.getAttribute('data-dzc');
+    if (cf) {
+      art.cover = art.cover || defaultDzCover();
+      art.cover[cf] = e.target.value;
+      dzDesignDirty[id] = true;
+      drawDzenCoverOnCanvas(document.getElementById('dzcv-' + id), art.cover);
+    }
+  });
+
+  $('dzPropList').addEventListener('change', function (e) {
+    var cardEl = e.target.closest('[data-dzid]');
+    if (!cardEl) return;
+    var id = cardEl.getAttribute('data-dzid');
+    var art = findDzArt(id);
+    if (!art) return;
+    var cf = e.target.getAttribute('data-dzc');
+    if (cf) {
+      art.cover = art.cover || defaultDzCover();
+      art.cover[cf] = e.target.value;
+      dzDesignDirty[id] = true;
+      drawDzenCoverOnCanvas(document.getElementById('dzcv-' + id), art.cover);
+    }
+  });
+
+  $('dzPropList').addEventListener('click', function (e) {
+    var cardEl = e.target.closest('[data-dzid]');
+    if (!cardEl) return;
+    var id = cardEl.getAttribute('data-dzid');
+    var art = findDzArt(id);
+    if (!art) return;
+
+    var sw = e.target.closest('[data-dzcolor]');
+    if (sw) {
+      art.cover.accent = sw.getAttribute('data-dzcolor');
+      dzDesignDirty[id] = true;
+      renderDzenProposals();
+      return;
+    }
+
+    var fmt = e.target.closest('[data-dzfmt]');
+    if (fmt) { applyDzenFormat(art, fmt.getAttribute('data-dzfmt')); return; }
+
+    var actBtn = e.target.closest('[data-dzact]');
+    if (!actBtn) return;
+    var act = actBtn.getAttribute('data-dzact');
+
+    if (act === 'toggle-design') {
+      dzDesignOpen[id] = !dzDesignOpen[id];
+      renderDzenProposals();
+    } else if (act === 'apply-design') {
+      actBtn.disabled = true;
+      actBtn.textContent = 'Сохраняю обложку…';
+      commitDzenCoverToServer(art, function (ok) {
+        dzDesignOpen[id] = false;
+        renderDzenProposals();
+        if (ok) toast('Новая обложка 1280×720 сохранена', 'ok');
+      });
+    } else if (act === 'upload-cover') {
+      dzUploadTarget = { id: id, slot: 'coverMedia' };
+      $('dzFileInput').click();
+    } else if (act === 'upload-chart') {
+      dzUploadTarget = { id: id, slot: 'chartMedia' };
+      $('dzFileInput').click();
+    } else if (act === 'toggle-preview') {
+      dzPreviewOpen[id] = !dzPreviewOpen[id];
+      renderDzenProposals();
+    } else if (act === 'copy-article') {
+      var fullTxt = art.title + '\n\n' + art.lead + '\n\n' + art.body + (art.tags ? '\n\nТеги: ' + art.tags : '');
+      navigator.clipboard.writeText(fullTxt).then(function () {
+        toast('📋 Полный текст статьи скопирован в буфер обмена', 'ok');
+      });
+    } else if (act === 'send-approval') {
+      var prep = (dzDesignOpen[id] && dzDesignDirty[id])
+        ? function (nx) { commitDzenCoverToServer(art, function (ok) { if (ok) nx(); }); }
+        : function (nx) { saveDzenQuiet(function () { nx(); }); };
+      actBtn.disabled = true;
+      var orig = actBtn.textContent;
+      actBtn.textContent = 'Отправляю…';
+      prep(function () {
+        apiPost('dzen_send_approval', { id: id }).then(function (r) {
+          actBtn.disabled = false;
+          actBtn.textContent = orig;
+          if (!r.ok) { toast(r.error || 'Не удалось отправить на согласование', 'bad'); return; }
+          if (r.items) dzProposals = r.items;
+          renderDzenProposals();
+          toast('💬 Статья Дзена с обложкой и схемой отправлена в ' + (r.where || 'чат согласования'), 'ok');
+        });
+      });
+    } else if (act === 'queue-dzen') {
+      var prep2 = (dzDesignOpen[id] && dzDesignDirty[id])
+        ? function (nx) { commitDzenCoverToServer(art, function (ok) { if (ok) nx(); }); }
+        : function (nx) { saveDzenQuiet(function () { nx(); }); };
+      prep2(function () {
+        apiPost('dzen_queue_publish', { id: id, mode: 'draft' }).then(function (r) {
+          if (!r.ok) { toast('Ошибка постановки в очередь', 'bad'); return; }
+          if (r.items) dzProposals = r.items;
+          dzSession = r.session || dzSession;
+          renderDzenSessionChip();
+          renderDzenProposals();
+          if (!dzSession.connected) {
+            $('dzBrowserBox').hidden = false;
+            $('dzBrowserBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            toast('Статья поставлена в очередь! Привяжите сессию браузера Дзена выше для автовыгрузки в Студию.', 'ok');
+          } else {
+            toast('🚀 Статья поставлена в очередь браузерного агента (черновик Дзен-студии)', 'ok');
+          }
+        });
+      });
+    } else if (act === 'del-art') {
+      askConfirm('Удалить статью из списка?', 'Статья «' + (art.title || id) + '» будет удалена из предложенных.', 'Удалить', function () {
+        dzProposals = dzProposals.filter(function (x) { return x.id !== id; });
+        saveDzenQuiet(function () { renderDzenProposals(); toast('Статья удалена', 'ok'); });
+      });
+    }
+  });
+
+  $('dzFileInput').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    this.value = '';
+    if (!f || !dzUploadTarget) return;
+    var art = findDzArt(dzUploadTarget.id);
+    var slot = dzUploadTarget.slot;
+    dzUploadTarget = null;
+    if (!art) return;
+    var fd = new FormData();
+    fd.append('file', f);
+    toast('Загружаю изображение…');
+    fetch(API + '?action=upload', { method: 'POST', body: fd })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (!r.ok) { toast('Ошибка: ' + (r.error || ''), 'bad'); return; }
+        art[slot] = r.name;
+        if (slot === 'coverMedia') { dzDesignOpen[art.id] = false; dzDesignDirty[art.id] = false; }
+        saveDzenQuiet(function () {
+          renderDzenProposals();
+          toast(slot === 'coverMedia' ? 'Обложка обновлена' : 'Внутритекстовая схема обновлена', 'ok');
+        });
+      });
+  });
+
+  // События модуля нативных комментариев
+  $('btnAddNativeComment').addEventListener('click', function () {
+    dzComments.items = dzComments.items || [];
+    dzComments.items.unshift({
+      id: 'nc-' + Date.now().toString(36),
+      niche: 'Коммерческая стройка и участки МО',
+      searchQuery: 'земельный участок под склад магазин Подмосковье',
+      targetUrl: '',
+      status: 'ready',
+      comment: 'К вопросу выбора участка в МО добавлю деталь из практики проектирования: до задатка всегда стоит проверять не только ВРИ по ЕГРН, но и охранные зоны транзитных сетей на живой топосъёмке 1:500 — часто старый кабель без отметки в выписке режет полезное пятно застройки пополам.'
+    });
+    renderNativeComments();
+  });
+
+  $('ncList').addEventListener('input', function (e) {
+    var row = e.target.closest('[data-ncid]');
+    if (!row) return;
+    var ncid = row.getAttribute('data-ncid');
+    var item = (dzComments.items || []).find(function (x) { return x.id === ncid; });
+    var fld = e.target.getAttribute('data-ncfield');
+    if (item && fld) item[fld] = e.target.value;
+  });
+
+  $('ncList').addEventListener('click', function (e) {
+    var row = e.target.closest('[data-ncid]');
+    if (!row) return;
+    var ncid = row.getAttribute('data-ncid');
+    var item = (dzComments.items || []).find(function (x) { return x.id === ncid; });
+    var btn = e.target.closest('[data-ncact]');
+    if (!item || !btn) return;
+    var act = btn.getAttribute('data-ncact');
+    if (act === 'toggle-approve') {
+      if (/https?:\/\/|\.ru\b|\.рф\b|обращайтесь|звоните/i.test(item.comment || '')) {
+        toast('Уберите ссылки и прямую рекламу — комментарии должны быть 100 % нативными!', 'bad');
+        return;
+      }
+      item.status = item.status === 'approved' ? 'ready' : 'approved';
+      apiPost('dzen_comments_save', {
+        daily_limit: +$('ncDailyLimit').value,
+        mode: $('ncMode').value,
+        items: dzComments.items
+      }).then(function () { renderNativeComments(); toast('Статус комментария сохранён', 'ok'); });
+    } else if (act === 'copy-nc') {
+      navigator.clipboard.writeText(item.comment || '').then(function () { toast('Комментарий скопирован', 'ok'); });
+    } else if (act === 'del-nc') {
+      dzComments.items = (dzComments.items || []).filter(function (x) { return x.id !== ncid; });
+      renderNativeComments();
+    }
+  });
+
+  $('btnSaveNativeComments').addEventListener('click', function () {
+    apiPost('dzen_comments_save', {
+      daily_limit: +$('ncDailyLimit').value,
+      mode: $('ncMode').value,
+      items: dzComments.items
+    }).then(function (r) {
+      if (!r.ok) { toast('Ошибка сохранения очереди комментариев', 'bad'); return; }
+      dzComments = r.comments || dzComments;
+      renderNativeComments();
+      toast('Очередь и настройки нативных комментариев сохранены', 'ok');
+    });
+  });
+
+  /* ═══════════════════════════════════════════════════════════════════
      Переключение верхних вкладок площадок (MAX/TG · Дзен · VC · Инстаграм)
      ═══════════════════════════════════════════════════════════════════ */
   var platData = null;
-  var dzState = null, dzMonth = null, dzOpen = {};
-  var MON = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
-  var WD = ['вс','пн','вт','ср','чт','пт','сб'];
+  var dzOpen = {};
   var LISTS = {
-    dzen: { key: 'dzen', list: 'dzList', sum: 'dzSum', find: 'dzFind', filter: 'dzFilter', word: 'в Дзене' },
     vc:   { key: 'vc',   list: 'vcList', sum: 'vcSum', find: 'vcFind', filter: 'vcFilter', word: 'на VC' },
     inst: { key: 'instagram', list: 'igList', sum: 'igSum', find: 'igFind', filter: 'igFilter', word: 'в Инстаграме' }
   };
@@ -1321,7 +2113,7 @@
     Array.prototype.forEach.call($('plat').querySelectorAll('[data-plat]'), function (b) {
       b.classList.toggle('is-on', b.getAttribute('data-plat') === pv);
     });
-    if (pv === 'dzen') loadPlatform('dzen');
+    if (pv === 'dzen') loadDzenProposals();
     if (pv === 'vc') loadPlatform('vc');
     if (pv === 'inst') loadPlatform('inst');
     try { localStorage.setItem('sfera_plat', pv); } catch (e) {}
@@ -1342,15 +2134,15 @@
 
   function loadPlatform(kind) {
     var c = LISTS[kind];
+    if (!c) return;
     var draw = (kind === 'inst') ? renderIg : function () { renderPlatList(kind); };
-    if (platData) { draw(); if (kind === 'dzen') dzLoad(); return; }
+    if (platData) { draw(); return; }
     $(c.list).innerHTML = '<div class="note" style="padding:14px">Загружаю…</div>';
     fetch('/admin/platforms.php', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         platData = d || { dzen: [], vc: [], instagram: [] };
         draw();
-        if (kind === 'dzen') dzLoad();
       })
       .catch(function () {
         platData = { dzen: [], vc: [], instagram: [] };
@@ -1432,7 +2224,7 @@
       }).catch(function () { b.disabled = false; });
   }
 
-  ['dzen', 'vc', 'inst'].forEach(function (kind) {
+  ['vc', 'inst'].forEach(function (kind) {
     var c = LISTS[kind];
     var draw = (kind === 'inst') ? renderIg : function () { renderPlatList(kind); };
     $(c.find).addEventListener('input', function () { if (platData) draw(); });
@@ -1440,70 +2232,13 @@
     $(c.list).addEventListener('click', function (e) { listText(e, kind); });
   });
 
-  function dzParse(at) {
-    var m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(String(at || ''));
-    return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null;
-  }
-  function dzStage(d) {
-    var rec = dzState && dzState[d.slug];
-    if (rec && rec.stage) return rec.stage;
-    return (d.status && d.status !== 'Черновик') ? 'опубликована' : 'черновик';
-  }
-  function dzPlanned() { return ((platData && platData.dzen) || []).filter(function (d) { return dzParse(d.at); }); }
-  function dzLoad() {
-    if (dzState) { renderPlan(); return; }
-    fetch('/admin/dzen.php', { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { dzState = (d && d.state) || {}; renderPlan(); })
-      .catch(function () { dzState = {}; renderPlan(); });
-  }
-  function renderPlan() {
-    if (!platData || !dzState) return;
-    if (!dzMonth) {
-      var now = new Date();
-      dzMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    }
-    var y = dzMonth.getFullYear(), m = dzMonth.getMonth();
-    $('dzMon').textContent = MON[m] + ' ' + y;
-    var rows = dzPlanned().filter(function (d) {
-      var at = dzParse(d.at);
-      return at.getFullYear() === y && at.getMonth() === m;
-    }).sort(function (a, b) { return dzParse(a.at) - dzParse(b.at); });
-    $('dzPlanSum').textContent = rows.length ? (rows.length + ' статей') : '';
-    $('dzPlan').innerHTML = rows.length ? rows.map(function (d) {
-      var at = dzParse(d.at), st = dzStage(d);
-      var cls = st === 'опубликована' ? 'out' : (st === 'черновик' ? 'draft' : 'ok');
-      var body = dzOpen[d.slug] ? '<div class="dzp__bd"><div class="dzp__text">' + dzHtml(dzOpen[d.slug]) + '</div></div>' : '';
-      return '<div class="dzp__day"><div class="dzp__hd">'
-        + '<span class="dzp__dt"><b>' + at.getDate() + '</b><i>' + WD[at.getDay()] + '</i></span>'
-        + '<span class="dzp__t"><b>' + esc(d.title) + '</b></span>'
-        + '<span class="dzp__acts"><span class="dzp__st dzp__st--' + cls + '">' + esc(st) + '</span>'
-        + '<button type="button" class="btn btn--sm" data-dz-text="' + esc(d.slug) + '">' + (dzOpen[d.slug] ? 'Скрыть' : 'Текст') + '</button></span>'
-        + '</div>' + body + '</div>';
-    }).join('') : '<div class="dzp__day dzp__day--empty"><div class="dzp__hd"><span class="note" style="grid-column:1/-1">В этом месяце статей не запланировано.</span></div></div>';
-  }
-  $('dzPlan').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-dz-text]');
-    if (!b) return;
-    var slug = b.getAttribute('data-dz-text');
-    if (dzOpen[slug]) { delete dzOpen[slug]; renderPlan(); return; }
-    fetch('/admin/platforms.php?text=' + encodeURIComponent(slug), { cache: 'no-store' })
-      .then(function (r) { return r.json(); })
-      .then(function (d) { dzOpen[slug] = (d && d.ok && d.text) ? d.text : 'Текст не найден.'; renderPlan(); });
-  });
-  $('dzPrev').addEventListener('click', function () { dzMonth = new Date(dzMonth.getFullYear(), dzMonth.getMonth() - 1, 1); renderPlan(); });
-  $('dzNext').addEventListener('click', function () { dzMonth = new Date(dzMonth.getFullYear(), dzMonth.getMonth() + 1, 1); renderPlan(); });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-dzv]'), function (b) {
-    b.addEventListener('click', function () {
-      var v = b.getAttribute('data-dzv');
-      $('dzv-plan').hidden = (v !== 'plan');
-      $('dzv-arch').hidden = (v !== 'arch');
-      Array.prototype.forEach.call(document.querySelectorAll('[data-dzv]'), function (x) { x.classList.toggle('is-on', x === b); });
-      if (v === 'plan') dzLoad();
-    });
-  });
-
   loadProposals();
+  try {
+    var savedPlat = localStorage.getItem('sfera_plat');
+    if (savedPlat && ['mt', 'dzen', 'vc', 'inst'].indexOf(savedPlat) >= 0 && savedPlat !== 'mt') {
+      setPlat(savedPlat);
+    }
+  } catch (e) {}
 })();
 </script>
 </body>
