@@ -241,8 +241,13 @@ function sfera_post_max($cfg, $text, $files = array(), $chatId = '') {
    не задаёт, и остаётся боевой. Без этого путь публикации в Telegram
    нельзя было проверить, не отправив сообщение в живой канал. */
 function sfera_post_tg_base($cfg) {
-  return !empty($cfg['tg_api_base']) ? rtrim((string)$cfg['tg_api_base'], '/')
-                                     : 'https://api.telegram.org';
+  if (!empty($cfg['tg_api_base'])) return rtrim((string)$cfg['tg_api_base'], '/');
+  if (!empty($cfg['tg_api'])) return rtrim((string)$cfg['tg_api'], '/');
+  $root = isset($_SERVER['DOCUMENT_ROOT']) ? $_SERVER['DOCUMENT_ROOT'] : dirname(dirname(__DIR__));
+  $p = dirname($root) . '/lead.config.php';
+  $lead = is_readable($p) ? include $p : array();
+  if (is_array($lead) && !empty($lead['tg_api'])) return rtrim((string)$lead['tg_api'], '/');
+  return 'https://api.telegram.org';
 }
 
 function sfera_post_tg($cfg, $text, $files = array(), $chatId = '') {

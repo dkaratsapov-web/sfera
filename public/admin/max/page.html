@@ -4,310 +4,179 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Контент в каналы — СФЕРА</title>
+  <title>Контент на площадки — СФЕРА</title>
   <link rel="icon" type="image/png" href="/favicon.png?v=3" />
   <style>
+    @font-face{
+      font-family:'ManropeCard';
+      src:url('/fonts/manrope-cyrillic.woff2') format('woff2');
+      font-weight:400 800;
+      font-display:swap;
+    }
     *{box-sizing:border-box;margin:0;padding:0}
     :root{
       --ink:#15171f;--muted:#5c6374;--line:#e3e6ef;--mist:#f4f5f9;--paper:#fff;
       --indigo:#2b36ff;--orange:#ff5a1f;--green:#0f9d58;--red:#d93025;--tg:#0088cc;
-      --font:'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+      --font:'Manrope','ManropeCard',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
     }
     body{font-family:var(--font);color:var(--ink);background:var(--mist);line-height:1.5;-webkit-font-smoothing:antialiased}
-    .wrap{max-width:1500px;margin:0 auto;padding:20px 20px 86px}
-    .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
-    h1{font-size:23px;font-weight:800;letter-spacing:-.01em}
+    .wrap{max-width:1380px;margin:0 auto;padding:20px 20px 64px}
     .grow{flex:1}
-    .lead{color:var(--muted);font-size:14px;margin-bottom:14px;max-width:780px}
+    [hidden]{display:none !important}
 
     .btn{font:inherit;font-size:13.5px;font-weight:700;color:var(--ink);background:var(--paper);
-      border:1px solid var(--line);border-radius:10px;padding:8px 13px;cursor:pointer;text-decoration:none;display:inline-block}
+      border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;text-decoration:none;
+      display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:all .15s}
     .btn:hover{border-color:var(--ink)}
     .btn--accent{background:var(--ink);color:#fff;border-color:var(--ink)}
     .btn--accent:hover{background:var(--indigo);border-color:var(--indigo)}
-    .btn--sm{font-size:12.5px;padding:5px 9px}
-    .btn--ghost{background:transparent}
+    .btn--approve{background:#fff5f0;color:#c93d0b;border-color:#fbc5b0;padding:11px 18px;font-size:14px;font-weight:800}
+    .btn--approve:hover{background:#ffebe1;border-color:var(--orange);color:var(--orange)}
+    .btn--live{background:var(--orange);color:#fff;border-color:var(--orange);padding:11px 20px;font-size:14px;font-weight:800;
+      box-shadow:0 6px 18px -6px rgba(255,90,31,.55)}
+    .btn--live:hover{background:#e44911;border-color:#e44911}
+    .btn--sm{font-size:12.5px;padding:5px 10px;border-radius:8px}
     .btn--danger{color:var(--red);border-color:#f3cfcd}
     .btn--danger:hover{border-color:var(--red)}
-    .btn[disabled]{opacity:.45;cursor:default}
+    .btn[disabled]{opacity:.48;cursor:default;pointer-events:none}
 
-    .stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-    .stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:9px 14px;min-width:116px}
-    .stat b{display:block;font-size:19px;font-weight:800}
-    .stat span{font-size:12px;color:var(--muted)}
-
-    label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+    label{display:block;font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.03em}
     textarea,input[type="text"],select{font:inherit;font-size:14px;width:100%;border:1px solid var(--line);
       border-radius:10px;padding:9px 11px;background:#fdfdff;color:var(--ink)}
-    textarea{min-height:230px;resize:vertical;line-height:1.55}
-    textarea:focus,input:focus,select:focus{outline:none;border-color:var(--indigo)}
-    .note{font-size:12.5px;color:var(--muted)}
-    .err{color:var(--red);font-size:12.5px;margin-top:6px}
+    textarea{min-height:220px;resize:vertical;line-height:1.56}
+    textarea:focus,input:focus,select:focus{outline:none;border-color:var(--indigo);background:#fff}
+    .note{font-size:12.5px;color:var(--muted);line-height:1.45}
 
-    .chans{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px}
-    .chans summary{cursor:pointer;font-size:14.5px;display:flex;gap:10px;align-items:center}
-    .chans summary::-webkit-details-marker{display:none}
-    .chans summary::before{content:'▸';font-size:13px;color:var(--muted)}
-    .chans[open] summary::before{content:'▾'}
-    .chans__body{padding-top:12px}
-    .ch{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
-    .where{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
-    .seen{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--mist)}
-    .seen[hidden]{display:none}
-    .seen__row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
-    .seen__row:first-of-type{border-top:0}
-    .seen__id{font:600 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--paper);
-      border:1px solid var(--line);border-radius:7px;padding:5px 8px}
-    .seen__t{font-weight:700;font-size:13.5px}
-    .seen__k{font-size:12px;color:var(--muted)}
-    .seen__have{font-size:12px;font-weight:700;color:var(--green)}
-    .seen__out{font-size:12px;font-weight:700;color:var(--red);margin-right:10px}
-    .seen__more{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
-    .seen__more summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted)}
-    .seen__more summary:hover{color:var(--ink)}
-    .seen__bad{font-size:13px;line-height:1.5;margin-bottom:10px;padding:10px 12px;border-radius:10px;
-      background:rgba(217,48,37,.08);border:1px solid rgba(217,48,37,.26)}
-    .where > div{border:1px solid var(--line);border-radius:11px;padding:10px 12px}
-    .where b{display:block;font-size:12.5px;margin-bottom:4px}
-    .where span{font-size:12px;color:var(--muted);line-height:1.45}
-    .where code{font-size:11.5px;background:var(--mist);border-radius:5px;padding:1px 5px}
-    .bot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--line)}
-    .bot > b{flex:0 0 150px;font-size:12.5px}
-    .bot input{flex:1 1 220px;min-width:0}
-    .bot .st{font-size:12px;flex:0 0 auto}
-    .bot .st--ok{color:var(--green)}
-    .bot .st--no{color:var(--red)}
-    .ch:first-child{border-top:0}
-    .ch input[type="text"]{flex:1 1 170px;min-width:110px}
-    .ch label.def{display:flex;gap:5px;align-items:center;font-size:12.5px;font-weight:700;color:var(--muted);margin:0;white-space:nowrap}
-    .ch .res{font-size:12px;flex-basis:100%}
-    .ch .res--ok{color:var(--green)}
-    .ch .res--bad{color:var(--red)}
-    .plat{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;
-      padding:3px 9px;border-radius:999px;background:var(--mist);color:var(--muted);white-space:nowrap;font-style:normal}
-    .plat--max{background:rgba(43,54,255,.1);color:var(--indigo)}
-    .plat--tg{background:rgba(0,136,204,.12);color:var(--tg)}
-
-    /* ── рабочая область ────────────────────────────────────────────── */
-    .work{display:grid;grid-template-columns:302px minmax(0,1fr) 352px;gap:14px;align-items:start}
-    .sim{position:sticky;top:14px}
-    .work > *{min-width:0}
-    .work--nosim{grid-template-columns:302px minmax(0,1fr)}
-    .box{width:13px;height:13px;border:1.5px solid var(--line);border-radius:4px;flex:0 0 auto;
-      background:var(--paper);position:relative}
-    .box.is-on{border-color:var(--indigo);background:var(--indigo)}
-    .box.is-on:after{content:'';position:absolute;left:3px;top:0;width:4px;height:8px;
-      border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
-    .atbtns{display:flex;gap:4px;margin-top:5px}
-    .atbtns button{font:inherit;font-size:11.5px;font-weight:700;border:1px solid var(--line);
-      background:var(--paper);border-radius:7px;padding:3px 7px;cursor:pointer;color:var(--muted)}
-    .atbtns button:hover{border-color:var(--ink);color:var(--ink)}
-    .panel{background:var(--paper);border:1px solid var(--line);border-radius:14px}
-    .panel__hd{padding:11px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
-    .panel__hd b{font-size:14px}
-    .panel__bd{padding:14px}
-
-    /* список постов */
-    .queue{max-height:calc(100vh - 262px);overflow:auto}
-    .dbar{padding:11px 13px;background:rgba(255,90,31,.07);border-bottom:1px solid var(--line);font-size:12.5px}
-    .dbar b{margin-right:3px}
-    .dbar[hidden]{display:none}
-    .qi{display:block;width:100%;text-align:left;font:inherit;background:transparent;border:0;border-bottom:1px solid var(--line);
-      padding:10px 13px;cursor:pointer}
-    .qi:hover{background:var(--mist)}
-    .qi.is-on{background:rgba(43,54,255,.07);box-shadow:inset 3px 0 0 var(--indigo)}
-    .qi__top{display:flex;gap:7px;align-items:center;margin-bottom:3px}
-    .qi__at{font-size:12.5px;font-weight:800}
-    .qi__txt{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .qi__ch{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
-    .dot{width:7px;height:7px;border-radius:50%;flex:0 0 7px}
-    .dot--wait{background:var(--indigo)}
-    .dot--posted{background:var(--green)}
-    .dot--error{background:var(--red)}
-    .dot--draft{background:#c3c8d6}
-    .mini{font-size:10.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;
-      padding:2px 6px;border-radius:5px;background:var(--mist);color:var(--muted)}
-    .mini--max{background:rgba(43,54,255,.1);color:var(--indigo)}
-    .mini--tg{background:rgba(0,136,204,.12);color:var(--tg)}
-    .mini--var{background:rgba(255,90,31,.12);color:var(--orange)}
-
-    /* редактор */
-    .fields{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-    .fields > div{flex:1 1 150px;min-width:0}
-    .pick{display:flex;gap:7px;flex-wrap:wrap}
-    .pick label{display:inline-flex;gap:6px;align-items:center;margin:0;font-size:12.5px;font-weight:700;
-      border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;color:var(--ink);background:#fdfdff}
-    .pick label:hover{border-color:var(--ink)}
-    .pick label.is-on{border-color:var(--indigo);background:rgba(43,54,255,.06)}
-    .seg{display:inline-flex;background:var(--mist);border-radius:10px;padding:3px;gap:3px}
-    .seg button{font:inherit;font-size:12.5px;font-weight:700;border:0;background:transparent;color:var(--muted);
-      border-radius:8px;padding:6px 12px;cursor:pointer}
-    .seg button.is-on{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(10,12,40,.12)}
-    .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-    .tabs button{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:var(--paper);
-      color:var(--muted);border-radius:9px;padding:6px 11px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
-    .tabs button.is-on{border-color:var(--ink);color:var(--ink)}
-    .tabs button b{font-size:10.5px;font-weight:800;color:var(--orange)}
-    .counter{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:7px;font-size:12px;color:var(--muted)}
-    .counter .over{color:var(--red);font-weight:700}
-    .imgs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-    .imgs figure{position:relative;width:100px}
-    .imgs img{width:100px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
-    .imgs button{position:absolute;top:3px;right:3px;border:0;border-radius:6px;background:rgba(0,0,0,.6);
-      color:#fff;font:inherit;font-size:11px;cursor:pointer;padding:1px 6px}
-    .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-
-    /* ── симулятор ──────────────────────────────────────────────────── */
-    .sim__tabs{display:flex;gap:6px;padding:11px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-    .sim__tabs button{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:var(--paper);
-      color:var(--muted);border-radius:9px;padding:5px 10px;cursor:pointer}
-    .sim__tabs button.is-on{border-color:var(--ink);color:var(--ink)}
-    .phone{margin:14px auto;width:320px;max-width:100%;border:9px solid #10131c;border-radius:34px;overflow:hidden;
-      background:#fff;box-shadow:0 14px 34px rgba(10,12,40,.16)}
-    .phone__status{height:24px;background:#10131c;color:#fff;font-size:10.5px;display:flex;align-items:center;
-      justify-content:space-between;padding:0 14px 3px;font-weight:700}
-    .phone__hd{display:flex;align-items:center;gap:9px;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.08)}
-    .phone__hd .nav{font-size:19px;line-height:1;opacity:.5;flex:0 0 auto;margin-right:-2px}
-    .phone__hd .ava{width:34px;height:34px;border-radius:50%;flex:0 0 34px;background:#ff5a1f;
-      display:grid;place-items:center;overflow:hidden}
-    .phone__hd .ava img{width:23px;height:23px;filter:brightness(0) invert(1)}
-    .phone__hd .who{min-width:0;flex:1 1 auto}
-    .phone__hd .who b{font-size:13.5px;display:block;line-height:1.25;overflow:hidden;
-      text-overflow:ellipsis;white-space:nowrap}
-    .phone__hd .who span{font-size:11px;opacity:.55;display:block;line-height:1.3}
-    .phone__hd .dots{font-size:17px;opacity:.45;flex:0 0 auto;letter-spacing:1px}
-    /* Тёмная тема: в мессенджерах её держит большинство, и пост надо
-       смотреть в ней, а не только на белом. */
-    .sim--dark .phone{border-color:#05070c}
-    .sim--dark .phone__hd{border-bottom-color:rgba(255,255,255,.08);color:#f2f4f8}
-    .sim--dark .bub__ft{color:#767f95}
-    .sim--dark.sim--tg .phone__hd{background:#212121}
-    .sim--dark.sim--tg .feed{background:#0e0e0e}
-    .sim--dark.sim--tg .bub{background:#1f1f1f;color:#f1f1f1;box-shadow:none}
-    .sim--dark.sim--tg .bub__who{color:#6ab3f3}
-    .sim--dark.sim--tg .bub__txt a{color:#6ab3f3}
-    .sim--dark.sim--max .phone__hd{background:#1b1f2c}
-    .sim--dark.sim--max .feed{background:#12141c}
-    .sim--dark.sim--max .bub{background:#262b3a;color:#f1f3f8;box-shadow:none}
-    .sim--dark.sim--max .bub__who{color:#9b8cff}
-    .sim--dark.sim--max .bub__txt a{color:#9b8cff}
-    .feed{padding:12px 10px 18px;min-height:330px;max-height:62vh;overflow:auto}
-    .bub{background:#fff;border-radius:12px;padding:8px 10px 6px;margin-bottom:9px;max-width:92%;
-      box-shadow:0 1px 2px rgba(0,0,0,.12);position:relative;word-wrap:break-word;overflow-wrap:anywhere}
-    .bub__who{font-size:12px;font-weight:800;margin-bottom:3px}
-    .bub__txt{font-size:13px;line-height:1.45;white-space:pre-wrap}
-    .mdhint{color:var(--muted);cursor:help;border-bottom:1px dotted var(--line)}
-    .bub__txt b{font-weight:800}
-    .bub__txt i{font-style:italic}
-    .bub__txt s{text-decoration:line-through;opacity:.7}
-    .bub__txt code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
-      background:rgba(127,127,127,.18);border-radius:4px;padding:1px 4px}
-    .bub__txt blockquote{margin:4px 0;padding-left:9px;border-left:3px solid currentColor;opacity:.85}
-    .bub__txt a{color:inherit;text-decoration:underline}
-    .bub__txt a{color:var(--tg);text-decoration:none}
-    .bub__img{width:100%;border-radius:9px;display:block;margin-bottom:6px}
-    .bub__ft{font-size:10.5px;color:#8a93ab;text-align:right;margin-top:3px}
-    .bub__n{position:absolute;top:-8px;right:8px;font-size:10px;font-weight:800;background:var(--ink);color:#fff;
-      border-radius:6px;padding:1px 6px}
-    /* Telegram */
-    .sim--tg .feed{background:#cfe6d7 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><circle cx='15' cy='15' r='5' fill='%23ffffff' opacity='.18'/><circle cx='45' cy='40' r='7' fill='%23ffffff' opacity='.14'/></svg>")}
-    .sim--tg .phone__hd{background:#fff}
-    .sim--tg .bub__who{color:var(--tg)}
-    /* MAX */
-    .sim--max .feed{background:#eef0f6}
-    .sim--max .phone__hd{background:#fff}
-    .sim--max .bub{background:#fff;border-radius:14px}
-    .sim--max .bub__who{color:var(--indigo)}
-    .sim__note{padding:0 14px 14px;font-size:12px;color:var(--muted)}
-
-    .bar{position:fixed;left:232px;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);
-      padding:10px 20px;display:flex;gap:10px;align-items:center;z-index:900}
-    .bar .grow{flex:1}
-    .empty{background:var(--paper);border:1px dashed var(--line);border-radius:14px;padding:26px;text-align:center;color:var(--muted)}
-    .statline{font-size:12.5px;color:var(--muted);white-space:nowrap}
-    .hint{margin-right:12px;white-space:nowrap}
-    @media (max-width:760px){.hint{display:none}}
-    .statline b{color:var(--ink)}
-    .filters{display:flex;gap:6px;padding:9px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-    .filters input{font-size:12.5px;padding:6px 9px;border-radius:9px;flex:1 1 100%;min-width:0}
-    .filters select{font-size:12.5px;padding:6px 9px;border-radius:9px;flex:1 1 calc(50% - 3px);min-width:0}
-    .bulk{padding:9px 12px;background:rgba(43,54,255,.06);border-bottom:1px solid var(--line);font-size:12.5px}
-    .bulk b{display:block;margin-bottom:7px}
-    .bulk__row{display:flex;gap:6px;flex-wrap:wrap}
-    .bulk[hidden]{display:none}
-    .qi__pick{margin-right:7px;vertical-align:middle}
-    /* Направления — верхний уровень раздела. Площадки разные по смыслу:
-       в MAX и Telegram уходит один и тот же пост, Дзен — это статьи с
-       переносом руками, Инстаграм — визуальный контент. Раньше всё это
-       лежало в одной очереди, и по интерфейсу не было видно, что работа
-       разная. Поэтому выбор площадки сделан крупным и первым. */
-    .plat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}
-    @media (max-width:1200px){.plat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    /* ── Переключатель площадок (верхний уровень) ────────────────────── */
+    .plat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 18px}
+    @media (max-width:1150px){.plat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-width:640px){.plat{grid-template-columns:1fr}}
     .plat button{display:flex;gap:11px;align-items:flex-start;text-align:left;font:inherit;
       padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:var(--paper);
-      cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s;
-      min-width:0;overflow:hidden}
+      cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s;min-width:0;overflow:hidden}
     .plat button:hover{border-color:var(--ink)}
     .plat button.is-on{border-color:var(--orange);background:rgba(255,90,31,.055);
       box-shadow:0 1px 0 rgba(255,90,31,.25) inset,0 8px 20px -14px rgba(255,90,31,.6)}
-    /* Значок площадки, а не условная пиктограмма: направление узнаётся
-       по знакомому силуэту раньше, чем прочитан заголовок. Цвет — свой
-       у каждой площадки, иначе четыре серых плашки сливаются. */
     .plat__ico{flex:0 0 34px;display:flex;gap:4px;align-items:center;justify-content:center}
     .plat__ico--two{flex:0 0 58px}
-    .pico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
-      background:var(--mist);font-style:normal}
-    .plat__ico--two .pico{width:26px;height:26px}
-    .pico svg{width:16px;height:16px;fill:none;stroke-width:1.9;
-      stroke-linecap:round;stroke-linejoin:round}
-    .pico--max{background:rgba(43,54,255,.1)}      .pico--max svg{stroke:#2b36ff}
-    .pico--tg{background:rgba(0,136,204,.12)}      .pico--tg svg{stroke:#0088cc}
-    .pico--dzen{background:rgba(20,22,26,.08)}     .pico--dzen svg{stroke:#14161a}
-    .pico--vc{background:rgba(217,52,43,.1)}
-    .pico--vc svg{stroke:none;fill:#d9342b}
-    .pico--ig{background:rgba(214,41,118,.1)}      .pico--ig svg{stroke:#d62976}
-    /* Выбранное направление подсвечивается рамкой и фоном карточки —
-       перекрашивать сам знак не нужно, он и так свой. */
+    .pico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--mist);font-style:normal}
+    .pico svg{width:16px;height:16px;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .pico--max{background:rgba(43,54,255,.1)}   .pico--max svg{stroke:#2b36ff}
+    .pico--tg{background:rgba(0,136,204,.12)}   .pico--tg svg{stroke:#0088cc}
+    .pico--dzen{background:rgba(20,22,26,.08)}  .pico--dzen svg{stroke:#14161a}
+    .pico--vc{background:rgba(217,52,43,.1)}    .pico--vc svg{stroke:none;fill:#d9342b}
+    .pico--ig{background:rgba(214,41,118,.1)}   .pico--ig svg{stroke:#d62976}
     .plat button.is-on .pico{box-shadow:0 0 0 1.5px rgba(255,90,31,.35)}
     .plat__t{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 auto}
     .plat__t b{font-size:14px;font-weight:800;letter-spacing:-.01em}
     .plat button.is-on .plat__t b{color:var(--orange)}
-    .plat__t i{font-style:normal;font-size:11.5px;font-weight:600;color:var(--muted);
-      line-height:1.35;white-space:normal;overflow-wrap:anywhere}
-    .plat__t em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--muted);
-      letter-spacing:.04em;text-transform:uppercase}
-    @media (max-width:900px){.plat{grid-template-columns:1fr}}
-    /* Экран площадки без собственной очереди: объясняем, что здесь будет,
-       и не делаем вид, что кнопки работают. */
-    .soon{padding:22px;border:1px dashed var(--line);border-radius:14px;background:var(--mist)}
-    .soon h3{margin:0 0 8px;font-size:15px}
-    .soon ol{margin:10px 0 0 18px;padding:0}
-    .soon li{margin-bottom:6px;font-size:13.5px;color:var(--muted)}
+    .plat__t i{font-style:normal;font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.35}
+
+    .panel{background:var(--paper);border:1px solid var(--line);border-radius:16px}
+    .panel__hd{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .panel__hd b{font-size:14.5px}
+    .panel__bd{padding:16px}
+
+    /* ── Шапка и настройки раздела 5 предложенных постов ────────────── */
+    .mt-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--paper);
+      border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:14px}
+    .mt-bar__title{font-size:16px;font-weight:800;letter-spacing:-.01em;margin-right:4px}
+    .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;
+      padding:5px 11px;border-radius:999px;background:var(--mist);color:var(--ink);border:1px solid var(--line)}
+    .chip i{width:8px;height:8px;border-radius:50%;background:#c3c8d6;display:inline-block}
+    .chip--ok i{background:var(--green)}
+    .chip--warn i{background:var(--orange)}
+
+    .cfg-box{margin-bottom:16px}
+    .cfg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+    .cfg-card{border:1px solid var(--line);border-radius:13px;padding:14px;background:#fafbfe}
+    .cfg-card h3{font-size:13.5px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:7px}
+    .cfg-row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+    .det-list{margin-top:10px;display:grid;gap:6px}
+    .det-item{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--paper);
+      border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:12.5px}
+    .det-item code{font-size:12px;background:var(--mist);padding:2px 6px;border-radius:5px;font-weight:700}
+
+    /* ── Карточки 5 предложенных постов ─────────────────────────────── */
+    .p-list{display:grid;gap:18px}
+    .p-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;
+      box-shadow:0 4px 18px -10px rgba(15,20,40,.08)}
+    .p-card__hd{padding:12px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;
+      gap:10px;flex-wrap:wrap;background:#fafbfe}
+    .p-num{display:inline-flex;align-items:center;justify-content:center;background:var(--ink);color:#fff;
+      font-size:12px;font-weight:800;border-radius:8px;padding:3px 9px}
+    .p-slot-in{border:1px solid transparent;background:transparent;font:inherit;font-size:14.5px;font-weight:800;
+      color:var(--ink);padding:4px 8px;border-radius:8px;flex:1 1 240px;min-width:180px}
+    .p-slot-in:hover,.p-slot-in:focus{border-color:var(--line);background:#fff}
+    .p-badge{font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap}
+    .p-badge--app{background:#fff3ec;color:#c93d0b;border:1px solid #fbd0be}
+    .p-badge--live{background:#e7f7ef;color:#0b7a43;border:1px solid #b7e7ce}
+
+    .p-card__body{display:grid;grid-template-columns:390px minmax(0,1fr);gap:20px;padding:18px;align-items:start}
+    @media (max-width:960px){.p-card__body{grid-template-columns:1fr}}
+
+    /* Левая колонка: креатив 1:1 */
+    .p-vis{display:flex;flex-direction:column;gap:10px}
+    .p-frame{position:relative;width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden;
+      border:1px solid var(--line);background:#f3f5f9}
+    .p-frame img,.p-frame canvas{width:100%;height:100%;object-fit:cover;display:block}
+    .p-vis-tools{display:flex;gap:6px;flex-wrap:wrap}
+
+    /* Правая колонка: редактор текста + конструктор оформления + 2 кнопки */
+    .p-main{display:flex;flex-direction:column;gap:12px;min-width:0}
+    .fmt-bar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:6px 8px;
+      background:var(--mist);border-radius:10px;border:1px solid var(--line)}
+    .fmt-btn{font:inherit;font-size:12.5px;font-weight:800;background:var(--paper);color:var(--ink);
+      border:1px solid var(--line);border-radius:7px;padding:4px 9px;cursor:pointer}
+    .fmt-btn:hover{border-color:var(--ink)}
+    .fmt-chk{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--muted);
+      cursor:pointer;margin:0 4px;text-transform:none;letter-spacing:0}
+    .p-preview{padding:14px;border-radius:12px;border:1px solid var(--line);background:#f7f8fc;
+      font-size:13.5px;line-height:1.55;white-space:pre-wrap;max-height:340px;overflow:auto}
+    .p-preview blockquote{margin:6px 0;padding:6px 10px;border-left:3px solid var(--orange);background:#fff;border-radius:0 8px 8px 0}
+    .p-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+    .p-meta .over{color:var(--red);font-weight:800}
+    .p-saved{color:var(--green);font-weight:700}
+
+    /* Встроенный редактор оформления креатива */
+    .d-box{border:1px solid #ffd4c2;background:#fffaf7;border-radius:14px;padding:14px}
+    .d-box__hd{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+    .d-box__hd b{font-size:13.5px;color:#b83709}
+    .d-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    @media (max-width:640px){.d-grid{grid-template-columns:1fr}}
+    .d-grid .full{grid-column:1 / -1}
+    .d-grid input,.d-grid select,.d-grid textarea{font-size:13px;padding:7px 9px}
+    .d-grid textarea{min-height:68px}
+    .swatches{display:flex;gap:6px;align-items:center;padding-top:3px}
+    .sw{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}
+    .sw.is-on{box-shadow:0 0 0 2.5px var(--ink)}
+
+    /* Главные 2 кнопки под каждым постом */
+    .p-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding-top:12px;border-top:1px solid var(--line)}
+
+    /* Стили вкладок Дзен / VC / Инстаграм (сохранены) */
+    .vtabs{display:flex;gap:6px;flex-wrap:wrap}
+    .vtabs button{font:inherit;font-size:13.5px;font-weight:700;border:1px solid var(--line);
+      background:var(--paper);color:var(--muted);border-radius:10px;padding:7px 14px;cursor:pointer}
+    .vtabs button.is-on{border-color:var(--ink);color:var(--ink)}
     .dz{display:grid;gap:8px}
     .dz__row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;
       padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
     .dz__row:hover{border-color:var(--ink)}
     .dz__row--open{grid-template-columns:minmax(0,1fr) auto auto;row-gap:12px}
     .dz__t{min-width:0}
-    .dz__t b{display:block;font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;
-      white-space:nowrap}
+    .dz__t b{display:block;font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .dz__t span{font-size:11.5px;color:var(--muted)}
     .dz__st{font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap}
     .dz__st--ok{background:rgba(17,194,167,.14);color:#0a7c6b}
     .dz__st--draft{background:rgba(255,90,31,.12);color:var(--orange)}
-    @media (max-width:700px){.dz__row{grid-template-columns:1fr;gap:6px}}
-    /* План Дзена по дням. День — не строка таблицы, а карточка: внутри
-       заголовок, объём, этап и раскрывающийся текст. Так видно, где в
-       сетке месяца дырка, и не нужно сверять список с календарём. */
     .dzp{display:grid;gap:10px}
     .dzp__day{border:1px solid var(--line);border-radius:14px;background:var(--paper);overflow:hidden}
     .dzp__day--empty{border-style:dashed;background:transparent}
-    .dzp__hd{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;
-      padding:12px 14px}
+    .dzp__hd{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px}
     .dzp__dt{text-align:center;line-height:1.1}
     .dzp__dt b{display:block;font-size:19px;font-weight:800}
-    .dzp__dt i{font-size:10.5px;font-style:normal;color:var(--muted);text-transform:uppercase;
-      letter-spacing:.04em}
+    .dzp__dt i{font-size:10.5px;font-style:normal;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
     .dzp__t{min-width:0}
     .dzp__t b{display:block;font-size:14px;font-weight:700;line-height:1.35}
     .dzp__t span{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
@@ -320,91 +189,21 @@
     .dzp__text{max-height:420px;overflow:auto;font-size:13px;line-height:1.6;white-space:pre-wrap;
       background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px}
     .dzp__text .dzp__h{display:block;font-size:14.5px;margin:2px 0 -4px}
-    .dzp__cover{display:flex;gap:12px;align-items:flex-start;margin-top:12px;font-size:12px;
-      color:var(--muted)}
-    .dzp__cover img{width:160px;border-radius:8px;border:1px solid var(--line)}
+    .dzp__cover{display:flex;gap:12px;align-items:flex-start;margin-top:12px;font-size:12px;color:var(--muted)}
     .dzp__mon{display:flex;gap:8px;align-items:center;margin-bottom:14px}
     .dzp__mon b{font-size:14px;min-width:150px;text-align:center;text-transform:capitalize}
-    @media (max-width:700px){
-      .dzp__hd{grid-template-columns:52px minmax(0,1fr);gap:10px}
-      .dzp__acts{grid-column:1/-1;justify-content:flex-start}
-    }
-    .vtabs{display:flex;gap:6px;flex-wrap:wrap}
-    .vtabs button{font:inherit;font-size:13.5px;font-weight:700;border:1px solid var(--line);
-      background:var(--paper);color:var(--muted);border-radius:10px;padding:7px 14px;cursor:pointer}
-    .vtabs button.is-on{border-color:var(--ink);color:var(--ink)}
-    [hidden]{display:none}
 
-    .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-    .cal__h{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;
-      color:var(--muted);text-align:center;padding:4px 0}
-    .day{min-height:96px;border:1px solid var(--line);border-radius:10px;padding:7px;background:#fdfdff}
-    .day--out{background:var(--mist);opacity:.5}
-    .day--slot{border-color:rgba(255,90,31,.45)}
-    .day--empty{background:rgba(255,90,31,.05)}
-    .day__n{font-size:12px;font-weight:800;color:var(--muted);margin-bottom:5px}
-    .day__add{font-size:11.5px;color:var(--orange);cursor:pointer;font-weight:700}
-    /* В день без слота пост тоже можно поставить, но звать туда незачем:
-       кнопка держит своё место в ячейке (иначе сетка прыгала бы под
-       курсором) и проявляется только при наведении. */
-    .day__add--any{color:var(--muted);opacity:0;transition:opacity .14s}
-    .day:hover .day__add--any{opacity:1}
-    .day__add--any:hover{color:var(--orange)}
-    @media (hover:none){.day__add--any{opacity:.75}}
-    .ev{font-size:11.5px;line-height:1.3;border-radius:7px;padding:4px 6px;margin-bottom:4px;cursor:pointer;
-      background:var(--mist);border-left:3px solid var(--muted);overflow:hidden;text-overflow:ellipsis}
-    .ev:hover{background:#eef0f6}
-    .calhint{margin-top:12px;padding:12px 14px;border-radius:11px;background:rgba(255,90,31,.07);
-      border:1px solid rgba(255,90,31,.26);font-size:13px;line-height:1.5}
-    .calhint[hidden]{display:none}
-    .mixrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
-    .mixrow:first-child{border-top:0}
-    .mixrow i{width:12px;height:12px;border-radius:4px;flex:0 0 12px}
-    .mixbar{flex:1;height:8px;border-radius:5px;background:var(--mist);overflow:hidden;min-width:60px}
-    .mixbar span{display:block;height:100%;border-radius:5px}
-    .hrow{display:grid;grid-template-columns:minmax(0,2fr) 150px 130px minmax(0,1fr) auto;gap:8px;
-      padding:9px 0;border-top:1px solid var(--line);align-items:start}
-    .hrow:first-child{border-top:0}
-    .hrow > *{min-width:0}
-    .rrow{display:grid;grid-template-columns:minmax(0,1fr) 58px 72px minmax(0,1fr) auto;gap:8px;
-      padding:9px 0;border-top:1px solid var(--line);align-items:center}
-    .rrow:first-child{border-top:0}
-    .rrow > *{min-width:0}
-    @media (max-width:900px){
-      .hrow,.rrow{grid-template-columns:1fr}
-      .cal{grid-template-columns:repeat(2,minmax(0,1fr))}
-      .cal__h{display:none}
-    }
-
-    .modal{position:fixed;inset:0;background:rgba(10,12,30,.45);z-index:1400;display:grid;place-items:center;padding:16px}
-    /* display:grid перебивает атрибут hidden, и закрытое окно осталось бы
-       прозрачным слоем поверх страницы, молча съедая клики. */
-    .modal[hidden]{display:none}
-    .modal__box{background:var(--paper);border-radius:16px;width:560px;max-width:100%;max-height:88vh;overflow:auto}
-    .modal__hd{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line)}
-    .modal__bd{padding:16px}
-    .toast{position:fixed;left:50%;bottom:66px;transform:translateX(-50%);background:var(--ink);color:#fff;
-      border-radius:11px;padding:9px 15px;font-size:13px;font-weight:700;z-index:1000;max-width:88vw}
+    .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;
+      border-radius:11px;padding:10px 16px;font-size:13.5px;font-weight:700;z-index:2000;max-width:90vw;
+      box-shadow:0 10px 28px rgba(0,0,0,.22)}
     .toast--bad{background:var(--red)}
     .toast--ok{background:var(--green)}
 
-    @media (max-width:1250px){
-      .work{grid-template-columns:240px minmax(0,1fr)}
-      .sim{grid-column:1 / -1}
-      .phone{margin:14px auto}
-    }
-    @media (max-width:1180px){ .statline{display:none} }
-    @media (max-width:760px){
-      .top .grow{display:none}
-      .top .statline{flex:1 1 100%;order:5}
-      .top #imp,.top #add{order:6}
-    }
-    @media (max-width:900px){
-      .work{grid-template-columns:1fr}
-      .queue{max-height:300px}
-      .bar{left:0}
-      .wrap{padding:16px 14px 96px}
-    }
+    .modal{position:fixed;inset:0;background:rgba(10,12,30,.48);z-index:1800;display:grid;place-items:center;padding:16px}
+    .modal__box{background:var(--paper);border-radius:16px;width:460px;max-width:100%;padding:18px;box-shadow:0 18px 46px rgba(0,0,0,.25)}
+    .modal__box h3{font-size:16px;margin-bottom:8px}
+    .modal__box p{font-size:13.5px;color:var(--muted);white-space:pre-wrap;margin-bottom:16px}
+    .modal__acts{display:flex;gap:8px;justify-content:flex-end}
   </style>
 </head>
 <body>
@@ -412,6 +211,7 @@
   <h1 style="margin:0 0 4px;font-size:22px;letter-spacing:-.02em">Контент на площадки</h1>
   <p class="note" style="margin:0 0 14px">Выберите направление — работа в каждом своя.</p>
 
+  <!-- Верхний переключатель 4 площадок -->
   <div class="plat" id="plat">
     <button data-plat="mt" class="is-on">
       <span class="plat__ico plat__ico--two">
@@ -422,7 +222,7 @@
           <path d="m7.55 14.6 9.9-7.3-7.9 8.4"/></svg></i>
       </span>
       <span class="plat__t"><b>MAX и Telegram</b>
-        <i>Один пост — в оба канала. Очередь и автопубликация.</i></span>
+        <i>5 предложенных постов с креативами · согласование и выпуск</i></span>
     </button>
     <button data-plat="dzen">
       <span class="plat__ico"><i class="pico pico--dzen" title="Дзен"><svg viewBox="0 0 24 24" aria-hidden="true">
@@ -448,176 +248,102 @@
     </button>
   </div>
 
-  <div class="top" id="topMt">
-    <h2 style="margin:0;font-size:15px;font-weight:800">Посты в каналы</h2>
-    <div class="vtabs" id="vtabs">
-      <button data-view="queue" class="is-on">Очередь</button>
-      <button data-view="calendar">Календарь</button>
-      <button data-view="hyp">Гипотезы</button>
-      <button data-view="rub">Направления</button>
-      <button data-view="chans">Каналы</button>
-    </div>
-    <span class="grow"></span>
-    <span class="statline" id="stats"></span>
-    <button class="btn btn--sm" id="imp">Импорт</button>
-    <button class="btn btn--sm btn--accent" id="add">+ Пост</button>
-  </div>
-
-  <div id="view-chans" hidden>
-    <div class="panel">
-      <div class="panel__hd"><b>Шаг 1. Боты, от имени которых публикуем</b>
-        <span class="grow"></span><span class="note" id="botSum"></span></div>
-      <div class="panel__bd">
-        <p class="note" style="margin-bottom:12px">
-          Без токена бота вписанный ниже идентификатор канала ничего не даст: постить
-          некому. Токен показывается маской — видно начало и конец; пустое поле ничего
-          не затирает. Хранится вне корня сайта, наружу не отдаётся.
-        </p>
-        <div id="botList"></div>
-        <div class="acts" style="margin-top:12px">
-          <span class="note" id="botNote"></span>
-          <span class="grow"></span>
-          <button class="btn btn--sm btn--accent" id="botSave">Сохранить токены</button>
-        </div>
-      </div>
+  <!-- ═══════════════════════════════════════════════════════════════════
+       РАЗДЕЛ 1: MAX и Telegram — 5 предложенных постов с креативами
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div id="plat-mt">
+    <div class="mt-bar">
+      <span class="mt-bar__title">Предложенные посты с креативами</span>
+      <span class="chip" id="chipApproval"><i></i><span>Чат согласования: …</span></span>
+      <span class="chip" id="chipLive"><i></i><span>Боевой канал: …</span></span>
+      <span class="grow"></span>
+      <button type="button" class="btn btn--sm" id="btnAddPost">+ Добавить пост</button>
+      <button type="button" class="btn btn--sm" id="btnToggleCfg">⚙️ Настройка чатов и подписи</button>
     </div>
 
-    <div class="panel" style="margin-top:14px"><div class="panel__hd"><b>Шаг 2. Куда публикуем</b>
-      <span class="grow"></span><span class="note" id="chansSum"></span></div>
-    <div class="panel__bd">
-      <div class="where">
-        <div><b>Канал в MAX</b><span>На экране «Информация о канале» номера нет — его там
-          не показывают. Добавьте бота в канал администратором с правом публиковать, напишите
-          в канал любое сообщение и нажмите «Какие каналы видел бот»: номер придёт с событием,
-          и канал заводится одной кнопкой.</span></div>
-        <div><b>Канал в Telegram</b><span>Публичный канал — <code>@имя</code> из его ссылки.
-          Закрытый канал или группа — числовой идентификатор со знаком минус: его покажет
-          бот <code>@getmyid_bot</code>, если добавить его в этот чат. Бот должен быть
-          администратором с правом публиковать.</span></div>
-      </div>
-      <p class="note" style="margin:10px 0">
-        «Проверить» спрашивает у площадки, что это за чат и видит ли его бот. «Тест»
-        отправляет туда короткое сообщение — сразу видно, что право писать есть.
-        Канал с пометкой «основной» используется, когда в посте ничего не выбрано.
-        Число подписчиков нужно только предпросмотру.
-      </p>
-      <div id="chansList"></div>
-      <div class="seen" id="seenBox" hidden></div>
-      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn--sm" id="chAddMax">+ Канал MAX</button>
-        <button class="btn btn--sm" id="chAddTg">+ Канал Telegram</button>
-        <button class="btn btn--sm" id="chSeen" title="Номера каналов, которые бот поймал из событий">Какие каналы видел бот</button>
-        <span class="grow"></span>
-        <button class="btn btn--sm btn--accent" id="chSave">Сохранить каналы</button>
-      </div>
-    </div></div>
-
-    <div class="panel" style="margin-top:14px">
-      <div class="panel__hd"><b>Подпись под постами</b><span class="grow"></span>
-        <span class="note" id="signNote"></span></div>
-      <div class="panel__bd">
-        <p class="note" style="margin-bottom:10px">
-          Добавляется в конец каждого поста при публикации — и в MAX, и в Telegram.
-          В тексте постов её писать не нужно: сменился телефон — правится здесь одна,
-          а не в каждом посте очереди. У отдельного поста подпись снимается галочкой
-          в карточке. Предпросмотр и счётчик знаков её учитывают.
-        </p>
-        <textarea id="signText" style="min-height:120px"></textarea>
-        <div class="acts" style="margin-top:10px">
-          <span class="note" id="signLen"></span>
-          <span class="grow"></span>
-          <button class="btn btn--sm btn--accent" id="signSave">Сохранить подпись</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="view-queue">
-  <div class="work">
-    <div class="panel">
-      <div class="panel__hd"><b>Очередь</b><span class="grow"></span><span class="note" id="qCount"></span></div>
-      <div class="filters">
-        <input type="text" id="fQ" placeholder="Поиск по тексту" />
-        <select id="fStat">
-          <option value="">все состояния</option>
-          <option value="draft">черновики</option>
-          <option value="waiting">ждут выхода</option>
-          <option value="posted">опубликованы</option>
-          <option value="error">с ошибкой</option>
-        </select>
-        <select id="fRubF"><option value="">все направления</option></select>
-      </div>
-      <div id="bulkBar" hidden></div>
-      <div id="draftBar" hidden></div>
-      <div class="queue" id="list"></div>
-    </div>
-
-    <div class="panel" id="editor">
-      <div class="panel__hd"><b id="edTitle">Пост</b><span class="grow"></span>
-        <span class="note" id="edState"></span>
-        <button class="btn btn--sm" id="bSim" title="Показать или убрать предпросмотр">Превью</button></div>
-      <div class="panel__bd" id="edBody"></div>
-    </div>
-
-    <div class="panel sim sim--tg" id="sim">
-      <div class="sim__tabs" id="simTabs"></div>
-      <div id="simBody"></div>
-    </div>
-  </div>
-
-  </div><!-- /view-queue -->
-
-  <div id="view-calendar" hidden>
-    <div class="panel">
+    <!-- Сворачиваемая настройка чата согласования, боевого канала и подписи -->
+    <div class="panel cfg-box" id="cfgBox" hidden>
       <div class="panel__hd">
-        <button class="btn btn--sm" id="mPrev">←</button>
-        <b id="mTitle"></b>
-        <button class="btn btn--sm" id="mNext">→</button>
+        <b>Куда уходят посты по двум кнопкам</b>
         <span class="grow"></span>
-        <span class="note" id="mNote"></span>
+        <button type="button" class="btn btn--sm" id="btnDetectChats">🔍 Найти чат «Сфера - Согласование контента» автоматически</button>
+        <a class="btn btn--sm" href="/admin/klyuchi/">Ключи и токены ботов ↗</a>
       </div>
-      <div class="panel__bd"><div class="cal" id="cal"></div>
-        <div class="calhint" id="calHint" hidden></div></div>
-    </div>
-    <div class="panel">
-      <div class="panel__hd"><b>Что выходит в этом месяце</b><span class="grow"></span>
-        <span class="note">план по направлениям против факта</span></div>
-      <div class="panel__bd"><div id="mix"></div></div>
-    </div>
-  </div>
-
-  <div id="view-hyp" hidden>
-    <div class="panel">
-      <div class="panel__hd"><b>Гипотезы</b><span class="grow"></span>
-        <button class="btn btn--sm" id="hypAdd">+ Тема</button>
-        <button class="btn btn--sm btn--accent" id="hypSave">Сохранить</button></div>
       <div class="panel__bd">
-        <p class="note" style="margin-bottom:12px">
-          Темы до того, как они стали постами. Здесь их можно переписывать и отклонять —
-          в канал ничего не уйдёт. Когда тема созрела, кнопка «В план» создаёт пост
-          в очереди на ближайший свободный слот.
-        </p>
-        <div id="hypList"></div>
+        <div class="cfg-grid">
+          <div class="cfg-card">
+            <h3>💬 Кнопка 1 — Чат согласования</h3>
+            <p class="note">Групповой чат в MAX (например, <b>Сфера - Согласование контента</b>). Добавьте бота компании в этот чат участником/админом, напишите в чат любое сообщение и нажмите «Найти чат автоматически».</p>
+            <div class="cfg-row">
+              <div style="flex:1 1 180px">
+                <label>Название чата</label>
+                <input type="text" id="cfgAppTitle" placeholder="Сфера - Согласование контента" />
+              </div>
+              <div style="flex:0 0 110px">
+                <label>Площадка</label>
+                <select id="cfgAppPlat">
+                  <option value="max">MAX</option>
+                  <option value="tg">Telegram</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:8px">
+              <label>ID чата согласования (со знаком минус)</label>
+              <input type="text" id="cfgAppId" placeholder="-70000000000000" />
+            </div>
+            <label class="fmt-chk" style="margin-top:9px">
+              <input type="checkbox" id="cfgAppHdr" />
+              <span>Добавлять сверху строку «📝 На согласование»</span>
+            </label>
+          </div>
+
+          <div class="cfg-card">
+            <h3>🚀 Кнопка 2 — Боевой канал</h3>
+            <p class="note">Публичный канал «Сферы», куда уходит финальный согласованный пост с креативом и подписью компании.</p>
+            <div style="margin-top:8px">
+              <label>Название боевого канала MAX</label>
+              <input type="text" id="cfgLiveTitle" placeholder="Боевой канал MAX" />
+            </div>
+            <div style="margin-top:8px">
+              <label>ID боевого канала MAX</label>
+              <input type="text" id="cfgLiveMaxId" placeholder="-68000000000000" />
+            </div>
+            <div class="cfg-row" style="margin-top:9px">
+              <label class="fmt-chk" style="margin:0">
+                <input type="checkbox" id="cfgAlsoTg" />
+                <span>Одновременно публиковать в Telegram-канал:</span>
+              </label>
+              <input type="text" id="cfgLiveTgId" placeholder="@канал или -100…" style="flex:1 1 160px;padding:6px 9px;font-size:13px" />
+            </div>
+          </div>
+
+          <div class="cfg-card">
+            <h3>✍️ Подпись компании под постом</h3>
+            <p class="note">Автоматически добавляется в конец поста (можно отключить галочкой у любого отдельного поста).</p>
+            <textarea id="cfgSignText" style="min-height:118px;margin-top:8px;font-size:13px"></textarea>
+          </div>
+        </div>
+
+        <div id="detBox" class="det-list" hidden></div>
+
+        <div style="display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap">
+          <button type="button" class="btn btn--sm btn--danger" id="btnResetProps">Сбросить 5 постов к эталонным</button>
+          <span class="grow"></span>
+          <span class="note" id="cfgMsg"></span>
+          <button type="button" class="btn btn--accent" id="btnSaveCfg">Сохранить настройки чатов и подписи</button>
+        </div>
       </div>
+    </div>
+
+    <!-- Список 5 предложенных постов -->
+    <div class="p-list" id="propList">
+      <div class="panel"><div class="panel__bd"><span class="note">Загружаю 5 предложенных постов…</span></div></div>
     </div>
   </div>
 
-  <div id="view-rub" hidden>
-    <div class="panel">
-      <div class="panel__hd"><b>Направления</b><span class="grow"></span>
-        <button class="btn btn--sm" id="rubAdd">+ Направление</button>
-        <button class="btn btn--sm btn--accent" id="rubSave">Сохранить</button></div>
-      <div class="panel__bd">
-        <p class="note" style="margin-bottom:12px">
-          Направление определяет, о чём пост и чем он иллюстрируется. Доля — сколько
-          постов этого вида должно выходить в месяц: по ней на вкладке «Календарь»
-          видно, не перекосило ли план в одну сторону.
-        </p>
-        <div id="rubList"></div>
-      </div>
-    </div>
-  </div>
-
+  <!-- ═══════════════════════════════════════════════════════════════════
+       РАЗДЕЛ 2: Дзен (сохранён)
+       ═══════════════════════════════════════════════════════════════════ -->
   <div id="plat-dzen" hidden>
     <div class="panel">
       <div class="panel__hd"><b>Статьи для Дзена</b><span class="grow"></span>
@@ -627,12 +353,9 @@
           <button type="button" data-dzv="plan" class="is-on">План по дням</button>
           <button type="button" data-dzv="arch">Все статьи</button>
         </div>
-
         <div id="dzv-plan">
           <p class="note" style="margin-bottom:14px">
-            План на месяц: по одной статье на день выхода. Пока статья в черновике —
-            это тема и текст. Обложку рисуем только для согласованной: она уникальная,
-            и делать её для темы, которую ещё могут снять, — выброшенные деньги.
+            План на месяц: по одной статье на день выхода. Обложку рисуем после согласования темы.
           </p>
           <div class="dzp__mon">
             <button type="button" class="btn btn--sm" id="dzPrev">←</button>
@@ -643,16 +366,9 @@
           </div>
           <div class="dzp" id="dzPlan"></div>
         </div>
-
         <div id="dzv-arch" hidden>
-          <p class="note" style="margin-bottom:14px">
-            Дзен не публикуется из кабинета: у площадки нет для этого открытого способа,
-            а готовить статью всё равно удобнее здесь. Поэтому текст живёт в репозитории
-            рядом с остальным контентом, а в Дзен переносится руками — по готовому файлу,
-            без переписывания.
-          </p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-            <input id="dzFind" placeholder="Поиск по заголовку" style="flex:1 1 220px" />
+            <input type="text" id="dzFind" placeholder="Поиск по заголовку" style="flex:1 1 220px" />
             <select id="dzFilter" style="flex:0 0 190px">
               <option value="">все статьи</option>
               <option value="ok">опубликованные</option>
@@ -665,6 +381,9 @@
     </div>
   </div>
 
+  <!-- ═══════════════════════════════════════════════════════════════════
+       РАЗДЕЛ 3: VC (сохранён)
+       ═══════════════════════════════════════════════════════════════════ -->
   <div id="plat-vc" hidden>
     <div class="panel">
       <div class="panel__hd"><b>Статьи на VC</b><span class="grow"></span>
@@ -672,18 +391,13 @@
       <div class="panel__bd">
         <div style="padding:12px 14px;border-left:3px solid var(--orange);background:var(--mist);
                     border-radius:0 10px 10px 0;margin-bottom:14px">
-          <b style="display:block;font-size:13px;margin-bottom:6px">Правила площадки, без которых блог закроют</b>
+          <b style="display:block;font-size:13px;margin-bottom:6px">Правила площадки</b>
           <p class="note" style="margin:0">
-            Блог, который в основном продвигает услуги, VC метит коммерческим: материалы
-            скрываются из дистрибуции и перестают индексироваться. Поэтому в профиле
-            личное имя и фото без бренда, в тексте ноль предложений услуги, не больше
-            одной ссылки на справочную статью и <b>без utm-меток</b> — метки сами по себе
-            читаются как корпоративный контент. Отдача считается по реферальному
-            источнику, а не по меткам.
+            Личное имя без бренда, ноль прямой продажи услуг, максимум одна справочная ссылка и <b>без utm-меток</b>.
           </p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-          <input id="vcFind" placeholder="Поиск по заголовку" style="flex:1 1 220px" />
+          <input type="text" id="vcFind" placeholder="Поиск по заголовку" style="flex:1 1 220px" />
           <select id="vcFilter" style="flex:0 0 190px">
             <option value="">все статьи</option>
             <option value="ok">опубликованные</option>
@@ -695,18 +409,16 @@
     </div>
   </div>
 
+  <!-- ═══════════════════════════════════════════════════════════════════
+       РАЗДЕЛ 4: Инстаграм (сохранён)
+       ═══════════════════════════════════════════════════════════════════ -->
   <div id="plat-inst" hidden>
     <div class="panel">
       <div class="panel__hd"><b>Публикации для Инстаграма</b><span class="grow"></span>
         <span class="note" id="igSum"></span></div>
       <div class="panel__bd">
-        <p class="note" style="margin-bottom:14px">
-          Карусели и посты: текст готов, визуал — отдельно. Выкладывается руками,
-          как Дзен: публикация из кабинета потребует бизнес-аккаунта и доступа
-          к его API. Нажмите «Текст», чтобы увидеть материал целиком со слайдами.
-        </p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-          <input id="igFind" placeholder="Поиск по заголовку" style="flex:1 1 220px" />
+          <input type="text" id="igFind" placeholder="Поиск по заголовку" style="flex:1 1 220px" />
           <select id="igFilter" style="flex:0 0 190px">
             <option value="">все публикации</option>
             <option value="carousel">карусели</option>
@@ -717,54 +429,35 @@
       </div>
     </div>
   </div>
-
-  <div class="bar">
-    <span class="note" id="note">Загружаю…</span>
-    <span class="grow"></span>
-    <span class="note hint">↑ ↓ — по очереди · Ctrl+S — сохранить</span>
-    <button class="btn btn--accent" id="save">Сохранить очередь</button>
-  </div>
 </div>
-<input type="file" id="file" accept="image/*" hidden />
 
-<div class="modal" id="impBox" hidden>
+<input type="file" id="photoInput" accept="image/*" hidden />
+
+<div class="modal" id="confirmModal" hidden>
   <div class="modal__box">
-    <div class="modal__hd"><b>Импорт пачки постов</b><span class="grow"></span>
-      <button class="btn btn--sm" id="impClose">Закрыть</button></div>
-    <div class="modal__bd">
-      <p class="note" style="margin-bottom:12px">
-        Месяц постов загружается одним файлом: даты, тексты и названия картинок
-        уже внутри. Картинки выбираются отдельно — они сопоставляются с постами
-        по имени файла. Посты добавляются к очереди, ничего не затирая;
-        в очередь они попадут после «Сохранить очередь».
-      </p>
-      <label>В какие каналы ставить пачку</label>
-      <div class="pick" id="impCh" style="margin-bottom:12px"></div>
-      <label>Файл пачки (.json)</label>
-      <input type="file" id="impJson" accept=".json,application/json" style="margin-bottom:12px" />
-      <label>Картинки (можно выбрать все разом)</label>
-      <input type="file" id="impImgs" accept="image/*" multiple style="margin-bottom:12px" />
-      <div class="acts" style="margin-top:4px">
-        <span class="note" id="impNote">Файл не выбран.</span>
-        <span class="grow"></span>
-        <button class="btn btn--sm btn--accent" id="impGo">Добавить в очередь</button>
-      </div>
-      <div id="impLog" class="note" style="margin-top:10px;white-space:pre-wrap"></div>
+    <h3 id="cmTitle">Подтвердите действие</h3>
+    <p id="cmBody"></p>
+    <div class="modal__acts">
+      <button type="button" class="btn" id="cmNo">Отмена</button>
+      <button type="button" class="btn btn--live" id="cmYes">Отправить</button>
     </div>
   </div>
 </div>
+
 <script>
 (function () {
   var API = '/bot/queue.php';
-  var items = [], channels = [], rubrics = [], hypotheses = [], sign = '',
-      sel = null, simKey = '', edKey = '', dirty = false, chDirty = false,
-      /* Подпись и направления сохраняются своими кнопками, и до правки
-         уход со страницы уносил их молча — предупреждение знало только
-         про очередь и каналы. */
-      signDirty = false, rubDirty = false;
+  var proposals = [];
+  var targets = {};
+  var sign = '';
+  var designOpen = {};     // id -> bool (открыт ли визуальный конструктор карточки)
+  var designDirty = {};    // id -> bool (менялись ли поля конструктора без рендера на сервер)
+  var previewOpen = {};    // id -> bool (режим читательского превью текста)
+  var uploadTargetId = ''; // id поста для загрузки своего фото
+  var saveTimer = null;
+  var isoCache = {};       // kind -> HTMLImageElement
 
   var $ = function (id) { return document.getElementById(id); };
-  function note(t) { $('note').textContent = t; }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
@@ -777,1306 +470,797 @@
     document.body.appendChild(el);
     setTimeout(function () { el.remove(); }, 4200);
   }
-
-  /* ── то же, что делает post.php перед отправкой ─────────────────────
-     Превью обязано врать как можно меньше: лимиты, разбивка на сообщения
-     и судьба разметки здесь повторяют серверный код. Иначе картинка
-     в кабинете и пост в канале разойдутся, и доверять превью будет нельзя. */
-  function chunks(text, limit) {
-    var out = [], buf = '';
-    String(text).split('\n\n').forEach(function (para) {
-      var tryS = buf === '' ? para : buf + '\n\n' + para;
-      if (tryS.length > limit) {
-        if (buf !== '') out.push(buf);
-        buf = para.length > limit ? para.slice(0, limit) : para;
-      } else { buf = tryS; }
-    });
-    if (buf.trim() !== '') out.push(buf);
-    return out.length ? out : [''];
+  function askConfirm(title, body, yesLabel, onYes) {
+    $('cmTitle').textContent = title;
+    $('cmBody').textContent = body;
+    $('cmYes').textContent = yesLabel || 'Подтвердить';
+    $('confirmModal').hidden = false;
+    $('cmNo').onclick = function () { $('confirmModal').hidden = true; };
+    $('cmYes').onclick = function () { $('confirmModal').hidden = true; onYes(); };
   }
-  /* MAX принимает ту же разметку, что пишется в карточке: заголовки
-     превращаются в жирный, остальное уходит как есть. Превью показывает
-     результат, а не исходник — иначе по нему нельзя судить о посте. */
-  function toMaxHtml(md) {
-    var t = String(md).replace(/^#{1,6}\s+(.*)$/gm, '**$1**');
-    return markup(t);
-  }
-  function toTgHtml(md) {
-    var lines = String(md).split('\n'), out = [], q = [];
-    lines.forEach(function (line) {
-      var m = line.match(/^>\s?(.*)$/);
-      if (m) { q.push(esc(m[1])); return; }
-      if (q.length) { out.push('<blockquote>' + q.join('\n') + '</blockquote>'); q = []; }
-      var h = line.match(/^#{2,4}\s+(.*)$/);
-      out.push(h ? '<b>' + esc(h[1]) + '</b>' : esc(line));
-    });
-    if (q.length) out.push('<blockquote>' + q.join('\n') + '</blockquote>');
-    return inlineMarkup(out.join('\n')).replace(/\n{3,}/g, '\n\n');
-  }
-  /* Разметка внутри строки — та же, что в post.php: моноширинный первым,
-     потом двойные звёздочки, и только после них одиночные. */
-  function inlineMarkup(t) {
-    return t.replace(/`([^`]+)`/gs, '<code>$1</code>')
-      .replace(/\*\*(.+?)\*\*/gs, '<b>$1</b>')
-      .replace(/(?<![\*\w])\*([^\*\n]+?)\*(?![\*\w])/gs, '<i>$1</i>')
-      .replace(/~~(.+?)~~/gs, '<s>$1</s>')
-      .replace(/\[(.+?)\]\((https?:[^)]+)\)/gs, '<a>$1</a>');
-  }
-  function markup(md) {
-    var lines = String(md).split('\n'), out = [], q = [];
-    lines.forEach(function (line) {
-      var m = line.match(/^>\s?(.*)$/);
-      if (m) { q.push(esc(m[1])); return; }
-      if (q.length) { out.push('<blockquote>' + q.join('\n') + '</blockquote>'); q = []; }
-      out.push(esc(line));
-    });
-    if (q.length) out.push('<blockquote>' + q.join('\n') + '</blockquote>');
-    return inlineMarkup(out.join('\n')).replace(/\n{3,}/g, '\n\n');
-  }
-
-  function textFor(it, key) {
-    if (!it.per_channel) return it.text || '';
-    var v = (it.variants || {})[key];
-    return v && String(v.text).trim() !== '' ? v.text : (it.text || '');
-  }
-  function mediaFor(it, key) {
-    var v = (it.variants || {})[key];
-    if (it.per_channel && v && v.media && v.media.length) return v.media;
-    return it.media || [];
-  }
-  function chanOf(key) {
-    for (var i = 0; i < channels.length; i++) if (channels[i].key === key) return channels[i];
-    return null;
-  }
-  /* Каналы поста: пустой выбор означает канал по умолчанию — так же,
-     как это понимает публикатор. */
-  function targets(it) {
-    var keys = it.channels || [];
-    var out = channels.filter(function (c) { return keys.indexOf(c.key) >= 0; });
-    if (out.length) return out;
-    var def = channels.filter(function (c) { return c.default; });
-    return def.length ? def : channels.slice(0, 1);
-  }
-
-  function nextSlot() {
-    var used = {};
-    items.forEach(function (it) { if (it.at) used[it.at.slice(0, 10)] = 1; });
-    var d = new Date(Date.now() + 3 * 3600e3);
-    for (var i = 0; i < 400; i++) {
-      d.setUTCDate(d.getUTCDate() + 1);
-      var day = ('0' + d.getUTCDate()).slice(-2) + '.' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '.' + d.getUTCFullYear();
-      if (!used[day]) return day + ' 10:00';
-    }
-    return '';
-  }
-  function byId(id) {
-    for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i];
-    return null;
-  }
-  function current() { return sel ? byId(sel) : null; }
-
-  /* ── список очереди ──────────────────────────────────────────────
-     Очередь — это расписание, поэтому список идёт по времени выхода, а
-     не по порядку правок: иначе завтрашний пост теряется где-то внизу.
-     Фильтры и поиск нужны с первого десятка: в плане на месяц тринадцать
-     постов, глазами в них уже не попасть. */
-  var flt = { q: '', st: '', rub: '' };
-  var marks = {};                       // отмеченные для группового действия
-
-  function tsOf(it) {
-    var at = String(it.at || '');
-    if (at.length < 16) return 8.64e15;                 // без даты — в конец
-    return Date.UTC(+at.slice(6, 10), +at.slice(3, 5) - 1, +at.slice(0, 2),
-                    +at.slice(11, 13), +at.slice(14, 16));
-  }
-  function shiftAt(at, days) {
-    if (String(at || '').length < 16) return at;
-    var d = new Date(tsOf({ at: at }) + days * 864e5);
-    return ('0' + d.getUTCDate()).slice(-2) + '.' + ('0' + (d.getUTCMonth() + 1)).slice(-2)
-      + '.' + d.getUTCFullYear() + ' ' + at.slice(11);
-  }
-  function ordered() {
-    var q = flt.q.toLowerCase();
-    return items.filter(function (it) {
-      if (flt.st && (it.status || 'waiting') !== flt.st) return false;
-      if (flt.rub && (it.rubric || '') !== flt.rub) return false;
-      if (q) {
-        var hay = (String(it.text || '') + ' ' + String(it.at || '') + ' '
-          + String(it.visual || '')).toLowerCase();
-        if (hay.indexOf(q) < 0) return false;
-      }
-      return true;
-    }).sort(function (a, b) { return tsOf(a) - tsOf(b); });
-  }
-
-  function fillRubFilter() {
-    var sl = $('fRubF');
-    if (!sl) return;
-    var was = flt.rub;
-    sl.innerHTML = '<option value="">все направления</option>'
-      + rubrics.map(function (r) {
-          return '<option value="' + esc(r.key) + '"' + (r.key === was ? ' selected' : '')
-            + '>' + esc(r.title) + '</option>'; }).join('');
-  }
-
-  function renderList() {
-    var box = $('list');
-    fillRubFilter();
-    var vis = ordered();
-    $('qCount').textContent = !items.length ? ''
-      : (vis.length === items.length ? items.length + ' шт.'
-         : vis.length + ' из ' + items.length);
-    if (!vis.length) {
-      box.innerHTML = '<div style="padding:18px;text-align:center" class="note">'
-        + (items.length ? 'Ничего не найдено — снимите фильтры.'
-                        : 'Очередь пуста. Нажмите «+ Пост».') + '</div>';
-      renderBulk();
-      return;
-    }
-    box.innerHTML = vis.map(function (it) {
-      var st = it.status || 'waiting';
-      var first = String(it.text || '').replace(/[#*]/g, '').replace(/\n/g, ' ').trim();
-      var chips = targets(it).map(function (c) {
-        return '<span class="mini mini--' + c.platform + '">' + (c.platform === 'tg' ? 'TG' : 'MAX') + '</span>';
-      }).join('');
-      if (it.per_channel) chips += '<span class="mini mini--var">свой текст</span>';
-      var rb = chanRub(it.rubric);
-      if (rb) chips += '<span class="mini" style="background:' + esc(rb.color)
-        + '22;color:' + esc(rb.color) + '">' + esc(rb.title) + '</span>';
-      return '<button class="qi' + (it.id === sel ? ' is-on' : '') + '" data-open="' + esc(it.id) + '">'
-        + '<span class="qi__top">'
-        + '<i class="box' + (marks[it.id] ? ' is-on' : '') + '" data-mark="' + esc(it.id) + '"></i>'
-        + '<i class="dot dot--' + st + '"></i>'
-        + '<b class="qi__at">' + esc(it.at || 'без даты') + '</b></span>'
-        + '<div class="qi__txt">' + esc(first.slice(0, 48) || 'пустой пост') + '</div>'
-        + '<div class="qi__ch">' + chips + '</div></button>';
-    }).join('');
-    renderBulk();
-  }
-
-  /* Групповые действия. Согласовать тринадцать черновиков по одному —
-     это сорок кликов; сдвинуть сетку на неделю руками — ещё столько же. */
-  function marked() {
-    return Object.keys(marks).filter(function (k) { return marks[k] && byId(k); });
-  }
-  function renderBulk() {
-    var box = $('bulkBar');
-    var ids = marked();
-    box.hidden = !ids.length;
-    if (!ids.length) return;
-    box.className = 'bulk';
-    box.innerHTML = '<b>Отмечено постов: ' + ids.length + '</b><div class="bulk__row">'
-      + '<button class="btn btn--sm btn--accent" data-bulk="ok">Согласовать</button>'
-      + '<button class="btn btn--sm" data-bulk="draft">В черновики</button>'
-      + '<button class="btn btn--sm" data-bulk="week">+ неделя</button>'
-      + '<button class="btn btn--sm" data-bulk="chan">Каналы как у открытого</button>'
-      + '<button class="btn btn--sm btn--danger" data-bulk="del">Удалить</button>'
-      + '<span class="grow"></span>'
-      + '<button class="btn btn--sm" data-bulk="none">Снять отметки</button></div>';
-  }
-
-  /* ── редактор ───────────────────────────────────────────────────── */
-  function renderEditor() {
-    var it = current();
-    var body = $('edBody');
-    if (!it) {
-      $('edTitle').textContent = 'Пост';
-      $('edState').textContent = '';
-      body.innerHTML = '<div class="empty">Выберите пост слева или добавьте новый.</div>';
-      return;
-    }
-    var posted = it.status === 'posted';
-    $('edTitle').textContent = posted ? 'Опубликовано' : (it.status === 'error' ? 'Ошибка публикации' : 'Пост');
-    $('edState').textContent = it.at || '';
-
-    var tg = targets(it);
-    if (!edKey || !tg.filter(function (c) { return c.key === edKey; }).length) edKey = tg.length ? tg[0].key : '';
-
-    var picks = channels.map(function (c) {
-      var on = (it.channels || []).indexOf(c.key) >= 0;
-      return '<label class="' + (on ? 'is-on' : '') + '">'
-        + '<input type="checkbox" data-ch="' + esc(c.key) + '"' + (on ? ' checked' : '')
-        + (posted ? ' disabled' : '') + ' /><span>' + esc(c.title) + '</span>'
-        + '<i class="plat plat--' + c.platform + '">' + (c.platform === 'tg' ? 'TG' : 'MAX') + '</i></label>';
-    }).join('');
-    if (!channels.length) picks = '<span class="note">Каналы не настроены — заведите их на вкладке «Каналы».</span>';
-
-    var tabs = '';
-    if (it.per_channel) {
-      tabs = '<div class="tabs">' + tg.map(function (c) {
-        var v = (it.variants || {})[c.key];
-        var changed = v && String(v.text || '').trim() !== '' && v.text !== it.text;
-        return '<button data-edtab="' + esc(c.key) + '" class="' + (c.key === edKey ? 'is-on' : '') + '">'
-          + esc(c.title) + (changed ? ' <b>•</b>' : '') + '</button>';
-      }).join('') + '</div>';
-    }
-
-    var text = it.per_channel ? ((it.variants || {})[edKey] || {}).text || '' : (it.text || '');
-    var media = it.per_channel ? (((it.variants || {})[edKey] || {}).media || []) : (it.media || []);
-
-    body.innerHTML =
-      '<div class="fields">'
-      + '<div><label>Время выхода</label><input type="text" id="fAt" value="' + esc(it.at || '')
-      + '" placeholder="25.10.2026 10:00"' + (posted ? ' disabled' : '') + ' />'
-      + (posted ? '' : '<div class="atbtns">'
-          + '<button data-at="1">+1 день</button><button data-at="7">+ неделя</button>'
-          + '<button data-at="-1">−1 день</button><button data-at="slot">свободный слот</button></div>')
-      + '</div>'
-      + '<div><label>Состояние</label><select id="fSt"' + (posted ? ' disabled' : '') + '>'
-      + '<option value="waiting"' + (it.status === 'waiting' ? ' selected' : '') + '>ждёт выхода</option>'
-      + '<option value="draft"' + (it.status === 'draft' ? ' selected' : '') + '>черновик</option>'
-      + (posted ? '<option value="posted" selected>опубликовано</option>' : '')
-      + (it.status === 'error' ? '<option value="error" selected>ошибка</option>' : '')
-      + '</select></div>'
-      + '<div><label>Направление</label><select id="fRub"' + (posted ? ' disabled' : '') + '>'
-      + '<option value="">без направления</option>'
-      + rubrics.map(function (r) {
-          return '<option value="' + esc(r.key) + '"' + (it.rubric === r.key ? ' selected' : '') + '>'
-            + esc(r.title) + '</option>'; }).join('')
-      + '</select></div></div>'
-
-      + '<div style="margin:0 0 12px;display:flex;gap:7px;align-items:center">'
-      + '<input type="checkbox" id="fSign"' + (it.nosign ? '' : ' checked')
-      + (posted ? ' disabled' : '') + ' style="width:auto" />'
-      + '<label for="fSign" style="margin:0;font-weight:600;font-size:12.5px">Подпись компании под постом</label>'
-      + '<span class="note">— общая для всех каналов, правится на вкладке «Каналы»</span></div>'
-
-      + '<div style="margin-bottom:12px"><label>Чем иллюстрировать <span class="note" style="font-weight:600">— заметка для себя, в канал не уходит</span></label>'
-      + '<input type="text" id="fVis" value="' + esc(it.visual || '')
-      + '" placeholder="' + esc(rubVisual(it.rubric) || 'фото объекта, схема, скан документа…') + '"'
-      + (posted ? ' disabled' : '') + ' /></div>'
-
-      + '<label>Каналы</label><div class="pick" id="pick">' + picks + '</div>'
-
-      + '<div style="margin:13px 0 9px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
-      + '<div class="seg" id="mode">'
-      + '<button data-mode="one" class="' + (it.per_channel ? '' : 'is-on') + '"' + (posted ? ' disabled' : '') + '>Один текст на все</button>'
-      + '<button data-mode="many" class="' + (it.per_channel ? 'is-on' : '') + '"' + (posted ? ' disabled' : '') + '>Свой текст для канала</button>'
-      + '</div>'
-      + '<span class="note" id="modeNote">' + (it.per_channel
-          ? 'Правите текст выбранной вкладки — в остальные каналы уйдёт их собственный.'
-          : 'Во все выбранные каналы уйдёт один и тот же текст.') + '</span></div>'
-
-      + tabs
-      + '<textarea id="fText"' + (posted ? ' disabled' : '') + ' placeholder="Текст поста. **жирный**, ## подзаголовок, [ссылка](https://…)">'
-      + esc(text) + '</textarea>'
-      + '<div class="counter" id="counter"></div>'
-      + '<div class="imgs" id="imgs">' + media.map(function (m) {
-          return '<figure><img src="' + API + '?action=media&name=' + encodeURIComponent(m) + '" alt="" />'
-            + (posted ? '' : '<button data-del="' + esc(m) + '">×</button>') + '</figure>';
-        }).join('') + '</div>'
-
-      + (posted ? '<p class="note" style="margin-top:12px">Пост уже вышел '
-            + esc(it.posted_at || '') + '. Опубликованное не редактируется.</p>'
-        : '<div class="acts">'
-          + '<button class="btn btn--sm" id="bImg">+ Картинка</button>'
-          + '<button class="btn btn--sm" id="bDup">Дублировать</button>'
-          + '<span class="grow"></span>'
-          + '<select id="tCh" style="width:auto;font-size:12.5px;padding:6px 9px">'
-          + channels.map(function (c) {
-              return '<option value="' + esc(c.key) + '"' + (c.key === edKey ? ' selected' : '') + '>'
-                + esc(c.title) + '</option>';
-            }).join('') + '</select>'
-          + '<label style="display:flex;gap:5px;align-items:center;margin:0;font-size:12px">'
-          + '<input type="checkbox" id="tMark" checked /> пометить «тест»</label>'
-          + '<button class="btn btn--sm" id="bTest">Отправить сейчас</button>'
-          + '<button class="btn btn--sm btn--danger" id="bDel">Удалить</button>'
-          + '</div>')
-      + (it.error ? '<p class="err">' + esc(it.error) + '</p>' : '');
-
-    bindEditor(it, posted);
-    renderCounter();
-  }
-
-  /* Текст, как он уйдёт в канал: подпись добавляется при публикации,
-     поэтому и счётчик, и предпросмотр обязаны её учитывать — иначе
-     «850 знаков» в карточке превращаются в разорванный надвое пост. */
-  function withSign(it, t) {
-    if (!it || it.nosign || !sign) return t;
-    return String(t).replace(/\s+$/, '') + '\n\n' + sign;
-  }
-
-  function renderCounter() {
-    var it = current();
-    if (!it || !$('counter')) return;
-    var raw = $('fText') ? $('fText').value : '';
-    var t = withSign(it, raw);
-    var c = chanOf(simKey) || targets(it)[0];
-    var out = [String(raw.length) + ' знаков'
-      + (t.length !== raw.length ? ' + подпись = ' + t.length : '')];
-    if (c) {
-      var hasImg = mediaFor(it, c.key).length > 0;
-      var limit = c.platform === 'tg' ? (hasImg ? 1000 : 4000) : 3800;
-      var parts = chunks(c.platform === 'tg' ? toTgHtml(t) : toMaxHtml(t), limit);
-      out.push(parts.length > 1
-        ? '<span class="over">уйдёт ' + parts.length + ' сообщениями</span> (лимит ' + limit + ')'
-        : 'одним сообщением, лимит ' + limit);
-    }
-    /* Разметку никто не угадает, а в посте она работает: подсказка висит
-       рядом со счётчиком, одной строкой и без картинок. */
-    out.push('<span class="mdhint" title="Разметка работает в обоих каналах. '
-      + 'В MAX уходит как есть, в Telegram — тегами. Если площадка разметку не примет, '
-      + 'пост выйдет без выделений, но выйдет.">'
-      + '**жирный** · *курсив* · ~~зачёркнутый~~ · `код` · &gt; цитата · ## заголовок</span>');
-    $('counter').innerHTML = out.join(' · ');
-  }
-
-  function bindEditor(it, posted) {
-    var pick = $('pick');
-    if (pick) pick.addEventListener('change', function (e) {
-      var k = e.target.getAttribute('data-ch');
-      if (!k) return;
-      var list = (it.channels || []).slice();
-      var i = list.indexOf(k);
-      if (e.target.checked && i < 0) list.push(k);
-      if (!e.target.checked && i >= 0) list.splice(i, 1);
-      it.channels = list;
-      // Текст канала, который сняли с поста, не храним: он уедет вместе с ним.
-      if (it.variants && !e.target.checked) delete it.variants[k];
-      dirty = true; edKey = ''; simKey = '';
-      renderAll();
-    });
-    if (posted) return;
-
-    var mode = $('mode');
-    if (mode) mode.addEventListener('click', function (e) {
-      var m = e.target.getAttribute('data-mode');
-      if (!m) return;
-      if (m === 'many' && !it.per_channel) {
-        /* Разводим тексты: за основу берём общий, чтобы правка начиналась
-           с готового поста, а не с пустого поля. */
-        it.variants = it.variants || {};
-        targets(it).forEach(function (c) {
-          if (!it.variants[c.key]) it.variants[c.key] = { text: it.text || '', media: (it.media || []).slice() };
-        });
-        it.per_channel = true;
-      }
-      if (m === 'one') it.per_channel = false;
-      dirty = true;
-      renderAll();
-    });
-
-    var tabs = document.querySelectorAll('[data-edtab]');
-    Array.prototype.forEach.call(tabs, function (b) {
-      b.addEventListener('click', function () {
-        saveText();
-        edKey = b.getAttribute('data-edtab');
-        simKey = edKey;
-        renderAll();
-      });
-    });
-
-    var ta = $('fText');
-    if (ta) {
-      ta.addEventListener('input', function () { saveText(); dirty = true; renderCounter(); renderSim(); });
-      ta.addEventListener('blur', renderList);
-    }
-    if ($('fAt')) $('fAt').addEventListener('input', function () { it.at = this.value; dirty = true; renderList(); });
-    if ($('fSt')) $('fSt').addEventListener('change', function () { it.status = this.value; dirty = true; renderList(); });
-    if ($('fRub')) $('fRub').addEventListener('change', function () {
-      it.rubric = this.value; dirty = true; renderEditor(); renderList();
-    });
-    if ($('fVis')) $('fVis').addEventListener('input', function () { it.visual = this.value; dirty = true; });
-    if ($('fSign')) $('fSign').addEventListener('change', function () {
-      it.nosign = !this.checked; dirty = true; renderCounter(); renderSim();
-    });
-
-    /* Сдвиг даты кнопкой, а не руками в строке: сетка ПН-СР-ПТ ездит
-       целиком, когда план съезжает на неделю, и каждый раз перенабирать
-       «03.11.2026 10:00» — верный способ опечататься. */
-    var atb = $('edBody').querySelector('.atbtns');
-    if (atb) atb.addEventListener('click', function (e) {
-      var v = e.target.getAttribute('data-at');
-      if (v === null) return;
-      it.at = v === 'slot' ? nextSlot() : shiftAt(it.at || nextSlot(), +v);
-      dirty = true; renderEditor(); renderList();
-    });
-
-    if ($('bDup')) $('bDup').addEventListener('click', function () {
-      saveText();
-      var id = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-      var copy = JSON.parse(JSON.stringify(it));
-      copy.id = id;
-      copy.status = 'draft';
-      copy.at = nextSlot();
-      delete copy.posted_at; delete copy.error;
-      items.push(copy);
-      sel = id; edKey = ''; simKey = ''; dirty = true;
-      renderAll();
-      toast('Копия создана на ' + (copy.at || 'без даты') + ' черновиком', 'ok');
-    });
-
-    if ($('bImg')) $('bImg').addEventListener('click', function () { $('file').click(); });
-    var imgs = $('imgs');
-    if (imgs) imgs.addEventListener('click', function (e) {
-      var name = e.target.getAttribute('data-del');
-      if (!name) return;
-      if (it.per_channel) {
-        var v = it.variants[edKey] || { text: '', media: [] };
-        v.media = (v.media || []).filter(function (m) { return m !== name; });
-        it.variants[edKey] = v;
-      } else {
-        it.media = (it.media || []).filter(function (m) { return m !== name; });
-      }
-      dirty = true; renderAll();
-    });
-
-    if ($('bDel')) $('bDel').addEventListener('click', function () {
-      sfConfirm('Удалить пост из очереди?\n\n' + (it.at ? 'Выход ' + it.at + '. ' : '')
-        + 'Вернуть не получится.', function () {
-        items = items.filter(function (x) { return x.id !== it.id; });
-        sel = items.length ? items[0].id : null;
-        dirty = true; renderAll();
-      }, { yes: 'Удалить', danger: true });
-    });
-    if ($('bTest')) $('bTest').addEventListener('click', function () { sendTest(it); });
-  }
-
-  function saveText() {
-    var it = current(), ta = $('fText');
-    if (!it || !ta) return;
-    if (it.per_channel) {
-      it.variants = it.variants || {};
-      var v = it.variants[edKey] || { text: '', media: [] };
-      v.text = ta.value;
-      it.variants[edKey] = v;
-    } else {
-      it.text = ta.value;
-    }
-  }
-
-  /* ── симулятор площадки ─────────────────────────────────────────────
-     Показываем не «примерно похоже», а то же, что увидит подписчик:
-     текст после обработки разметки, разбитый по лимиту площадки, с
-     картинкой в первом сообщении. Ошибку вёрстки дешевле увидеть здесь,
-     чем в канале. */
-  /* Подпись под названием канала. Число подписчиков не выдумываем: оно
-     берётся из настройки канала, и пока его не вписали — пишем, что это
-     за канал. */
-  function subsLine(c, isTg) {
-    var n = String((c && c.subs) || '').replace(/[^0-9]/g, '');
-    if (n === '') return isTg ? 'канал Telegram' : 'канал MAX';
-    var num = parseInt(n, 10);
-    var last = num % 10, two = num % 100;
-    var word = 'подписчиков';
-    if (last === 1 && two !== 11) word = 'подписчик';
-    else if (last >= 2 && last <= 4 && (two < 12 || two > 14)) word = 'подписчика';
-    return num.toLocaleString('ru-RU') + ' ' + word;
-  }
-
-  function simDark() { return localStorage.getItem('sferaSimLight') !== '1'; }
-
-  /* ── подпись под постами ────────────────────────────────────────── */
-  function renderSign() {
-    if (document.activeElement !== $('signText')) $('signText').value = sign;
-    $('signLen').textContent = sign ? 'длина подписи: ' + sign.length + ' знаков' : 'подпись пуста';
-    $('signNote').textContent = sign ? 'добавляется ко всем постам' : 'не добавляется';
-  }
-  $('signText').addEventListener('input', function () {
-    signDirty = true;
-    $('signLen').textContent = 'длина подписи: ' + this.value.length + ' знаков — не сохранено';
-  });
-  $('signSave').addEventListener('click', function () {
-    post('sign_save', { text: $('signText').value }).then(function (r) {
-      if (!r.ok) { toast('Подпись не сохранилась', 'bad'); return; }
-      signDirty = false;
-      sign = r.sign || '';
-      renderSign(); renderAll();
-      toast('Подпись сохранена', 'ok');
-    });
-  });
-
-  function renderSim() {
-    var it = current();
-    var tabsBox = $('simTabs'), body = $('simBody');
-    if (!it) { tabsBox.innerHTML = ''; body.innerHTML = '<div class="sim__note">Выберите пост.</div>'; return; }
-    var tg = targets(it);
-    if (!tg.length) {
-      tabsBox.innerHTML = '';
-      body.innerHTML = '<div class="sim__note">Каналы не настроены — показывать негде.</div>';
-      return;
-    }
-    if (!simKey || !tg.filter(function (c) { return c.key === simKey; }).length) simKey = tg[0].key;
-    var c = chanOf(simKey);
-
-    tabsBox.innerHTML = tg.map(function (x) {
-      return '<button data-sim="' + esc(x.key) + '" class="' + (x.key === simKey ? 'is-on' : '') + '">'
-        + esc(x.title) + '</button>';
-    }).join('')
-      + '<span class="grow"></span>'
-      + '<button id="simTheme" title="Тёмная или светлая тема мессенджера">'
-      + (simDark() ? 'тёмная' : 'светлая') + '</button>';
-    $('simTheme').addEventListener('click', function () {
-      localStorage.setItem('sferaSimLight', simDark() ? '1' : '0');
-      renderSim();
-    });
-    Array.prototype.forEach.call(tabsBox.querySelectorAll('[data-sim]'), function (b) {
-      b.addEventListener('click', function () {
-        saveText();
-        simKey = b.getAttribute('data-sim');
-        // В режиме своего текста вкладка превью ведёт за собой редактор:
-        // смотреть один канал, а править другой — верный способ ошибиться.
-        if (it.per_channel) { edKey = simKey; renderAll(); return; }
-        renderSim(); renderCounter();
-      });
-    });
-
-    var isTg = c.platform === 'tg';
-    $('sim').className = 'panel sim sim--' + (isTg ? 'tg' : 'max') + (simDark() ? ' sim--dark' : '');
-
-    var raw = withSign(it,
-      (it.per_channel && edKey === simKey && $('fText')) ? $('fText').value : textFor(it, simKey));
-    var media = mediaFor(it, simKey);
-    var limit = isTg ? (media.length ? 1000 : 4000) : 3800;
-    var parts = chunks(isTg ? toTgHtml(raw) : toMaxHtml(raw), limit);
-    var time = (it.at || '').slice(11) || '10:00';
-
-    var bubbles = parts.map(function (p, i) {
-      /* Обе площадки получают уже размеченный HTML — экранировать его
-         второй раз значит показать читателю теги вместо жирного. */
-      var inner = p;
-      return '<div class="bub">'
-        + (parts.length > 1 ? '<span class="bub__n">' + (i + 1) + ' / ' + parts.length + '</span>' : '')
-        + (i === 0 && media.length
-            ? '<img class="bub__img" src="' + API + '?action=media&name=' + encodeURIComponent(media[0]) + '" alt="" />'
-            : '')
-        + '<div class="bub__who">' + esc(c.title) + '</div>'
-        + '<div class="bub__txt">' + inner + '</div>'
-        + '<div class="bub__ft">' + esc(time) + (isTg ? ' · 1' : '') + '</div></div>';
-    }).join('');
-
-    var warn = [];
-    if (parts.length > 1) warn.push('длинный текст уйдёт ' + parts.length + ' сообщениями подряд');
-    if (media.length > 1 && isTg) warn.push('в Telegram уйдёт только первая картинка');
-    if (!isTg && /\[.+?\]\(https?:/.test(raw)) warn.push('MAX не понимает ссылки в разметке — адрес встанет текстом');
-    if (!raw.trim()) warn.push('текст пуст: в канал уйдёт только картинка');
-
-    body.innerHTML =
-      '<div class="phone">'
-      + '<div class="phone__status"><span>9:41</span><span>▮▮▮</span></div>'
-      + '<div class="phone__hd">'
-      + '<span class="nav">\u2039</span>'
-      + '<i class="ava"><img src="/assets/logo-mark.png" alt="" /></i>'
-      + '<span class="who"><b>' + esc(c.title) + '</b><span>' + esc(subsLine(c, isTg)) + '</span></span>'
-      + '<span class="dots">\u22ef</span></div>'
-      + '<div class="feed">' + bubbles + '</div></div>'
-      + (warn.length ? '<div class="sim__note">' + esc('Важно: ' + warn.join('; ') + '.') + '</div>' : '');
-  }
-
-  /* ── боты для публикации ─────────────────────────────────────────
-     Токены живут в разделе «Ключи», но подключение канала без них не
-     работает: вписанный идентификатор некому отдать. Поэтому здесь те же
-     поля, через тот же API — чтобы всё подключение делалось на одной
-     странице, а не в двух разделах. */
-  var TOK = '/admin/tokens.php';
-  var BOTS = [
-    { key: 'max_post_token', title: 'Бот в MAX',
-      hint: 'Токен бота, который админ канала. Пусто — возьмётся токен бота-консультанта.',
-      alt: 'max2_token' },
-    { key: 'tg_token', title: 'Бот в Telegram',
-      hint: 'Токен от @BotFather. Тот же бот шлёт заявки менеджеру.', alt: '' }
-  ];
-  var bots = {}, botExtra = [];   // key → { filled, shown }; что лежит в конфигах сверх справочника
-
-  function loadBots() {
-    fetch(TOK + '?action=list').then(function (r) { return r.json(); }).then(function (r) {
-      if (!r || !r.ok) { $('botList').innerHTML = '<p class="note">Не удалось прочитать ключи.</p>'; return; }
-      bots = {};
-      botExtra = r.extra || [];
-      (r.fields || []).forEach(function (f) { bots[f.key] = f; });
-      renderBots();
-    }).catch(function () { $('botList').innerHTML = '<p class="note">Нет связи с хранилищем ключей.</p>'; });
-  }
-
-  function renderBots() {
-    var ready = 0;
-    $('botList').innerHTML = BOTS.map(function (b) {
-      var f = bots[b.key] || {};
-      var alt = b.alt ? (bots[b.alt] || {}) : {};
-      // Тот же ключ может лежать во втором конфиге, которого нет в
-      // справочнике: токен Telegram исторически продублирован у
-      // публикатора. Публикует он им же, поэтому и считаем заданным.
-      var inOther = botExtra.indexOf('bot \u00b7 ' + b.key) >= 0
-                 || botExtra.indexOf('lead \u00b7 ' + b.key) >= 0;
-      var on = !!f.filled || !!alt.filled || inOther;
-      if (on) ready++;
-      var what = f.filled ? 'задан: ' + esc(f.shown || '')
-               : (inOther ? 'задан в конфиге публикатора'
-                  : (alt.filled ? 'берётся токен бота-консультанта' : 'не задан'));
-      return '<div class="bot"><b>' + esc(b.title) + '</b>'
-        + '<input type="text" data-bot="' + esc(b.key) + '" placeholder="Вставьте токен, чтобы заменить" />'
-        + '<span class="st ' + (on ? 'st--ok' : 'st--no') + '">' + (on ? '✓ ' : '') + what + '</span>'
-        + '<span class="note" style="flex:1 1 100%">' + esc(b.hint) + '</span></div>';
-    }).join('');
-    $('botSum').textContent = ready === BOTS.length ? 'обе площадки подключены'
-      : (ready ? 'подключена одна площадка из двух' : 'токены не заданы');
-    $('botNote').textContent = 'Пустое поле ничего не затирает.';
-  }
-
-  $('botSave').addEventListener('click', function () {
-    var vals = {};
-    Array.prototype.forEach.call($('botList').querySelectorAll('[data-bot]'), function (i) {
-      if (i.value.trim() !== '') vals[i.getAttribute('data-bot')] = i.value.trim();
-    });
-    if (!Object.keys(vals).length) { toast('Нечего менять: поля пусты', 'bad'); return; }
-    $('botSave').disabled = true;
-    fetch(TOK, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'save', values: vals })
-    }).then(function (r) { return r.json(); }).then(function (r) {
-      $('botSave').disabled = false;
-      if (!r || !r.ok) { toast('Не сохранилось: ' + ((r && r.error) || ''), 'bad'); return; }
-      toast('Токены сохранены', 'ok');
-      loadBots();
-    }).catch(function () {
-      $('botSave').disabled = false;
-      toast('Нет связи', 'bad');
-    });
-  });
-
-  /* ── справочник каналов ─────────────────────────────────────────── */
-  function renderChans() {
-    $('chansSum').textContent = channels.length
-      ? channels.length + ': ' + channels.map(function (c) { return c.title; }).join(', ')
-      : 'не настроены';
-    $('chansList').innerHTML = channels.map(function (c, i) {
-      return '<div class="ch" data-i="' + i + '">'
-        + '<i class="plat plat--' + c.platform + '">' + (c.platform === 'tg' ? 'TG' : 'MAX') + '</i>'
-        + '<input type="text" data-f="title" value="' + esc(c.title) + '" placeholder="Название" />'
-        + '<input type="text" data-f="chat_id" value="' + esc(c.chat_id) + '" placeholder="Номер или @имя" />'
-        + '<input type="text" data-f="subs" value="' + esc(c.subs || '') + '" placeholder="подписчиков"'
-        + ' style="width:112px;flex:0 0 112px" title="Сколько подписчиков — только для предпросмотра" />'
-        + '<label class="def"><input type="checkbox" data-f="default"' + (c.default ? ' checked' : '') + ' /> основной</label>'
-        + '<button class="btn btn--sm" data-probe="' + i + '">Проверить</button>'
-        + '<button class="btn btn--sm" data-ctest="' + i + '">Тест</button>'
-        + '<button class="btn btn--sm btn--danger" data-rm="' + i + '">×</button>'
-        + '<span class="res" data-res="' + i + '">' + esc(c.note || '') + '</span>'
-        + '</div>';
-    }).join('') || '<p class="note">Ни одного канала. Добавьте кнопками ниже.</p>';
-
-    /* Обработчики именно присваиванием: renderChans() зовут на каждое
-       изменение, а addEventListener копил бы их — и «×» удалял бы
-       столько строк, сколько раз список успели перерисовать. */
-    $('chansList').oninput = function (e) {
-      var row = e.target.closest('[data-i]'); if (!row) return;
-      var f = e.target.getAttribute('data-f'); if (!f) return;
-      channels[+row.getAttribute('data-i')][f] = e.target.value;
-      chDirty = true;
-    };
-    $('chansList').onchange = function (e) {
-      if (e.target.getAttribute('data-f') !== 'default') return;
-      var i = +e.target.closest('[data-i]').getAttribute('data-i');
-      channels.forEach(function (c, j) { c.default = (j === i) && e.target.checked; });
-      chDirty = true; renderChans();
-    };
-    $('chansList').onclick = function (e) {
-      var rm = e.target.getAttribute('data-rm');
-      if (rm !== null) { channels.splice(+rm, 1); chDirty = true; renderChans(); renderAll(); return; }
-      var pr = e.target.getAttribute('data-probe');
-      if (pr !== null) { probe(+pr); return; }
-      var ct = e.target.getAttribute('data-ctest');
-      if (ct !== null) { channelTest(+ct); }
-    };
-  }
-
-  function probe(i) {
-    var c = channels[i], res = document.querySelector('[data-res="' + i + '"]');
-    res.className = 'res'; res.textContent = 'спрашиваю площадку…';
-    post('channel_probe', { chat_id: c.chat_id, platform: c.platform }).then(function (r) {
-      if (!r.ok) { res.className = 'res res--bad'; res.textContent = 'не вышло: ' + (r.error || ''); return; }
-      res.className = 'res res--ok';
-      res.textContent = 'на связи: ' + r.title + (r.type ? ' (' + r.type + ')' : '')
-        + (r.members ? ', участников ' + r.members : '');
-      if (!c.title || c.title === c.chat_id) { c.title = r.title; chDirty = true; renderChans(); }
-    });
-  }
-
-  /* Тест канала — короткое сообщение прямо из справочника: так видно,
-     что бот состоит в чате и имеет право писать, ещё до первого поста. */
-  function channelTest(i) {
-    var c = channels[i], res = document.querySelector('[data-res="' + i + '"]');
-    function go() {
-      res.className = 'res'; res.textContent = 'отправляю…';
-      post('send_test', { channel: c.key, mark: false,
-        text: 'Проверка связи из кабинета «Сферы». Если вы видите это сообщение, бот пишет в канал.' })
-        .then(function (r) {
-          res.className = 'res ' + (r.ok ? 'res--ok' : 'res--bad');
-          res.textContent = r.ok ? 'сообщение ушло — проверьте канал' : ('не вышло: ' + (r.error || ''));
-        });
-    }
-    if (chDirty) {
-      sfConfirm('Каналы изменены и ещё не сохранены\n\nТест уйдёт в канал, сохранённый раньше, '
-        + 'а не в тот, что сейчас в поле.', go, { yes: 'Всё равно отправить' });
-      return;
-    }
-    go();
-  }
-
-  function sendTest(it) {
-    var key = $('tCh') ? $('tCh').value : '';
-    var c = chanOf(key);
-    if (!c) { toast('Канал не выбран', 'bad'); return; }
-    saveText();
-    var text = textFor(it, key), media = mediaFor(it, key);
-    if (!String(text).trim() && !media.length) { toast('Пост пуст — нечего отправлять', 'bad'); return; }
-    sfConfirm('Отправить пост прямо сейчас?\n\nКанал: ' + c.title
-      + ($('tMark').checked ? '\nПост будет помечен как тестовый.' : ''), function () {
-      $('bTest').disabled = true;
-      $('bTest').textContent = 'отправляю…';
-      post('send_test', { channel: key, text: text, media: media, mark: $('tMark').checked,
-                          nosign: !!it.nosign })
-        .then(function (r) {
-          $('bTest').disabled = false;
-          $('bTest').textContent = 'Отправить сейчас';
-          toast(r.ok ? 'Ушло в «' + (r.channel || c.title) + '» — проверьте канал'
-                     : 'Не вышло: ' + (r.error || ''), r.ok ? 'ok' : 'bad');
-        });
-    }, { yes: 'Отправить' });
-  }
-
-  /* ── обмен с сервером ───────────────────────────────────────────── */
-  function post(action, data) {
+  function apiPost(action, data) {
     return fetch(API + '?action=' + action, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data || {})
-    }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'нет связи' }; });
+    }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'нет связи с сервером' }; });
   }
 
-  function renderStats(st) {
-    if (!st) return;
-    /* Год в шапке лишний: он и так виден в карточке, а строка от него
-       разъезжается и выталкивает кнопки на вторую строку. */
-    var nxt = String(st.next || '').replace(/^(\d\d\.\d\d)\.\d{4}/, '$1');
-    $('stats').innerHTML = '<b>' + (st.waiting || 0) + '</b> ждут · <b>'
-      + (st.posted || 0) + '</b> вышло · далее <b>' + esc(nxt || '—') + '</b>'
-      + (st.error ? ' · <b style="color:var(--red)">' + st.error + '</b> с ошибкой' : '');
+  function findProp(id) {
+    for (var i = 0; i < proposals.length; i++) if (proposals[i].id === id) return proposals[i];
+    return null;
   }
 
-  /* Пачка приезжает черновиками, и их надо согласовать — иначе контент
-     лежит мёртвым грузом. Плашка показывает, сколько ждёт решения, и
-     переводит всё разом: по одному это тридцать кликов. */
-  function renderDrafts() {
-    var box = $('draftBar');
-    var n = items.filter(function (x) { return x.status === 'draft'; }).length;
-    box.hidden = !n;
-    if (!n) return;
-    box.className = 'dbar';
-    box.innerHTML = '<b>Черновиков: ' + n + '</b> <span class="note">— в канал не уйдут, '
-      + 'пока не согласуете.</span>'
-      + '<div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap">'
-      + '<button class="btn btn--sm btn--accent" id="okAll">Согласовать все</button>'
-      + '<button class="btn btn--sm btn--danger" id="dropAll">Снять все</button></div>';
-    $('dropAll').addEventListener('click', function () {
-      sfConfirm('Убрать черновики из очереди?\n\nБудет снято: ' + n
-        + '. Опубликованное и запланированное останется.', function () {
-        post('purge_drafts', {}).then(function (r) {
-          if (!r.ok) { toast('Не получилось', 'bad'); return; }
-          toast('Снято черновиков: ' + r.removed, 'ok');
-          load();
-        });
-      }, { yes: 'Убрать', danger: true });
+  function defaultCard() {
+    return {
+      theme: 'light', accent: '#FF5A1F', iso: 'crane',
+      h1: 'ЗАГОЛОВОК СТРОКА 1', h2: 'АКЦЕНТНАЯ СТРОКА 2',
+      law: 'СТ. 49 И СТ. 51 ГРК РФ',
+      b1Title: 'Безопасный сценарий', b1Badge: 'Без переплат',
+      b1Items: ['Пункт проверки 1', 'Пункт проверки 2', 'Пункт проверки 3'],
+      b2Title: 'Рискованный сценарий', b2Badge: 'Риск отказа',
+      b2Items: ['Ключевой риск — описание', 'Второй фактор — последствия', 'Третий фактор — сроки'],
+      priceTop: 'ЦЕНА ОШИБКИ В БЮДЖЕТЕ', priceSub: 'и сдвиг сроков запуска', priceValue: '+1,5 млн ₽',
+      legend: 'Зона особого контроля', footerLeft: 'Разбор объекта до начала работ'
+    };
+  }
+
+  /* ── Шапка статусов чатов ─────────────────────────────────────────── */
+  function renderTargetChips() {
+    var ca = $('chipApproval'), cl = $('chipLive');
+    if (targets.approval_chat_id) {
+      ca.className = 'chip chip--ok';
+      ca.innerHTML = '<i></i><span>Согласование: <b>' + esc(targets.approval_title || targets.approval_chat_id) + '</b></span>';
+    } else {
+      ca.className = 'chip chip--warn';
+      ca.innerHTML = '<i></i><span>Чат согласования не привязан — нажмите ⚙️</span>';
+    }
+    if (targets.live_max_id || (targets.also_tg && targets.live_tg_id)) {
+      var lbl = [];
+      if (targets.live_max_id) lbl.push(targets.live_max_title || 'MAX');
+      if (targets.also_tg && targets.live_tg_id) lbl.push('TG');
+      cl.className = 'chip chip--ok';
+      cl.innerHTML = '<i></i><span>Боевой канал: <b>' + esc(lbl.join(' + ')) + '</b></span>';
+    } else {
+      cl.className = 'chip chip--warn';
+      cl.innerHTML = '<i></i><span>Боевой канал не задан — нажмите ⚙️</span>';
+    }
+
+    $('cfgAppTitle').value = targets.approval_title || 'Сфера - Согласование контента';
+    $('cfgAppPlat').value = targets.approval_platform || 'max';
+    $('cfgAppId').value = targets.approval_chat_id || '';
+    $('cfgAppHdr').checked = !!targets.approval_header;
+    $('cfgLiveTitle').value = targets.live_max_title || 'Боевой канал MAX';
+    $('cfgLiveMaxId').value = targets.live_max_id || '';
+    $('cfgLiveTgId').value = targets.live_tg_id || '';
+    $('cfgAlsoTg').checked = !!targets.also_tg;
+    $('cfgSignText').value = sign || '';
+  }
+
+  /* ── Рендер фирменной карточки 1080x1080 на HTML5 Canvas ──────────── */
+  function loadIsoImage(kind, cb) {
+    var k = kind || 'crane';
+    if (isoCache[k] && isoCache[k].complete) { cb(isoCache[k]); return; }
+    var img = new Image();
+    img.onload = function () { isoCache[k] = img; cb(img); };
+    img.onerror = function () { cb(null); };
+    img.src = '/admin/max/iso/iso-' + encodeURIComponent(k) + '.png';
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawCardOnCanvas(canvas, card) {
+    if (!canvas) return;
+    var c = Object.assign(defaultCard(), card || {});
+    var ctx = canvas.getContext('2d');
+    var dark = c.theme === 'dark';
+    var accent = c.accent || '#FF5A1F';
+    var bgFill = dark ? '#10131C' : '#FAFAFC';
+    var gridStroke = dark ? '#1D2232' : '#ECEFF4';
+    var ink = dark ? '#F8FAFC' : '#151822';
+    var muted = dark ? '#94A3B8' : '#7A8396';
+    var panelBg = dark ? '#181D2B' : '#FFFFFF';
+    var panelBorder = dark ? '#2A3145' : '#E6EAF2';
+    var F = "'ManropeCard','Manrope',sans-serif";
+
+    ctx.clearRect(0, 0, 1080, 1080);
+    ctx.fillStyle = bgFill;
+    ctx.fillRect(0, 0, 1080, 1080);
+
+    // Инженерная сетка
+    ctx.strokeStyle = gridStroke;
+    ctx.lineWidth = 1;
+    for (var gx = 54; gx < 1080; gx += 54) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, 1080); ctx.stroke(); }
+    for (var gy = 54; gy < 1080; gy += 54) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(1080, gy); ctx.stroke(); }
+
+    // Двойное кольцо справа сверху
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 11;
+    ctx.beginPath(); ctx.arc(1015, 65, 165, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(1015, 65, 185, 0, Math.PI * 2); ctx.stroke();
+
+    // Логотип Сфера
+    ctx.save();
+    ctx.translate(56, 54);
+    ctx.strokeStyle = ink; ctx.lineWidth = 3.6;
+    ctx.beginPath(); ctx.arc(22, 22, 19, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = accent; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(22, 22, 12, -0.7, 0.9); ctx.stroke();
+    ctx.fillStyle = ink; ctx.font = '800 36px ' + F;
+    ctx.fillText('сфера', 54, 32);
+    ctx.strokeStyle = dark ? '#334155' : '#CBD5E1'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(196, 4); ctx.lineTo(196, 40); ctx.stroke();
+    ctx.fillStyle = muted; ctx.font = '700 14px ' + F;
+    ctx.fillText('ПРОЕКТИРОВАНИЕ', 214, 18);
+    ctx.fillText('И РНС ПОД КЛЮЧ', 214, 37);
+    ctx.restore();
+
+    // Двухстрочный заголовок
+    ctx.fillStyle = ink; ctx.font = '800 54px ' + F;
+    ctx.fillText(String(c.h1 || ''), 56, 176);
+    ctx.fillStyle = accent; ctx.font = '800 54px ' + F;
+    ctx.fillText(String(c.h2 || ''), 56, 242);
+
+    // Левая карточка
+    roundRect(ctx, 56, 358, 494, 534, 26);
+    ctx.fillStyle = panelBg; ctx.fill();
+    ctx.strokeStyle = panelBorder; ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.fillStyle = muted; ctx.font = '800 13.5px ' + F;
+    ctx.fillText(String(c.law || ''), 84, 402);
+
+    // Блок 1
+    ctx.fillStyle = ink; ctx.font = '800 22px ' + F;
+    ctx.fillText(String(c.b1Title || ''), 84, 445);
+    roundRect(ctx, 358, 421, 164, 32, 16);
+    ctx.fillStyle = dark ? '#252C3F' : '#EEF2F8'; ctx.fill();
+    ctx.fillStyle = ink; ctx.font = '800 13px ' + F; ctx.textAlign = 'center';
+    ctx.fillText(String(c.b1Badge || ''), 440, 442); ctx.textAlign = 'left';
+
+    roundRect(ctx, 84, 464, 438, 7, 3.5); ctx.fillStyle = dark ? '#252C3F' : '#EEF2F7'; ctx.fill();
+    roundRect(ctx, 84, 464, 155, 7, 3.5); ctx.fillStyle = ink; ctx.fill();
+
+    (c.b1Items || []).slice(0, 3).forEach(function (line, idx) {
+      var by = 502 + idx * 34;
+      ctx.fillStyle = '#8A94A6';
+      ctx.beginPath(); ctx.arc(90, by - 6, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = dark ? '#CBD5E1' : '#334155'; ctx.font = '500 18px ' + F;
+      ctx.fillText(String(line), 106, by);
     });
-    $('okAll').addEventListener('click', function () {
-      sfConfirm('Согласовать все черновики?\n\nПереедет в «ждёт выхода»: ' + n
-        + '. Даты и каналы останутся как есть — посты выйдут по расписанию.', function () {
-        items.forEach(function (x) { if (x.status === 'draft') x.status = 'waiting'; });
-        dirty = true;
-        renderAll();
-        save();
-      }, { yes: 'Согласовать' });
+
+    ctx.strokeStyle = panelBorder; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(84, 590); ctx.lineTo(522, 590); ctx.stroke();
+
+    // Блок 2
+    ctx.fillStyle = ink; ctx.font = '800 22px ' + F;
+    ctx.fillText(String(c.b2Title || ''), 84, 631);
+    roundRect(ctx, 348, 607, 174, 32, 16);
+    ctx.save(); ctx.globalAlpha = 0.15; ctx.fillStyle = accent; ctx.fill(); ctx.restore();
+    ctx.fillStyle = accent; ctx.font = '800 13px ' + F; ctx.textAlign = 'center';
+    ctx.fillText(String(c.b2Badge || ''), 435, 628); ctx.textAlign = 'left';
+
+    roundRect(ctx, 84, 650, 438, 7, 3.5); ctx.fillStyle = dark ? '#252C3F' : '#EEF2F7'; ctx.fill();
+    roundRect(ctx, 84, 650, 356, 7, 3.5); ctx.fillStyle = accent; ctx.fill();
+
+    (c.b2Items || []).slice(0, 3).forEach(function (line, idx) {
+      var by = 688 + idx * 34;
+      ctx.fillStyle = accent;
+      ctx.beginPath(); ctx.arc(90, by - 6, 4.5, 0, Math.PI * 2); ctx.fill();
+      var parts = String(line).split(/\s+[—–]\s+/);
+      if (parts.length > 1) {
+        ctx.fillStyle = ink; ctx.font = '800 18px ' + F;
+        ctx.fillText(parts[0], 106, by);
+        var w0 = ctx.measureText(parts[0]).width;
+        ctx.fillStyle = dark ? '#CBD5E1' : '#334155'; ctx.font = '500 18px ' + F;
+        ctx.fillText(' — ' + parts.slice(1).join(' — '), 106 + w0, by);
+      } else {
+        ctx.fillStyle = dark ? '#CBD5E1' : '#334155'; ctx.font = '600 18px ' + F;
+        ctx.fillText(String(line), 106, by);
+      }
+    });
+
+    // Тёмная плашка цены ошибки
+    roundRect(ctx, 84, 784, 438, 82, 18);
+    ctx.fillStyle = '#151822'; ctx.fill();
+    ctx.fillStyle = '#94A3B8'; ctx.font = '800 12px ' + F;
+    ctx.fillText(String(c.priceTop || ''), 104, 818);
+    ctx.fillStyle = accent; ctx.font = '800 14.5px ' + F;
+    ctx.fillText(String(c.priceSub || ''), 104, 844);
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '800 30px ' + F; ctx.textAlign = 'right';
+    ctx.fillText(String(c.priceValue || ''), 502, 836); ctx.textAlign = 'left';
+
+    // Подвал
+    ctx.fillStyle = muted; ctx.font = '500 20px ' + F;
+    ctx.fillText(String(c.footerLeft || 'Разбор объекта до начала работ'), 56, 1032);
+    ctx.fillStyle = ink; ctx.font = '800 21px ' + F; ctx.textAlign = 'right';
+    ctx.fillText('проектирование-под-ключ.рф', 1024, 1032); ctx.textAlign = 'left';
+
+    // Правая 3D-изометрия + легенда
+    loadIsoImage(c.iso || 'crane', function (img) {
+      if (img) ctx.drawImage(img, 556, 370, 500, 442);
+      roundRect(ctx, 756, 846, 268, 42, 21);
+      ctx.fillStyle = panelBg; ctx.fill();
+      ctx.strokeStyle = panelBorder; ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.fillStyle = accent;
+      ctx.beginPath(); ctx.arc(780, 867, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = ink; ctx.font = '700 15.5px ' + F;
+      ctx.fillText(String(c.legend || ''), 798, 873);
     });
   }
 
-  function renderAll() { renderList(); renderEditor(); renderSim(); renderDrafts(); }
-
-  function load() {
-    fetch(API + '?action=list').then(function (r) { return r.json(); }).then(function (r) {
-      if (!r.ok) { note(r.error || 'не удалось загрузить'); return; }
-      items = r.items || [];
-      channels = r.channels || [];
-      rubrics = r.rubrics || [];
-      hypotheses = r.hypotheses || [];
-      sign = r.sign || '';
-      if (!sel && items.length) {
-        var wait = items.filter(function (x) { return x.status !== 'posted'; });
-        sel = (wait[0] || items[0]).id;
-      }
-      renderStats(r.stats);
-      renderChans();
-      renderSign();
-      loadBots();
-      renderAll();
-      note('Очередь на ' + (r.now || '') + ' · вход: ' + (r.user || ''));
-      if (r.imported && r.imported.added) {
-        toast('Пришла пачка контента: ' + r.imported.added + ' постов черновиками', 'ok');
-      }
-      /* Картинка из пачки могла не доехать: выкладка идёт около десяти
-         минут, и пост приезжает раньше файла. Молча это выглядит как
-         «картинок нет», без всякой причины. */
-      if (r.imported && r.imported.noimg && r.imported.noimg.length) {
-        toast('Пачка приехала без картинок (' + r.imported.noimg.length
-          + '): файлы ещё не выложены. Откройте раздел снова через несколько минут.', 'bad');
-      }
-      if (r.imported && r.imported.fixed) {
-        toast('Картинки доехали и встали в посты: ' + r.imported.fixed, 'ok');
-      }
-      if (r.imported && r.imported.dropped) {
-        toast('Снято черновиков забракованной пачки: ' + r.imported.dropped, 'ok');
-      }
-    }).catch(function () { note('нет связи с сервером'); });
+  /* Сохранить Canvas как JPG на сервер и привязать к посту */
+  function commitCanvasToServer(prop, cb) {
+    var cv = document.getElementById('cv-' + prop.id);
+    if (!cv) { cb(true); return; }
+    drawCardOnCanvas(cv, prop.card);
+    // Даём 60 мс на отрисовку закэшированной изометрии
+    setTimeout(function () {
+      cv.toBlob(function (blob) {
+        if (!blob) { cb(false); return; }
+        var fd = new FormData();
+        fd.append('file', blob, prop.id + '.jpg');
+        fetch(API + '?action=upload', { method: 'POST', body: fd })
+          .then(function (r) { return r.json(); })
+          .then(function (r) {
+            if (!r.ok) { toast('Не удалось сохранить креатив: ' + (r.error || ''), 'bad'); cb(false); return; }
+            prop.media = r.name;
+            designDirty[prop.id] = false;
+            saveProposalsQuiet(function () { cb(true); });
+          })
+          .catch(function () { toast('Ошибка загрузки креатива', 'bad'); cb(false); });
+      }, 'image/jpeg', 0.94);
+    }, 80);
   }
 
-  function save() {
-    saveText();
-    $('save').disabled = true;
-    note('сохраняю…');
-    post('save', { items: items }).then(function (r) {
-      $('save').disabled = false;
-      if (!r.ok) { note('не сохранилось: ' + (r.error || '')); toast('Не сохранилось', 'bad'); return; }
-      dirty = false;
-      renderStats(r.stats);
-      note('сохранено, постов: ' + r.count);
-      toast('Очередь сохранена', 'ok');
-      load();
+  /* ── Читательский рендер текста с разметкой и подписью ────────────── */
+  function formatPreviewHtml(text, nosign) {
+    var full = String(text || '');
+    if (!nosign && sign) full = full.replace(/\s+$/, '') + '\n\n' + sign;
+    var lines = full.split('\n');
+    var out = [], q = [];
+    lines.forEach(function (ln) {
+      var m = ln.match(/^>\s?(.*)$/);
+      if (m) { q.push(esc(m[1])); return; }
+      if (q.length) { out.push('<blockquote>' + q.join('\n') + '</blockquote>'); q = []; }
+      out.push(esc(ln));
     });
+    if (q.length) out.push('<blockquote>' + q.join('\n') + '</blockquote>');
+    return out.join('\n')
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/(^|[^\*])\*([^\*\n]+)\*/g, '$1<i>$2</i>');
   }
 
-  /* ── обвязка страницы ───────────────────────────────────────────── */
-  $('list').addEventListener('click', function (e) {
-    var m = e.target.closest('[data-mark]');
-    if (m) {
-      var mid = m.getAttribute('data-mark');
-      marks[mid] = !marks[mid];
-      renderList();
+  /* ── Рендер всех 5 карточек ───────────────────────────────────────── */
+  function renderProposals() {
+    var box = $('propList');
+    if (!proposals.length) {
+      box.innerHTML = '<div class="panel"><div class="panel__bd"><span class="note">Список пуст. Нажмите «+ Добавить пост» или сбросьте к эталонным в настройках.</span></div></div>';
       return;
     }
-    var b = e.target.closest('[data-open]');
-    if (!b) return;
-    saveText();
-    sel = b.getAttribute('data-open');
-    edKey = ''; simKey = '';
-    renderAll();
-  });
 
-  /* ── фильтры очереди ────────────────────────────────────────────── */
-  var qTimer = null;
-  $('fQ').addEventListener('input', function () {
-    clearTimeout(qTimer);
-    var v = this.value;
-    qTimer = setTimeout(function () { flt.q = v.trim(); renderList(); }, 180);
-  });
-  $('fStat').addEventListener('change', function () { flt.st = this.value; renderList(); });
-  $('fRubF').addEventListener('change', function () { flt.rub = this.value; renderList(); });
+    var SWATCHES = ['#FF5A1F', '#0F9D58', '#2B36FF', '#D93025'];
+    var ISOS = [
+      ['crane', 'Цех с кран-балкой (>10 т)'],
+      ['szz', 'Радиус СЗЗ 50–100 м'],
+      ['fire', 'Пожарные резервуары на участке'],
+      ['bti', 'Обмеры здания перед РнВ (>5 %)'],
+      ['stages', 'Стройка в 2 очереди (2 корпуса)']
+    ];
 
-  /* ── групповые действия ─────────────────────────────────────────── */
-  $('bulkBar').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-bulk]');
-    if (!b) return;
-    var act = b.getAttribute('data-bulk');
-    var ids = marked();
-    if (act === 'none') { marks = {}; renderList(); return; }
+    box.innerHTML = proposals.map(function (p, idx) {
+      var c = Object.assign(defaultCard(), p.card || {});
+      p.card = c;
+      var isDes = !!designOpen[p.id];
+      var isPrev = !!previewOpen[p.id];
+      var signLen = (!p.nosign && sign) ? (sign.length + 2) : 0;
+      var totalLen = String(p.text || '').length + signLen;
+      var imgUrl = p.media ? (API + '?action=media&name=' + encodeURIComponent(p.media)) : '';
 
-    if (act === 'del') {
-      sfConfirm('Удалить отмеченные посты?\n\nБудет удалено: ' + ids.length
-        + '. Вернуть не получится.', function () {
-        items = items.filter(function (it) { return ids.indexOf(it.id) < 0; });
-        if (ids.indexOf(sel) >= 0) sel = items.length ? items[0].id : '';
-        marks = {}; dirty = true; renderAll(); save();
-      }, { yes: 'Удалить', danger: true });
-      return;
-    }
+      return '<article class="p-card" data-pid="' + esc(p.id) + '">'
+        + '<div class="p-card__hd">'
+        +   '<span class="p-num">Пост № ' + (idx + 1) + '</span>'
+        +   '<input type="text" class="p-slot-in" data-field="slotLabel" value="' + esc(p.slotLabel || ('Предложенный пост № ' + (idx + 1))) + '" />'
+        +   (p.approval_sent_at ? '<span class="p-badge p-badge--app">💬 В согласовании · ' + esc(p.approval_sent_at) + '</span>' : '')
+        +   (p.live_sent_at ? '<span class="p-badge p-badge--live">🚀 В боевом канале · ' + esc(p.live_sent_at) + '</span>' : '')
+        + '</div>'
+        + '<div class="p-card__body">'
+        // ЛЕВАЯ КОЛОНКА: КРЕАТИВ
+        +   '<div class="p-vis">'
+        +     '<div class="p-frame">'
+        +       (isDes
+                  ? '<canvas id="cv-' + esc(p.id) + '" width="1080" height="1080"></canvas>'
+                  : (imgUrl
+                      ? '<img src="' + esc(imgUrl) + '" alt="Креатив поста" />'
+                      : '<canvas id="cv-' + esc(p.id) + '" width="1080" height="1080"></canvas>'))
+        +     '</div>'
+        +     '<div class="p-vis-tools">'
+        +       '<button type="button" class="btn btn--sm' + (isDes ? ' btn--accent' : '') + '" data-act="toggle-design">'
+        +         (isDes ? '✕ Закрыть конструктор' : '🎨 Оформление креатива') + '</button>'
+        +       '<button type="button" class="btn btn--sm" data-act="upload-photo">📷 Своё фото</button>'
+        +       (imgUrl ? '<a class="btn btn--sm" href="' + esc(imgUrl) + '" download="' + esc(p.id) + '.jpg">⬇️ JPG</a>' : '')
+        +     '</div>'
+        +   '</div>'
 
-    var cur = current();
-    var n = 0;
-    ids.forEach(function (id) {
-      var it = byId(id);
-      if (!it || it.status === 'posted') return;         // вышедшее не трогаем
-      if (act === 'ok')    { it.status = 'waiting'; n++; }
-      if (act === 'draft') { it.status = 'draft';   n++; }
-      if (act === 'week')  { it.at = shiftAt(it.at, 7); n++; }
-      if (act === 'chan' && cur) {
-        it.channels = (cur.channels || []).slice();
-        it.per_channel = !!cur.per_channel;
-        n++;
-      }
+        // ПРАВАЯ КОЛОНКА: ТЕКСТ + ОФОРМЛЕНИЕ + 2 КНОПКИ
+        +   '<div class="p-main">'
+        +     '<div class="fmt-bar">'
+        +       '<button type="button" class="fmt-btn" data-fmt="bold" title="Выделить жирным"><b>B</b></button>'
+        +       '<button type="button" class="fmt-btn" data-fmt="italic" title="Курсив"><i>I</i></button>'
+        +       '<button type="button" class="fmt-btn" data-fmt="quote" title="Цитата-шпаргалка">❝ Цитата</button>'
+        +       '<button type="button" class="fmt-btn" data-fmt="utm" title="Вставить ссылку с авто-меткой {utm}">🔗 Ссылка {utm}</button>'
+        +       '<button type="button" class="fmt-btn' + (isPrev ? ' btn--accent' : '') + '" data-act="toggle-preview">'
+        +         (isPrev ? '✏️ Редактировать' : '👁 Как в канале') + '</button>'
+        +       '<span class="grow"></span>'
+        +       '<label class="fmt-chk"><input type="checkbox" data-field="withSign"' + (!p.nosign ? ' checked' : '') + ' /><span>Подпись компании</span></label>'
+        +     '</div>'
+
+        +     (isPrev
+                ? '<div class="p-preview">' + formatPreviewHtml(p.text, p.nosign) + '</div>'
+                : '<textarea data-field="text" id="ta-' + esc(p.id) + '" placeholder="Текст поста…">' + esc(p.text || '') + '</textarea>')
+
+        +     '<div class="p-meta">'
+        +       '<span id="cnt-' + esc(p.id) + '" class="' + (totalLen > 1000 ? 'over' : '') + '">'
+        +         'Текст: ' + String(p.text || '').length + ' зн.' + (signLen ? ' + подпись ' + signLen + ' = ' + totalLen + ' / 1000' : '')
+        +       '</span>'
+        +       '<span class="grow"></span>'
+        +       '<span class="p-saved" id="sv-' + esc(p.id) + '">Сохранено ✓</span>'
+        +     '</div>'
+
+        // КОНСТРУКТОР ОФОРМЛЕНИЯ КАРТОЧКИ 1080x1080
+        +     (isDes ? (
+                '<div class="d-box">'
+              +   '<div class="d-box__hd">'
+              +     '<b>🎨 Конструктор карточки 1080×1080 (меняется вживую слева)</b>'
+              +     '<span class="grow"></span>'
+              +     '<button type="button" class="btn btn--sm btn--accent" data-act="apply-design">💾 Применить оформление к посту</button>'
+              +   '</div>'
+              +   '<div class="d-grid">'
+              +     '<div><label>Тема фона</label><select data-cfield="theme">'
+              +       '<option value="light"' + (c.theme !== 'dark' ? ' selected' : '') + '>Светлая чертёжная (#FAFAFC)</option>'
+              +       '<option value="dark"' + (c.theme === 'dark' ? ' selected' : '') + '>Тёмный графит (#10131C)</option>'
+              +     '</select></div>'
+              +     '<div><label>Акцентный цвет</label><div class="swatches">'
+              +       SWATCHES.map(function (col) {
+                        return '<button type="button" class="sw' + (c.accent === col ? ' is-on' : '') + '" data-color="' + col + '" style="background:' + col + '"></button>';
+                      }).join('')
+              +     '</div></div>'
+              +     '<div><label>Заголовок — строка 1</label><input type="text" data-cfield="h1" value="' + esc(c.h1) + '" /></div>'
+              +     '<div><label>Заголовок — строка 2 (акцент)</label><input type="text" data-cfield="h2" value="' + esc(c.h2) + '" /></div>'
+              +     '<div><label>Норма закона над блоками</label><input type="text" data-cfield="law" value="' + esc(c.law) + '" /></div>'
+              +     '<div><label>3D-иллюстрация справа</label><select data-cfield="iso">'
+              +       ISOS.map(function (pair) {
+                        return '<option value="' + pair[0] + '"' + (c.iso === pair[0] ? ' selected' : '') + '>' + esc(pair[1]) + '</option>';
+                      }).join('')
+              +     '</select></div>'
+              +     '<div><label>Блок 1 — заголовок</label><input type="text" data-cfield="b1Title" value="' + esc(c.b1Title) + '" /></div>'
+              +     '<div><label>Блок 1 — бейдж справа</label><input type="text" data-cfield="b1Badge" value="' + esc(c.b1Badge) + '" /></div>'
+              +     '<div class="full"><label>Блок 1 — 3 пункта (каждый с новой строки)</label><textarea data-cfield="b1Items">' + esc((c.b1Items || []).join('\n')) + '</textarea></div>'
+              +     '<div><label>Блок 2 — заголовок</label><input type="text" data-cfield="b2Title" value="' + esc(c.b2Title) + '" /></div>'
+              +     '<div><label>Блок 2 — бейдж справа</label><input type="text" data-cfield="b2Badge" value="' + esc(c.b2Badge) + '" /></div>'
+              +     '<div class="full"><label>Блок 2 — 3 пункта (часть до « — » выделяется жирным)</label><textarea data-cfield="b2Items">' + esc((c.b2Items || []).join('\n')) + '</textarea></div>'
+              +     '<div><label>Тёмная плашка — верхняя подпись</label><input type="text" data-cfield="priceTop" value="' + esc(c.priceTop) + '" /></div>'
+              +     '<div><label>Тёмная плашка — крупная цифра справа</label><input type="text" data-cfield="priceValue" value="' + esc(c.priceValue) + '" /></div>'
+              +     '<div><label>Тёмная плашка — нижняя строка</label><input type="text" data-cfield="priceSub" value="' + esc(c.priceSub) + '" /></div>'
+              +     '<div><label>Подпись под 3D-схемой</label><input type="text" data-cfield="legend" value="' + esc(c.legend) + '" /></div>'
+              +   '</div>'
+              + '</div>'
+              ) : '')
+
+        // 2 ГЛАВНЫЕ КНОПКИ ОТПРАВКИ ПОД ПОСТОМ
+        +     '<div class="p-actions">'
+        +       '<button type="button" class="btn btn--approve" data-act="send-approval">'
+        +         '💬 Отправить в чат согласования'
+        +       '</button>'
+        +       '<button type="button" class="btn btn--live" data-act="send-live">'
+        +         '🚀 Отправить в боевой канал'
+        +       '</button>'
+        +       '<span class="grow"></span>'
+        +       (proposals.length > 1 ? '<button type="button" class="btn btn--sm btn--danger" data-act="del-post" title="Удалить карточку">Удалить</button>' : '')
+        +     '</div>'
+        +   '</div>'
+        + '</div>'
+        + '</article>';
+    }).join('');
+
+    // Отрисовываем активные Canvas
+    proposals.forEach(function (p) {
+      var cv = document.getElementById('cv-' + p.id);
+      if (cv) drawCardOnCanvas(cv, p.card);
     });
-    if (act === 'chan' && !cur) { toast('Сначала откройте пост, чьи каналы брать за образец', 'bad'); return; }
-    if (!n) { toast('Нечего менять: отмечено только опубликованное', 'bad'); return; }
-    dirty = true; renderAll(); save();
-    toast('Изменено постов: ' + n, 'ok');
-  });
-
-  /* ── предпросмотр: убирается, когда нужна ширина под текст ──────── */
-  function applySim() {
-    var off = localStorage.getItem('sferaSimOff') === '1';
-    $('sim').hidden = off;
-    document.querySelector('.work').classList.toggle('work--nosim', off);
-    $('bSim').classList.toggle('btn--accent', !off);
-  }
-  $('bSim').addEventListener('click', function () {
-    localStorage.setItem('sferaSimOff', localStorage.getItem('sferaSimOff') === '1' ? '0' : '1');
-    applySim();
-  });
-
-  /* ── клавиши: стрелки ходят по очереди, Ctrl+S сохраняет ────────── */
-  document.addEventListener('keydown', function (e) {
-    if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'ы')) {
-      e.preventDefault();
-      if (dirty || chDirty) save();
-      return;
-    }
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    var t = (e.target.tagName || '').toUpperCase();
-    if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT' || e.target.isContentEditable) return;
-    if (view !== 'queue') return;
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    e.preventDefault();
-    var vis = ordered();
-    if (!vis.length) return;
-    var i = -1;
-    vis.forEach(function (it, k) { if (it.id === sel) i = k; });
-    i = i < 0 ? 0 : i + (e.key === 'ArrowDown' ? 1 : -1);
-    if (i < 0 || i >= vis.length) return;
-    saveText();
-    sel = vis[i].id; edKey = ''; simKey = '';
-    renderAll();
-    var el = $('list').querySelector('.qi.is-on');
-    if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
-  });
-
-  /* Создание поста — одной функцией: её зовут и кнопка «+ Пост», и пустой
-     слот в календаре, и перевод гипотезы в план. */
-  function addPost(at, rubric, text) {
-    var id = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-    items.unshift({ id: id, text: text || '', media: [], at: at || nextSlot(), channels: [],
-                    status: 'draft', per_channel: false, variants: {},
-                    rubric: rubric || '' });
-    sel = id; edKey = ''; simKey = ''; dirty = true;
-    renderAll();
-    return id;
   }
 
-  $('add').addEventListener('click', function () {
-    addPost(nextSlot());
-    if ($('fText')) $('fText').focus();
-  });
-
-  $('save').addEventListener('click', save);
-  $('chSave').addEventListener('click', function () {
-    /* Строку без идентификатора сервер отбрасывает — сохранить её не во
-       что. Молча это выглядит как пропажа: предупреждаем до отправки. */
-    var empty = channels.filter(function (c) { return !String(c.chat_id || '').trim(); }).length;
-    function go() {
-    post('channels_save', { items: channels }).then(function (r) {
-      if (!r.ok) { toast('Каналы не сохранились', 'bad'); return; }
-      channels = r.items || [];
-      chDirty = false;
-      renderChans(); renderAll();
-      toast('Каналы сохранены', 'ok');
-    });
-    }
-    if (empty) {
-      sfConfirm('Не все каналы заполнены\n\n' + (empty === 1
-        ? 'Один канал без идентификатора — он не сохранится.'
-        : 'Каналов без идентификатора: ' + empty + ' — они не сохранятся.'), go,
-        { yes: 'Всё равно сохранить' });
-      return;
-    }
-    go();
-  });
-  function addChan(plat) {
-    channels.push({ key: '', title: '', platform: plat, chat_id: '', default: !channels.length, note: '' });
-    chDirty = true;
-    renderChans();
-  }
-  /* Номер канала в MAX человеку негде посмотреть: списка чатов у API нет
-     с июня 2026, а на экране «Информация о канале» число не показывают.
-     Единственный источник — события: бот состоит в канале администратором
-     и запоминает номер каждого чата, который его касается. Здесь мы это
-     показываем и даём завести канал одной кнопкой, без переписывания
-     цифр с экрана диагностики. */
-  var SEEN_KIND = { channel: 'канал', chat: 'группа', group: 'группа', dialog: 'личная переписка' };
-
-  /* Тип в событии приходит не всегда, и «тип неизвестен» у полутора
-     десятков строк ничего человеку не говорит. Номер говорит: у каналов
-     и групп он отрицательный, у переписки с человеком — положительный.
-     Эвристика, но она ни разу не разошлась с типом там, где тип был. */
-  function seenIsChannel(c) {
-    if (c.type) return c.type === 'channel' || c.type === 'chat' || c.type === 'group';
-    return String(c.chat_id).charAt(0) === '-';
-  }
-  function seenKind(c) {
-    if (SEEN_KIND[c.type]) return SEEN_KIND[c.type];
-    return seenIsChannel(c) ? 'канал или группа' : 'личная переписка';
-  }
-
-  function seenRow(c) {
-    var when = c.last ? String(c.last).slice(0, 10).split('-').reverse().join('.') : '';
-    // Уже заведённый канал заводить второй раз незачем — показываем это
-    // вместо кнопки, иначе список выглядит как очередь невыполненных дел.
-    var have = false;
-    for (var i = 0; i < channels.length; i++) {
-      if (String(channels[i].chat_id) === String(c.chat_id)) { have = true; break; }
-    }
-    return '<div class="seen__row">'
-      + '<span class="seen__id">' + esc(c.chat_id) + '</span>'
-      + '<span class="seen__t">' + esc(c.title || 'без названия') + '</span>'
-      + '<span class="seen__k">' + esc(seenKind(c)) + (when ? ' · ' + when : '') + '</span>'
-      + '<span class="grow"></span>'
-      + (c.mine === false
-          ? '<span class="seen__out" title="Канал есть, но публикующий бот в нём не состоит">'
-            + 'бот публикации не в канале</span>'
-          : '')
-      + (have
-          ? '<span class="seen__have">уже подключён</span>'
-          : (seenIsChannel(c)
-              ? '<button class="btn btn--sm" data-seen="' + esc(c.chat_id) + '" data-seent="'
-                + esc(c.title || '') + '">Завести канал</button>'
-              : '')) + '</div>';
-  }
-
-  /* Каналы отдельно от переписки: боту пишут люди, и их диалоги за месяц
-     хоронят под собой единственную строку, за которой сюда и заходят. */
-  function seenList(items) {
-    var ch = [], pr = [];
-    items.forEach(function (c) { (seenIsChannel(c) ? ch : pr).push(c); });
-    var out = ch.length
-      ? '<p class="note" style="margin-bottom:8px">Каналы и группы, о которых боту приходили '
-        + 'события. Номер канала берётся только отсюда.</p>' + ch.map(seenRow).join('')
-      : '<p class="note"><b>Каналов бот пока не видел.</b><br>'
-        + 'Добавьте бота в канал администратором с правом публиковать, затем напишите в канал '
-        + 'любое сообщение или уберите и добавьте бота заново — придёт событие, и номер появится '
-        + 'здесь.</p>';
-    if (pr.length) {
-      out += '<details class="seen__more"><summary>Личные переписки с ботом — '
-           + pr.length + '</summary>'
-           + '<p class="note" style="margin:8px 0">Это люди, которые писали боту. Публиковать '
-           + 'туда нечего, номера нужны разве что для уведомлений.</p>'
-           + pr.map(seenRow).join('') + '</details>';
-    }
-    return out;
-  }
-
-  var lostHooks = [];   // адреса, которые площадка потеряла при подписке
-  var seenLast = null;  // последний ответ seen_chats — чтобы перерисовать без запроса
-
-  function seenRedraw() {
-    var box = $('seenBox');
-    if (!seenLast || !box || box.hidden) return;
-    box.innerHTML = seenHtml(seenLast);
-  }
-
-  $('chSeen').addEventListener('click', function () {
-    var box = $('seenBox');
-    if (!box.hidden) { box.hidden = true; return; }
-    box.hidden = false;
-    box.innerHTML = '<p class="note">спрашиваю бота…</p>';
-    post('seen_chats', {}).then(function (r) {
-      if (!r.ok) { box.innerHTML = '<p class="note">не вышло: ' + esc(r.error || '') + '</p>'; return; }
-      seenLast = r;
-      box.innerHTML = seenHtml(r);
-    });
-  });
-
-  /* Разметка блока вынесена отдельно: её же рисует seenRedraw(), когда
-     канал завели из списка и кнопку надо убрать. */
-  function seenHtml(r) {
-      var it = r.items || [];
-      var b = r.bot || {};
-      /* Пустой список означает разное, и чинится это по-разному: бота не
-         добавили в канал — одно, бот добавлен, но событий не получает —
-         другое. Поэтому сразу говорим, в каком мы случае. */
-      var why = '';
-      if (lostHooks.length) {
-        why += '<p class="seen__bad"><b>Площадка держит только один адрес.</b> Подписав сайт, '
-             + 'она убрала прежний: <code>' + esc(lostHooks.join(', ')) + '</code>. '
-             + 'Если на том адресе что-то работало, оно больше не получает события. '
-             + 'Вернуть его можно кнопкой — но тогда сайт снова перестанет узнавать о каналах. '
-             + 'Правильное решение в этом случае — чтобы прежний обработчик сам пересылал '
-             + 'события на <code>/bot/max-collect.php</code>.</p>'
-             + '<p style="margin:-4px 0 10px"><button class="btn btn--sm" data-hook-back="'
-             + esc(lostHooks[0]) + '">Вернуть прежний адрес</button></p>';
-      }
-      if (!b.token) {
-        why = '<p class="seen__bad"><b>Не задан токен бота MAX.</b> Впишите его в шаге 1 на этой '
-            + 'вкладке — без токена спросить площадку не у кого.</p>';
-      } else if (b.error) {
-        why = '<p class="seen__bad"><b>Не удалось спросить площадку</b> — ' + esc(b.error) + '. '
-            + 'Список ниже всё ещё показывает то, что бот поймал раньше, но доставляются ли '
-            + 'события сейчас, отсюда не видно. Если это повторяется, проверьте токен бота '
-            + 'в шаге 1.</p>';
-      } else if (b.hook && b.ours === false) {
-        /* Самый коварный случай: подписка есть, события идут — но не сюда.
-           Снаружи это выглядит как «всё настроено», а номера каналов на
-           сайте не появляются никогда. */
-        why = '<p class="seen__bad"><b>События этого бота уходят не на сайт.</b> '
-            + 'Подписка ведёт на ' + esc(b.urls.map(function (u) {
-                return String(u).replace(/([?&]s=)[^&]*/, '$1…'); }).join(', ')) + '. '
-            + 'Пока адрес не ведёт сюда, новые каналы в этом списке не появятся: '
-            + 'сайт о событиях просто не узнаёт. Список ниже — то, что поймали другие боты '
-            + 'раньше.</p>'
-            + '<p style="margin:-4px 0 10px"><button class="btn btn--sm btn--accent" id="hookAdd">'
-            + 'Получать события и на сайт</button> '
-            + '<span class="note">Добавит адрес сайта рядом с имеющимся — тот, что ведёт '
-            + 'в облако, останется нетронутым.</span></p>';
-      } else if (!b.hook) {
-        why = '<p class="seen__bad"><b>Боту не доставляются события:</b> подписка на вебхук '
-            + 'не установлена. Пока её нет, номер канала не появится здесь никогда — MAX просто '
-            + 'не сообщает боту, что происходит.</p>'
-            + '<p style="margin:-4px 0 10px"><button class="btn btn--sm btn--accent" id="hookAdd">'
-            + 'Получать события на сайт</button></p>';
-      }
-      return why + (it.length
-        ? seenList(it)
-        : '<p class="note"><b>Бот пока не видел ни одного чата.</b><br>'
-          + 'Добавьте бота в канал администратором с правом публиковать, затем напишите в канал '
-          + 'любое сообщение или уберите и добавьте бота заново — придёт событие, и номер появится '
-          + 'в этом списке.</p>')
-        + (b.hook && b.urls && b.urls.length
-            ? '<p class="note" style="margin-top:8px">'
-              + (b.name ? 'Публикуем от имени <b>' + esc(b.name) + '</b>. ' : '')
-              + 'События приходят на ' + b.urls.map(function (u) {
-                  return '<code>' + esc(String(u).replace(/([?&]s=)[^&]*/, '$1…')) + '</code>';
-                }).join(', ') + '</p>'
-            : (b.name ? '<p class="note" style="margin-top:8px">Публикуем от имени <b>'
-                        + esc(b.name) + '</b></p>' : ''));
-  }
-
-  $('seenBox').addEventListener('click', function (e) {
-    var h = e.target.closest('#hookAdd');
-    if (h) {
-      sfConfirm('Подписать бота на приём событий этим сайтом?\n\n'
-        + 'Адрес сайта добавляется к имеющимся. Если площадка держит только один адрес, '
-        + 'прежний будет заменён — кабинет скажет об этом сразу и даст вернуть его кнопкой.\n\n'
-        + 'После подписки добавьте бота в канал или напишите туда сообщение — '
-        + 'номер появится в списке.', function () {
-      h.disabled = true;
-      h.textContent = 'подписываю…';
-      post('hook_add', {}).then(function (r) {
-        h.disabled = false;
-        h.textContent = 'Получать события на сайт';
-        if (!r.ok) { toast('Не вышло: ' + (r.error || ''), 'bad'); return; }
-        /* Площадка могла заменить чужую подписку вместо добавления. Молча
-           это означало бы сломанную стороннюю интеграцию, о которой никто
-           не узнает до жалобы. */
-        if (r.lost && r.lost.length) {
-          lostHooks = r.lost;
-          toast('Подписка заменила прежнюю — смотрите предупреждение', 'bad');
-        } else {
-          lostHooks = [];
-          toast('Готово. Напишите в канал — номер появится здесь', 'ok');
+  /* ── Автосохранение правок текста ─────────────────────────────────── */
+  function scheduleSave(pid) {
+    var sv = document.getElementById('sv-' + pid);
+    if (sv) { sv.textContent = 'Сохраняю…'; sv.style.color = '#5c6374'; }
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      saveProposalsQuiet(function (ok) {
+        var el = document.getElementById('sv-' + pid);
+        if (el) {
+          el.textContent = ok ? 'Сохранено ✓' : 'Ошибка сохранения';
+          el.style.color = ok ? 'var(--green)' : 'var(--red)';
         }
-        $('chSeen').click(); $('chSeen').click();   // перечитываем список
       });
-      }, { yes: 'Подписать' });
+    }, 650);
+  }
+
+  function saveProposalsQuiet(cb) {
+    apiPost('proposals_save', { items: proposals }).then(function (r) {
+      if (cb) cb(!!r.ok);
+    });
+  }
+
+  /* ── Форматирование выделенного текста в textarea ─────────────────── */
+  function applyFormat(prop, kind) {
+    var ta = document.getElementById('ta-' + prop.id);
+    if (!ta) { previewOpen[prop.id] = false; renderProposals(); ta = document.getElementById('ta-' + prop.id); }
+    if (!ta) return;
+    var s = ta.selectionStart || 0, e = ta.selectionEnd || 0;
+    var val = ta.value;
+    var sel = val.slice(s, e);
+    var rep = '';
+    if (kind === 'bold') rep = '**' + (sel || 'важная мысль') + '**';
+    else if (kind === 'italic') rep = '*' + (sel || 'акцент') + '*';
+    else if (kind === 'quote') {
+      var lines = (sel || 'Пункт шпаргалки 1\nПункт шпаргалки 2').split('\n');
+      rep = lines.map(function (l) { return '> • ' + l.replace(/^>\s*•?\s*/, ''); }).join('\n');
+    } else if (kind === 'utm') {
+      rep = (sel ? sel + ' ' : '') + 'https://проектирование-под-ключ.рф/kalkulyator-proektirovaniya/{utm}';
+    }
+    ta.value = val.slice(0, s) + rep + val.slice(e);
+    prop.text = ta.value;
+    ta.focus();
+    ta.setSelectionRange(s, s + rep.length);
+    scheduleSave(prop.id);
+  }
+
+  /* ── Отправка в чат согласования или боевой канал ─────────────────── */
+  function sendProposal(prop, dest, btn) {
+    function doSend() {
+      var origLabel = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Отправляю…';
+      apiPost('proposals_send', {
+        id: prop.id,
+        dest: dest,
+        text: prop.text,
+        media: prop.media,
+        nosign: !!prop.nosign,
+        card: prop.card
+      }).then(function (r) {
+        btn.disabled = false;
+        btn.textContent = origLabel;
+        if (!r.ok) {
+          if (r.need_target) {
+            $('cfgBox').hidden = false;
+            $('cfgBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+          toast(r.error || 'Не удалось отправить', 'bad');
+          return;
+        }
+        if (r.items) proposals = r.items;
+        renderProposals();
+        toast(dest === 'live'
+          ? ('🚀 Опубликовано в боевом канале: ' + (r.where || ''))
+          : ('💬 Отправлено в чат согласования: ' + (r.where || '')), 'ok');
+      });
+    }
+
+    // Если конструктор карточки открыт и его меняли — сначала автоматически запекаем новый JPG!
+    var prepare = (designOpen[prop.id] && designDirty[prop.id])
+      ? function (next) { commitCanvasToServer(prop, function (ok) { if (ok) next(); }); }
+      : function (next) { next(); };
+
+    if (dest === 'live') {
+      var whereName = targets.live_max_title || 'Боевой канал MAX';
+      if (targets.also_tg && targets.live_tg_id) whereName += ' + Telegram (' + targets.live_tg_id + ')';
+      askConfirm(
+        'Опубликовать пост в боевой канал?',
+        'Пост «' + (prop.slotLabel || prop.id) + '» вместе с креативом сразу выйдет в канале: ' + whereName + '.',
+        '🚀 Опубликовать в канал',
+        function () { prepare(doSend); }
+      );
+    } else {
+      prepare(doSend);
+    }
+  }
+
+  /* ── События карточек 5 постов ────────────────────────────────────── */
+  $('propList').addEventListener('input', function (e) {
+    var cardEl = e.target.closest('[data-pid]');
+    if (!cardEl) return;
+    var pid = cardEl.getAttribute('data-pid');
+    var prop = findProp(pid);
+    if (!prop) return;
+
+    var f = e.target.getAttribute('data-field');
+    if (f === 'text') {
+      prop.text = e.target.value;
+      var signLen = (!prop.nosign && sign) ? (sign.length + 2) : 0;
+      var tot = prop.text.length + signLen;
+      var cnt = document.getElementById('cnt-' + pid);
+      if (cnt) {
+        cnt.className = tot > 1000 ? 'over' : '';
+        cnt.textContent = 'Текст: ' + prop.text.length + ' зн.' + (signLen ? ' + подпись ' + signLen + ' = ' + tot + ' / 1000' : '');
+      }
+      scheduleSave(pid);
       return;
     }
-    var rb = e.target.closest('[data-hook-back]');
-    if (rb) {
-      var back = rb.getAttribute('data-hook-back');
-      sfConfirm('Вернуть прежний адрес?\n\n' + back + '\n\nЕсли площадка держит только один '
-        + 'адрес, сайт снова перестанет получать события о каналах.', function () {
-        rb.disabled = true;
-        post('hook_add', { url: back }).then(function (r) {
-          rb.disabled = false;
-          if (!r.ok) { toast('Не вышло: ' + (r.error || ''), 'bad'); return; }
-          lostHooks = [];
-          toast('Прежний адрес возвращён', 'ok');
-          $('chSeen').click(); $('chSeen').click();
-        });
-      }, { yes: 'Вернуть' });
+    if (f === 'slotLabel') {
+      prop.slotLabel = e.target.value;
+      scheduleSave(pid);
       return;
     }
-    var b = e.target.closest('[data-seen]');
-    if (!b) return;
-    var id = b.getAttribute('data-seen');
-    for (var i = 0; i < channels.length; i++) {
-      if (String(channels[i].chat_id) === String(id)) { toast('Такой канал уже заведён', 'bad'); return; }
+
+    var cf = e.target.getAttribute('data-cfield');
+    if (cf) {
+      prop.card = prop.card || defaultCard();
+      if (cf === 'b1Items' || cf === 'b2Items') {
+        prop.card[cf] = e.target.value.split('\n').filter(function (x) { return x.trim() !== ''; }).slice(0, 3);
+      } else {
+        prop.card[cf] = e.target.value;
+      }
+      designDirty[pid] = true;
+      drawCardOnCanvas(document.getElementById('cv-' + pid), prop.card);
     }
-    channels.push({ key: '', title: b.getAttribute('data-seent') || id, platform: 'max',
-                    chat_id: id, default: !channels.length, note: '' });
-    chDirty = true;
-    renderChans();
-    /* Строку в списке нужно перерисовать тут же: иначе у заведённого
-       канала остаётся кнопка «Завести канал», и выглядит это так, будто
-       нажатие не сработало. */
-    seenRedraw();
-    toast('Канал добавлен — проверьте название и сохраните', 'ok');
   });
 
-  $('chAddMax').addEventListener('click', function () { addChan('max'); });
-  $('chAddTg').addEventListener('click', function () { addChan('tg'); });
+  $('propList').addEventListener('change', function (e) {
+    var cardEl = e.target.closest('[data-pid]');
+    if (!cardEl) return;
+    var pid = cardEl.getAttribute('data-pid');
+    var prop = findProp(pid);
+    if (!prop) return;
+    if (e.target.getAttribute('data-field') === 'withSign') {
+      prop.nosign = !e.target.checked;
+      renderProposals();
+      scheduleSave(pid);
+    }
+    if (e.target.getAttribute('data-cfield')) {
+      var cf = e.target.getAttribute('data-cfield');
+      prop.card[cf] = e.target.value;
+      designDirty[pid] = true;
+      drawCardOnCanvas(document.getElementById('cv-' + pid), prop.card);
+    }
+  });
 
-  $('file').addEventListener('change', function () {
+  $('propList').addEventListener('click', function (e) {
+    var cardEl = e.target.closest('[data-pid]');
+    if (!cardEl) return;
+    var pid = cardEl.getAttribute('data-pid');
+    var prop = findProp(pid);
+    if (!prop) return;
+
+    var sw = e.target.closest('[data-color]');
+    if (sw) {
+      prop.card.accent = sw.getAttribute('data-color');
+      designDirty[pid] = true;
+      renderProposals();
+      return;
+    }
+
+    var fmt = e.target.closest('[data-fmt]');
+    if (fmt) { applyFormat(prop, fmt.getAttribute('data-fmt')); return; }
+
+    var actBtn = e.target.closest('[data-act]');
+    if (!actBtn) return;
+    var act = actBtn.getAttribute('data-act');
+
+    if (act === 'toggle-design') {
+      designOpen[pid] = !designOpen[pid];
+      renderProposals();
+    } else if (act === 'apply-design') {
+      actBtn.disabled = true;
+      actBtn.textContent = 'Сохраняю JPG…';
+      commitCanvasToServer(prop, function (ok) {
+        designOpen[pid] = false;
+        renderProposals();
+        if (ok) toast('Новое оформление креатива сохранено', 'ok');
+      });
+    } else if (act === 'upload-photo') {
+      uploadTargetId = pid;
+      $('photoInput').click();
+    } else if (act === 'toggle-preview') {
+      previewOpen[pid] = !previewOpen[pid];
+      renderProposals();
+    } else if (act === 'send-approval') {
+      sendProposal(prop, 'approval', actBtn);
+    } else if (act === 'send-live') {
+      sendProposal(prop, 'live', actBtn);
+    } else if (act === 'del-post') {
+      askConfirm('Удалить карточку поста?', 'Пост «' + (prop.slotLabel || pid) + '» будет убран из списка.', 'Удалить', function () {
+        proposals = proposals.filter(function (x) { return x.id !== pid; });
+        saveProposalsQuiet(function () { renderProposals(); toast('Пост удалён', 'ok'); });
+      });
+    }
+  });
+
+  $('photoInput').addEventListener('change', function () {
     var f = this.files && this.files[0];
-    if (!f) return;
-    var it = current();
-    if (!it) return;
+    this.value = '';
+    if (!f || !uploadTargetId) return;
+    var prop = findProp(uploadTargetId);
+    if (!prop) return;
     var fd = new FormData();
     fd.append('file', f);
-    note('загружаю картинку…');
+    toast('Загружаю фото…');
     fetch(API + '?action=upload', { method: 'POST', body: fd })
       .then(function (r) { return r.json(); })
       .then(function (r) {
-        $('file').value = '';
-        if (!r.ok) { note('картинка не загрузилась: ' + (r.error || '')); toast(r.error || 'ошибка', 'bad'); return; }
-        if (it.per_channel) {
-          it.variants = it.variants || {};
-          var v = it.variants[edKey] || { text: '', media: [] };
-          v.media = (v.media || []).concat([r.name]).slice(0, 4);
-          it.variants[edKey] = v;
-        } else {
-          it.media = (it.media || []).concat([r.name]).slice(0, 4);
-        }
-        dirty = true; note('картинка добавлена'); renderAll();
+        if (!r.ok) { toast('Ошибка: ' + (r.error || ''), 'bad'); return; }
+        prop.media = r.name;
+        designOpen[prop.id] = false;
+        designDirty[prop.id] = false;
+        saveProposalsQuiet(function () {
+          renderProposals();
+          toast('Фото прикреплено к посту', 'ok');
+        });
       });
   });
 
-  /* ── переключение представлений ─────────────────────────────────── */
-  var view = 'queue';
-  var calMonth = null;   // первое число показываемого месяца
-
-  function setView(v) {
-    view = v;
-    ['queue', 'calendar', 'hyp', 'rub', 'chans'].forEach(function (k) {
-      $('view-' + k).hidden = (k !== v);
-    });
-    Array.prototype.forEach.call($('vtabs').querySelectorAll('[data-view]'), function (b) {
-      b.classList.toggle('is-on', b.getAttribute('data-view') === v);
-    });
-    if (v === 'calendar') renderCal();
-    if (v === 'hyp') renderHyp();
-    if (v === 'rub') renderRub();
-  }
-  $('vtabs').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-view]');
-    if (b) setView(b.getAttribute('data-view'));
+  /* ── Настройки чатов, автопоиск и добавление поста ────────────────── */
+  $('btnToggleCfg').addEventListener('click', function () {
+    $('cfgBox').hidden = !$('cfgBox').hidden;
   });
 
-  /* ── направления ──────────────────────────────────────────────────
-     Верхний уровень: площадка. Нижний (вкладки) относится только к
-     каналам — у Дзена и Инстаграма своей очереди нет, и показывать им
-     пустую очередь было бы обманом. Поэтому при переключении прячем
-     не только экраны, но и всю обвязку каналов: вкладки, счётчики,
-     кнопки импорта и сохранения. */
-  var plat = 'mt';
+  $('btnAddPost').addEventListener('click', function () {
+    var n = proposals.length + 1;
+    var id = 'prop-' + Date.now().toString(36);
+    proposals.unshift({
+      id: id,
+      slotLabel: 'Предложенный пост № ' + n + ' · Новая тема',
+      isoKind: 'crane',
+      text: '🏗️ **Заголовок нового поста с ценой ошибки**\n\nКороткое описание ситуации на объекте в МО и ключевой цифры.\n\n> • Безопасный вариант — без переплаты и задержки\n> • Рискованный вариант — штраф или переделка проекта\n\n🔶 Пришлите кадастровый номер участка для бесплатного разбора: https://проектирование-под-ключ.рф/{utm}',
+      media: '',
+      nosign: false,
+      card: defaultCard(),
+      approval_sent_at: '',
+      live_sent_at: ''
+    });
+    designOpen[id] = true;
+    designDirty[id] = true;
+    renderProposals();
+    scheduleSave(id);
+  });
+
+  $('btnDetectChats').addEventListener('click', function () {
+    var b = this;
+    b.disabled = true;
+    b.textContent = 'Ищу чаты ботов MAX…';
+    apiPost('targets_detect', {}).then(function (r) {
+      b.disabled = false;
+      b.textContent = '🔍 Найти чат «Сфера - Согласование контента» автоматически';
+      if (!r.ok) { toast('Ошибка поиска: ' + (r.error || ''), 'bad'); return; }
+      targets = r.targets || targets;
+      renderTargetChips();
+      var det = (targets.detected || []);
+      var box = $('detBox');
+      box.hidden = false;
+      if (!det.length) {
+        box.innerHTML = '<div class="det-item">Боты пока не видели групповых чатов. Убедитесь, что бот добавлен в чат <b>«Сфера - Согласование контента»</b>, и отправьте в этот чат любое сообщение.</div>';
+        return;
+      }
+      box.innerHTML = '<div class="note" style="font-weight:700;margin-top:4px">Обнаруженные чаты и каналы MAX (нажмите кнопку, чтобы назначить):</div>'
+        + det.map(function (c) {
+            return '<div class="det-item">'
+              + '<code>' + esc(c.chat_id) + '</code>'
+              + '<b>' + esc(c.title || 'Без названия') + '</b>'
+              + '<span class="note">(' + esc(c.type || 'чат') + ')</span>'
+              + '<span class="grow"></span>'
+              + '<button type="button" class="btn btn--sm" data-pick-app="' + esc(c.chat_id) + '" data-pick-t="' + esc(c.title || '') + '">В чат согласования</button>'
+              + '<button type="button" class="btn btn--sm" data-pick-live="' + esc(c.chat_id) + '" data-pick-t="' + esc(c.title || '') + '">В боевой канал</button>'
+              + '</div>';
+          }).join('');
+      toast('Список чатов обновлён', 'ok');
+    });
+  });
+
+  $('detBox').addEventListener('click', function (e) {
+    var pa = e.target.closest('[data-pick-app]');
+    if (pa) {
+      $('cfgAppId').value = pa.getAttribute('data-pick-app');
+      if (pa.getAttribute('data-pick-t')) $('cfgAppTitle').value = pa.getAttribute('data-pick-t');
+      $('cfgAppPlat').value = 'max';
+      toast('Подставлено в «Чат согласования» — нажмите Сохранить настройки', 'ok');
+      return;
+    }
+    var pl = e.target.closest('[data-pick-live]');
+    if (pl) {
+      $('cfgLiveMaxId').value = pl.getAttribute('data-pick-live');
+      if (pl.getAttribute('data-pick-t')) $('cfgLiveTitle').value = pl.getAttribute('data-pick-t');
+      toast('Подставлено в «Боевой канал» — нажмите Сохранить настройки', 'ok');
+    }
+  });
+
+  $('btnSaveCfg').addEventListener('click', function () {
+    var b = this;
+    b.disabled = true;
+    var newSign = $('cfgSignText').value;
+    Promise.all([
+      apiPost('targets_save', {
+        approval_title: $('cfgAppTitle').value,
+        approval_platform: $('cfgAppPlat').value,
+        approval_chat_id: $('cfgAppId').value,
+        approval_header: $('cfgAppHdr').checked,
+        live_max_title: $('cfgLiveTitle').value,
+        live_max_id: $('cfgLiveMaxId').value,
+        live_tg_id: $('cfgLiveTgId').value,
+        also_tg: $('cfgAlsoTg').checked
+      }),
+      apiPost('sign_save', { text: newSign })
+    ]).then(function (res) {
+      b.disabled = false;
+      var r1 = res[0], r2 = res[1];
+      if (r1 && r1.ok) targets = r1.targets || targets;
+      if (r2 && r2.ok) sign = r2.sign || newSign;
+      renderTargetChips();
+      renderProposals();
+      toast('Настройки чатов и подпись сохранены', 'ok');
+    });
+  });
+
+  $('btnResetProps').addEventListener('click', function () {
+    askConfirm(
+      'Сбросить 5 постов к исходным?',
+      'Текущие правки текстов и картинок в этих 5 карточках заменятся свежим эталонным набором.',
+      'Сбросить',
+      function () {
+        apiPost('proposals_reset', {}).then(function (r) {
+          if (!r.ok) { toast('Не удалось сбросить', 'bad'); return; }
+          proposals = r.items || [];
+          designOpen = {}; designDirty = {};
+          renderProposals();
+          toast('5 предложенных постов обновлены', 'ok');
+        });
+      }
+    );
+  });
+
+  function loadProposals() {
+    apiPost('proposals_load', {}).then(function (r) {
+      if (!r.ok) {
+        $('propList').innerHTML = '<div class="panel"><div class="panel__bd"><span class="note">Ошибка загрузки: ' + esc(r.error || '') + '</span></div></div>';
+        return;
+      }
+      proposals = r.items || [];
+      targets = r.targets || {};
+      sign = r.sign || '';
+      renderTargetChips();
+      renderProposals();
+    });
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     Переключение верхних вкладок площадок (MAX/TG · Дзен · VC · Инстаграм)
+     ═══════════════════════════════════════════════════════════════════ */
+  var platData = null;
+  var dzState = null, dzMonth = null, dzOpen = {};
+  var MON = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+  var WD = ['вс','пн','вт','ср','чт','пт','сб'];
+  var LISTS = {
+    dzen: { key: 'dzen', list: 'dzList', sum: 'dzSum', find: 'dzFind', filter: 'dzFilter', word: 'в Дзене' },
+    vc:   { key: 'vc',   list: 'vcList', sum: 'vcSum', find: 'vcFind', filter: 'vcFilter', word: 'на VC' },
+    inst: { key: 'instagram', list: 'igList', sum: 'igSum', find: 'igFind', filter: 'igFilter', word: 'в Инстаграме' }
+  };
 
   function setPlat(pv) {
-    plat = pv;
-    $('topMt').hidden = (pv !== 'mt');
-    ['queue', 'calendar', 'hyp', 'rub', 'chans'].forEach(function (k) {
-      if (pv !== 'mt') $('view-' + k).hidden = true;
-    });
+    $('plat-mt').hidden = (pv !== 'mt');
     $('plat-dzen').hidden = (pv !== 'dzen');
     $('plat-vc').hidden = (pv !== 'vc');
     $('plat-inst').hidden = (pv !== 'inst');
-    // Нижняя панель сохранения относится к очереди каналов.
-    var bar = document.querySelector('.bar');
-    if (bar) bar.hidden = (pv !== 'mt');
     Array.prototype.forEach.call($('plat').querySelectorAll('[data-plat]'), function (b) {
       b.classList.toggle('is-on', b.getAttribute('data-plat') === pv);
     });
-    if (pv === 'mt') setView(view);
     if (pv === 'dzen') loadPlatform('dzen');
     if (pv === 'vc') loadPlatform('vc');
     if (pv === 'inst') loadPlatform('inst');
@@ -2088,20 +1272,13 @@
     if (b) setPlat(b.getAttribute('data-plat'));
   });
 
-  /* ── Дзен и VC: списки статей из репозитория ──────────────────────
-     Площадки разные, но работа одинаковая: текст готовится у нас,
-     переносится руками, а факт выкладки отмечается в календаре
-     публикаций. Поэтому список один на обе, отличаются только
-     источник данных и идентификаторы полей. */
-  var platData = null;
-  var LISTS = {
-    dzen: { key: 'dzen', list: 'dzList', sum: 'dzSum', find: 'dzFind', filter: 'dzFilter',
-            word: 'в Дзене' },
-    vc:   { key: 'vc',   list: 'vcList', sum: 'vcSum', find: 'vcFind', filter: 'vcFilter',
-            word: 'на VC' },
-    inst: { key: 'instagram', list: 'igList', sum: 'igSum', find: 'igFind', filter: 'igFilter',
-            word: 'в Инстаграме' }
-  };
+  function dzHtml(md) {
+    return String(md).split('\n').map(function (line) {
+      var h = line.match(/^#{2,4}\s+(.*)$/);
+      return h ? '<b class="dzp__h">' + esc(h[1]) + '</b>' : esc(line);
+    }).join('\n').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/\[(.+?)\]\((https?:[^)]+)\)/g, '<u>$1</u>');
+  }
 
   function loadPlatform(kind) {
     var c = LISTS[kind];
@@ -2116,10 +1293,8 @@
         if (kind === 'dzen') dzLoad();
       })
       .catch(function () {
-        platData = { dzen: [], vc: [] };
-        $(c.list).innerHTML = '<div class="note" style="padding:14px">'
-          + 'Список не загрузился. Он собирается при выкладке сайта — '
-          + 'возможно, сборка ещё не проходила после добавления раздела.</div>';
+        platData = { dzen: [], vc: [], instagram: [] };
+        $(c.list).innerHTML = '<div class="note" style="padding:14px">Список не загрузился.</div>';
       });
   }
 
@@ -2137,45 +1312,24 @@
     });
     var done = all.filter(function (d) { return d.status && d.status !== 'Черновик'; }).length;
     $(c.sum).textContent = all.length + ' статей · опубликовано ' + done;
-    if (!rows.length) {
-      $(c.list).innerHTML = '<div class="note" style="padding:14px">Ничего не найдено.</div>';
-      return;
-    }
-    $(c.list).innerHTML = rows.map(function (d) {
+    $(c.list).innerHTML = rows.length ? rows.map(function (d) {
       var ok = (d.status && d.status !== 'Черновик');
       var meta = [];
       if (d.badge) meta.push(esc(d.badge));
       if (d.chars) meta.push(Math.round(d.chars / 100) / 10 + ' тыс. знаков');
       if (d.date) meta.push(esc(d.date));
       var key = kind + ':' + d.slug;
-      // Текст открывается прямо в строке: по заголовку и пути к файлу
-      // решить ничего нельзя, а материал смотрят целиком.
-      var body = dzOpen[key]
-        ? '<div class="dzp__bd" style="grid-column:1/-1"><div class="dzp__text">'
-          + dzHtml(dzOpen[key]) + '</div></div>'
-        : '';
+      var body = dzOpen[key] ? '<div class="dzp__bd" style="grid-column:1/-1"><div class="dzp__text">' + dzHtml(dzOpen[key]) + '</div></div>' : '';
       return '<div class="dz__row' + (body ? ' dz__row--open' : '') + '">'
-        + '<span class="dz__t"><b title="' + esc(d.title) + '">' + esc(d.title) + '</b>'
-        + '<span>' + meta.join(' · ') + '</span></span>'
-        + '<span class="dz__st ' + (ok ? 'dz__st--ok' : 'dz__st--draft') + '">'
-        + esc(ok ? c.word : 'черновик') + '</span>'
+        + '<span class="dz__t"><b title="' + esc(d.title) + '">' + esc(d.title) + '</b><span>' + meta.join(' · ') + '</span></span>'
+        + '<span class="dz__st ' + (ok ? 'dz__st--ok' : 'dz__st--draft') + '">' + esc(ok ? c.word : 'черновик') + '</span>'
         + '<span style="display:flex;gap:6px;align-items:center">'
-        + '<button type="button" class="btn btn--sm" data-txt="' + esc(d.slug) + '"'
-        + ' data-kind="' + kind + '">' + (body ? 'Скрыть' : 'Текст') + '</button>'
-        + (d.url
-            ? '<a class="btn btn--sm" href="' + esc(d.url) + '" target="_blank" rel="noopener">Открыть ↗</a>'
-            : '')
-        + '</span>'
-        + body + '</div>';
-    }).join('');
+        + '<button type="button" class="btn btn--sm" data-txt="' + esc(d.slug) + '" data-kind="' + kind + '">' + (body ? 'Скрыть' : 'Текст') + '</button>'
+        + (d.url ? '<a class="btn btn--sm" href="' + esc(d.url) + '" target="_blank" rel="noopener">Открыть ↗</a>' : '')
+        + '</span>' + body + '</div>';
+    }).join('') : '<div class="note" style="padding:14px">Ничего не найдено.</div>';
   }
 
-  /* Открыть или закрыть текст материала в списке. Тексты собираются при
-     выкладке и отдаются по одному: 53 материала в одном ответе — это
-     сотни килобайт на каждое открытие раздела. */
-  /* Инстаграм: список вариантов публикаций. Статуса «опубликовано» тут
-     нет — выкладка ручная и площадка о ней не сообщает, поэтому вместо
-     статуса показываем тип материала и то, что нужно от визуала. */
   function renderIg() {
     var all = (platData && platData.instagram) || [];
     var q = ($('igFind').value || '').toLowerCase().trim();
@@ -2187,29 +1341,18 @@
     });
     var car = all.filter(function (d) { return d.kind === 'carousel'; }).length;
     $('igSum').textContent = all.length + ' публикаций · каруселей ' + car;
-    if (!rows.length) {
-      $('igList').innerHTML = '<div class="note" style="padding:14px">Ничего не найдено.</div>';
-      return;
-    }
-    $('igList').innerHTML = rows.map(function (d) {
+    $('igList').innerHTML = rows.length ? rows.map(function (d) {
       var key = 'instagram:' + d.slug;
       var meta = [];
       if (d.slides) meta.push(d.slides + ' слайдов');
       if (d.chars) meta.push(Math.round(d.chars / 100) / 10 + ' тыс. знаков');
-      if (d.visual) meta.push('визуал: ' + esc(d.visual));
-      var body = dzOpen[key]
-        ? '<div class="dzp__bd" style="grid-column:1/-1"><div class="dzp__text">'
-          + dzHtml(dzOpen[key]) + '</div></div>'
-        : '';
+      var body = dzOpen[key] ? '<div class="dzp__bd" style="grid-column:1/-1"><div class="dzp__text">' + dzHtml(dzOpen[key]) + '</div></div>' : '';
       return '<div class="dz__row' + (body ? ' dz__row--open' : '') + '">'
-        + '<span class="dz__t"><b title="' + esc(d.title) + '">' + esc(d.title) + '</b>'
-        + '<span>' + meta.join(' · ') + '</span></span>'
-        + '<span class="dz__st ' + (d.kind === 'carousel' ? 'dz__st--ok' : 'dz__st--draft') + '">'
-        + esc(d.kind === 'carousel' ? 'карусель' : 'пост') + '</span>'
-        + '<button type="button" class="btn btn--sm" data-txt="' + esc(d.slug) + '"'
-        + ' data-kind="instagram">' + (body ? 'Скрыть' : 'Текст') + '</button>'
+        + '<span class="dz__t"><b title="' + esc(d.title) + '">' + esc(d.title) + '</b><span>' + meta.join(' · ') + '</span></span>'
+        + '<span class="dz__st ' + (d.kind === 'carousel' ? 'dz__st--ok' : 'dz__st--draft') + '">' + esc(d.kind === 'carousel' ? 'карусель' : 'пост') + '</span>'
+        + '<button type="button" class="btn btn--sm" data-txt="' + esc(d.slug) + '" data-kind="instagram">' + (body ? 'Скрыть' : 'Текст') + '</button>'
         + body + '</div>';
-    }).join('');
+    }).join('') : '<div class="note" style="padding:14px">Ничего не найдено.</div>';
   }
 
   function listText(e, kind) {
@@ -2221,15 +1364,12 @@
     var redraw = (k === 'instagram') ? renderIg : function () { renderPlatList(k); };
     if (dzOpen[key]) { delete dzOpen[key]; redraw(); return; }
     b.disabled = true;
-    b.textContent = 'Загружаю…';
     fetch('/admin/platforms.php?text=' + encodeURIComponent(slug) + '&kind=' + k, { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        dzOpen[key] = (d && d.ok && d.text) ? d.text
-          : ((d && d.error) || 'Текст не собрался. Он появляется при выкладке сайта.');
+        dzOpen[key] = (d && d.ok && d.text) ? d.text : ((d && d.error) || 'Текст не найден.');
         redraw();
-      })
-      .catch(function () { b.disabled = false; b.textContent = 'Текст'; alert('Текст не загрузился.'); });
+      }).catch(function () { b.disabled = false; });
   }
 
   ['dzen', 'vc', 'inst'].forEach(function (kind) {
@@ -2240,48 +1380,16 @@
     $(c.list).addEventListener('click', function (e) { listText(e, kind); });
   });
 
-  /* ── Дзен: план на месяц по дням ────────────────────────────────────
-     Отдельный вид, потому что это другая работа. Список «все статьи»
-     отвечает на вопрос «что у нас есть», план — на вопрос «что выходит
-     и что от меня нужно». Этап согласования живёт вне корня сайта
-     (admin/dzen.php), чтобы выкладка его не затирала. */
-  var dzState = null;          // {slug: {stage, note, at, by}}
-  var dzMonth = null;          // начало показываемого месяца
-  var dzOpen = {};             // раскрытые тексты: slug → текст
-  var MON = ['январь','февраль','март','апрель','май','июнь','июль',
-             'август','сентябрь','октябрь','ноябрь','декабрь'];
-  var WD = ['вс','пн','вт','ср','чт','пт','сб'];
-
-  function dzParse(at) {        // ДД.ММ.ГГГГ → Date
+  function dzParse(at) {
     var m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(String(at || ''));
     return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null;
   }
-
   function dzStage(d) {
     var rec = dzState && dzState[d.slug];
     if (rec && rec.stage) return rec.stage;
-    // Календарь публикаций — источник правды по тому, что уже вышло.
-    if (d.status && d.status !== 'Черновик') return 'опубликована';
-    return 'черновик';
+    return (d.status && d.status !== 'Черновик') ? 'опубликована' : 'черновик';
   }
-
-  function dzPlanned() {
-    return ((platData && platData.dzen) || []).filter(function (d) { return dzParse(d.at); });
-  }
-
-  function dzDefaultMonth() {
-    var now = new Date();
-    var cur = new Date(now.getFullYear(), now.getMonth(), 1);
-    var best = null;
-    dzPlanned().forEach(function (d) {
-      var at = dzParse(d.at);
-      var m = new Date(at.getFullYear(), at.getMonth(), 1);
-      if (m < cur) return;
-      if (!best || m < best) best = m;
-    });
-    return best || cur;
-  }
-
+  function dzPlanned() { return ((platData && platData.dzen) || []).filter(function (d) { return dzParse(d.at); }); }
   function dzLoad() {
     if (dzState) { renderPlan(); return; }
     fetch('/admin/dzen.php', { cache: 'no-store' })
@@ -2289,515 +1397,53 @@
       .then(function (d) { dzState = (d && d.state) || {}; renderPlan(); })
       .catch(function () { dzState = {}; renderPlan(); });
   }
-
   function renderPlan() {
     if (!platData || !dzState) return;
-    if (!dzMonth) dzMonth = dzDefaultMonth();
+    if (!dzMonth) {
+      var now = new Date();
+      dzMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    }
     var y = dzMonth.getFullYear(), m = dzMonth.getMonth();
     $('dzMon').textContent = MON[m] + ' ' + y;
-
     var rows = dzPlanned().filter(function (d) {
       var at = dzParse(d.at);
       return at.getFullYear() === y && at.getMonth() === m;
     }).sort(function (a, b) { return dzParse(a.at) - dzParse(b.at); });
-
-    var ok = rows.filter(function (d) { return dzStage(d) !== 'черновик'; }).length;
-    $('dzPlanSum').textContent = rows.length
-      ? rows.length + ' статей · согласовано ' + ok
-      : '';
-
-    if (!rows.length) {
-      $('dzPlan').innerHTML = '<div class="dzp__day dzp__day--empty"><div class="dzp__hd">'
-        + '<span class="note" style="grid-column:1/-1">В этом месяце статей не запланировано. '
-        + 'План заводится в репозитории: поле <b>at</b> во фронтматтере статьи '
-        + 'content/dzen/*.md — дата выхода.</span></div></div>';
-      return;
-    }
-
-    $('dzPlan').innerHTML = rows.map(function (d) {
-      var at = dzParse(d.at);
-      var st = dzStage(d);
+    $('dzPlanSum').textContent = rows.length ? (rows.length + ' статей') : '';
+    $('dzPlan').innerHTML = rows.length ? rows.map(function (d) {
+      var at = dzParse(d.at), st = dzStage(d);
       var cls = st === 'опубликована' ? 'out' : (st === 'черновик' ? 'draft' : 'ok');
-      var rec = dzState[d.slug] || {};
-      var meta = [];
-      if (d.badge) meta.push(esc(d.badge));
-      if (d.chars) meta.push(Math.round(d.chars / 100) / 10 + ' тыс. знаков');
-      if (d.target) meta.push('ссылка: ' + esc(d.target));
-      if (rec.note) meta.push('замечание есть');
-
-      var acts = '<span class="dzp__st dzp__st--' + cls + '">' + esc(st) + '</span>'
-        + '<button type="button" class="btn btn--sm" data-dz-text="' + esc(d.slug) + '">'
-        + (dzOpen[d.slug] ? 'Скрыть' : 'Текст') + '</button>';
-      if (st === 'черновик') {
-        acts += '<button type="button" class="btn btn--sm btn--accent" data-dz-ok="' + esc(d.slug) + '">Согласовать</button>';
-      } else if (st === 'согласована') {
-        acts += '<button type="button" class="btn btn--sm" data-dz-back="' + esc(d.slug) + '">В черновик</button>';
-      }
-
-      var body = '';
-      if (dzOpen[d.slug]) {
-        var cover = d.cover_idea
-          ? '<div class="dzp__cover"><span>Обложка: ' + esc(d.cover_idea)
-            + (st === 'черновик'
-                ? ' — рисуем после согласования.'
-                : ' — в работе, уникальная, через Higgsfield.') + '</span></div>'
-          : '';
-        body = '<div class="dzp__bd"><div class="dzp__text">' + dzHtml(dzOpen[d.slug]) + '</div>'
-          + cover
-          + (rec.note ? '<p class="note" style="margin:10px 0 0"><b>Замечание:</b> ' + esc(rec.note) + '</p>' : '')
-          + '</div>';
-      }
-
-      return '<div class="dzp__day">'
-        + '<div class="dzp__hd">'
+      var body = dzOpen[d.slug] ? '<div class="dzp__bd"><div class="dzp__text">' + dzHtml(dzOpen[d.slug]) + '</div></div>' : '';
+      return '<div class="dzp__day"><div class="dzp__hd">'
         + '<span class="dzp__dt"><b>' + at.getDate() + '</b><i>' + WD[at.getDay()] + '</i></span>'
-        + '<span class="dzp__t"><b>' + esc(d.title) + '</b><span>' + meta.join(' · ') + '</span></span>'
-        + '<span class="dzp__acts">' + acts + '</span>'
+        + '<span class="dzp__t"><b>' + esc(d.title) + '</b></span>'
+        + '<span class="dzp__acts"><span class="dzp__st dzp__st--' + cls + '">' + esc(st) + '</span>'
+        + '<button type="button" class="btn btn--sm" data-dz-text="' + esc(d.slug) + '">' + (dzOpen[d.slug] ? 'Скрыть' : 'Текст') + '</button></span>'
         + '</div>' + body + '</div>';
-    }).join('');
+    }).join('') : '<div class="dzp__day dzp__day--empty"><div class="dzp__hd"><span class="note" style="grid-column:1/-1">В этом месяце статей не запланировано.</span></div></div>';
   }
-
-  /* Текст статьи показываем так, как его увидит читатель, а не исходником:
-     согласовывают материал, а не разметку. Заголовки — отдельной строкой,
-     жирный и курсив — на месте, ссылка остаётся видимой подписью. */
-  function dzHtml(md) {
-    return String(md).split('\n').map(function (line) {
-      var h = line.match(/^#{2,4}\s+(.*)$/);
-      return h ? '<b class="dzp__h">' + esc(h[1]) + '</b>' : esc(line);
-    }).join('\n').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
-      .replace(/\[(.+?)\]\((https?:[^)]+)\)/g, '<u>$1</u>');
-  }
-
-  function dzSetStage(slug, stage) {
-    var body = 'slug=' + encodeURIComponent(slug) + '&stage=' + encodeURIComponent(stage);
-    fetch('/admin/dzen.php', {
-      method: 'POST', cache: 'no-store',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-      body: body
-    }).then(function (r) { return r.json(); }).then(function (d) {
-      if (!d || !d.ok) { alert((d && d.error) || 'Не сохранилось.'); return; }
-      dzState[slug] = d.rec;
-      renderPlan();
-    }).catch(function () { alert('Не сохранилось: сервер не ответил.'); });
-  }
-
   $('dzPlan').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-dz-text],[data-dz-ok],[data-dz-back]');
+    var b = e.target.closest('[data-dz-text]');
     if (!b) return;
-    var slug = b.getAttribute('data-dz-text') || b.getAttribute('data-dz-ok')
-             || b.getAttribute('data-dz-back');
-    if (b.hasAttribute('data-dz-ok')) { dzSetStage(slug, 'согласована'); return; }
-    if (b.hasAttribute('data-dz-back')) { dzSetStage(slug, 'черновик'); return; }
+    var slug = b.getAttribute('data-dz-text');
     if (dzOpen[slug]) { delete dzOpen[slug]; renderPlan(); return; }
-    b.disabled = true;
     fetch('/admin/platforms.php?text=' + encodeURIComponent(slug), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
-      .then(function (d) {
-        dzOpen[slug] = (d && d.ok && d.text) ? d.text
-          : ((d && d.error) || 'Текст не собрался. Он появляется при выкладке сайта.');
-        renderPlan();
-      })
-      .catch(function () { b.disabled = false; alert('Текст не загрузился.'); });
+      .then(function (d) { dzOpen[slug] = (d && d.ok && d.text) ? d.text : 'Текст не найден.'; renderPlan(); });
   });
-
-  $('dzPrev').addEventListener('click', function () {
-    dzMonth = new Date(dzMonth.getFullYear(), dzMonth.getMonth() - 1, 1); renderPlan();
-  });
-  $('dzNext').addEventListener('click', function () {
-    dzMonth = new Date(dzMonth.getFullYear(), dzMonth.getMonth() + 1, 1); renderPlan();
-  });
-
+  $('dzPrev').addEventListener('click', function () { dzMonth = new Date(dzMonth.getFullYear(), dzMonth.getMonth() - 1, 1); renderPlan(); });
+  $('dzNext').addEventListener('click', function () { dzMonth = new Date(dzMonth.getFullYear(), dzMonth.getMonth() + 1, 1); renderPlan(); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-dzv]'), function (b) {
     b.addEventListener('click', function () {
       var v = b.getAttribute('data-dzv');
       $('dzv-plan').hidden = (v !== 'plan');
       $('dzv-arch').hidden = (v !== 'arch');
-      Array.prototype.forEach.call(document.querySelectorAll('[data-dzv]'), function (x) {
-        x.classList.toggle('is-on', x === b);
-      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-dzv]'), function (x) { x.classList.toggle('is-on', x === b); });
       if (v === 'plan') dzLoad();
     });
   });
 
-  // Возвращаемся туда, где человек был в прошлый раз: площадки — это
-  // разные занятия, и сбрасывать на каналы каждый раз неудобно.
-  try {
-    var saved = localStorage.getItem('sfera_plat');
-    if (saved === 'dzen' || saved === 'vc' || saved === 'inst') setPlat(saved);
-  } catch (e) {}
-
-  /* ── календарь каналов ──────────────────────────────────────────────
-     Отдельный от общего календаря публикаций: здесь только каналы, и
-     главное, что из него видно, — не что вышло, а где в сетке дырки.
-     Слоты ПН, СР и ПТ подсвечены: план строится по ним. */
-  var SLOTS = [1, 3, 5];     // понедельник, среда, пятница
-
-  function dmy(d) {
-    return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear();
-  }
-  function monthStart(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
-
-  /* Месяц по умолчанию — тот, где есть что показывать. Открывать пустой
-     текущий, когда план стоит на следующий, значит показывать человеку
-     пустую сетку и заставлять его искать контент стрелками. */
-  function defaultMonth() {
-    var now = monthStart(new Date(Date.now() + 3 * 3600e3));
-    var best = null;
-    items.forEach(function (it) {
-      var at = String(it.at || '');
-      if (at.length < 10) return;
-      var d = new Date(+at.slice(6, 10), +at.slice(3, 5) - 1, 1);
-      if (d < now) return;                       // прошедшее не ищем
-      if (!best || d < best) best = d;
-    });
-    return best || now;
-  }
-
-  function renderCal() {
-    if (!calMonth) calMonth = defaultMonth();
-    var y = calMonth.getFullYear(), m = calMonth.getMonth();
-    var names = ['январь','февраль','март','апрель','май','июнь','июль',
-                 'август','сентябрь','октябрь','ноябрь','декабрь'];
-    $('mTitle').textContent = names[m] + ' ' + y;
-
-    // раскладываем посты по датам
-    var byDay = {};
-    items.forEach(function (it) {
-      var d = String(it.at || '').slice(0, 10);
-      if (!d) return;
-      (byDay[d] = byDay[d] || []).push(it);
-    });
-
-    var first = new Date(y, m, 1);
-    var shift = (first.getDay() + 6) % 7;           // понедельник первым
-    var start = new Date(y, m, 1 - shift);
-    var html = ['пн','вт','ср','чт','пт','сб','вс']
-      .map(function (n) { return '<div class="cal__h">' + n + '</div>'; }).join('');
-
-    var filled = 0, slots = 0, extra = 0;
-    for (var i = 0; i < 42; i++) {
-      var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
-      var out = d.getMonth() !== m;
-      var key = dmy(d);
-      var list = byDay[key] || [];
-      var isSlot = SLOTS.indexOf(d.getDay()) >= 0;
-      if (!out && isSlot) { slots++; if (list.length) filled++; }
-      if (!out && !isSlot) extra += list.length;
-      var cls = 'day' + (out ? ' day--out' : (isSlot ? ' day--slot' : ''))
-              + (!out && isSlot && !list.length ? ' day--empty' : '');
-      html += '<div class="' + cls + '">'
-        + '<div class="day__n">' + d.getDate() + '</div>'
-        + list.map(function (it) {
-            var r = chanRub(it.rubric);
-            var t = String(it.text || '').replace(/[#*]/g, '').replace(/\n/g, ' ').trim().slice(0, 34);
-            return '<div class="ev" data-go="' + esc(it.id) + '" style="border-left-color:'
-              + esc(r ? r.color : '#c3c8d6') + '" title="' + esc(r ? r.title : 'без направления') + '">'
-              + esc(t || 'пустой пост') + '</div>';
-          }).join('')
-        + (out ? ''
-            : '<div class="day__add' + (isSlot && !list.length ? '' : ' day__add--any')
-              + '" data-new="' + key + '">+ пост</div>')
-        + '</div>';
-    }
-    $('cal').innerHTML = html;
-    $('mNote').textContent = 'слотов ' + slots + ', занято ' + filled
-      + (slots > filled ? ' · пустых ' + (slots - filled) : '')
-      + (extra ? ' · вне слотов ' + extra : '');
-
-    /* Пустой месяц объясняем, а не показываем молча: иначе непонятно,
-       то ли плана нет, то ли он в другом месяце. */
-    var hint = $('calHint');
-    if (!filled) {
-      var other = defaultMonth();
-      var same = other.getFullYear() === y && other.getMonth() === m;
-      hint.hidden = false;
-      hint.innerHTML = same
-        ? '<b>Плана пока нет.</b> Слоты по понедельникам, средам и пятницам подсвечены — '
-          + 'нажмите «+ пост» в любом из них или возьмите тему на вкладке «Гипотезы». '
-          + 'Пост можно поставить и на любой другой день — наведите на ячейку. '
-          + 'Можно загрузить месяц разом кнопкой «Импорт пачки».'
-        : '<b>В этом месяце постов нет.</b> Ближайший план — '
-          + ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь',
-             'октябрь','ноябрь','декабрь'][other.getMonth()] + ' ' + other.getFullYear()
-          + '. <button class="btn btn--sm" id="calGo">Показать</button>';
-      if ($('calGo')) $('calGo').addEventListener('click', function () {
-        calMonth = other; renderCal();
-      });
-    } else { hint.hidden = true; hint.innerHTML = ''; }
-
-    $('cal').onclick = function (e) {
-      var go = e.target.closest('[data-go]');
-      if (go) { sel = go.getAttribute('data-go'); edKey = ''; simKey = ''; setView('queue'); renderAll(); return; }
-      var nw = e.target.closest('[data-new]');
-      if (nw) { addPost(nw.getAttribute('data-new') + ' 10:00'); setView('queue'); }
-    };
-    renderMix();
-  }
-
-  /* Подсказка по визуалу берётся из направления: у каждого свой способ
-     иллюстрации, и повторять его в каждой карточке руками незачем. */
-  function rubVisual(key) {
-    var r = chanRub(key);
-    return r && r.visual ? r.visual : '';
-  }
-
-  function chanRub(key) {
-    for (var i = 0; i < rubrics.length; i++) if (rubrics[i].key === key) return rubrics[i];
-    return null;
-  }
-
-  /* Микс: план против факта по направлениям. Перекос виден только в сумме —
-     по отдельной карточке его не заметишь. */
-  function renderMix() {
-    var m = (calMonth || new Date()).getMonth() + 1, y = (calMonth || new Date()).getFullYear();
-    var mk = ('0' + m).slice(-2) + '.' + y;
-    var fact = {};
-    items.forEach(function (it) {
-      var at = String(it.at || '');
-      if (at.slice(3, 10) !== mk) return;
-      var k = it.rubric || '';
-      fact[k] = (fact[k] || 0) + 1;
-    });
-    var rows = rubrics.map(function (r) {
-      var f = fact[r.key] || 0, p = +r.share || 0;
-      var w = p ? Math.min(100, Math.round(100 * f / p)) : (f ? 100 : 0);
-      return '<div class="mixrow"><i style="background:' + esc(r.color) + '"></i>'
-        + '<span style="flex:0 0 190px">' + esc(r.title) + '</span>'
-        + '<span class="mixbar"><span style="width:' + w + '%;background:' + esc(r.color) + '"></span></span>'
-        + '<b style="flex:0 0 74px;text-align:right">' + f + (p ? ' из ' + p : '') + '</b></div>';
-    }).join('');
-    var noRub = fact[''] || 0;
-    if (noRub) rows += '<div class="mixrow"><i style="background:#c3c8d6"></i>'
-      + '<span style="flex:0 0 190px">Без направления</span><span class="mixbar"></span>'
-      + '<b style="flex:0 0 74px;text-align:right">' + noRub + '</b></div>';
-    $('mix').innerHTML = rows || '<p class="note">Направления не заведены — вкладка «Направления».</p>';
-  }
-
-  /* ── гипотезы ───────────────────────────────────────────────────── */
-  var STATUS = { idea: 'идея', work: 'в работе', done: 'вышло', rejected: 'отклонено' };
-
-  function renderHyp() {
-    $('hypList').innerHTML = hypotheses.length ? hypotheses.map(function (h, i) {
-      return '<div class="hrow" data-h="' + i + '">'
-        + '<div><input type="text" data-hf="title" value="' + esc(h.title) + '" placeholder="Тема" />'
-        + '<textarea data-hf="note" placeholder="Зачем она и что проверяем" '
-        + 'style="min-height:52px;margin-top:6px;font-size:13px">' + esc(h.note || '') + '</textarea></div>'
-        + '<select data-hf="rubric"><option value="">без направления</option>'
-        + rubrics.map(function (r) {
-            return '<option value="' + esc(r.key) + '"' + (h.rubric === r.key ? ' selected' : '') + '>'
-              + esc(r.title) + '</option>'; }).join('')
-        + '</select>'
-        + '<select data-hf="status">'
-        + Object.keys(STATUS).map(function (k) {
-            return '<option value="' + k + '"' + (h.status === k ? ' selected' : '') + '>'
-              + STATUS[k] + '</option>'; }).join('')
-        + '</select>'
-        + '<textarea data-hf="result" placeholder="Что получилось" '
-        + 'style="min-height:52px;font-size:13px">' + esc(h.result || '') + '</textarea>'
-        + '<div style="display:flex;flex-direction:column;gap:6px">'
-        + '<button class="btn btn--sm" data-hplan="' + i + '">В план</button>'
-        + '<button class="btn btn--sm btn--danger" data-hdel="' + i + '">×</button></div>'
-        + '</div>';
-    }).join('') : '<p class="note">Пока пусто. «+ Тема» — и записывайте идеи, пока они не забылись.</p>';
-
-    $('hypList').oninput = function (e) {
-      var row = e.target.closest('[data-h]'); if (!row) return;
-      var f = e.target.getAttribute('data-hf'); if (!f) return;
-      hypotheses[+row.getAttribute('data-h')][f] = e.target.value;
-    };
-    $('hypList').onchange = $('hypList').oninput;
-    $('hypList').onclick = function (e) {
-      var d = e.target.getAttribute('data-hdel');
-      if (d !== null) {
-        sfConfirm('Удалить тему?', function () { hypotheses.splice(+d, 1); renderHyp(); },
-                  { yes: 'Удалить', danger: true });
-        return;
-      }
-      var p = e.target.getAttribute('data-hplan');
-      if (p !== null) {
-        var h = hypotheses[+p];
-        var id = addPost(nextSlot(), h.rubric, '**' + h.title + '**\n\n' + (h.note || ''));
-        h.status = 'work';
-        saveHyp(true);
-        toast('Тема ушла в очередь черновиком', 'ok');
-        sel = id; setView('queue'); renderAll();
-      }
-    };
-  }
-
-  function saveHyp(quiet) {
-    return post('hyp_save', { items: hypotheses }).then(function (r) {
-      if (!r.ok) { toast('Гипотезы не сохранились', 'bad'); return; }
-      hypotheses = r.items || [];
-      if (!quiet) toast('Гипотезы сохранены', 'ok');
-      renderHyp();
-    });
-  }
-  $('hypAdd').addEventListener('click', function () {
-    hypotheses.unshift({ id: '', title: '', status: 'idea', rubric: '', note: '', result: '' });
-    renderHyp();
-  });
-  $('hypSave').addEventListener('click', function () { saveHyp(false); });
-
-  /* ── направления ────────────────────────────────────────────────── */
-  function renderRub() {
-    $('rubList').innerHTML = rubrics.length ? rubrics.map(function (r, i) {
-      return '<div class="rrow" data-r="' + i + '">'
-        + '<input type="text" data-rf="title" value="' + esc(r.title) + '" placeholder="Название" />'
-        + '<input type="color" data-rf="color" value="' + esc(r.color || '#5c6374') + '" '
-        + 'style="width:52px;height:38px;padding:3px;border:1px solid var(--line);border-radius:9px" />'
-        + '<input type="text" data-rf="share" value="' + (+r.share || 0) + '" title="постов в месяц" />'
-        + '<input type="text" data-rf="visual" value="' + esc(r.visual || '') + '" placeholder="чем иллюстрируем" />'
-        + '<button class="btn btn--sm btn--danger" data-rdel="' + i + '">×</button>'
-        + '</div>';
-    }).join('') : '<p class="note">Направлений пока нет. «+ Направление» — и задайте рубрики канала.</p>';
-
-    $('rubList').oninput = function (e) {
-      var row = e.target.closest('[data-r]'); if (!row) return;
-      var f = e.target.getAttribute('data-rf'); if (!f) return;
-      rubrics[+row.getAttribute('data-r')][f] = e.target.value;
-      rubDirty = true;
-    };
-    $('rubList').onchange = $('rubList').oninput;
-    $('rubList').onclick = function (e) {
-      var d = e.target.getAttribute('data-rdel');
-      if (d !== null) {
-        sfConfirm('Удалить направление?\n\nПосты с ним останутся, но без метки.', function () {
-          rubrics.splice(+d, 1); renderRub();
-        }, { yes: 'Удалить', danger: true });
-      }
-    };
-  }
-  $('rubAdd').addEventListener('click', function () {
-    rubrics.push({ key: '', title: '', color: '#2b36ff', share: 0, visual: '', note: '' });
-    rubDirty = true;
-    renderRub();
-  });
-  $('rubSave').addEventListener('click', function () {
-    post('rubrics_save', { items: rubrics }).then(function (r) {
-      if (!r.ok) { toast('Направления не сохранились', 'bad'); return; }
-      rubDirty = false;
-      rubrics = r.items || [];
-      renderRub(); renderAll();
-      toast('Направления сохранены', 'ok');
-    });
-  });
-
-  $('mPrev').addEventListener('click', function () {
-    calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); renderCal();
-  });
-  $('mNext').addEventListener('click', function () {
-    calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); renderCal();
-  });
-
-  /* ── импорт пачки ───────────────────────────────────────────────────
-     Месяц контента — это тридцать карточек. Набивать их руками по одной
-     значит потратить вечер и половину перепутать, поэтому пачка приходит
-     файлом: даты, тексты и имена картинок внутри, картинки выбираются
-     отдельно и сопоставляются по имени. Очередь при этом не затирается —
-     посты добавляются к тому, что уже стоит. */
-  var impPosts = null;
-
-  function impChans() {
-    $('impCh').innerHTML = channels.map(function (c) {
-      return '<label class="is-on"><input type="checkbox" data-impch="' + esc(c.key) + '" checked />'
-        + '<span>' + esc(c.title) + '</span>'
-        + '<i class="plat plat--' + c.platform + '">' + (c.platform === 'tg' ? 'TG' : 'MAX') + '</i></label>';
-    }).join('') || '<span class="note">Каналы не настроены.</span>';
-  }
-
-  $('imp').addEventListener('click', function () { impChans(); $('impBox').hidden = false; });
-  $('impClose').addEventListener('click', function () { $('impBox').hidden = true; });
-  $('impBox').addEventListener('click', function (e) { if (e.target === $('impBox')) $('impBox').hidden = true; });
-
-  $('impJson').addEventListener('change', function () {
-    var f = this.files && this.files[0];
-    impPosts = null;
-    if (!f) { $('impNote').textContent = 'Файл не выбран.'; return; }
-    var fr = new FileReader();
-    fr.onload = function () {
-      try {
-        var d = JSON.parse(fr.result);
-        var list = d.posts || d.items || (d.length ? d : null);
-        if (!list || !list.length) throw new Error('в файле нет постов');
-        impPosts = list;
-        $('impNote').textContent = 'Нашёл постов: ' + list.length
-          + ' · с картинками: ' + list.filter(function (x) { return x.image; }).length;
-      } catch (err) {
-        $('impNote').textContent = 'Файл не разобрался: ' + err.message;
-      }
-    };
-    fr.readAsText(f);
-  });
-
-  function uploadOne(f) {
-    var fd = new FormData();
-    fd.append('file', f);
-    return fetch(API + '?action=upload', { method: 'POST', body: fd })
-      .then(function (r) { return r.json(); })
-      .then(function (r) { return r.ok ? { src: f.name, name: r.name } : { src: f.name, err: r.error }; })
-      .catch(function () { return { src: f.name, err: 'не загрузилось' }; });
-  }
-
-  $('impGo').addEventListener('click', function () {
-    if (!impPosts) { toast('Сначала выберите файл пачки', 'bad'); return; }
-    var keys = Array.prototype.map.call($('impCh').querySelectorAll('[data-impch]:checked'),
-                                        function (b) { return b.getAttribute('data-impch'); });
-    var files = Array.prototype.slice.call($('impImgs').files || []);
-    var log = $('impLog');
-    $('impGo').disabled = true;
-    log.textContent = files.length ? 'Загружаю картинки: 0 из ' + files.length + '…' : 'Собираю посты…';
-
-    /* Картинки грузим по одной: пачка из тридцати файлов, отправленная
-       разом, на обычном хостинге упирается в лимиты и падает целиком. */
-    var done = 0, map = {}, bad = [];
-    var chain = files.reduce(function (acc, f) {
-      return acc.then(function () {
-        return uploadOne(f).then(function (r) {
-          done++;
-          log.textContent = 'Загружаю картинки: ' + done + ' из ' + files.length + '…';
-          if (r.err) bad.push(f.name + ' — ' + r.err); else map[r.src] = r.name;
-        });
-      });
-    }, Promise.resolve());
-
-    chain.then(function () {
-      var added = 0, noImg = [];
-      impPosts.forEach(function (p) {
-        var img = p.image ? (map[p.image] || null) : null;
-        if (p.image && !img) noImg.push(p.image);
-        items.push({
-          id: 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-          text: String(p.text || ''),
-          media: img ? [img] : [],
-          at: String(p.at || ''),
-          channels: (p.channels && p.channels.length ? p.channels : keys).slice(),
-          per_channel: false, variants: {}, status: 'waiting'
-        });
-        added++;
-      });
-      items.sort(function (a, b) { return String(a.at).split(' ')[0].split('.').reverse().join('')
-        .localeCompare(String(b.at).split(' ')[0].split('.').reverse().join('')); });
-      dirty = true;
-      sel = null; edKey = ''; simKey = '';
-      renderAll();
-      $('impGo').disabled = false;
-      log.textContent = 'Добавлено постов: ' + added
-        + (bad.length ? '\nНе загрузились картинки: ' + bad.join(', ') : '')
-        + (noImg.length ? '\nК этим постам картинка не выбрана: ' + noImg.join(', ') : '')
-        + '\nПроверьте карточки и нажмите «Сохранить очередь».';
-      toast('Пачка добавлена: ' + added + ' постов', 'ok');
-    });
-  });
-
-  window.addEventListener('beforeunload', function (e) {
-    if (!dirty && !chDirty && !signDirty && !rubDirty) return;
-    e.preventDefault();
-    e.returnValue = '';
-  });
-
-  applySim();
-  load();
+  loadProposals();
 })();
 </script>
 </body>

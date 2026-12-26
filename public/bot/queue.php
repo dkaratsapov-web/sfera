@@ -1279,5 +1279,458 @@ if ($action === 'media') {
   exit;
 }
 
+/* ─────────────────────────────────────────────────────────────────────────
+   Витрина 5 предложенных постов с креативами (упрощённый режим /admin/max/):
+   - хранение 5 карточек и правок текста/оформления вне корня сайта (proposals.json)
+   - автопоиск чата «Сфера - Согласование контента» и боевого канала по всем ботам MAX
+   - мгновенная отправка по 2 кнопкам: «В чат согласования» и «В боевой канал»
+   ───────────────────────────────────────────────────────────────────────── */
+
+function sfera_prop_file() { return sfera_q_dir() . '/proposals.json'; }
+function sfera_prop_targets_file() { return sfera_q_dir() . '/proposal-targets.json'; }
+
+function sfera_prop_seed($force = false) {
+  $f = sfera_prop_file();
+  if (!$force && is_readable($f)) {
+    $j = json_decode((string)file_get_contents($f), true);
+    if (isset($j['items']) && is_array($j['items']) && count($j['items']) > 0) return $j['items'];
+  }
+  $root = isset($_SERVER['DOCUMENT_ROOT']) ? $_SERVER['DOCUMENT_ROOT'] : dirname(dirname(__DIR__));
+  $srcDir = $root . '/bot/import/proposals';
+  $srcJson = $srcDir . '/proposals.json';
+  if (!is_readable($srcJson)) return array();
+  $j = json_decode((string)file_get_contents($srcJson), true);
+  $items = isset($j['items']) && is_array($j['items']) ? $j['items'] : array();
+  $out = array();
+  foreach ($items as $idx => $it) {
+    if (!is_array($it)) continue;
+    $img = isset($it['image']) ? basename((string)$it['image']) : '';
+    $mediaName = '';
+    if ($img !== '' && is_readable($srcDir . '/' . $img)) {
+      $dest = 'prop-seed-' . $img;
+      if ($force || !is_readable(sfera_q_dir() . '/media/' . $dest)) {
+        @copy($srcDir . '/' . $img, sfera_q_dir() . '/media/' . $dest);
+      }
+      if (is_readable(sfera_q_dir() . '/media/' . $dest)) $mediaName = $dest;
+    }
+    $out[] = array(
+      'id' => isset($it['id']) ? (string)$it['id'] : ('prop-' . ($idx + 1)),
+      'slotLabel' => isset($it['slotLabel']) ? (string)$it['slotLabel'] : ('Предложенный пост № ' . ($idx + 1)),
+      'isoKind' => isset($it['isoKind']) ? (string)$it['isoKind'] : 'crane',
+      'text' => isset($it['text']) ? (string)$it['text'] : '',
+      'media' => $mediaName,
+      'nosign' => !empty($it['nosign']),
+      'card' => isset($it['card']) && is_array($it['card']) ? $it['card'] : array(),
+      'approval_sent_at' => '',
+      'live_sent_at' => '',
+    );
+  }
+  sfera_prop_save($out);
+  return $out;
+}
+
+function sfera_prop_save($items) {
+  $f = sfera_prop_file();
+  $tmp = $f . '.' . getmypid() . '.tmp';
+  $data = json_encode(array('items' => array_values($items), 'saved' => date('c')),
+                      JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+  if (@file_put_contents($tmp, $data) === false) return false;
+  return @rename($tmp, $f);
+}
+
+/** Все уникальные токены ботов MAX из bot.config.php. */
+function sfera_prop_max_tokens($cfg) {
+  $slots = array();
+  foreach (array('max_post_token', 'max_token', 'max2_token') as $k) {
+    if (!empty($cfg[$k])) {
+      $v = trim((string)$cfg[$k]);
+      if ($v !== '' && !in_array($v, $slots, true)) $slots[$k] = $v;
+    }
+  }
+  return $slots;
+}
+
+/** Автопоиск всех чатов и каналов MAX, которые видят боты компании. */
+function sfera_prop_detect_chats() {
+  require_once __DIR__ . '/post.php';
+  require_once __DIR__ . '/magnets.php';
+  $cfg = sfera_post_cfg();
+  $tokens = sfera_prop_max_tokens($cfg);
+  $base = sfera_post_max_base($cfg);
+
+  $cids = array();
+  // 1) Из сохранённых событий вебхуков
+  $stateChats = function_exists('sfera_state_read') ? sfera_state_read('max-chats.json') : array();
+  if (is_array($stateChats)) {
+    foreach ($stateChats as $k => $c) {
+      $id = is_array($c) && isset($c['chat_id']) ? (string)$c['chat_id'] : (string)$k;
+      if ($id !== '' && substr($id, 0, 1) === '-') {
+        $cids[$id] = array(
+          'chat_id' => $id,
+          'title' => is_array($c) && isset($c['title']) ? (string)$c['title'] : '',
+          'type' => is_array($c) && isset($c['type']) ? (string)$c['type'] : '',
+          'bot_slot' => '',
+        );
+      }
+    }
+  }
+  // 2) Из channels.json и bot.config.php
+  if (!empty($cfg['max_chat_id'])) {
+    $id = trim((string)$cfg['max_chat_id']);
+    if ($id !== '' && !isset($cids[$id])) {
+      $cids[$id] = array('chat_id' => $id, 'title' => 'Боевой канал MAX', 'type' => 'channel', 'bot_slot' => '');
+    }
+  }
+  foreach (sfera_ch_all() as $ch) {
+    if (isset($ch['platform']) && $ch['platform'] === 'max' && !empty($ch['chat_id'])) {
+      $id = trim((string)$ch['chat_id']);
+      if (!isset($cids[$id])) {
+        $cids[$id] = array('chat_id' => $id, 'title' => isset($ch['title']) ? (string)$ch['title'] : '', 'type' => '', 'bot_slot' => '');
+      }
+    }
+  }
+  // 3) Опрашиваем /chats и /updates по каждому токену бота
+  foreach ($tokens as $slot => $tok) {
+    $rc = sfera_post_req($tok, 'GET', $base . '/chats?count=50');
+    if ($rc['code'] >= 200 && $rc['code'] < 400 && !empty($rc['json']['chats']) && is_array($rc['json']['chats'])) {
+      foreach ($rc['json']['chats'] as $c) {
+        $id = isset($c['chat_id']) ? (string)$c['chat_id'] : (isset($c['id']) ? (string)$c['id'] : '');
+        if ($id === '' || (substr($id, 0, 1) !== '-' && (!isset($c['type']) || $c['type'] === 'dialog'))) continue;
+        $cids[$id] = array(
+          'chat_id' => $id,
+          'title' => isset($c['title']) ? (string)$c['title'] : (isset($cids[$id]['title']) ? $cids[$id]['title'] : ''),
+          'type' => isset($c['type']) ? (string)$c['type'] : '',
+          'bot_slot' => $slot,
+        );
+      }
+    }
+    $up = sfera_post_req($tok, 'GET', $base . '/updates?limit=100');
+    if ($up['code'] >= 200 && $up['code'] < 400 && !empty($up['json']['updates']) && is_array($up['json']['updates'])) {
+      foreach ($up['json']['updates'] as $u) {
+        if (!is_array($u)) continue;
+        $cid = null;
+        if (isset($u['chat_id']) && !is_array($u['chat_id'])) $cid = $u['chat_id'];
+        elseif (isset($u['chat']['chat_id'])) $cid = $u['chat']['chat_id'];
+        elseif (isset($u['message']['recipient']['chat_id'])) $cid = $u['message']['recipient']['chat_id'];
+        if ($cid === null) continue;
+        $cid = (string)$cid;
+        if (substr($cid, 0, 1) !== '-') continue;
+        if (!isset($cids[$cid])) {
+          $cids[$cid] = array('chat_id' => $cid, 'title' => '', 'type' => '', 'bot_slot' => $slot);
+        }
+      }
+    }
+  }
+  // 4) Уточняем название и доступность каждого чата через GET /chats/{id}
+  $checked = 0;
+  foreach ($cids as $id => $row) {
+    if ($checked >= 15) break;
+    $checked++;
+    foreach ($tokens as $slot => $tok) {
+      $ri = sfera_post_req($tok, 'GET', $base . '/chats/' . rawurlencode($id));
+      if ($ri['code'] >= 200 && $ri['code'] < 400 && !empty($ri['json'])) {
+        if (!empty($ri['json']['title'])) $cids[$id]['title'] = (string)$ri['json']['title'];
+        if (!empty($ri['json']['type'])) $cids[$id]['type'] = (string)$ri['json']['type'];
+        $cids[$id]['bot_slot'] = $slot;
+        break;
+      }
+    }
+  }
+  return array_values($cids);
+}
+
+function sfera_prop_targets($autoDetect = false) {
+  require_once __DIR__ . '/post.php';
+  $cfg = sfera_post_cfg();
+  $f = sfera_prop_targets_file();
+  $saved = array();
+  if (is_readable($f)) {
+    $j = json_decode((string)file_get_contents($f), true);
+    if (is_array($j)) $saved = $j;
+  }
+  $approvalId = isset($saved['approval_chat_id']) ? trim((string)$saved['approval_chat_id']) : '';
+  $approvalTitle = isset($saved['approval_title']) ? trim((string)$saved['approval_title']) : 'Сфера - Согласование контента';
+  $approvalPlatform = isset($saved['approval_platform']) && $saved['approval_platform'] === 'tg' ? 'tg' : 'max';
+  $liveMaxId = isset($saved['live_max_id']) ? trim((string)$saved['live_max_id']) : '';
+  $liveMaxTitle = isset($saved['live_max_title']) ? trim((string)$saved['live_max_title']) : 'Боевой канал MAX';
+  $liveTgId = isset($saved['live_tg_id']) ? trim((string)$saved['live_tg_id']) : '';
+  $alsoTg = !empty($saved['also_tg']);
+  $approvalHeader = !empty($saved['approval_header']);
+
+  if ($liveMaxId === '' && !empty($cfg['max_chat_id'])) {
+    $liveMaxId = trim((string)$cfg['max_chat_id']);
+  }
+  if ($liveTgId === '' && !empty($cfg['tg_channel'])) {
+    $liveTgId = trim((string)$cfg['tg_channel']);
+  }
+  foreach (sfera_ch_all() as $ch) {
+    if ($liveMaxId === '' && isset($ch['platform']) && $ch['platform'] === 'max' && !empty($ch['chat_id'])) {
+      $liveMaxId = trim((string)$ch['chat_id']);
+      if (!empty($ch['title'])) $liveMaxTitle = (string)$ch['title'];
+    }
+    if ($liveTgId === '' && isset($ch['platform']) && $ch['platform'] === 'tg' && !empty($ch['chat_id'])) {
+      $liveTgId = trim((string)$ch['chat_id']);
+    }
+  }
+
+  $detected = array();
+  if ($autoDetect || $approvalId === '' || $liveMaxId === '') {
+    $detected = sfera_prop_detect_chats();
+    foreach ($detected as $dc) {
+      $tLow = mb_strtolower((string)$dc['title'], 'UTF-8');
+      if ($approvalId === '' && (strpos($tLow, 'согласован') !== false || ($dc['type'] === 'chat' && $dc['chat_id'] !== $liveMaxId))) {
+        if (strpos($tLow, 'согласован') !== false) {
+          $approvalId = $dc['chat_id'];
+          $approvalTitle = $dc['title'] !== '' ? $dc['title'] : 'Сфера - Согласование контента';
+        }
+      }
+      if ($liveMaxId === '' && $dc['type'] === 'channel' && strpos($tLow, 'согласован') === false) {
+        $liveMaxId = $dc['chat_id'];
+        if ($dc['title'] !== '') $liveMaxTitle = $dc['title'];
+      }
+    }
+  }
+
+  return array(
+    'approval_chat_id' => $approvalId,
+    'approval_title' => $approvalTitle,
+    'approval_platform' => $approvalPlatform,
+    'approval_header' => $approvalHeader,
+    'live_max_id' => $liveMaxId,
+    'live_max_title' => $liveMaxTitle,
+    'live_tg_id' => $liveTgId,
+    'also_tg' => $alsoTg,
+    'detected' => $detected,
+  );
+}
+
+/** Отправка в MAX с автоподбором рабочего токена из bot.config.php (если в чате согласования другой бот). */
+function sfera_prop_send_max_smart($cfg, $text, $files, $chatId) {
+  $tokens = sfera_prop_max_tokens($cfg);
+  if (!$tokens) return array('ok' => false, 'mid' => '', 'error' => 'Не задан токен бота MAX (вкладка Ключи / Боты)');
+  $lastErr = '';
+  foreach ($tokens as $slot => $tok) {
+    $cfgTry = $cfg;
+    $cfgTry['max_post_token'] = $tok;
+    $r = sfera_post_max($cfgTry, $text, $files, $chatId);
+    if (!empty($r['ok'])) return $r;
+    $lastErr = isset($r['error']) ? (string)$r['error'] : 'ошибка MAX';
+  }
+  return array('ok' => false, 'mid' => '', 'error' => $lastErr);
+}
+
+if ($action === 'proposals_load') {
+  $items = sfera_prop_seed(false);
+  $targets = sfera_prop_targets(false);
+  echo json_encode(array(
+    'ok' => true,
+    'items' => $items,
+    'targets' => $targets,
+    'sign' => sfera_q_sign(),
+    'channels' => sfera_ch_all(),
+    'now' => sfera_q_fmt(time()),
+    'user' => $user,
+  ), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+if ($action === 'proposals_reset') {
+  $items = sfera_prop_seed(true);
+  echo json_encode(array('ok' => true, 'items' => $items), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+if ($action === 'targets_detect') {
+  $targets = sfera_prop_targets(true);
+  // Если автопоиск нашёл ID — сразу сохраним, чтобы не терялось
+  if ($targets['approval_chat_id'] !== '' || $targets['live_max_id'] !== '') {
+    $saveData = $targets;
+    unset($saveData['detected']);
+    @file_put_contents(sfera_prop_targets_file(), json_encode($saveData, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
+  }
+  echo json_encode(array('ok' => true, 'targets' => $targets), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+if ($action === 'targets_save') {
+  $saveData = array(
+    'approval_chat_id' => isset($in['approval_chat_id']) ? trim((string)$in['approval_chat_id']) : '',
+    'approval_title' => isset($in['approval_title']) ? mb_substr(trim((string)$in['approval_title']), 0, 90) : 'Сфера - Согласование контента',
+    'approval_platform' => (isset($in['approval_platform']) && $in['approval_platform'] === 'tg') ? 'tg' : 'max',
+    'approval_header' => !empty($in['approval_header']),
+    'live_max_id' => isset($in['live_max_id']) ? trim((string)$in['live_max_id']) : '',
+    'live_max_title' => isset($in['live_max_title']) ? mb_substr(trim((string)$in['live_max_title']), 0, 90) : 'Боевой канал MAX',
+    'live_tg_id' => isset($in['live_tg_id']) ? trim((string)$in['live_tg_id']) : '',
+    'also_tg' => !empty($in['also_tg']),
+    'saved' => date('c'),
+  );
+  $ok = @file_put_contents(sfera_prop_targets_file(), json_encode($saveData, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX) !== false;
+  echo json_encode(array('ok' => $ok, 'targets' => sfera_prop_targets(false)), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+if ($action === 'proposals_save') {
+  $cur = sfera_prop_seed(false);
+  $byId = array();
+  foreach ($cur as $c) $byId[$c['id']] = $c;
+  $incoming = isset($in['items']) && is_array($in['items']) ? $in['items'] : array();
+  $clean = array();
+  foreach ($incoming as $idx => $it) {
+    if (!is_array($it)) continue;
+    $id = isset($it['id']) && $it['id'] !== '' ? preg_replace('/[^a-z0-9\-]/i', '', (string)$it['id']) : ('prop-' . ($idx + 1));
+    $prev = isset($byId[$id]) ? $byId[$id] : array();
+    $clean[] = array(
+      'id' => $id,
+      'slotLabel' => isset($it['slotLabel']) ? mb_substr(trim((string)$it['slotLabel']), 0, 120) : (isset($prev['slotLabel']) ? $prev['slotLabel'] : ('Пост № ' . ($idx + 1))),
+      'isoKind' => isset($it['isoKind']) ? preg_replace('/[^a-z0-9\-]/i', '', (string)$it['isoKind']) : (isset($prev['isoKind']) ? $prev['isoKind'] : 'crane'),
+      'text' => isset($it['text']) ? mb_substr(trim((string)$it['text']), 0, 8000) : '',
+      'media' => isset($it['media']) ? basename((string)$it['media']) : '',
+      'nosign' => !empty($it['nosign']),
+      'card' => isset($it['card']) && is_array($it['card']) ? $it['card'] : (isset($prev['card']) ? $prev['card'] : array()),
+      'approval_sent_at' => isset($prev['approval_sent_at']) ? $prev['approval_sent_at'] : '',
+      'live_sent_at' => isset($prev['live_sent_at']) ? $prev['live_sent_at'] : '',
+    );
+  }
+  $ok = sfera_prop_save($clean);
+  echo json_encode(array('ok' => $ok, 'items' => $clean), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+if ($action === 'proposals_send') {
+  require_once __DIR__ . '/post.php';
+  $cfg = sfera_post_cfg();
+  $dest = isset($in['dest']) && $in['dest'] === 'live' ? 'live' : 'approval';
+  $id = isset($in['id']) ? preg_replace('/[^a-z0-9\-]/i', '', (string)$in['id']) : '';
+  $items = sfera_prop_seed(false);
+  $foundIdx = -1;
+  foreach ($items as $i => $it) {
+    if ($it['id'] === $id) { $foundIdx = $i; break; }
+  }
+  // Обновляем пост свежими правками прямо перед отправкой
+  if ($foundIdx >= 0) {
+    if (isset($in['text'])) $items[$foundIdx]['text'] = mb_substr(trim((string)$in['text']), 0, 8000);
+    if (isset($in['media'])) $items[$foundIdx]['media'] = basename((string)$in['media']);
+    if (isset($in['nosign'])) $items[$foundIdx]['nosign'] = !empty($in['nosign']);
+    if (isset($in['card']) && is_array($in['card'])) $items[$foundIdx]['card'] = $in['card'];
+    sfera_prop_save($items);
+  }
+
+  $rawText = $foundIdx >= 0 ? $items[$foundIdx]['text'] : (isset($in['text']) ? trim((string)$in['text']) : '');
+  $nosign = $foundIdx >= 0 ? !empty($items[$foundIdx]['nosign']) : !empty($in['nosign']);
+  $mediaName = $foundIdx >= 0 ? $items[$foundIdx]['media'] : (isset($in['media']) ? basename((string)$in['media']) : '');
+
+  $files = array();
+  if ($mediaName !== '') {
+    $mp = sfera_q_dir() . '/media/' . basename($mediaName);
+    if (is_readable($mp)) $files[] = $mp;
+  }
+  if (trim($rawText) === '' && !$files) {
+    echo json_encode(array('ok' => false, 'error' => 'Пустой пост — добавьте текст или креатив'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
+  $targets = sfera_prop_targets(false);
+  if ($dest === 'approval' && $targets['approval_chat_id'] === '') {
+    // Попробуем автоопределить на лету!
+    $targets = sfera_prop_targets(true);
+    if ($targets['approval_chat_id'] !== '') {
+      $sd = $targets; unset($sd['detected']);
+      @file_put_contents(sfera_prop_targets_file(), json_encode($sd, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
+    }
+  }
+
+  if ($dest === 'approval') {
+    $chatId = $targets['approval_chat_id'];
+    if ($chatId === '') {
+      echo json_encode(array(
+        'ok' => false,
+        'need_target' => 'approval',
+        'error' => 'Чат «Сфера - Согласование контента» ещё не привязан. Откройте «Настройка чатов» сверху: добавьте бота в чат согласования, напишите в чат любое сообщение и нажмите «Найти чат автоматически».',
+      ), JSON_UNESCAPED_UNICODE);
+      exit;
+    }
+    $plat = $targets['approval_platform'];
+    $txt = sfera_q_utm($rawText, $plat === 'tg' ? 'telegram' : 'max');
+    if (!$nosign) {
+      $sign = sfera_q_sign();
+      if ($sign !== '') $txt = rtrim($txt) . "\n\n" . $sign;
+    }
+    if (!empty($targets['approval_header'])) {
+      $lbl = $foundIdx >= 0 ? $items[$foundIdx]['slotLabel'] : 'Пост на согласование';
+      $txt = "📝 **На согласование** (" . $lbl . ")\n\n" . $txt;
+    }
+    $r = ($plat === 'tg')
+      ? sfera_post_tg($cfg, $txt, $files, $chatId)
+      : sfera_prop_send_max_smart($cfg, $txt, $files, $chatId);
+    if (empty($r['ok'])) {
+      echo json_encode(array('ok' => false, 'error' => isset($r['error']) ? $r['error'] : 'Не удалось отправить в чат согласования'), JSON_UNESCAPED_UNICODE);
+      exit;
+    }
+    $stamp = sfera_q_fmt(time());
+    if ($foundIdx >= 0) {
+      $items[$foundIdx]['approval_sent_at'] = $stamp;
+      sfera_prop_save($items);
+    }
+    sfera_post_log('на согласование (' . $targets['approval_title'] . ')', $id . ' ок');
+    echo json_encode(array('ok' => true, 'dest' => 'approval', 'where' => $targets['approval_title'], 'sent_at' => $stamp, 'items' => $items), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
+  // dest === 'live' (Боевой канал)
+  $maxChat = $targets['live_max_id'];
+  $tgChat = !empty($targets['also_tg']) ? $targets['live_tg_id'] : '';
+  if ($maxChat === '' && $tgChat === '') {
+    echo json_encode(array(
+      'ok' => false,
+      'need_target' => 'live',
+      'error' => 'Боевой канал не задан. Откройте «Настройка чатов» сверху и выберите боевой канал MAX / Telegram.',
+    ), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
+  $sentWhere = array();
+  $errs = array();
+  if ($maxChat !== '') {
+    $txtMax = sfera_q_utm($rawText, 'max');
+    if (!$nosign) {
+      $sign = sfera_q_sign();
+      if ($sign !== '') $txtMax = rtrim($txtMax) . "\n\n" . $sign;
+    }
+    $rm = sfera_prop_send_max_smart($cfg, $txtMax, $files, $maxChat);
+    if (!empty($rm['ok'])) $sentWhere[] = $targets['live_max_title'] ?: 'MAX';
+    else $errs[] = $rm['error'];
+  }
+  if ($tgChat !== '') {
+    $txtTg = sfera_q_utm($rawText, 'telegram');
+    if (!$nosign) {
+      $sign = sfera_q_sign();
+      if ($sign !== '') $txtTg = rtrim($txtTg) . "\n\n" . $sign;
+    }
+    $rt = sfera_post_tg($cfg, $txtTg, $files, $tgChat);
+    if (!empty($rt['ok'])) $sentWhere[] = 'Telegram (' . $tgChat . ')';
+    else $errs[] = $rt['error'];
+  }
+
+  if (!$sentWhere) {
+    echo json_encode(array('ok' => false, 'error' => implode('; ', $errs)), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $stamp = sfera_q_fmt(time());
+  if ($foundIdx >= 0) {
+    $items[$foundIdx]['live_sent_at'] = $stamp;
+    sfera_prop_save($items);
+  }
+  sfera_post_log('боевая публикация (' . implode(', ', $sentWhere) . ')', $id . ' ок');
+  echo json_encode(array(
+    'ok' => true,
+    'dest' => 'live',
+    'where' => implode(' + ', $sentWhere),
+    'warn' => $errs ? implode('; ', $errs) : '',
+    'sent_at' => $stamp,
+    'items' => $items,
+  ), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
 http_response_code(400);
 echo json_encode(array('ok' => false, 'error' => 'неизвестное действие'), JSON_UNESCAPED_UNICODE);
