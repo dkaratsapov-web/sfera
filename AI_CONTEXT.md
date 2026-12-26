@@ -17,6 +17,7 @@
 - Конвейер Instagram Reels (`1080×1920`, `30 fps CFR`, `-14 LUFS`): `scripts/reels/sfera-reel-cli.py`, `scripts/reels/sfera-reel-render.mjs`, `scripts/reels/sfera-reel-qa.mjs`
 
 ## 3. Последние изменения (декабрь 2026)
+- **26.12.2026 — Наглядный отчёт по Яндекс.Вебмастеру и позициям страниц и запросов с начала работы сайта (`docs/files/analytics/2026-12-26-webmaster-positions-report.pdf` и `.md`, генератор `scripts/gen-webmaster-positions-pdf.mjs`):** через прямой API Яндекс.Вебмастера v4 (`query-analytics/list`, `search-urls/in-search/history`, `search-queries/all/history`) собрана динамика с 14.07.2026 по 26.12.2026 (`10 → 178` страниц в поиске, `8 921` показ, `61,6 %` запросов и `33` из `67` активных страниц в ТОП-10 Яндекса, рывок `/proektirovanie/sklada/` с `29,2` на `10,4` место).
 - **26.12.2026 — Кнопка «🔄 Заменить» (резервный банк + ИИ YandexGPT), пересборка «Дзен» и «VC» и оригинальные логотипы всех 5 площадок в `/admin/max/`:**
   - В шапке переключателя площадок установлены оригинальные локальные логотипы `MAX`, `Telegram`, `Дзен`, `VC.ru` и `Instagram` (`public/assets/icons/`).
   - На карточки всех трёх разделов (`MAX и Telegram`, `Дзен`, `VC`) добавлена кнопка **«🔄 Заменить»** с модальным окном: мгновенная замена в 1 клик из резервного банка из 15 уникальных постов/статей и 25 готовых JPG-креативов (`scripts/gen-reserve-bank.mjs`, заменённая карточка возвращается в резерв) + генерация нового материала и креатива по любой теме через серверный YandexGPT (`content_replace_ai` в `public/bot/queue.php`).
