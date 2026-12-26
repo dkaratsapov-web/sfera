@@ -19,11 +19,11 @@ on:
       deystvie:
         description: 'Что сделать'
         required: true
-        default: list
+        default: check
         type: choice
-        options: [list, stats, draft]
+        options: [check, publish, scout, list, stats, draft]
       slug:
-        description: 'Какой материал (для draft): имя файла без .md, например 37-uchastok-v-dvuh-zonah'
+        description: 'ID карточки админки (dzen-1..5 или vc-1..5) или имя файла'
         required: false
         type: string
       publikovat:
@@ -68,10 +68,17 @@ jobs:
           VC_TOKEN: ${{ secrets.VC_TOKEN }}
         run: |
           set -o pipefail
-          FLAG=""
-          if [ "${{ inputs.publikovat }}" = "true" ]; then FLAG="--publish"; fi
-          node scripts/platforms/${{ inputs.ploshchadka }}.mjs \
-            "${{ inputs.deystvie }}" "${{ inputs.slug }}" $FLAG 2>&1 | tee build-log.txt
+          if [ "${{ inputs.deystvie }}" = "check" ] || [ "${{ inputs.deystvie }}" = "publish" ] || [ "${{ inputs.deystvie }}" = "scout" ]; then
+            FLAG=""
+            if [ "${{ inputs.publikovat }}" = "true" ]; then FLAG="--live"; fi
+            node scripts/platforms/${{ inputs.ploshchadka }}-agent.mjs \
+              "${{ inputs.deystvie }}" "${{ inputs.slug }}" $FLAG 2>&1 | tee build-log.txt
+          else
+            FLAG=""
+            if [ "${{ inputs.publikovat }}" = "true" ]; then FLAG="--publish"; fi
+            node scripts/platforms/${{ inputs.ploshchadka }}.mjs \
+              "${{ inputs.deystvie }}" "${{ inputs.slug }}" $FLAG 2>&1 | tee build-log.txt
+          fi
 
       - name: Забрать снимки и результат
         if: always()

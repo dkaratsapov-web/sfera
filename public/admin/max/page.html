@@ -232,24 +232,17 @@
         <i>5 предложенных постов с креативами · согласование и выпуск</i></span>
     </button>
     <button data-plat="dzen">
-      <span class="plat__ico"><i class="pico pico--dzen" title="Дзен"><svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 2.4c.3 4.1 1 6.6 2.7 8.3 1.7 1.7 4.2 2.4 8.3 2.7-4.1.3-6.6 1-8.3 2.7-1.7 1.7-2.4 4.2-2.7 8.3-.3-4.1-1-6.6-2.7-8.3C7.6 14.4 5.1 13.7 1 13.4c4.1-.3 6.6-1 8.3-2.7C11 9 11.7 6.5 12 2.4z"/>
-      </svg></i></span>
+      <span class="plat__ico"><i class="pico pico--brand" title="Дзен"><img src="/assets/icons/dzen-logo.png" alt="Дзен" width="27" height="27" /></i></span>
       <span class="plat__t"><b>Дзен</b>
         <i>5 предложенных статей с креативами · публикация и нативные комменты</i></span>
     </button>
     <button data-plat="vc">
-      <span class="plat__ico"><i class="pico pico--vc" title="VC">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.4" text-anchor="middle"
-          font-family="Manrope, Arial, sans-serif" font-size="15" font-weight="800"
-          letter-spacing="-.5">vc</text></svg></i></span>
+      <span class="plat__ico"><i class="pico pico--brand" title="VC.ru"><img src="/assets/icons/vc-logo.png" alt="VC.ru" width="27" height="27" /></i></span>
       <span class="plat__t"><b>VC</b>
-        <i>Статьи от имени специалиста. Без рекламы услуг и меток.</i></span>
+        <i>5 черновиков от лица ГИПа · без рекламы и UTM · автопубликация</i></span>
     </button>
     <button data-plat="inst">
-      <span class="plat__ico"><i class="pico pico--ig" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="3.6" y="3.6" width="16.8" height="16.8" rx="5"/>
-        <circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.2"/></svg></i></span>
+      <span class="plat__ico"><i class="pico pico--brand" title="Instagram"><img src="/assets/icons/instagram-logo.png" alt="Instagram" width="27" height="27" /></i></span>
       <span class="plat__t"><b>Инстаграм</b>
         <i>Карусели и посты. Свой контент, не повтор каналов.</i></span>
     </button>
@@ -432,31 +425,51 @@
   </div>
 
   <!-- ═══════════════════════════════════════════════════════════════════
-       РАЗДЕЛ 3: VC (сохранён)
+       РАЗДЕЛ 3: VC.ru — 5 черновиков от лица ГИПа (0 бренда, 0 UTM, автопубликация)
        ═══════════════════════════════════════════════════════════════════ -->
   <div id="plat-vc" hidden>
-    <div class="panel">
-      <div class="panel__hd"><b>Статьи на VC</b><span class="grow"></span>
-        <span class="note" id="vcSum"></span></div>
+    <div class="mt-bar">
+      <span class="mt-bar__title">Черновики для VC.ru (от 1-го лица ГИПа · 100 % уникальные)</span>
+      <span class="chip chip--warn" id="chipVcSession"><i></i><span>Аккаунт VC.ru: не привязан — нажмите ⚙️</span></span>
+      <span class="chip chip--ok"><i></i><span>Антибан VC: 0 бренда · 0 UTM · макс. 1 ссылка</span></span>
+      <span class="grow"></span>
+      <button type="button" class="btn btn--sm" id="btnToggleVcConnect">⚙️ Автопубликация на VC.ru</button>
+      <button type="button" class="btn btn--sm" id="btnAddVcArt">+ Добавить черновик</button>
+    </div>
+
+    <!-- Сворачиваемая панель подключения автопубликации на VC.ru (Osnova API v2.31 + браузерный агент) -->
+    <div class="panel cfg-box" id="vcConnectBox" hidden>
+      <div class="panel__hd">
+        <b>🚀 Подключение автопубликации на VC.ru (API Osnova + Браузерный агент)</b>
+        <span class="grow"></span>
+        <a class="btn btn--sm" href="https://vc.ru/writing" target="_blank" rel="noopener">Открыть редактор VC.ru ↗</a>
+      </div>
       <div class="panel__bd">
-        <div style="padding:12px 14px;border-left:3px solid var(--orange);background:var(--mist);
-                    border-radius:0 10px 10px 0;margin-bottom:14px">
-          <b style="display:block;font-size:13px;margin-bottom:6px">Правила площадки</b>
-          <p class="note" style="margin:0">
-            Личное имя без бренда, ноль прямой продажи услуг, максимум одна справочная ссылка и <b>без utm-меток</b>.
-          </p>
+        <div style="padding:11px 14px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;font-size:12.5px;line-height:1.5;margin-bottom:14px">
+          <b>Жёсткая защита от коммерческого тарифа VC.ru (вшита в сервер и редактор):</b> перед любой отправкой система автоматически блокирует выкладку, если обнаружит упоминание бренда «Сфера», UTM-метки (<code>utm_</code>), телефон, прямую продажу или больше 1 ссылки. Переходы с VC на сайт учитываются чисто по HTTP-рефереру <code>vc.ru</code> без меток.
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-          <input type="text" id="vcFind" placeholder="Поиск по заголовку" style="flex:1 1 220px" />
-          <select id="vcFilter" style="flex:0 0 190px">
-            <option value="">все статьи</option>
-            <option value="ok">опубликованные</option>
-            <option value="draft">черновики</option>
-          </select>
+        <div class="cfg-grid">
+          <div class="cfg-card">
+            <h3>1. Как привязать аккаунт VC.ru за 30 секунд</h3>
+            <p class="note">Платформа VC.ru (Osnova) поддерживает прямую загрузку статей и картинок по токену сессии <code>osnova-remember</code> / <code>X-Device-Token</code>:</p>
+            <p class="note" style="margin-top:6px"><b>Способ А (Cookie-Editor JSON):</b> войдите в свой личный профиль на <code>vc.ru</code> → нажмите в расширении <b>Cookie-Editor → Export (JSON)</b> → вставьте JSON справа и нажмите «Сохранить сессию VC».</p>
+            <p class="note" style="margin-top:6px"><b>Способ Б (Токен или вход через браузер с ИИ):</b> вставьте значение cookie <code>osnova-remember</code> / <code>X-Device-Token</code>, либо напишите в чате с ИИ <i>«Открой браузер для входа на VC»</i>.</p>
+          </div>
+          <div class="cfg-card">
+            <h3>2. Сессия / токен VC.ru (хранится вне корня сайта, права 0600)</h3>
+            <p class="note" id="vcSessionMeta">Статус: сессия ещё не привязана. После привязки кнопки «В черновики VC.ru» и «Опубликовать на VC.ru» отправляют статью и обе схемы напрямую через API Osnova (или через браузерного агента <code>vc-agent.mjs</code>).</p>
+            <textarea id="vcSessionInput" style="min-height:84px;margin-top:8px;font-family:monospace;font-size:12px" placeholder='[{"domain":".vc.ru","name":"osnova-remember","value":"..."}] или токен X-Device-Token'></textarea>
+            <div class="cfg-row">
+              <button type="button" class="btn btn--primary btn--sm" id="btnSaveVcSession">💾 Сохранить сессию VC.ru</button>
+              <button type="button" class="btn btn--sm btn--danger" id="btnResetVcArts">Сбросить 5 черновиков к эталонным</button>
+            </div>
+          </div>
         </div>
-        <div class="dz" id="vcList"></div>
       </div>
     </div>
+
+    <!-- Список 5 интерактивных черновиков VC.ru -->
+    <div class="prop-list" id="vcPropList"></div>
   </div>
 
   <!-- ═══════════════════════════════════════════════════════════════════
@@ -483,6 +496,7 @@
 
 <input type="file" id="photoInput" accept="image/*" hidden />
 <input type="file" id="dzFileInput" accept="image/*" hidden />
+<input type="file" id="vcFileInput" accept="image/*" hidden />
 
 <div class="modal" id="confirmModal" hidden>
   <div class="modal__box">
@@ -2093,12 +2107,723 @@
   });
 
   /* ═══════════════════════════════════════════════════════════════════
+     РАЗДЕЛ 3: VC.ru — 5 черновиков от лица ГИПа, антибан-фильтр и автопубликация
+     ═══════════════════════════════════════════════════════════════════ */
+  var vcProposals = [];
+  var vcSession = { connected: false, has_token: false, cookies_count: 0, account_name: '', updated_at: '' };
+  var vcLoaded = false;
+  var vcDesignOpen = {};
+  var vcDesignDirty = {};
+  var vcPreviewOpen = {};
+  var vcUploadTarget = null;
+  var vcSaveTimer = null;
+
+  var VC_SUBSITES = [
+    [0,      'Личный блог специалиста (рекомендуется для старта)'],
+    [199119, 'Подсайт «Деньги» (vc.ru/money — экономика и сметы)'],
+    [199132, 'Подсайт «Офлайн» (vc.ru/offline — склады, ритейл, стройка)'],
+    [199120, 'Подсайт «Право» (vc.ru/legal — ГрК РФ, ВРИ, земля)'],
+    [199123, 'Подсайт «Личный опыт» (vc.ru/life — разборы кейсов)']
+  ];
+
+  function findVcArt(id) {
+    for (var i = 0; i < vcProposals.length; i++) if (vcProposals[i].id === id) return vcProposals[i];
+    return null;
+  }
+
+  function defaultVcCover() {
+    return {
+      accent: '#E14B1A',
+      diorama: 'crane',
+      badge: 'ИНЖЕНЕРНЫЙ РАЗБОР · МОСКВА И МО',
+      h1: 'ЭКОНОМИКА СТРОЙКИ:',
+      h2: 'ГДЕ ТЕРЯЮТСЯ ДЕНЬГИ',
+      h3: 'НА БУМАЖНОЙ СТАДИИ',
+      sub: 'Практический разбор нормативов и реальной сметы объекта от 1-го лица',
+      chips: [
+        { title: 'Ключевой узел проверки № 1', sub: 'цифры и норма Градостроительного кодекса РФ' },
+        { title: 'Ключевой узел проверки № 2', sub: 'как закрыть риск до вложения бюджета в землю и СМР' }
+      ]
+    };
+  }
+
+  function checkVcCompliance(art) {
+    var full = String(art.title || '') + '\n' + String(art.lead || '') + '\n' + String(art.body || '');
+    var ref = String(art.refUrl || '');
+    var issues = [];
+    if (/utm_/i.test(full) || /utm_/i.test(ref)) issues.push('есть UTM-метка');
+    if (/\bсфера\b|ооо\s*[«"]?сфера|sfera/i.test(full)) issues.push('упомянут бренд «Сфера»');
+    if (/обращайтесь|закажите у нас|посчитаем бесплатно|пришлите кадастровый|звоните нам/i.test(full)) issues.push('рекламный призыв');
+    if (/\+7\s*\(?\d{3}\)?[\s\-]*\d{3}/.test(full)) issues.push('номер телефона');
+    var links = full.match(/https?:\/\/[^\s)]+/gi) || [];
+    if (links.length > 1) issues.push('ссылок ' + links.length + ' (макс. 1)');
+    return { ok: issues.length === 0, linksCount: links.length, issues: issues };
+  }
+
+  function renderVcSessionChip() {
+    var ch = $('chipVcSession');
+    if (!ch) return;
+    if (vcSession && vcSession.connected) {
+      var who = vcSession.account_name ? ('«' + esc(vcSession.account_name) + '»') : (vcSession.has_token ? 'API-токен активен' : (vcSession.cookies_count + ' cookies'));
+      ch.className = 'chip chip--ok';
+      ch.innerHTML = '<i></i><span>VC.ru подключён: <b>' + who + '</b></span>';
+      $('vcSessionMeta').textContent = 'Аккаунт VC.ru привязан' + (vcSession.account_name ? (' (' + vcSession.account_name + ')') : '') + ' · обновлено ' + (vcSession.updated_at || 'только что') + '. Прямая автопубликация готова.';
+    } else {
+      ch.className = 'chip chip--warn';
+      ch.innerHTML = '<i></i><span>Аккаунт VC.ru: не привязан — нажмите ⚙️</span>';
+      $('vcSessionMeta').textContent = 'Статус: сессия ещё не загружена. Вставьте экспорт Cookie-Editor с vc.ru (или токен osnova-remember / X-Device-Token).';
+    }
+  }
+
+  // Нейтральная редакционная обложка VC 1280x720 БЕЗ логотипа бренда (чтобы не триггерить коммерческий статус VC)
+  function drawVcCoverOnCanvas(canvas, coverObj) {
+    if (!canvas) return;
+    var c = Object.assign(defaultVcCover(), coverObj || {});
+    if (!c.chips || c.chips.length < 2) c.chips = defaultVcCover().chips;
+    var ctx = canvas.getContext('2d');
+    var accent = c.accent || '#E14B1A';
+    var F = "'ManropeCard','Manrope',sans-serif";
+
+    loadDioImage(c.diorama || 'crane', function (dioImg) {
+      ctx.clearRect(0, 0, 1280, 720);
+      ctx.fillStyle = '#E9EEF5';
+      ctx.fillRect(0, 0, 1280, 720);
+
+      if (dioImg) {
+        var sw = dioImg.naturalWidth || 1080, sh = dioImg.naturalHeight || 1350;
+        var scale = Math.max(660 / sw, 720 / sh);
+        var dw = sw * scale, dh = sh * scale;
+        ctx.drawImage(dioImg, 620 + (660 - dw) / 2, (720 - dh) / 2, dw, dh);
+      }
+
+      var lg = ctx.createLinearGradient(0, 0, 1060, 0);
+      lg.addColorStop(0, 'rgba(248,250,252,1)');
+      lg.addColorStop(0.54, 'rgba(248,250,252,0.99)');
+      lg.addColorStop(0.69, 'rgba(248,250,252,0.78)');
+      lg.addColorStop(0.84, 'rgba(248,250,252,0)');
+      ctx.fillStyle = lg;
+      ctx.fillRect(0, 0, 1060, 720);
+
+      // Знак ГИП (нейтральный, без логотипа компании)
+      roundRect(ctx, 48, 38, 38, 38, 10);
+      ctx.fillStyle = '#141824'; ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '800 15.5px ' + F; ctx.textAlign = 'center';
+      ctx.fillText('ГИП', 67, 63); ctx.textAlign = 'left';
+      ctx.fillStyle = '#141824'; ctx.font = '800 14px ' + F;
+      ctx.fillText('ЗАМЕТКИ ГЛАВНОГО ИНЖЕНЕРА ПРОЕКТА', 100, 54);
+      ctx.fillStyle = '#64748B'; ctx.font = '600 12.5px ' + F;
+      ctx.fillText('Экономика участков, ПД и ввод коммерческих зданий · МСК / МО', 100, 72);
+
+      // Плашка рубрики
+      var bTxt = String(c.badge || '').toUpperCase();
+      ctx.font = '800 13.5px ' + F;
+      var bW = Math.min(640, Math.max(250, Math.round(ctx.measureText(bTxt).width + 56)));
+      roundRect(ctx, 48, 106, bW, 36, 18);
+      ctx.fillStyle = '#FFFFFF'; ctx.fill();
+      ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = accent;
+      ctx.beginPath(); ctx.arc(69, 124, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1E293B';
+      ctx.fillText(bTxt, 85, 129);
+
+      // 3 строки заголовка
+      ctx.fillStyle = '#0F172A'; ctx.font = '800 46px ' + F;
+      ctx.fillText(String(c.h1 || ''), 48, 212);
+      ctx.fillText(String(c.h2 || ''), 48, 270);
+      ctx.fillStyle = accent; ctx.font = '800 44px ' + F;
+      ctx.fillText(String(c.h3 || ''), 48, 328);
+
+      // Подзаголовок
+      ctx.fillStyle = '#475569'; ctx.font = '600 19.5px ' + F;
+      ctx.fillText(String(c.sub || ''), 48, 382);
+
+      // 2 карточки цифр
+      c.chips.slice(0, 2).forEach(function (ch, idx) {
+        var y = 434 + idx * 90;
+        roundRect(ctx, 48, y, 644, 74, 16);
+        ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 1.5; ctx.stroke();
+        roundRect(ctx, 64, y + 17, 44, 40, 10);
+        ctx.fillStyle = idx === 0 ? '#141824' : accent; ctx.fill();
+        ctx.fillStyle = '#FFFFFF'; ctx.font = '800 17px ' + F; ctx.textAlign = 'center';
+        ctx.fillText('0' + (idx + 1), 86, y + 43); ctx.textAlign = 'left';
+        ctx.fillStyle = '#0F172A'; ctx.font = '800 18.5px ' + F;
+        ctx.fillText(String(ch.title || ''), 124, y + 34);
+        ctx.fillStyle = '#64748B'; ctx.font = '600 14.5px ' + F;
+        ctx.fillText(String(ch.sub || ''), 124, y + 57);
+      });
+
+      ctx.fillStyle = '#64748B'; ctx.font = '700 14.5px ' + F;
+      ctx.fillText('Личная практика · Цифры и нормативы ГрК РФ по объектам до 3 000 м²', 48, 682);
+    });
+  }
+
+  function commitVcCoverToServer(art, cb) {
+    var cv = document.getElementById('vccv-' + art.id);
+    if (!cv) { cb(true); return; }
+    drawVcCoverOnCanvas(cv, art.cover);
+    setTimeout(function () {
+      cv.toBlob(function (blob) {
+        if (!blob) { cb(false); return; }
+        var fd = new FormData();
+        fd.append('file', blob, art.id + '-cover.jpg');
+        fetch(API + '?action=upload', { method: 'POST', body: fd })
+          .then(function (r) { return r.json(); })
+          .then(function (r) {
+            if (!r.ok) { toast('Ошибка сохранения обложки: ' + (r.error || ''), 'bad'); cb(false); return; }
+            art.coverMedia = r.name;
+            vcDesignDirty[art.id] = false;
+            saveVcQuiet(function () { cb(true); });
+          })
+          .catch(function () { toast('Ошибка загрузки обложки', 'bad'); cb(false); });
+      }, 'image/jpeg', 0.94);
+    }, 80);
+  }
+
+  function formatVcReaderHtml(art) {
+    var covUrl = art.coverMedia ? (API + '?action=media&name=' + encodeURIComponent(art.coverMedia)) : '';
+    var chUrl = art.chartMedia ? (API + '?action=media&name=' + encodeURIComponent(art.chartMedia)) : '';
+    var html = '<div style="display:flex;align-items:center;gap:9px;margin-bottom:10px;font-size:12.5px;color:#64748b">'
+      + '<span style="background:#ffe5ea;color:#141824;font-weight:800;padding:3px 8px;border-radius:6px">vc.ru</span>'
+      + '<b>Личный блог ГИПа</b> · <span>' + esc(art.subsiteLabel || 'Личный блог') + '</span></div>';
+    html += '<h1 style="font-size:23px;line-height:1.28;margin:4px 0 12px">' + esc(art.title || '') + '</h1>';
+    if (covUrl) html += '<img src="' + esc(covUrl) + '" alt="Обложка VC.ru" />';
+    if (art.lead) html += '<p style="font-weight:700;color:#1e293b;font-size:15px">' + esc(art.lead) + '</p>';
+
+    String(art.body || '').split(/\n{2,}/).forEach(function (blk) {
+      var t = blk.trim();
+      if (!t) return;
+      if (t === '[СХЕМА]') {
+        if (chUrl) html += '<img src="' + esc(chUrl) + '" alt="Инженерная схема" />';
+        else html += '<div class="note" style="padding:10px;border:1px dashed var(--line);border-radius:10px">[Здесь вставляется схема-сравнение 16:9]</div>';
+        return;
+      }
+      var hm = t.match(/^#{2,3}\s+(.*)$/);
+      if (hm) { html += '<h2>' + esc(hm[1]) + '</h2>'; return; }
+      if (/^>\s*/.test(t)) {
+        var qlines = t.split('\n').map(function (l) { return esc(l.replace(/^>\s*/, '')); }).join('<br/>');
+        html += '<blockquote>' + qlines + '</blockquote>';
+        return;
+      }
+      var pHtml = esc(t)
+        .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+        .replace(/\[(.+?)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener" style="color:#2563eb;font-weight:700">$1</a>')
+        .replace(/\n/g, '<br/>');
+      html += '<p>' + pHtml + '</p>';
+    });
+    return html;
+  }
+
+  function renderVcProposals() {
+    var box = $('vcPropList');
+    if (!box) return;
+    if (!vcProposals.length) {
+      box.innerHTML = '<div class="panel"><div class="panel__bd"><span class="note">Черновиков VC нет. Нажмите «+ Добавить черновик» или сбросьте к эталонным в настройках ⚙️.</span></div></div>';
+      return;
+    }
+    var DIOS = [
+      ['crane', '3D-сцена: Промышленный цех с кран-балкой'],
+      ['bti', '3D-сцена: Коммерческое здание и геодезия'],
+      ['szz', '3D-сцена: Земельный участок, дорога и сети'],
+      ['fire', '3D-сцена: Склад и инженерные коммуникации'],
+      ['stages', '3D-сцена: Строительство склада и металлокаркас']
+    ];
+    var SWATCHES = ['#E14B1A', '#0F9D58', '#2B36FF', '#D93025'];
+
+    box.innerHTML = vcProposals.map(function (a, idx) {
+      var cov = Object.assign(defaultVcCover(), a.cover || {});
+      if (!cov.chips || cov.chips.length < 2) cov.chips = defaultVcCover().chips;
+      a.cover = cov;
+      var isDes = !!vcDesignOpen[a.id];
+      var isPrev = !!vcPreviewOpen[a.id];
+      var covUrl = a.coverMedia ? (API + '?action=media&name=' + encodeURIComponent(a.coverMedia)) : '';
+      var chUrl = a.chartMedia ? (API + '?action=media&name=' + encodeURIComponent(a.chartMedia)) : '';
+      var fullChars = String(a.title || '').length + String(a.lead || '').length + String(a.body || '').length;
+      var readMin = Math.max(3, Math.round(fullChars / 1150));
+      var check = checkVcCompliance(a);
+
+      var stBadge = '';
+      if (a.vc_status === 'in_vc_draft') {
+        stBadge = '<a class="p-badge p-badge--live" href="' + esc(a.vc_url || 'https://vc.ru/writing') + '" target="_blank" rel="noopener">📝 Черновик создан на VC.ru ↗</a>';
+      } else if (a.vc_status === 'published') {
+        stBadge = '<a class="p-badge p-badge--live" href="' + esc(a.vc_url || 'https://vc.ru') + '" target="_blank" rel="noopener">✅ Опубликовано на VC.ru ↗</a>';
+      } else if (a.vc_status === 'queued_draft') {
+        stBadge = '<span class="p-badge p-badge--live">🌐 В очереди агента (черновик VC.ru) · ' + esc(a.vc_updated_at || '') + '</span>';
+      } else if (a.vc_status === 'queued_publish') {
+        stBadge = '<span class="p-badge p-badge--live">🚀 В очереди на публикацию VC.ru · ' + esc(a.vc_updated_at || '') + '</span>';
+      }
+
+      return '<article class="p-card" data-vcid="' + esc(a.id) + '">'
+        + '<div class="p-card__hd">'
+        +   '<span class="p-num">Черновик № ' + (idx + 1) + '</span>'
+        +   '<input type="text" class="p-slot-in" data-vcfield="slotLabel" value="' + esc(a.slotLabel || ('Черновик VC № ' + (idx + 1))) + '" />'
+        +   (a.approval_sent_at ? '<span class="p-badge p-badge--app">💬 В согласовании · ' + esc(a.approval_sent_at) + '</span>' : '')
+        +   stBadge
+        + '</div>'
+        + '<div class="dz-art-card__body">'
+        // ЛЕВАЯ КОЛОНКА: 1) НЕЙТРАЛЬНАЯ ОБЛОЖКА 1280x720 + 2) ИНЖЕНЕРНАЯ СХЕМА 1200x640
+        +   '<div class="p-vis">'
+        +     '<label style="margin:0">1. Обложка статьи для VC.ru (1280×720 · без логотипа бренда)</label>'
+        +     '<div class="p-frame p-frame--16x9">'
+        +       (isDes
+                  ? '<canvas id="vccv-' + esc(a.id) + '" width="1280" height="720"></canvas>'
+                  : (covUrl
+                      ? '<img src="' + esc(covUrl) + '" alt="Обложка VC.ru" />'
+                      : '<canvas id="vccv-' + esc(a.id) + '" width="1280" height="720"></canvas>'))
+        +     '</div>'
+        +     '<div class="p-vis-tools">'
+        +       '<button type="button" class="btn btn--sm' + (isDes ? ' btn--accent' : '') + '" data-vcact="toggle-design">'
+        +         (isDes ? '✕ Закрыть конструктор' : '🎨 Оформление обложки') + '</button>'
+        +       '<button type="button" class="btn btn--sm" data-vcact="upload-cover">📷 Своё фото/обложка</button>'
+        +       (covUrl ? '<a class="btn btn--sm" href="' + esc(covUrl) + '" download="' + esc(a.slug || a.id) + '-vc-cover.jpg">⬇️ JPG</a>' : '')
+        +     '</div>'
+
+        +     '<label style="margin:8px 0 0">2. Внутритекстовая схема / таблица (вставляется на месте [СХЕМА])</label>'
+        +     '<div class="p-frame p-frame--16x9" style="background:#f8fafc">'
+        +       (chUrl ? '<img src="' + esc(chUrl) + '" alt="Схема внутри статьи VC" style="object-fit:contain" />' : '<div class="note" style="padding:18px">Схема не прикреплена — загрузите JPG/PNG</div>')
+        +     '</div>'
+        +     '<div class="p-vis-tools">'
+        +       '<button type="button" class="btn btn--sm" data-vcact="upload-chart">📷 Заменить схему</button>'
+        +       (chUrl ? '<a class="btn btn--sm" href="' + esc(chUrl) + '" download="' + esc(a.slug || a.id) + '-vc-chart.jpg">⬇️ Скачать схему</a>' : '')
+        +     '</div>'
+        +   '</div>'
+
+        // ПРАВАЯ КОЛОНКА: ЗАГОЛОВОК + ЛИД + ТЕКСТ + АНТИБАН-ИНДИКАТОР + ПОДСАЙТ + КНОПКИ
+        +   '<div class="p-main">'
+        +     '<div><label>Заголовок статьи для ленты VC.ru (кейс / вилка в рублях и сроках)</label>'
+        +       '<input type="text" data-vcfield="title" value="' + esc(a.title || '') + '" style="font-weight:800;font-size:15.5px" /></div>'
+        +     '<div><label>Лид-абзац (заход в ленте VC.ru — от 1-го лица практикующего ГИПа)</label>'
+        +       '<textarea data-vcfield="lead" style="min-height:84px;font-size:13.5px">' + esc(a.lead || '') + '</textarea></div>'
+
+        +     '<div class="fmt-bar">'
+        +       '<button type="button" class="fmt-btn" data-vcfmt="h2" title="Подзаголовок раздела"><b>H2 Раздел</b></button>'
+        +       '<button type="button" class="fmt-btn" data-vcfmt="bold" title="Жирный акцент"><b>B</b></button>'
+        +       '<button type="button" class="fmt-btn" data-vcfmt="quote" title="Инженерная памятка">❝ Вывод</button>'
+        +       '<button type="button" class="fmt-btn" data-vcfmt="chart" title="Маркер второй картинки">[СХЕМА]</button>'
+        +       '<button type="button" class="fmt-btn" data-vcfmt="link" title="Справочная ссылка БЕЗ UTM">🔗 Справочная ссылка (без UTM)</button>'
+        +       '<button type="button" class="fmt-btn' + (isPrev ? ' btn--accent' : '') + '" data-vcact="toggle-preview">'
+        +         (isPrev ? '✏️ Редактировать текст' : '👁 Как выглядит на VC.ru') + '</button>'
+        +     '</div>'
+
+        +     (isPrev
+                ? '<div class="dz-reader">' + formatVcReaderHtml(a) + '</div>'
+                : '<textarea data-vcfield="body" id="vcta-' + esc(a.id) + '" style="min-height:330px;font-size:13.8px" placeholder="Текст статьи от первого лица без упоминаний бренда…">' + esc(a.body || '') + '</textarea>')
+
+        +     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
+        +       '<div><label>Куда публиковать на VC.ru (подсайт)</label><select data-vcfield="subsiteId">'
+        +         VC_SUBSITES.map(function (s) {
+                    return '<option value="' + s[0] + '"' + (+a.subsiteId === s[0] ? ' selected' : '') + '>' + esc(s[1]) + '</option>';
+                  }).join('')
+        +       '</select></div>'
+        +       '<div><label>Единственная справочная ссылка на /articles/… (БЕЗ utm_!)</label>'
+        +         '<input type="text" data-vcfield="refUrl" value="' + esc(a.refUrl || '') + '" style="font-size:12.5px" /></div>'
+        +     '</div>'
+
+        +     '<div class="p-meta">'
+        +       '<span id="vccnt-' + esc(a.id) + '">'
+        +         'Объём: <b>' + fullChars + ' зн.</b> (~' + readMin + ' мин) · '
+        +         (check.ok
+                    ? '<b style="color:var(--green)">✓ Антибан VC пройден (0 бренда · 0 UTM · ссылок: ' + check.linksCount + '/1)</b>'
+                    : '<b style="color:var(--red)">⚠️ Стоп-фильтр VC: ' + esc(check.issues.join(', ')) + '</b>')
+        +       '</span>'
+        +       '<span class="grow"></span>'
+        +       '<span class="p-saved" id="vcsv-' + esc(a.id) + '">Сохранено ✓</span>'
+        +     '</div>'
+
+        +     (isDes ? (
+                '<div class="d-box">'
+              +   '<div class="d-box__hd">'
+              +     '<b>🎨 Конструктор обложки VC.ru 1280×720 (нейтральная шапка ГИПа без бренда)</b>'
+              +     '<span class="grow"></span>'
+              +     '<button type="button" class="btn btn--sm btn--accent" data-vcact="apply-design">💾 Применить обложку</button>'
+              +   '</div>'
+              +   '<div class="d-grid">'
+              +     '<div><label>3D-сцена справа</label><select data-vcc="diorama">'
+              +       DIOS.map(function (pair) {
+                        return '<option value="' + pair[0] + '"' + (cov.diorama === pair[0] ? ' selected' : '') + '>' + esc(pair[1]) + '</option>';
+                      }).join('')
+              +     '</select></div>'
+              +     '<div><label>Акцентный цвет и рубрика</label><div style="display:flex;gap:8px;align-items:center">'
+              +       '<input type="text" data-vcc="badge" value="' + esc(cov.badge) + '" style="flex:1" />'
+              +       '<div class="swatches">'
+              +         SWATCHES.map(function (col) {
+                          return '<button type="button" class="sw' + (cov.accent === col ? ' is-on' : '') + '" data-vccolor="' + col + '" style="background:' + col + '"></button>';
+                        }).join('')
+              +       '</div></div></div>'
+              +     '<div><label>Заголовок обложки — строка 1</label><input type="text" data-vcc="h1" value="' + esc(cov.h1) + '" /></div>'
+              +     '<div><label>Заголовок обложки — строка 2</label><input type="text" data-vcc="h2" value="' + esc(cov.h2) + '" /></div>'
+              +     '<div><label>Заголовок обложки — строка 3 (акцент)</label><input type="text" data-vcc="h3" value="' + esc(cov.h3) + '" /></div>'
+              +     '<div><label>Подзаголовок обложки</label><input type="text" data-vcc="sub" value="' + esc(cov.sub) + '" /></div>'
+              +     cov.chips.slice(0, 2).map(function (ch, ci) {
+                      return '<div style="border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px">'
+                        + '<label>Цифра / тезис 0' + (ci + 1) + ' на обложке</label>'
+                        + '<input type="text" data-vcchip="' + ci + '" data-vcckey="title" value="' + esc(ch.title) + '" style="margin-bottom:5px" />'
+                        + '<input type="text" data-vcchip="' + ci + '" data-vcckey="sub" value="' + esc(ch.sub) + '" />'
+                        + '</div>';
+                    }).join('')
+              +   '</div>'
+              + '</div>'
+              ) : '')
+
+        +     '<div class="p-actions">'
+        +       '<button type="button" class="btn btn--approve" data-vcact="send-approval">💬 Отправить в чат согласования</button>'
+        +       '<button type="button" class="btn btn--primary" data-vcact="vc-draft">📝 В черновики VC.ru</button>'
+        +       '<button type="button" class="btn btn--live" data-vcact="vc-live">🚀 Опубликовать на VC.ru</button>'
+        +       '<button type="button" class="btn" data-vcact="copy-article">📋 Копировать</button>'
+        +       '<span class="grow"></span>'
+        +       (vcProposals.length > 1 ? '<button type="button" class="btn btn--sm btn--danger" data-vcact="del-art">Удалить</button>' : '')
+        +     '</div>'
+        +   '</div>'
+        + '</div>'
+        + '</article>';
+    }).join('');
+
+    vcProposals.forEach(function (a) {
+      var cv = document.getElementById('vccv-' + a.id);
+      if (cv) drawVcCoverOnCanvas(cv, a.cover);
+    });
+  }
+
+  function saveVcQuiet(cb) {
+    apiPost('vc_proposals_save', { items: vcProposals }).then(function (r) {
+      if (cb) cb(!!r.ok);
+    });
+  }
+
+  function scheduleVcSave(id) {
+    var sv = document.getElementById('vcsv-' + id);
+    if (sv) { sv.textContent = 'Сохраняю…'; sv.style.color = '#5c6374'; }
+    clearTimeout(vcSaveTimer);
+    vcSaveTimer = setTimeout(function () {
+      saveVcQuiet(function (ok) {
+        var el = document.getElementById('vcsv-' + id);
+        if (el) {
+          el.textContent = ok ? 'Сохранено ✓' : 'Ошибка сохранения';
+          el.style.color = ok ? 'var(--green)' : 'var(--red)';
+        }
+      });
+    }, 650);
+  }
+
+  function loadVcProposals() {
+    if (vcLoaded) { renderVcSessionChip(); renderVcProposals(); return; }
+    apiPost('vc_proposals_load', {}).then(function (r) {
+      if (!r.ok) {
+        $('vcPropList').innerHTML = '<div class="panel"><div class="panel__bd"><span class="note">Ошибка загрузки VC: ' + esc(r.error || '') + '</span></div></div>';
+        return;
+      }
+      vcLoaded = true;
+      vcProposals = r.items || [];
+      vcSession = r.session || vcSession;
+      renderVcSessionChip();
+      renderVcProposals();
+    });
+  }
+
+  function applyVcFormat(art, kind) {
+    var ta = document.getElementById('vcta-' + art.id);
+    if (!ta) { vcPreviewOpen[art.id] = false; renderVcProposals(); ta = document.getElementById('vcta-' + art.id); }
+    if (!ta) return;
+    var s = ta.selectionStart || 0, e = ta.selectionEnd || 0;
+    var val = ta.value, sel = val.slice(s, e), rep = '';
+    var cleanRef = String(art.refUrl || 'https://проектирование-под-ключ.рф/articles/analiz-zemelnogo-uchastka/').split('?')[0];
+    if (kind === 'h2') rep = '\n\n## ' + (sel || 'Подзаголовок раздела') + '\n\n';
+    else if (kind === 'bold') rep = '**' + (sel || 'ключевая цифра') + '**';
+    else if (kind === 'quote') rep = '\n\n> • ' + (sel || 'Практический вывод инженера № 1\n> • Практический вывод № 2') + '\n\n';
+    else if (kind === 'chart') rep = '\n\n[СХЕМА]\n\n';
+    else if (kind === 'link') rep = '[' + (sel || 'справочном разборе нормативов') + '](' + cleanRef + ')';
+    ta.value = val.slice(0, s) + rep + val.slice(e);
+    art.body = ta.value;
+    ta.focus();
+    ta.setSelectionRange(s, s + rep.length);
+    scheduleVcSave(art.id);
+    renderVcMetaLine(art);
+  }
+
+  function renderVcMetaLine(art) {
+    var el = document.getElementById('vccnt-' + art.id);
+    if (!el) return;
+    var fullChars = String(art.title || '').length + String(art.lead || '').length + String(art.body || '').length;
+    var readMin = Math.max(3, Math.round(fullChars / 1150));
+    var check = checkVcCompliance(art);
+    el.innerHTML = 'Объём: <b>' + fullChars + ' зн.</b> (~' + readMin + ' мин) · '
+      + (check.ok
+          ? '<b style="color:var(--green)">✓ Антибан VC пройден (0 бренда · 0 UTM · ссылок: ' + check.linksCount + '/1)</b>'
+          : '<b style="color:var(--red)">⚠️ Стоп-фильтр VC: ' + esc(check.issues.join(', ')) + '</b>');
+  }
+
+  $('btnToggleVcConnect').addEventListener('click', function () {
+    $('vcConnectBox').hidden = !$('vcConnectBox').hidden;
+  });
+
+  $('btnSaveVcSession').addEventListener('click', function () {
+    var b = this;
+    b.disabled = true;
+    apiPost('vc_session_save', { raw: $('vcSessionInput').value }).then(function (r) {
+      b.disabled = false;
+      if (!r.ok) { toast(r.error || 'Ошибка сохранения сессии VC.ru', 'bad'); return; }
+      vcSession = r.session || { connected: false };
+      $('vcSessionInput').value = '';
+      renderVcSessionChip();
+      toast(vcSession.connected ? 'Аккаунт VC.ru привязан' + (vcSession.account_name ? (' (' + vcSession.account_name + ')') : '') : 'Сессия VC.ru очищена', 'ok');
+    });
+  });
+
+  $('btnResetVcArts').addEventListener('click', function () {
+    askConfirm('Сбросить 5 черновиков VC.ru к эталонным?', 'Все 5 статей от лица ГИПа, их обложки и инженерные схемы восстановятся к исходному набору.', 'Сбросить', function () {
+      apiPost('vc_proposals_reset', {}).then(function (r) {
+        if (!r.ok) { toast('Ошибка сброса VC', 'bad'); return; }
+        vcProposals = r.items || [];
+        vcDesignOpen = {}; vcDesignDirty = {};
+        renderVcProposals();
+        toast('5 эталонных черновиков VC.ru восстановлены', 'ok');
+      });
+    });
+  });
+
+  $('btnAddVcArt').addEventListener('click', function () {
+    var n = vcProposals.length + 1;
+    var id = 'vc-' + Date.now().toString(36);
+    vcProposals.unshift({
+      id: id,
+      slug: id,
+      slotLabel: 'Черновик VC № ' + n + ' · Новый разбор ГИПа',
+      subsiteId: 0,
+      subsiteLabel: 'Личный блог специалиста',
+      diorama: 'crane',
+      title: 'Новый разбор экономики коммерческой стройки в Подмосковье с цифрами от первого лица',
+      lead: 'Живой заход от первого лица главного инженера проекта («в моей практике…», без упоминаний бренда компании и без рекламных обещаний).',
+      body: '[СХЕМА]\n\n## 1. Где возникает скрытый перерасход бюджета\n\nРазбор нормы ГрК РФ и реальной сметы в цифрах.\n\n## 2. Как я проверяю этот узел до входа в сделку\n\nПошаговая методика и одна нативная ссылка на [справочный разбор нормативов](https://проектирование-под-ключ.рф/articles/analiz-zemelnogo-uchastka/).\n\n> • Практический вывод № 1\n> • Практический вывод № 2\n\nОткрытый вопрос к предпринимателям и девелоперам в комментариях?',
+      refUrl: 'https://проектирование-под-ключ.рф/articles/analiz-zemelnogo-uchastka/',
+      coverMedia: '',
+      chartMedia: '',
+      cover: defaultVcCover(),
+      approval_sent_at: '',
+      vc_status: 'draft'
+    });
+    vcDesignOpen[id] = true;
+    vcDesignDirty[id] = true;
+    renderVcProposals();
+    scheduleVcSave(id);
+  });
+
+  $('vcPropList').addEventListener('input', function (e) {
+    var cardEl = e.target.closest('[data-vcid]');
+    if (!cardEl) return;
+    var id = cardEl.getAttribute('data-vcid');
+    var art = findVcArt(id);
+    if (!art) return;
+
+    var f = e.target.getAttribute('data-vcfield');
+    if (f) {
+      art[f] = f === 'subsiteId' ? +e.target.value : e.target.value;
+      renderVcMetaLine(art);
+      scheduleVcSave(id);
+      return;
+    }
+
+    var chipIdx = e.target.getAttribute('data-vcchip');
+    if (chipIdx !== null) {
+      art.cover = art.cover || defaultVcCover();
+      var ci = +chipIdx, ck = e.target.getAttribute('data-vcckey');
+      if (art.cover.chips && art.cover.chips[ci]) {
+        art.cover.chips[ci][ck] = e.target.value;
+        vcDesignDirty[id] = true;
+        drawVcCoverOnCanvas(document.getElementById('vccv-' + id), art.cover);
+      }
+      return;
+    }
+
+    var cf = e.target.getAttribute('data-vcc');
+    if (cf) {
+      art.cover = art.cover || defaultVcCover();
+      art.cover[cf] = e.target.value;
+      vcDesignDirty[id] = true;
+      drawVcCoverOnCanvas(document.getElementById('vccv-' + id), art.cover);
+    }
+  });
+
+  $('vcPropList').addEventListener('change', function (e) {
+    var cardEl = e.target.closest('[data-vcid]');
+    if (!cardEl) return;
+    var id = cardEl.getAttribute('data-vcid');
+    var art = findVcArt(id);
+    if (!art) return;
+    var f = e.target.getAttribute('data-vcfield');
+    if (f === 'subsiteId') {
+      art.subsiteId = +e.target.value;
+      for (var i = 0; i < VC_SUBSITES.length; i++) {
+        if (VC_SUBSITES[i][0] === art.subsiteId) art.subsiteLabel = VC_SUBSITES[i][1];
+      }
+      scheduleVcSave(id);
+      return;
+    }
+    var cf = e.target.getAttribute('data-vcc');
+    if (cf) {
+      art.cover = art.cover || defaultVcCover();
+      art.cover[cf] = e.target.value;
+      vcDesignDirty[id] = true;
+      drawVcCoverOnCanvas(document.getElementById('vccv-' + id), art.cover);
+    }
+  });
+
+  $('vcPropList').addEventListener('click', function (e) {
+    var cardEl = e.target.closest('[data-vcid]');
+    if (!cardEl) return;
+    var id = cardEl.getAttribute('data-vcid');
+    var art = findVcArt(id);
+    if (!art) return;
+
+    var fmtBtn = e.target.closest('[data-vcfmt]');
+    if (fmtBtn) { applyVcFormat(art, fmtBtn.getAttribute('data-vcfmt')); return; }
+
+    var colBtn = e.target.closest('[data-vccolor]');
+    if (colBtn) {
+      art.cover = art.cover || defaultVcCover();
+      art.cover.accent = colBtn.getAttribute('data-vccolor');
+      vcDesignDirty[id] = true;
+      renderVcProposals();
+      return;
+    }
+
+    var actBtn = e.target.closest('[data-vcact]');
+    if (!actBtn) return;
+    var act = actBtn.getAttribute('data-vcact');
+
+    if (act === 'toggle-preview') {
+      vcPreviewOpen[id] = !vcPreviewOpen[id];
+      renderVcProposals();
+    } else if (act === 'toggle-design') {
+      vcDesignOpen[id] = !vcDesignOpen[id];
+      renderVcProposals();
+    } else if (act === 'apply-design') {
+      actBtn.disabled = true;
+      actBtn.textContent = 'Рендерю обложку…';
+      commitVcCoverToServer(art, function (ok) {
+        if (ok) {
+          vcDesignOpen[id] = false;
+          renderVcProposals();
+          toast('Обложка VC.ru 1280×720 обновлена', 'ok');
+        } else {
+          actBtn.disabled = false;
+          actBtn.textContent = '💾 Применить обложку';
+        }
+      });
+    } else if (act === 'upload-cover' || act === 'upload-chart') {
+      vcUploadTarget = { id: id, field: act === 'upload-cover' ? 'coverMedia' : 'chartMedia' };
+      $('vcFileInput').value = '';
+      $('vcFileInput').click();
+    } else if (act === 'copy-article') {
+      var fullCopy = art.title + '\n\n' + art.lead + '\n\n' + art.body;
+      navigator.clipboard.writeText(fullCopy).then(function () {
+        toast('Текст статьи VC.ru скопирован в буфер (' + fullCopy.length + ' зн.)', 'ok');
+      });
+    } else if (act === 'del-art') {
+      askConfirm('Удалить черновик VC?', 'Карточка будет удалена из списка.', 'Удалить', function () {
+        vcProposals = vcProposals.filter(function (x) { return x.id !== id; });
+        renderVcProposals();
+        saveVcQuiet();
+      });
+    } else if (act === 'send-approval') {
+      var chk1 = checkVcCompliance(art);
+      if (!chk1.ok) {
+        toast('Сначала исправьте нарушения правил VC: ' + chk1.issues.join(', '), 'bad');
+        return;
+      }
+      var goApp = function () {
+        actBtn.disabled = true;
+        var orig = actBtn.textContent;
+        actBtn.textContent = 'Отправляю в MAX…';
+        saveVcQuiet(function () {
+          apiPost('vc_send_approval', { id: id }).then(function (r) {
+            actBtn.disabled = false;
+            actBtn.textContent = orig;
+            if (!r.ok) { toast(r.error || 'Ошибка отправки', 'bad'); return; }
+            vcProposals = r.items || vcProposals;
+            renderVcProposals();
+            toast('Статья VC и 2 схемы отправлены в чат «' + (r.where || 'Согласование') + '»', 'ok');
+          });
+        });
+      };
+      if (vcDesignDirty[id] && document.getElementById('vccv-' + id)) {
+        commitVcCoverToServer(art, function (ok) { if (ok) goApp(); });
+      } else {
+        goApp();
+      }
+    } else if (act === 'vc-draft' || act === 'vc-live') {
+      var isLive = (act === 'vc-live');
+      var chk2 = checkVcCompliance(art);
+      if (!chk2.ok) {
+        toast('Антибан VC заблокировал отправку: ' + chk2.issues.join(', '), 'bad');
+        return;
+      }
+      var confirmTitle = isLive ? 'Опубликовать статью на VC.ru?' : 'Отправить статью в черновики VC.ru?';
+      var confirmDesc = isLive
+        ? 'Статья «' + art.title + '» вместе с обложкой и внутритекстовой схемой будет сразу опубликована на VC.ru (' + (art.subsiteLabel || 'Личный блог') + ').'
+        : 'Статья «' + art.title + '» с обеими иллюстрациями будет загружена в ваши черновики на VC.ru без публичного показа в ленте.';
+      askConfirm(confirmTitle, confirmDesc, isLive ? 'Опубликовать на VC.ru' : 'Создать черновик на VC', function () {
+        var runVc = function () {
+          actBtn.disabled = true;
+          var origTxt = actBtn.textContent;
+          actBtn.textContent = isLive ? 'Публикую на VC…' : 'Загружаю черновик…';
+          saveVcQuiet(function () {
+            apiPost('vc_publish', { id: id, publish: isLive }).then(function (r) {
+              actBtn.disabled = false;
+              actBtn.textContent = origTxt;
+              if (!r.ok) { toast(r.error || 'Ошибка выкладки на VC.ru', 'bad'); return; }
+              vcProposals = r.items || vcProposals;
+              if (r.session) { vcSession = r.session; renderVcSessionChip(); }
+              renderVcProposals();
+              if (r.direct) {
+                toast(isLive ? 'Опубликовано на VC.ru! Ссылка появилась в карточке.' : 'Черновик создан в вашем профиле VC.ru!', 'ok');
+              } else {
+                toast(vcSession.connected
+                  ? 'Поставлено в очередь браузерного агента vc-agent.mjs (выполнится через Chromium-сессию).'
+                  : 'Поставлено в очередь. Привяжите сессию VC.ru в блоке ⚙️ Автопубликация на VC.ru.', 'ok');
+              }
+            });
+          });
+        };
+        if (vcDesignDirty[id] && document.getElementById('vccv-' + id)) {
+          commitVcCoverToServer(art, function (ok) { if (ok) runVc(); });
+        } else {
+          runVc();
+        }
+      });
+    }
+  });
+
+  $('vcFileInput').addEventListener('change', function () {
+    if (!this.files || !this.files[0] || !vcUploadTarget) return;
+    var art = findVcArt(vcUploadTarget.id);
+    if (!art) return;
+    var targetField = vcUploadTarget.field;
+    var fd = new FormData();
+    fd.append('file', this.files[0]);
+    toast('Загружаю изображение для VC.ru…');
+    fetch(API + '?action=upload', { method: 'POST', body: fd })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (!r.ok) { toast('Ошибка загрузки: ' + (r.error || ''), 'bad'); return; }
+        art[targetField] = r.name;
+        if (targetField === 'coverMedia') {
+          vcDesignOpen[art.id] = false;
+          vcDesignDirty[art.id] = false;
+        }
+        saveVcQuiet(function () {
+          renderVcProposals();
+          toast(targetField === 'coverMedia' ? 'Обложка VC загружена' : 'Схема VC обновлена', 'ok');
+        });
+      })
+      .catch(function () { toast('Ошибка сети при загрузке файла', 'bad'); });
+  });
+
+  /* ═══════════════════════════════════════════════════════════════════
      Переключение верхних вкладок площадок (MAX/TG · Дзен · VC · Инстаграм)
      ═══════════════════════════════════════════════════════════════════ */
   var platData = null;
   var dzOpen = {};
   var LISTS = {
-    vc:   { key: 'vc',   list: 'vcList', sum: 'vcSum', find: 'vcFind', filter: 'vcFilter', word: 'на VC' },
     inst: { key: 'instagram', list: 'igList', sum: 'igSum', find: 'igFind', filter: 'igFilter', word: 'в Инстаграме' }
   };
 
@@ -2111,7 +2836,7 @@
       b.classList.toggle('is-on', b.getAttribute('data-plat') === pv);
     });
     if (pv === 'dzen') loadDzenProposals();
-    if (pv === 'vc') loadPlatform('vc');
+    if (pv === 'vc') loadVcProposals();
     if (pv === 'inst') loadPlatform('inst');
     try { localStorage.setItem('sfera_plat', pv); } catch (e) {}
   }
@@ -2221,7 +2946,7 @@
       }).catch(function () { b.disabled = false; });
   }
 
-  ['vc', 'inst'].forEach(function (kind) {
+  ['inst'].forEach(function (kind) {
     var c = LISTS[kind];
     var draw = (kind === 'inst') ? renderIg : function () { renderPlatList(kind); };
     $(c.find).addEventListener('input', function () { if (platData) draw(); });

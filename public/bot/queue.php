@@ -2056,5 +2056,576 @@ if ($action === 'dzen_comments_save') {
   exit;
 }
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   РАЗДЕЛ 3: VC.ru — 5 уникальных черновиков от лица ГИПа + антибан + автопубликация
+   ═══════════════════════════════════════════════════════════════════════════ */
+define('SFERA_VC_SEED_VER', 1);
+
+function sfera_vcp_file() { return sfera_q_dir() . '/vc-proposals.json'; }
+function sfera_vcs_file() { return sfera_q_dir() . '/vc-session.json'; }
+
+function sfera_vcp_save($items) {
+  $data = array(
+    'seed_version' => SFERA_VC_SEED_VER,
+    'saved' => date('c'),
+    'items' => array_values($items),
+  );
+  return @file_put_contents(
+    sfera_vcp_file(),
+    json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT),
+    LOCK_EX
+  ) !== false;
+}
+
+function sfera_vcp_seed($force = false) {
+  $f = sfera_vcp_file();
+  if (!$force && is_readable($f)) {
+    $j = json_decode((string)file_get_contents($f), true);
+    $ver = isset($j['seed_version']) ? (int)$j['seed_version'] : 0;
+    if ($ver >= SFERA_VC_SEED_VER && !empty($j['items']) && is_array($j['items'])) {
+      return $j['items'];
+    }
+  }
+  $root = isset($_SERVER['DOCUMENT_ROOT']) ? $_SERVER['DOCUMENT_ROOT'] : dirname(dirname(__DIR__));
+  $srcDir = $root . '/bot/import/vc-proposals';
+  $srcJson = $srcDir . '/vc-proposals.json';
+  if (!is_readable($srcJson)) return array();
+  $j = json_decode((string)file_get_contents($srcJson), true);
+  $items = isset($j['items']) && is_array($j['items']) ? $j['items'] : array();
+  $out = array();
+  foreach ($items as $idx => $it) {
+    if (!is_array($it)) continue;
+    $covName = '';
+    $covSrc = isset($it['coverImage']) ? basename((string)$it['coverImage']) : '';
+    if ($covSrc !== '' && is_readable($srcDir . '/' . $covSrc)) {
+      $dst = 'vc-v' . SFERA_VC_SEED_VER . '-' . $covSrc;
+      if ($force || !is_readable(sfera_q_dir() . '/media/' . $dst)) {
+        @copy($srcDir . '/' . $covSrc, sfera_q_dir() . '/media/' . $dst);
+      }
+      if (is_readable(sfera_q_dir() . '/media/' . $dst)) $covName = $dst;
+    }
+    $chName = '';
+    $chSrc = isset($it['chartImage']) ? basename((string)$it['chartImage']) : '';
+    if ($chSrc !== '' && is_readable($srcDir . '/' . $chSrc)) {
+      $dst2 = 'vc-v' . SFERA_VC_SEED_VER . '-' . $chSrc;
+      if ($force || !is_readable(sfera_q_dir() . '/media/' . $dst2)) {
+        @copy($srcDir . '/' . $chSrc, sfera_q_dir() . '/media/' . $dst2);
+      }
+      if (is_readable(sfera_q_dir() . '/media/' . $dst2)) $chName = $dst2;
+    }
+    $out[] = array(
+      'id' => isset($it['id']) ? (string)$it['id'] : ('vc-' . ($idx + 1)),
+      'slug' => isset($it['slug']) ? (string)$it['slug'] : ('vc-' . ($idx + 1)),
+      'slotLabel' => isset($it['slotLabel']) ? (string)$it['slotLabel'] : ('Черновик VC № ' . ($idx + 1)),
+      'subsiteId' => isset($it['subsiteId']) ? (int)$it['subsiteId'] : 0,
+      'subsiteLabel' => isset($it['subsiteLabel']) ? (string)$it['subsiteLabel'] : 'Личный блог',
+      'diorama' => isset($it['diorama']) ? (string)$it['diorama'] : 'crane',
+      'title' => isset($it['title']) ? (string)$it['title'] : '',
+      'lead' => isset($it['lead']) ? (string)$it['lead'] : '',
+      'body' => isset($it['body']) ? (string)$it['body'] : '',
+      'refUrl' => isset($it['refUrl']) ? (string)$it['refUrl'] : '',
+      'coverMedia' => $covName,
+      'chartMedia' => $chName,
+      'cover' => isset($it['cover']) && is_array($it['cover']) ? $it['cover'] : array(),
+      'approval_sent_at' => '',
+      'vc_status' => 'draft', // draft | queued_draft | queued_publish | in_vc_draft | published
+      'vc_updated_at' => '',
+      'vc_url' => '',
+      'vc_entry_id' => 0,
+    );
+  }
+  sfera_vcp_save($out);
+  return $out;
+}
+
+function sfera_vcs_load_raw() {
+  $f = sfera_vcs_file();
+  if (!is_readable($f)) return array();
+  $j = json_decode((string)file_get_contents($f), true);
+  return is_array($j) ? $j : array();
+}
+
+function sfera_vcs_info() {
+  $j = sfera_vcs_load_raw();
+  $f = sfera_vcs_file();
+  if (empty($j)) {
+    return array('connected' => false, 'has_token' => false, 'cookies_count' => 0, 'account_name' => '', 'updated_at' => '');
+  }
+  $cnt = (isset($j['cookies']) && is_array($j['cookies'])) ? count($j['cookies']) : 0;
+  $hasTok = !empty($j['token']);
+  return array(
+    'connected' => ($hasTok || $cnt > 0),
+    'has_token' => $hasTok,
+    'cookies_count' => $cnt,
+    'account_name' => isset($j['account_name']) ? (string)$j['account_name'] : '',
+    'account_id' => isset($j['account_id']) ? (int)$j['account_id'] : 0,
+    'updated_at' => is_readable($f) ? sfera_q_fmt((int)@filemtime($f)) : '',
+  );
+}
+
+// Антибан-проверка правил VC.ru (защита от коммерческого тарифа)
+function sfera_vcp_validate($art) {
+  $full = (isset($art['title']) ? $art['title'] : '') . "\n"
+        . (isset($art['lead']) ? $art['lead'] : '') . "\n"
+        . (isset($art['body']) ? $art['body'] : '');
+  $ref = isset($art['refUrl']) ? (string)$art['refUrl'] : '';
+  if (preg_match('/utm_/iu', $full) || preg_match('/utm_/iu', $ref)) {
+    return 'Нарушение правил VC.ru: обнаружена UTM-метка (utm_). Уберите метки — переходы учитываются по рефереру vc.ru.';
+  }
+  if (preg_match('/\bсфера\b|ооо\s*[«"]?сфера|sfera/iu', $full)) {
+    return 'Нарушение правил VC.ru: обнаружено упоминание бренда «Сфера». На VC пишем строго от лица частного ГИПа («я»).';
+  }
+  if (preg_match('/обращайтесь|закажите у нас|посчитаем бесплатно|пришлите кадастровый|звоните нам/iu', $full)) {
+    return 'Нарушение правил VC.ru: в тексте есть прямой рекламный призыв. Завершите статью открытым вопросом к читателям.';
+  }
+  if (preg_match('/\+7\s*\(?\d{3}\)?[\s\-]*\d{3}/u', $full)) {
+    return 'Нарушение правил VC.ru: в тексте обнаружен номер телефона.';
+  }
+  preg_match_all('/https?:\/\/[^\s\)]+/iu', $full, $m);
+  $cnt = isset($m[0]) ? count($m[0]) : 0;
+  if ($cnt > 1) {
+    return 'Нарушение правил VC.ru: в тексте найдено ссылок: ' . $cnt . ' (допустима максимум 1 справочная ссылка на /articles/...).';
+  }
+  return '';
+}
+
+function sfera_vc_api_headers($sess) {
+  $h = array(
+    'Accept: application/json',
+    'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+    'Origin: https://vc.ru',
+    'Referer: https://vc.ru/writing',
+  );
+  if (!empty($sess['token'])) {
+    $h[] = 'X-Device-Token: ' . $sess['token'];
+  }
+  if (!empty($sess['cookies']) && is_array($sess['cookies'])) {
+    $pairs = array();
+    foreach ($sess['cookies'] as $ck) {
+      if (!empty($ck['name']) && isset($ck['value'])) {
+        $pairs[] = $ck['name'] . '=' . $ck['value'];
+      }
+    }
+    if (!empty($pairs)) $h[] = 'Cookie: ' . implode('; ', $pairs);
+  } elseif (!empty($sess['token'])) {
+    $h[] = 'Cookie: osnova-remember=' . $sess['token'];
+  }
+  return $h;
+}
+
+function sfera_vc_api_upload_image($sess, $filePath) {
+  if (!is_readable($filePath) || !function_exists('curl_init')) return null;
+  $ch = curl_init('https://api.vc.ru/v2.31/uploader/upload');
+  $cfile = new CURLFile($filePath, 'image/jpeg', basename($filePath));
+  curl_setopt_array($ch, array(
+    CURLOPT_POST => true,
+    CURLOPT_POSTFIELDS => array('file' => $cfile),
+    CURLOPT_HTTPHEADER => sfera_vc_api_headers($sess),
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_TIMEOUT => 25,
+  ));
+  $raw = (string)curl_exec($ch);
+  $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+  curl_close($ch);
+  if ($code < 200 || $code >= 300) return null;
+  $j = json_decode($raw, true);
+  if (is_array($j) && isset($j['result'][0]['data']['uuid'])) {
+    return $j['result'][0];
+  }
+  return null;
+}
+
+function sfera_vc_md_inline_to_html($text) {
+  $safe = htmlspecialchars((string)$text, ENT_NOQUOTES, 'UTF-8');
+  $safe = preg_replace('/\*\*(.+?)\*\*/su', '<b>$1</b>', $safe);
+  $safe = preg_replace('/\[(.+?)\]\((https?:\/\/[^\s\)]+)\)/u', '<a href="$2">$1</a>', $safe);
+  return str_replace("\n", '<br>', $safe);
+}
+
+function sfera_vc_build_entry_blocks($art, $covUploaded, $chartUploaded) {
+  $blocks = array();
+  if (is_array($covUploaded)) {
+    $blocks[] = array(
+      'type' => 'media',
+      'cover' => true,
+      'data' => array(
+        'items' => array(array('title' => '', 'image' => $covUploaded)),
+        'with_background' => false,
+        'with_border' => false,
+      ),
+    );
+  }
+  if (!empty($art['lead'])) {
+    $blocks[] = array(
+      'type' => 'text',
+      'cover' => empty($covUploaded),
+      'data' => array('text' => sfera_vc_md_inline_to_html($art['lead']), 'format' => 'html'),
+    );
+  }
+  $parts = preg_split('/\n{2,}/u', (string)$art['body']);
+  foreach ($parts as $rawBlk) {
+    $t = trim((string)$rawBlk);
+    if ($t === '') continue;
+    if ($t === '[СХЕМА]') {
+      if (is_array($chartUploaded)) {
+        $blocks[] = array(
+          'type' => 'media',
+          'cover' => false,
+          'data' => array(
+            'items' => array(array('title' => '', 'image' => $chartUploaded)),
+            'with_background' => false,
+            'with_border' => false,
+          ),
+        );
+      }
+      continue;
+    }
+    if (preg_match('/^#{2,3}\s+(.*)$/u', $t, $hm)) {
+      $blocks[] = array(
+        'type' => 'header',
+        'cover' => false,
+        'data' => array('text' => trim($hm[1]), 'style' => 'h2'),
+      );
+      continue;
+    }
+    if (preg_match('/^>\s*/u', $t)) {
+      $ql = preg_replace('/^>\s*/mu', '', $t);
+      $blocks[] = array(
+        'type' => 'quote',
+        'cover' => false,
+        'data' => array(
+          'text' => sfera_vc_md_inline_to_html($ql),
+          'subline1' => '',
+          'subline2' => '',
+          'type' => 'default',
+          'text_size' => 'medium',
+        ),
+      );
+      continue;
+    }
+    $blocks[] = array(
+      'type' => 'text',
+      'cover' => false,
+      'data' => array('text' => sfera_vc_md_inline_to_html($t), 'format' => 'html'),
+    );
+  }
+  return $blocks;
+}
+
+if ($action === 'vc_proposals_load') {
+  echo json_encode(array(
+    'ok' => true,
+    'items' => sfera_vcp_seed(false),
+    'session' => sfera_vcs_info(),
+  ), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+if ($action === 'vc_proposals_reset') {
+  echo json_encode(array(
+    'ok' => true,
+    'items' => sfera_vcp_seed(true),
+    'session' => sfera_vcs_info(),
+  ), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+if ($action === 'vc_proposals_save') {
+  $cur = sfera_vcp_seed(false);
+  $byId = array();
+  foreach ($cur as $c) $byId[$c['id']] = $c;
+  $incoming = isset($in['items']) && is_array($in['items']) ? $in['items'] : array();
+  $clean = array();
+  foreach ($incoming as $idx => $it) {
+    if (!is_array($it)) continue;
+    $id = isset($it['id']) && $it['id'] !== '' ? preg_replace('/[^a-z0-9\-]/i', '', (string)$it['id']) : ('vc-' . ($idx + 1));
+    $prev = isset($byId[$id]) ? $byId[$id] : array();
+    $clean[] = array(
+      'id' => $id,
+      'slug' => isset($it['slug']) ? preg_replace('/[^a-z0-9\-]/i', '', (string)$it['slug']) : (isset($prev['slug']) ? $prev['slug'] : $id),
+      'slotLabel' => isset($it['slotLabel']) ? mb_substr(trim((string)$it['slotLabel']), 0, 140) : ('Черновик VC № ' . ($idx + 1)),
+      'subsiteId' => isset($it['subsiteId']) ? (int)$it['subsiteId'] : 0,
+      'subsiteLabel' => isset($it['subsiteLabel']) ? mb_substr(trim((string)$it['subsiteLabel']), 0, 80) : 'Личный блог',
+      'diorama' => isset($it['diorama']) ? preg_replace('/[^a-z0-9\-]/i', '', (string)$it['diorama']) : 'crane',
+      'title' => isset($it['title']) ? mb_substr(trim((string)$it['title']), 0, 260) : '',
+      'lead' => isset($it['lead']) ? mb_substr(trim((string)$it['lead']), 0, 1500) : '',
+      'body' => isset($it['body']) ? mb_substr(trim((string)$it['body']), 0, 35000) : '',
+      'refUrl' => isset($it['refUrl']) ? mb_substr(trim((string)$it['refUrl']), 0, 500) : '',
+      'coverMedia' => isset($it['coverMedia']) ? basename((string)$it['coverMedia']) : (isset($prev['coverMedia']) ? $prev['coverMedia'] : ''),
+      'chartMedia' => isset($it['chartMedia']) ? basename((string)$it['chartMedia']) : (isset($prev['chartMedia']) ? $prev['chartMedia'] : ''),
+      'cover' => isset($it['cover']) && is_array($it['cover']) ? $it['cover'] : (isset($prev['cover']) ? $prev['cover'] : array()),
+      'approval_sent_at' => isset($prev['approval_sent_at']) ? $prev['approval_sent_at'] : '',
+      'vc_status' => isset($it['vc_status']) ? (string)$it['vc_status'] : (isset($prev['vc_status']) ? $prev['vc_status'] : 'draft'),
+      'vc_updated_at' => isset($prev['vc_updated_at']) ? $prev['vc_updated_at'] : '',
+      'vc_url' => isset($it['vc_url']) ? mb_substr(trim((string)$it['vc_url']), 0, 400) : (isset($prev['vc_url']) ? $prev['vc_url'] : ''),
+      'vc_entry_id' => isset($prev['vc_entry_id']) ? (int)$prev['vc_entry_id'] : 0,
+    );
+  }
+  $ok = sfera_vcp_save($clean);
+  echo json_encode(array('ok' => $ok, 'items' => $clean), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+if ($action === 'vc_send_approval') {
+  require_once __DIR__ . '/post.php';
+  $cfg = sfera_post_cfg();
+  $id = isset($in['id']) ? preg_replace('/[^a-z0-9\-]/i', '', (string)$in['id']) : '';
+  $items = sfera_vcp_seed(false);
+  $idx = -1;
+  foreach ($items as $i => $it) { if ($it['id'] === $id) { $idx = $i; break; } }
+  if ($idx < 0) {
+    echo json_encode(array('ok' => false, 'error' => 'Черновик VC не найден'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $art = $items[$idx];
+  $vErr = sfera_vcp_validate($art);
+  if ($vErr !== '') {
+    echo json_encode(array('ok' => false, 'error' => $vErr), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $targets = sfera_prop_targets(false);
+  if ($targets['approval_chat_id'] === '') {
+    $targets = sfera_prop_targets(true);
+    if ($targets['approval_chat_id'] !== '') {
+      $sd = $targets; unset($sd['detected']);
+      @file_put_contents(sfera_prop_targets_file(), json_encode($sd, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
+    }
+  }
+  if ($targets['approval_chat_id'] === '') {
+    echo json_encode(array(
+      'ok' => false,
+      'need_target' => 'approval',
+      'error' => 'Чат «Сфера - Согласование контента» не привязан. Нажмите ⚙️ на вкладке MAX и привяжите чат согласования.',
+    ), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $files = array();
+  foreach (array('coverMedia', 'chartMedia') as $mk) {
+    if (!empty($art[$mk])) {
+      $fp = sfera_q_dir() . '/media/' . basename($art[$mk]);
+      if (is_readable($fp)) $files[] = $fp;
+    }
+  }
+  $cleanBody = str_replace('[СХЕМА]', '📊 [Здесь вставляется инженерная схема № 2]', $art['body']);
+  $msg = "📝 **Статья для личной колонки на VC.ru — на согласование**\n"
+       . "*(0 бренда · 0 UTM · голос от 1-го лица ГИПа)*\n\n"
+       . "**" . $art['title'] . "**\n\n"
+       . "_" . $art['lead'] . "_\n\n"
+       . mb_substr($cleanBody, 0, 2900)
+       . (mb_strlen($cleanBody) > 2900 ? "\n\n… *(полный текст " . mb_strlen($cleanBody) . " зн. в админке /admin/max/ → вкладка VC)*" : "");
+
+  $r = ($targets['approval_platform'] === 'tg')
+    ? sfera_post_tg($cfg, $msg, $files, $targets['approval_chat_id'])
+    : sfera_prop_send_max_smart($cfg, $msg, $files, $targets['approval_chat_id']);
+  if (empty($r['ok'])) {
+    echo json_encode(array('ok' => false, 'error' => isset($r['error']) ? $r['error'] : 'Ошибка отправки'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $stamp = sfera_q_fmt(time());
+  $items[$idx]['approval_sent_at'] = $stamp;
+  sfera_vcp_save($items);
+  echo json_encode(array('ok' => true, 'where' => $targets['approval_title'], 'sent_at' => $stamp, 'items' => $items), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+if ($action === 'vc_session_save') {
+  $raw = isset($in['raw']) ? trim((string)$in['raw']) : '';
+  if ($raw === '') {
+    @unlink(sfera_vcs_file());
+    echo json_encode(array('ok' => true, 'session' => sfera_vcs_info()), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $token = '';
+  $normCookies = array();
+
+  $parsed = json_decode($raw, true);
+  if (is_array($parsed)) {
+    // 1. Массив cookies из Cookie-Editor
+    $rawList = isset($parsed[0]) ? $parsed : (isset($parsed['cookies']) && is_array($parsed['cookies']) ? $parsed['cookies'] : array());
+    foreach ($rawList as $ck) {
+      if (!is_array($ck) || empty($ck['name']) || !isset($ck['value'])) continue;
+      $nm = (string)$ck['name'];
+      $vl = (string)$ck['value'];
+      if ($nm === 'osnova-remember' && $vl !== '') $token = $vl;
+      $sameSite = 'Lax';
+      if (!empty($ck['sameSite'])) {
+        $ss = strtolower((string)$ck['sameSite']);
+        if ($ss === 'none') $sameSite = 'None';
+        elseif ($ss === 'strict') $sameSite = 'Strict';
+      }
+      $normCookies[] = array(
+        'name' => $nm,
+        'value' => $vl,
+        'domain' => isset($ck['domain']) ? (string)$ck['domain'] : '.vc.ru',
+        'path' => isset($ck['path']) ? (string)$ck['path'] : '/',
+        'expires' => isset($ck['expirationDate']) ? (float)$ck['expirationDate'] : (isset($ck['expires']) ? (float)$ck['expires'] : -1),
+        'httpOnly' => !empty($ck['httpOnly']),
+        'secure' => !isset($ck['secure']) || !empty($ck['secure']),
+        'sameSite' => $sameSite,
+      );
+    }
+    if (!empty($parsed['token'])) $token = (string)$parsed['token'];
+  } else {
+    // 2. Прямая вставка токена X-Device-Token / значения osnova-remember
+    if (preg_match('/osnova-remember=([^\s;]+)/', $raw, $mm)) {
+      $token = trim($mm[1]);
+    } elseif (strlen($raw) >= 24 && !preg_match('/\s/', $raw)) {
+      $token = $raw;
+    }
+    if ($token !== '') {
+      $normCookies[] = array(
+        'name' => 'osnova-remember',
+        'value' => $token,
+        'domain' => '.vc.ru',
+        'path' => '/',
+        'expires' => -1,
+        'httpOnly' => true,
+        'secure' => true,
+        'sameSite' => 'Lax',
+      );
+    }
+  }
+
+  if ($token === '' && empty($normCookies)) {
+    echo json_encode(array('ok' => false, 'error' => 'Не распознан токен или JSON cookies VC.ru. Вставьте экспорт Cookie-Editor с vc.ru или значение X-Device-Token / osnova-remember.'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
+  $sess = array(
+    'token' => $token,
+    'cookies' => $normCookies,
+    'origins' => array(),
+    'account_name' => '',
+    'account_id' => 0,
+  );
+
+  // Пробуем сразу проверить авторизацию через api.vc.ru/v2.31/subsite/me
+  if (function_exists('curl_init')) {
+    $ch = curl_init('https://api.vc.ru/v2.31/subsite/me');
+    curl_setopt_array($ch, array(
+      CURLOPT_HTTPHEADER => sfera_vc_api_headers($sess),
+      CURLOPT_RETURNTRANSFER => true,
+      CURLOPT_TIMEOUT => 12,
+    ));
+    $resp = (string)curl_exec($ch);
+    $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    if ($code >= 200 && $code < 300) {
+      $me = json_decode($resp, true);
+      if (is_array($me) && isset($me['result']['subsite']['id'])) {
+        $sess['account_id'] = (int)$me['result']['subsite']['id'];
+        $sess['account_name'] = isset($me['result']['subsite']['name']) ? (string)$me['result']['subsite']['name'] : '';
+      }
+    }
+  }
+
+  $f = sfera_vcs_file();
+  $ok = @file_put_contents($f, json_encode($sess, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX) !== false;
+  @chmod($f, 0600);
+  echo json_encode(array('ok' => $ok, 'session' => sfera_vcs_info()), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+if ($action === 'vc_publish') {
+  $id = isset($in['id']) ? preg_replace('/[^a-z0-9\-]/i', '', (string)$in['id']) : '';
+  $goLive = !empty($in['publish']);
+  $items = sfera_vcp_seed(false);
+  $idx = -1;
+  foreach ($items as $i => $it) { if ($it['id'] === $id) { $idx = $i; break; } }
+  if ($idx < 0) {
+    echo json_encode(array('ok' => false, 'error' => 'Черновик VC не найден'), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+  $art = $items[$idx];
+  $vErr = sfera_vcp_validate($art);
+  if ($vErr !== '') {
+    echo json_encode(array('ok' => false, 'error' => $vErr), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
+  $sess = sfera_vcs_load_raw();
+  $directOk = false;
+  $vcUrl = '';
+  $vcEntryId = 0;
+  $apiNote = '';
+
+  // Прямая попытка через API Osnova (api.vc.ru/v2.31), если сессия/токен подключены
+  if ((!empty($sess['token']) || !empty($sess['cookies'])) && function_exists('curl_init')) {
+    $covUp = null;
+    if (!empty($art['coverMedia'])) {
+      $covUp = sfera_vc_api_upload_image($sess, sfera_q_dir() . '/media/' . basename($art['coverMedia']));
+    }
+    $chUp = null;
+    if (!empty($art['chartMedia'])) {
+      $chUp = sfera_vc_api_upload_image($sess, sfera_q_dir() . '/media/' . basename($art['chartMedia']));
+    }
+    $targetSubsite = !empty($art['subsiteId']) ? (int)$art['subsiteId'] : (!empty($sess['account_id']) ? (int)$sess['account_id'] : 0);
+    $entryPayload = array(
+      'entry' => array(
+        'title' => $art['title'],
+        'blocks' => sfera_vc_build_entry_blocks($art, $covUp, $chUp),
+      ),
+      'is_published' => $goLive,
+    );
+    if ($targetSubsite > 0) $entryPayload['subsite_id'] = $targetSubsite;
+    if (!empty($art['vc_entry_id'])) $entryPayload['id'] = (int)$art['vc_entry_id'];
+
+    $headers = sfera_vc_api_headers($sess);
+    $headers[] = 'Content-Type: application/json';
+    $ch = curl_init('https://api.vc.ru/v2.31/editor');
+    curl_setopt_array($ch, array(
+      CURLOPT_POST => true,
+      CURLOPT_POSTFIELDS => json_encode($entryPayload, JSON_UNESCAPED_UNICODE),
+      CURLOPT_HTTPHEADER => $headers,
+      CURLOPT_RETURNTRANSFER => true,
+      CURLOPT_TIMEOUT => 25,
+    ));
+    $resp = (string)curl_exec($ch);
+    $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    $rj = json_decode($resp, true);
+    if ($code >= 200 && $code < 300 && is_array($rj) && isset($rj['result']['entry']['id'])) {
+      $directOk = true;
+      $vcEntryId = (int)$rj['result']['entry']['id'];
+      $vcUrl = isset($rj['result']['entry']['url']) ? (string)$rj['result']['entry']['url'] : ('https://vc.ru/' . $vcEntryId);
+    } else {
+      $apiNote = isset($rj['message']) ? (string)$rj['message'] : ('HTTP ' . $code);
+    }
+  }
+
+  $stamp = sfera_q_fmt(time());
+  if ($directOk) {
+    $items[$idx]['vc_status'] = $goLive ? 'published' : 'in_vc_draft';
+    $items[$idx]['vc_updated_at'] = $stamp;
+    $items[$idx]['vc_url'] = $vcUrl;
+    $items[$idx]['vc_entry_id'] = $vcEntryId;
+    sfera_vcp_save($items);
+    echo json_encode(array(
+      'ok' => true,
+      'direct' => true,
+      'mode' => $goLive ? 'published' : 'in_vc_draft',
+      'url' => $vcUrl,
+      'entry_id' => $vcEntryId,
+      'items' => $items,
+    ), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
+  // Если сессия ещё не привязана или Qrator просит браузерный контекст — ставим в очередь браузерного агента vc-agent.mjs
+  $items[$idx]['vc_status'] = $goLive ? 'queued_publish' : 'queued_draft';
+  $items[$idx]['vc_updated_at'] = $stamp;
+  sfera_vcp_save($items);
+  echo json_encode(array(
+    'ok' => true,
+    'direct' => false,
+    'queued' => true,
+    'api_note' => $apiNote,
+    'mode' => $goLive ? 'queued_publish' : 'queued_draft',
+    'items' => $items,
+    'session' => sfera_vcs_info(),
+  ), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
 http_response_code(400);
 echo json_encode(array('ok' => false, 'error' => 'неизвестное действие'), JSON_UNESCAPED_UNICODE);
