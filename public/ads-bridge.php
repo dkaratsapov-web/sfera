@@ -306,11 +306,15 @@ if ($action === 'webmaster') {
     'sqi-history/',
     'indexing/history/',
     'indexing/insearch/history/',
+    'search-urls/in-search/history/',
+    'search-urls/in-search/samples/',
     'search-queries/popular/',
     'search-queries/all/history/',
+    'query-analytics/list',
     'diagnostics/',
     'sitemaps/',
     'links/external/samples/',
+    'links/external/history/',
     'search-url-events/samples/',
   );
   if (!in_array($ep, $allowedEp, true)) {
@@ -321,7 +325,14 @@ if ($action === 'webmaster') {
   $qs = isset($req['query_string']) ? ltrim((string)$req['query_string'], '?') : '';
   $url = $base . '/user/' . rawurlencode($uid) . '/hosts/' . rawurlencode($hostId) . '/' . $ep;
   if ($qs !== '') $url .= '?' . $qs;
-  $r = b_http($url, 'GET', $headers, null, 60);
+  if ($ep === 'query-analytics/list') {
+    $postHeaders = $headers;
+    $postHeaders[] = 'Content-Type: application/json; charset=utf-8';
+    $postBody = isset($req['body']) && is_array($req['body']) ? json_encode($req['body'], JSON_UNESCAPED_UNICODE) : '{}';
+    $r = b_http($url, 'POST', $postHeaders, $postBody, 60);
+  } else {
+    $r = b_http($url, 'GET', $headers, null, 60);
+  }
   $decoded = json_decode($r['body'], true);
   echo json_encode(array(
     'ok'      => $r['code'] >= 200 && $r['code'] < 300,
