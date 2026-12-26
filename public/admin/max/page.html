@@ -57,16 +57,16 @@
     .plat button:hover{border-color:var(--ink)}
     .plat button.is-on{border-color:var(--orange);background:rgba(255,90,31,.055);
       box-shadow:0 1px 0 rgba(255,90,31,.25) inset,0 8px 20px -14px rgba(255,90,31,.6)}
-    .plat__ico{flex:0 0 34px;display:flex;gap:4px;align-items:center;justify-content:center}
-    .plat__ico--two{flex:0 0 58px}
-    .pico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--mist);font-style:normal}
+    .plat__ico{flex:0 0 34px;display:flex;gap:5px;align-items:center;justify-content:center}
+    .plat__ico--two{flex:0 0 62px}
+    .pico{width:27px;height:27px;border-radius:7px;display:grid;place-items:center;background:var(--mist);font-style:normal;overflow:hidden}
     .pico svg{width:16px;height:16px;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-    .pico--max{background:rgba(43,54,255,.1)}   .pico--max svg{stroke:#2b36ff}
-    .pico--tg{background:rgba(0,136,204,.12)}   .pico--tg svg{stroke:#0088cc}
+    .pico--brand{background:transparent;padding:0;box-shadow:0 1px 3px rgba(20,22,26,.12)}
+    .pico--brand img{width:100%;height:100%;display:block;object-fit:cover}
     .pico--dzen{background:rgba(20,22,26,.08)}  .pico--dzen svg{stroke:#14161a}
     .pico--vc{background:rgba(217,52,43,.1)}    .pico--vc svg{stroke:none;fill:#d9342b}
     .pico--ig{background:rgba(214,41,118,.1)}   .pico--ig svg{stroke:#d62976}
-    .plat button.is-on .pico{box-shadow:0 0 0 1.5px rgba(255,90,31,.35)}
+    .plat button.is-on .pico:not(.pico--brand){box-shadow:0 0 0 1.5px rgba(255,90,31,.35)}
     .plat__t{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 auto}
     .plat__t b{font-size:14px;font-weight:800;letter-spacing:-.01em}
     .plat button.is-on .plat__t b{color:var(--orange)}
@@ -225,11 +225,8 @@
   <div class="plat" id="plat">
     <button data-plat="mt" class="is-on">
       <span class="plat__ico plat__ico--two">
-        <i class="pico pico--max" title="MAX"><svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M5 18V7.6c0-.6.75-.85 1.1-.36L12 15.2l5.9-7.96c.35-.49 1.1-.24 1.1.36V18"/></svg></i>
-        <i class="pico pico--tg" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M21.2 4.3 2.9 11.2c-.9.35-.87 1.65.05 1.95l4.6 1.45 1.75 5.2c.26.76 1.25.93 1.74.3l2.4-3.05 4.6 3.4c.66.49 1.6.12 1.76-.69l2.9-14.1c.18-.86-.67-1.58-1.5-1.26z"/>
-          <path d="m7.55 14.6 9.9-7.3-7.9 8.4"/></svg></i>
+        <i class="pico pico--brand" title="MAX"><img src="/assets/icons/max-logo.png" alt="MAX" width="27" height="27" /></i>
+        <i class="pico pico--brand" title="Telegram"><img src="/assets/icons/telegram-logo.svg" alt="Telegram" width="27" height="27" /></i>
       </span>
       <span class="plat__t"><b>MAX и Telegram</b>
         <i>5 предложенных постов с креативами · согласование и выпуск</i></span>
